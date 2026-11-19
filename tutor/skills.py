@@ -9,6 +9,7 @@ Fields of each skill:
 - tag_when (optional): when to choose this skill and not a similar one. Only for skills that overlap.
 """
 
+from tutor.answers import answers_match
 
 VALID_LEVELS = ["A2", "B1", "B2", "C1"]
 
@@ -393,11 +394,8 @@ def is_trap_from_the_list(skill_id, trap):
     # True if this trap is the trap of one of the skill's reviewed pairs (capital letters and spaces ignored).
     # Only such a trap is confirmed from the start; any other trap is checked once by the AI grader.
     # Strict on purpose: a trap Gemini changed ("lost" for "lose") is not trusted.
-    if not trap:
-        return False
-
     for word_trap in get_word_traps(skill_id):
-        if word_trap["trap"].strip().lower() == trap.strip().lower():
+        if answers_match(word_trap["trap"], trap):
             return True
 
     return False

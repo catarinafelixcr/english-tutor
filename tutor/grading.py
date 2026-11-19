@@ -11,13 +11,11 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from tutor import db, llm, prompts, skills
+from tutor.answers import CURLY_APOSTROPHES, answers_match, clean_answer
 from tutor.schemas import Attempt, make_gap_grade_schema
 
 # One JSON line per grading problem: bad quotes, the fallback, a corrected sentence that does not match.
 GRADING_PROBLEMS_LOG_PATH = db.PROJECT_FOLDER / "logs" / "grading_problems.jsonl"
-
-# Curly apostrophes that phone keyboards type. They all become the straight one: ’ → '
-CURLY_APOSTROPHES = ["’", "‘", "ʼ"]
 
 # Double quote marks the AI may put around a quote. They are removed before comparing texts.
 DOUBLE_QUOTE_MARKS = ["\"", "“", "”", "«", "»"]
@@ -29,9 +27,6 @@ SENTENCE_END_PUNCTUATION = ".,!?;:"
 # Square brackets too: some old exercises have "___ [send]" (new ones refuse them, Step 2 Part 3b).
 GAP_WITH_BRACKET_PATTERN = r"___\s*(\([^)]*\)|\[[^\]]*\])"
 
-# Punctuation removed at the END of an answer only: "goes." = "goes". Never inside ("don't", "e.g").
-FINAL_PUNCTUATION = ".,"
-
 # The three results of check_answer_in_code().
 EXACT_MATCH = "exact"
 CAPITALIZATION_SLIP = "capitalization"
@@ -40,18 +35,8 @@ NO_MATCH = "no_match"
 
 # ---------- check in code (no AI) ----------
 
-def clean_answer(answer_text):
-    # Keeps the capital letters (the capitalization check needs them). Changes only what never matters:
-    # curly apostrophes, spaces at the ends, several spaces between words, a final full stop or comma.
-    cleaned_text = answer_text
-
-    for curly_apostrophe in CURLY_APOSTROPHES:
-        cleaned_text = cleaned_text.replace(curly_apostrophe, "'")
-
-    cleaned_text = " ".join(cleaned_text.split())
-    cleaned_text = cleaned_text.rstrip(FINAL_PUNCTUATION).strip()
-
-    return cleaned_text
+# clean_answer() and answers_match() live in tutor/answers.py, so skills.py can use them too.
+# grading.clean_answer still works (the page and the tests use it).
 
 
 def misses_a_capital_letter(your_answer, correct_answer):
@@ -412,7 +397,7 @@ def answer_equals_the_trap(your_answer, exercise):
     if not exercise.trap or not exercise.trap_why:
         return False
 
-    return clean_answer(your_answer).lower() == clean_answer(exercise.trap).lower()
+    return answers_match(your_answer, exercise.trap)
 
 
 def is_a_confirmed_trap(your_answer, exercise):

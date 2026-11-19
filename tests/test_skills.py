@@ -430,7 +430,7 @@ def test_a_skill_of_the_chosen_level_has_no_level_in_its_label():
 
 
 @pytest.mark.parametrize("skill_id, trap", [("word_choice", "lose"), ("word_choice", " Lose "),
-                                            ("false_friends", "actually")])
+                                            ("word_choice", "lose."), ("false_friends", "actually")])
 def test_a_trap_of_a_reviewed_pair_is_from_the_list(skill_id, trap):
     assert skills.is_trap_from_the_list(skill_id, trap) is True
 
