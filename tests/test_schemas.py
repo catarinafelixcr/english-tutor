@@ -415,6 +415,42 @@ def test_an_add_words_answer_that_does_not_end_with_the_clue_is_refused(expected
         draft_schema(**draft_values)
 
 
+@pytest.mark.parametrize("signal", ["the evening", "The Evening", "(the evening)"])
+def test_an_add_words_signal_may_be_the_words_in_brackets(signal):
+    # The demo of 2026-11-19: 4 of 5 signals were the words in brackets, so the whole batch was refused.
+    draft_schema = make_gap_exercise_draft_schema([], "add_words")
+    draft_values = make_clue_draft_values("We usually go for a walk ___ (the evening).", signal, "in the evening")
+
+    draft = draft_schema(**draft_values)
+
+    assert draft.expected_answer == "in the evening"
+
+
+@pytest.mark.parametrize("gap_clue, sentence, signal", [
+    ("base_word", "The museum ___ (open) at nine every morning.", "open"),
+    ("portuguese", "Hurry, or we will ___ (perder) the train.", "perder"),
+])
+def test_other_clues_still_refuse_the_words_in_brackets_as_signal(gap_clue, sentence, signal):
+    draft_schema = make_gap_exercise_draft_schema([], gap_clue)
+    draft_values = make_clue_draft_values(sentence, signal, "opens")
+
+    with pytest.raises(ValidationError, match="in brackets"):
+        draft_schema(**draft_values)
+
+
+@pytest.mark.parametrize("expected_answer, error_text", [
+    ("in", "does not end with the words in brackets"),   # the demo bug: only the small word
+    ("", "expected answer is empty"),                     # the demo bug: "no word needed" written as empty
+])
+def test_an_add_words_answer_that_is_not_the_whole_gap_is_refused(expected_answer, error_text):
+    draft_schema = make_gap_exercise_draft_schema([], "add_words")
+    draft_values = make_clue_draft_values("We usually go for a walk ___ (the evening).", "the evening",
+                                          expected_answer)
+
+    with pytest.raises(ValidationError, match=error_text):
+        draft_schema(**draft_values)
+
+
 # ---------- the trap: the likely wrong answer (Step 2, Part 3b) ----------
 
 @pytest.mark.parametrize("field_name", ["trap", "trap_why"])

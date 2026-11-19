@@ -269,6 +269,9 @@ class GapExerciseDraft(BaseModel):
         if "_" in self.signal:
             raise ValueError("the signal is the gap: " + self.signal)
 
+        if self.signal_is_the_add_words_clue():
+            return self
+
         if "(" in self.signal or ")" in self.signal:
             raise ValueError("the signal contains the verb in brackets: " + self.signal)
 
@@ -280,6 +283,21 @@ class GapExerciseDraft(BaseModel):
             raise ValueError("the signal is not in the sentence: " + self.signal)
 
         return self
+
+    def signal_is_the_add_words_clue(self):
+        # add_words only (decision 5, 2026-11-19): the words in brackets decide the answer ("in" before
+        # "the evening", "on" before "Monday", nothing before "last week"), so they may be the signal.
+        # Found in the demo: 4 of 5 signals were the words in brackets, and the whole batch was refused.
+        if self.gap_clue != "add_words":
+            return False
+
+        signal_without_brackets = self.signal.strip("()").strip()
+
+        for bracket_text in re.findall(r"\(([^)]*)\)", self.sentence):
+            if normalize_answer(signal_without_brackets) == normalize_answer(bracket_text):
+                return True
+
+        return False
 
     @model_validator(mode="after")
     def accepted_answers_must_be_clean(self):

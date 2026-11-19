@@ -128,7 +128,8 @@ Rules for every exercise:
 - Use vocabulary at the {level} level or easier, and grammar at the {level} level or easier.
   The difficulty must be the skill, not the words.
 - signal: the exact words of your sentence that are this clear signal. Copy them from the sentence.
-  Not the gap, not the words in brackets. If you cannot point to a signal, the sentence is ambiguous: rewrite it.
+  Not the gap. Not the words in brackets, unless the clue rules above allow it.
+  If you cannot point to a signal, the sentence is ambiguous: rewrite it.
 - expected_answer: the word or words that fill the gap.
 - accepted_answers: only other answers that are also natural in this sentence AND test the same thing as the
   expected answer (for example a short form). Use an empty list if there are none.
@@ -168,6 +169,10 @@ GAP_CLUE_RULES = {
   use, exactly as they appear at the end of the answer. The learner writes them with the word they need before them,
   or with nothing before them when no word is needed.
 - The expected answer and every accepted answer end with the words in brackets.
+- expected_answer: the WHOLE text of the gap, with the words in brackets at the end: "in the evening",
+  "on Monday", "an engineer". Never only the small word ("in"), and never empty. When no word is needed before
+  them, the answer is the words in brackets alone: "last week", "Life".
+- signal: for this clue, the words in brackets may be the signal, because they often decide the answer.
 - Mix the exercises: some need a word before the brackets and, when the skill allows it, some need no word.""",
     "none": """- Clue: no brackets. The other words of the sentence and the situation are the only clue.
 - Do not write brackets anywhere in the sentence.""",

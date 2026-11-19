@@ -191,6 +191,21 @@ def test_the_add_words_clue_says_the_answer_ends_with_the_words_in_brackets():
     assert "with nothing before them when no word is needed" in prompt_text
 
 
+def test_the_add_words_clue_asks_for_the_whole_gap_and_allows_the_bracket_signal():
+    prompt_text, prompt_version = build_batch_prompt_for("prepositions_time", [])
+
+    assert "expected_answer: the WHOLE text of the gap" in prompt_text
+    assert "Never only the small word (\"in\"), and never empty." in prompt_text
+    assert "the words in brackets may be the signal" in prompt_text
+    assert "Not the words in brackets, unless the clue rules above allow it." in prompt_text
+
+
+def test_other_clues_do_not_allow_the_bracket_signal():
+    prompt_text, prompt_version = build_batch_prompt_for("past_simple", [])
+
+    assert "the words in brackets may be the signal" not in prompt_text
+
+
 def test_word_traps_are_added_to_their_situation_lines():
     word_traps = skills.WORD_TRAPS["false_friends"][:3]
 
