@@ -234,8 +234,8 @@ This is the first version you can really study with, and it copies the page I bu
 - [ ] Later: in about 1 of 5 `word_choice` exercises, Gemini may propose a NEW pair. That exercise is not saved to the stock; the pair goes to `eval/trap_candidates.csv`, and I approve it before it joins the list.
 - [ ] Later (Step 4, Writing): `word_choice` mistakes detected in Writing become trap candidates too.
 - [ ] One demo batch per clue type with real Gemini, compared with the first demo (13 good of 29).
-- [ ] Level before skill: the skill list shows the skills of the chosen level first (without the level), then the lower levels with their level. Higher skills are hidden.
-- [ ] One instruction line above the answer box, from the clue type ("Write the verb in brackets in the correct form"). It describes the task, not the rule.
+- [x] Level before skill: the skill list shows the skills of the chosen level first (without the level), then the lower levels with their level. Higher skills are hidden.
+- [x] One instruction line above the answer box, from the clue type ("Write the verb in brackets in the correct form"). It describes the task, not the rule.
 
 **Part 3c: rule cards and the help ladder**
 
