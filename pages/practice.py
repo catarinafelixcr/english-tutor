@@ -374,7 +374,8 @@ def send_report(report_kind, comment):
                            your_answer=st.session_state.practice_result.your_answer, comment=comment.strip())
 
     # A second click saves nothing new: the table has UNIQUE (submission_id, kind).
-    db.save_problem_report(report, db.DEFAULT_DATABASE_PATH)
+    # "The grade is wrong" on a trap answer also drops the trap (grading.send_problem_report).
+    grading.send_problem_report(report, st.session_state.practice_exercise, db.DEFAULT_DATABASE_PATH)
 
     if report_kind not in st.session_state.practice_reports_sent:
         st.session_state.practice_reports_sent.append(report_kind)

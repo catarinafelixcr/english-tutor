@@ -9,7 +9,7 @@ import threading
 import pytest
 
 from tutor import db, grading, llm, prompts
-from tutor.schemas import Exercise
+from tutor.schemas import Exercise, ProblemReport
 
 WRITE_SENTENCE = "She has ___ (write) the report already."
 
@@ -89,12 +89,21 @@ MISS_SENTENCE = "Hurry up, or we will ___ (perder) the last train."
 MISS_TRAP_WHY = "You lose an object, but you miss a bus or a train that leaves without you: miss the train."
 
 
-def save_exercise_with_trap(database_path):
+def save_exercise_with_trap(database_path, trap_confirmed=True):
     exercise = Exercise(section="practice", exercise_type="gap", skill_id="word_choice", level="B1", topic="travel",
-                        prompt_text=MISS_SENTENCE, expected_answer="miss", trap="lose", trap_why=MISS_TRAP_WHY)
+                        prompt_text=MISS_SENTENCE, expected_answer="miss", trap="lose", trap_why=MISS_TRAP_WHY,
+                        trap_confirmed=trap_confirmed)
     exercise_id = db.save_exercise(exercise, database_path)
 
     return exercise_id, exercise
+
+
+def read_trap_columns(database_path, exercise_id):
+    with db.connect(database_path) as connection:
+        query = "SELECT trap, trap_why, trap_confirmed FROM exercises WHERE id = ?"
+        trap_row = connection.execute(query, (exercise_id,)).fetchone()
+
+    return trap_row
 
 
 @pytest.mark.parametrize("your_answer", ["lose", " Lose. "])
@@ -141,6 +150,162 @@ def test_an_old_exercise_without_a_trap_goes_to_the_ai(database_path, monkeypatc
     grading.grade_gap_answer(exercise_id, exercise, "write", False, 8.0, "English", database_path)
 
     assert len(fake_ask.prompts_received) == 1
+
+
+# ---------- an unconfirmed trap: the AI checks it once (Step 2, Part 3b) ----------
+
+def lose_grade(verdict):
+    # What the AI could answer for "lose" in the train sentence. The grader prompt never sees the trap.
+    if verdict == "correct":
+        return {"verdict": "correct", "note": "'lose' is also fine here.",
+                "corrected_sentence": "Hurry up, or we will lose the last train."}
+
+    return {"verdict": verdict, "error_type": "vocabulary", "mistake_text": "lose", "correction": "miss",
+            "why_wrong": "You wrote 'lose': you lose an object, but you miss a train.", "rule": "miss a train",
+            "corrected_sentence": "Hurry up, or we will miss the last train."}
+
+
+def test_an_unconfirmed_trap_goes_to_the_ai_and_a_wrong_verdict_confirms_it(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [lose_grade("wrong")])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
+
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+
+    assert len(fake_ask.prompts_received) == 1
+    # The AI judges on its own: the grader prompt never contains the trap's reason.
+    assert MISS_TRAP_WHY not in fake_ask.prompts_received[0]
+    assert result.graded_by == "ai"
+    assert result.state == "wrong"
+    assert read_trap_columns(database_path, exercise_id) == ("lose", MISS_TRAP_WHY, 1)
+    assert read_problems(database_path) == []
+
+
+def test_after_the_ai_confirms_a_trap_the_next_answer_is_graded_by_code(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [lose_grade("wrong")])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
+    grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+
+    # The page reads the exercise again from the database next time (here: the confirmed copy).
+    exercise.trap_confirmed = True
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+
+    assert len(fake_ask.prompts_received) == 1
+    assert result.graded_by == "code"
+
+
+@pytest.mark.parametrize("verdict", ["correct", "partial"])
+def test_an_unconfirmed_trap_the_ai_does_not_call_wrong_is_dropped_and_logged(database_path, monkeypatch, verdict):
+    install_fake_ask(monkeypatch, [lose_grade(verdict)])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
+
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    # The AI's grade is the one I see and the one saved. Only the trap goes away.
+    assert result.state == verdict
+    assert list(saved_attempts["verdict"]) == [verdict]
+    assert read_trap_columns(database_path, exercise_id) == (None, None, 0)
+    assert read_problems(database_path) == ["trap_dropped"]
+
+
+def loose_grade():
+    return {"verdict": "wrong", "error_type": "vocabulary", "mistake_text": "loose", "correction": "miss",
+            "why_wrong": "You wrote 'loose': it means not tight.", "rule": "miss a train",
+            "corrected_sentence": "Hurry up, or we will miss the last train."}
+
+
+def test_an_answer_that_is_not_the_unconfirmed_trap_leaves_the_trap_alone(database_path, monkeypatch):
+    catch_grade = {"verdict": "correct", "note": "'catch' is also right here.",
+                   "corrected_sentence": "Hurry up, or we will catch the last train."}
+    install_fake_ask(monkeypatch, [catch_grade])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
+
+    grading.grade_gap_answer(exercise_id, exercise, "catch", False, 6.0, "English", database_path)
+
+    assert read_trap_columns(database_path, exercise_id) == ("lose", MISS_TRAP_WHY, 0)
+
+
+def test_an_ai_error_on_an_unconfirmed_trap_leaves_the_trap_alone(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [llm.AIUnavailableError("The AI is busy.")])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
+
+    with pytest.raises(llm.AIUnavailableError):
+        grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+
+    assert read_trap_columns(database_path, exercise_id) == ("lose", MISS_TRAP_WHY, 0)
+
+
+# ---------- "the grade is wrong" on a trap answer: the trap is dropped (your rule, 2026-11-19) ----------
+
+def report_wrong_grade(database_path, exercise_id, exercise, submission_id, your_answer, report_kind="wrong_grade"):
+    report = ProblemReport(exercise_id=exercise_id, submission_id=submission_id, kind=report_kind,
+                           your_answer=your_answer)
+
+    return grading.send_problem_report(report, exercise, database_path)
+
+
+def test_a_wrong_grade_report_on_a_code_graded_trap_drops_the_trap(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=True)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+
+    report_saved = report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose")
+    reports_table = db.get_problem_reports(database_path)
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    assert report_saved is True
+    assert read_trap_columns(database_path, exercise_id) == (None, None, 0)
+    assert read_problems(database_path) == ["trap_dropped"]
+    # The attempt stays in the database; the wrong_grade report is what leaves it out of mastery (Step 3).
+    assert len(saved_attempts) == 1
+    assert list(reports_table["kind"]) == ["wrong_grade"]
+    assert list(reports_table["submission_id"]) == [result.submission_id]
+
+
+def test_a_wrong_grade_report_on_the_answer_that_confirmed_a_trap_drops_it_too(database_path, monkeypatch):
+    # One AI "wrong" is not proof: if I say that grade was wrong, the trap it confirmed goes away.
+    install_fake_ask(monkeypatch, [lose_grade("wrong")])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+
+    report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose")
+
+    assert read_trap_columns(database_path, exercise_id) == (None, None, 0)
+
+
+def test_the_same_wrong_grade_report_twice_logs_the_dropped_trap_once(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=True)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+
+    first_report_saved = report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose")
+    second_report_saved = report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose")
+
+    assert first_report_saved is True
+    assert second_report_saved is False
+    assert read_problems(database_path) == ["trap_dropped"]
+
+
+def test_a_wrong_grade_report_on_another_answer_keeps_the_trap(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [loose_grade()])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=True)
+    result = grading.grade_gap_answer(exercise_id, exercise, "loose", False, 6.0, "English", database_path)
+
+    report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "loose")
+
+    assert read_trap_columns(database_path, exercise_id) == ("lose", MISS_TRAP_WHY, 1)
+    assert read_problems(database_path) == []
+
+
+def test_a_bad_sentence_report_on_a_trap_answer_keeps_the_trap(database_path, monkeypatch):
+    # bad_sentence already takes the whole exercise out of the stock; the trap does not matter any more.
+    install_fake_ask(monkeypatch, [])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=True)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+
+    report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose", "bad_sentence")
+
+    assert read_trap_columns(database_path, exercise_id) == ("lose", MISS_TRAP_WHY, 1)
 
 
 @pytest.mark.parametrize("skill_id, error_type", [("word_choice", "vocabulary"), ("make_do", "vocabulary"),

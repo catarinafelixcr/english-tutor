@@ -345,8 +345,12 @@ def write_grading_problem(problem_name, exercise_id, exercise, your_answer, grad
         "sentence": exercise.prompt_text,
         "your_answer": your_answer,
         "details": details,
-        "grade": grade.model_dump(),
+        "grade": None,
     }
+
+    # A problem found outside an AI grade (for example a report) has no grade to save.
+    if grade is not None:
+        problem_line["grade"] = grade.model_dump()
 
     GRADING_PROBLEMS_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
 
@@ -403,12 +407,33 @@ TRAP_ERROR_TYPES = {"spelling": "spelling", "word_order": "word_order", "vocabul
                     "collocations": "vocabulary", "phrasal_verbs": "vocabulary"}
 
 
-def is_the_trap(your_answer, exercise):
+def answer_equals_the_trap(your_answer, exercise):
     # True if my answer is the exercise's trap (capital letters do not matter). Old exercises have no trap.
     if not exercise.trap or not exercise.trap_why:
         return False
 
     return clean_answer(your_answer).lower() == clean_answer(exercise.trap).lower()
+
+
+def is_a_confirmed_trap(your_answer, exercise):
+    # Only a CONFIRMED trap is graded by code. An unconfirmed one goes to the AI first (see check_the_trap()).
+    if not exercise.trap_confirmed:
+        return False
+
+    return answer_equals_the_trap(your_answer, exercise)
+
+
+def check_the_trap(exercise_id, exercise, your_answer, grade, database_path):
+    # My answer was an UNCONFIRMED trap, and the AI graded it without knowing the trap (the grader prompt never
+    # sees it). AI says wrong → the trap is confirmed. AI says correct or partial → the trap is not clearly
+    # wrong: drop it and log it. A trap must be clearly wrong, because the code grades it with no AI.
+    if grade.verdict == "wrong":
+        db.confirm_trap(exercise_id, database_path)
+        return
+
+    if db.drop_trap(exercise_id, database_path):
+        write_grading_problem("trap_dropped", exercise_id, exercise, your_answer, grade,
+                              "the AI said " + grade.verdict + " for the trap " + exercise.trap)
 
 
 def choose_trap_error_type(skill_id):
@@ -590,7 +615,7 @@ def grade_gap_answer(exercise_id, exercise, your_answer, hint_used, seconds_take
         return grade_capitalization_slip(submission_id, exercise_id, exercise, your_answer, matched_answer,
                                          hint_used, seconds_taken, database_path)
 
-    if is_the_trap(your_answer, exercise):
+    if is_a_confirmed_trap(your_answer, exercise):
         return grade_trap_answer(submission_id, exercise_id, exercise, your_answer, hint_used, seconds_taken,
                                  database_path)
 
@@ -600,4 +625,30 @@ def grade_gap_answer(exercise_id, exercise, your_answer, hint_used, seconds_take
                                     grade, model_returned, prompt_version)
     db.save_attempts(attempt_list, database_path)
 
+    # After the save: if the answer was already saved, the error above stops here and the trap stays as it was.
+    if answer_equals_the_trap(your_answer, exercise) and not exercise.trap_confirmed:
+        check_the_trap(exercise_id, exercise, your_answer, grade, database_path)
+
     return make_ai_result(submission_id, your_answer, grade)
+
+
+# ---------- a report from the page ----------
+
+def send_problem_report(report, exercise, database_path=db.DEFAULT_DATABASE_PATH):
+    # Saves the report. "The grade is wrong" on an answer that IS the trap drops the trap, even a confirmed one:
+    # one AI "wrong" is not proof, because the grader is not measured yet (Part 4). The answer's rows stay in the
+    # database; mastery (Step 3) leaves out every row of a wrong_grade answer.
+    # Returns True if a new report row was saved (False: the same report was already there).
+    new_row_saved = db.save_problem_report(report, database_path)
+
+    if report.kind != "wrong_grade":
+        return new_row_saved
+
+    if not answer_equals_the_trap(report.your_answer, exercise):
+        return new_row_saved
+
+    if db.drop_trap(report.exercise_id, database_path):
+        write_grading_problem("trap_dropped", report.exercise_id, exercise, report.your_answer, None,
+                              "I reported the grade as wrong for the trap " + exercise.trap)
+
+    return new_row_saved
