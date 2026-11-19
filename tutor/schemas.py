@@ -70,6 +70,9 @@ class Exercise(BaseModel):
     # The likely wrong answer and why it is wrong (database version 3). Empty for older exercises.
     trap: str | None = None
     trap_why: str | None = None
+    # True only when the code may grade the trap by itself, with no AI (database version 4). A trap from a reviewed
+    # pair list starts confirmed; any other trap is confirmed after the AI grader also says it is wrong.
+    trap_confirmed: bool = False
     model: str | None = None
     prompt_version: str | None = None
     created_at: datetime | None = None
@@ -83,6 +86,13 @@ class Exercise(BaseModel):
     @classmethod
     def created_at_must_be_utc(cls, created_at):
         return convert_to_utc(created_at)
+
+    @model_validator(mode="after")
+    def a_confirmed_trap_needs_a_trap(self):
+        if self.trap_confirmed and (not self.trap or not self.trap_why):
+            raise ValueError("trap_confirmed needs a trap and a trap_why")
+
+        return self
 
     @model_validator(mode="after")
     def practice_needs_an_exercise_type(self):
@@ -110,6 +120,8 @@ class Attempt(BaseModel):
     mistake_text: str | None = None
     correction: str | None = None
     hint_used: bool = False
+    # The highest step of the help ladder I used, 1 to 5 (database version 4). Empty until Part 3c builds it.
+    help_level: int | None = Field(default=None, ge=1, le=5)
     seconds_taken: float | None = Field(default=None, ge=0)
     graded_by: Literal["code", "ai"]
     model: str | None = None

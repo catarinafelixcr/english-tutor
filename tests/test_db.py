@@ -7,6 +7,7 @@ import json
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
+import pandas as pd
 import pytest
 from pydantic import ValidationError
 
@@ -128,9 +129,21 @@ def test_init_db_refuses_a_database_newer_than_the_code(database_path):
 
 # ---------- migration from version 1 (Step 1) to version 2 (Step 2) ----------
 
+# A FROZEN copy of the attempts table from version 1 to version 3 (no migration touched it before version 4).
+OLD_ATTEMPTS_TABLE_SQL = """
+CREATE TABLE attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id TEXT NOT NULL,
+    exercise_id INTEGER NOT NULL REFERENCES exercises (id), section TEXT NOT NULL,
+    skill_id TEXT NOT NULL REFERENCES skills (id), source TEXT NOT NULL, your_answer TEXT NOT NULL,
+    verdict TEXT NOT NULL, error_type TEXT, explanation TEXT NOT NULL DEFAULT '', mistake_text TEXT, correction TEXT,
+    hint_used INTEGER NOT NULL DEFAULT 0, seconds_taken REAL, graded_by TEXT NOT NULL, model TEXT,
+    prompt_version TEXT, created_at TEXT NOT NULL
+);
+"""
+
 # A FROZEN copy of the Step 1 tables (commit cfa8e2c), so this test keeps building a real version-1 database
-# even when CREATE_TABLES_SQL changes again later. Only the tables the migration touches or needs.
-VERSION_1_TABLES_SQL = """
+# even when CREATE_TABLES_SQL changes again later. Only the tables the migrations touch or need.
+VERSION_1_TABLES_SQL = OLD_ATTEMPTS_TABLE_SQL + """
 CREATE TABLE skills (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, level TEXT NOT NULL, category TEXT NOT NULL, active INTEGER NOT NULL
 );
@@ -182,7 +195,7 @@ def test_init_db_upgrades_a_version_1_database_and_keeps_its_rows(version_1_data
     with db.connect(version_1_database_path) as connection:
         exercise_row = connection.execute("SELECT exercise_type, prompt_text FROM exercises").fetchone()
 
-    # Migrated step by step: 1 → 2 → 3 (the latest).
+    # Migrated step by step: 1 → 2 → 3 → 4 (the latest).
     assert read_version(version_1_database_path) == db.SCHEMA_VERSION
     assert exercise_row == ("gap", "I ___ tired after the flight.")
     assert count_rows(version_1_database_path, "exercises") == 1
@@ -238,7 +251,7 @@ def test_a_failing_migration_changes_nothing(version_1_database_path, monkeypatc
 # ---------- migration from version 2 to version 3 (trap and trap_why, Step 2 Part 3b) ----------
 
 # A FROZEN copy of the version-2 exercises table (commit e2d053c), with one exercise from before the traps.
-VERSION_2_TABLES_SQL = """
+VERSION_2_TABLES_SQL = OLD_ATTEMPTS_TABLE_SQL + """
 CREATE TABLE skills (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, level TEXT NOT NULL, category TEXT NOT NULL, active INTEGER NOT NULL
 );
@@ -274,7 +287,7 @@ def test_init_db_upgrades_a_version_2_database_and_keeps_its_exercise_without_a_
     unanswered_exercises = db.get_unanswered_exercises("gap", "A2", None, None, version_2_database_path)
     old_exercise = unanswered_exercises[0][1]
 
-    assert read_version(version_2_database_path) == 3
+    assert read_version(version_2_database_path) == db.SCHEMA_VERSION
     assert len(unanswered_exercises) == 1
     assert old_exercise.prompt_text == "I ___ tired after the flight."
     assert old_exercise.trap is None
@@ -287,7 +300,7 @@ def test_the_version_2_backup_is_made_before_the_migration(version_2_database_pa
     backups = list_backups(version_2_database_path)
 
     assert len(backups) == 1
-    assert backups[0].name.startswith("v2_tutor_before_v3_")
+    assert backups[0].name.startswith("v2_tutor_before_v" + str(db.SCHEMA_VERSION) + "_")
     assert read_version(backups[0]) == 2
 
 
@@ -301,6 +314,176 @@ def test_an_exercise_with_a_trap_is_saved_and_read_back(database_path):
 
     assert saved_exercise.trap == "have"
     assert saved_exercise.trap_why == "Feelings use be in English, not have."
+
+
+# ---------- migration from version 3 to version 4 (confirmed traps and help_level, Step 2 Part 3b) ----------
+
+# A FROZEN copy of the version-3 exercises table (commit c4b15f2), with four kinds of exercises.
+VERSION_3_TABLES_SQL = OLD_ATTEMPTS_TABLE_SQL + """
+CREATE TABLE skills (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, level TEXT NOT NULL, category TEXT NOT NULL, active INTEGER NOT NULL
+);
+CREATE TABLE exercises (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, section TEXT NOT NULL, exercise_type TEXT,
+    skill_id TEXT NOT NULL REFERENCES skills (id), level TEXT NOT NULL, topic TEXT, sub_topic TEXT,
+    prompt_text TEXT NOT NULL, expected_answer TEXT, accepted_answers TEXT NOT NULL DEFAULT '[]', hint TEXT,
+    trap TEXT, trap_why TEXT, model TEXT, prompt_version TEXT, created_at TEXT NOT NULL
+);
+INSERT INTO skills VALUES ('word_choice', 'Word choice', 'B1', 'vocabulary', 1);
+INSERT INTO skills VALUES ('articles_no_article', 'No article', 'B1', 'articles', 1);
+INSERT INTO skills VALUES ('to_be', 'Verb to be', 'A2', 'verbs', 1);
+INSERT INTO exercises (section, exercise_type, skill_id, level, prompt_text, expected_answer, trap, trap_why,
+                       created_at)
+VALUES ('practice', 'gap', 'word_choice', 'B1', 'Hurry, or we will ___ (perder) the train.', 'miss', 'lose',
+        'You miss a train.', '2026-11-19T20:00:01+00:00'),
+       ('practice', 'gap', 'word_choice', 'B1', 'Yesterday we ___ (perder) the bus.', 'missed', 'lost',
+        'You miss a bus.', '2026-11-19T20:00:02+00:00'),
+       ('practice', 'gap', 'articles_no_article', 'B1', 'She thanked ___ (manager).', 'her manager',
+        'the manager', 'Use a possessive.', '2026-11-19T20:00:03+00:00'),
+       ('practice', 'gap', 'to_be', 'A2', 'I ___ tired.', 'am', NULL, NULL, '2026-11-19T20:00:04+00:00');
+INSERT INTO attempts (submission_id, exercise_id, section, skill_id, source, your_answer, verdict, graded_by,
+                      created_at)
+VALUES ('old-answer', 4, 'practice', 'to_be', 'targeted', 'am', 'correct', 'code', '2026-11-19T20:01:00+00:00');
+PRAGMA user_version = 3;
+"""
+
+
+@pytest.fixture
+def version_3_database_path(tmp_path):
+    old_database_path = tmp_path / "v3_tutor.db"
+
+    with sqlite3.connect(old_database_path) as connection:
+        connection.executescript(VERSION_3_TABLES_SQL)
+
+    connection.close()
+
+    return old_database_path
+
+
+def read_trap_columns(database_path):
+    with db.connect(database_path) as connection:
+        trap_rows = connection.execute("SELECT trap, trap_confirmed FROM exercises ORDER BY id").fetchall()
+
+    return trap_rows
+
+
+def test_the_version_4_migration_confirms_only_traps_from_the_lists(version_3_database_path):
+    db.init_db(version_3_database_path)
+
+    # lose = a word_choice pair (confirmed); lost = a changed form; the manager = invented by Gemini; no trap.
+    assert read_trap_columns(version_3_database_path) == [("lose", 1), ("lost", 0), ("the manager", 0), (None, 0)]
+    assert read_version(version_3_database_path) == 4
+
+
+def test_the_version_4_migration_adds_an_empty_help_level_and_keeps_the_attempts(version_3_database_path):
+    db.init_db(version_3_database_path)
+
+    saved_attempts = db.get_attempts(database_path=version_3_database_path)
+
+    assert len(saved_attempts) == 1
+    assert saved_attempts.loc[0, "submission_id"] == "old-answer"
+    # pandas reads an empty column as NaN or None: pd.isna() is True for both.
+    assert pd.isna(saved_attempts.loc[0, "help_level"])
+
+
+def test_the_version_3_backup_is_made_before_the_migration(version_3_database_path):
+    db.init_db(version_3_database_path)
+
+    backups = list_backups(version_3_database_path)
+
+    assert len(backups) == 1
+    assert backups[0].name.startswith("v3_tutor_before_v4_")
+    assert read_version(backups[0]) == 3
+
+
+def test_init_db_twice_after_the_version_4_migration_changes_nothing(version_3_database_path):
+    db.init_db(version_3_database_path)
+    db.init_db(version_3_database_path)
+
+    assert read_trap_columns(version_3_database_path) == [("lose", 1), ("lost", 0), ("the manager", 0), (None, 0)]
+    assert len(list_backups(version_3_database_path)) == 1
+
+
+def test_a_version_1_database_reaches_version_4(version_1_database_path):
+    db.init_db(version_1_database_path)
+
+    assert read_version(version_1_database_path) == 4
+    assert read_trap_columns(version_1_database_path) == [(None, 0)]
+
+
+# ---------- trap_confirmed and help_level: save, read, change ----------
+
+def make_exercise_with_trap(trap_confirmed):
+    exercise = make_exercise("to_be")
+    exercise.trap = "have"
+    exercise.trap_why = "Feelings use be in English, not have."
+    exercise.trap_confirmed = trap_confirmed
+
+    return exercise
+
+
+@pytest.mark.parametrize("trap_confirmed", [True, False])
+def test_trap_confirmed_is_saved_and_read_back(database_path, trap_confirmed):
+    db.save_exercise(make_exercise_with_trap(trap_confirmed), database_path)
+
+    saved_exercise = db.get_unanswered_exercises("gap", "A2", "to_be", None, database_path)[0][1]
+
+    assert saved_exercise.trap_confirmed is trap_confirmed
+
+
+def test_a_confirmed_trap_needs_a_trap():
+    with pytest.raises(ValidationError, match="trap_confirmed needs a trap"):
+        Exercise(section="practice", exercise_type="gap", skill_id="to_be", level="A2", prompt_text="I ___ tired.",
+                 expected_answer="am", trap_confirmed=True)
+
+
+def test_confirm_trap_confirms_an_unconfirmed_trap_once(database_path):
+    exercise_id = db.save_exercise(make_exercise_with_trap(False), database_path)
+
+    first_change = db.confirm_trap(exercise_id, database_path)
+    second_change = db.confirm_trap(exercise_id, database_path)
+
+    assert first_change is True
+    assert second_change is False
+    assert read_trap_columns(database_path) == [("have", 1)]
+
+
+def test_drop_trap_removes_the_trap_once_and_keeps_the_exercise(database_path):
+    exercise_id = db.save_exercise(make_exercise_with_trap(True), database_path)
+
+    first_change = db.drop_trap(exercise_id, database_path)
+    second_change = db.drop_trap(exercise_id, database_path)
+    saved_exercise = db.get_unanswered_exercises("gap", "A2", "to_be", None, database_path)[0][1]
+
+    assert first_change is True
+    assert second_change is False
+    assert saved_exercise.trap is None
+    assert saved_exercise.trap_why is None
+    assert saved_exercise.trap_confirmed is False
+    assert saved_exercise.prompt_text == "I ___ 25 years old."
+
+
+def test_a_dropped_trap_cannot_be_confirmed(database_path):
+    exercise_id = db.save_exercise(make_exercise_with_trap(False), database_path)
+    db.drop_trap(exercise_id, database_path)
+
+    assert db.confirm_trap(exercise_id, database_path) is False
+
+
+def test_help_level_is_saved_and_read_back(database_path):
+    exercise_id = db.save_exercise(make_exercise("to_be"), database_path)
+    attempt = make_wrong_attempt(exercise_id, "to_be")
+    attempt.help_level = 4
+    db.save_attempt(attempt, database_path)
+
+    assert db.get_attempts(database_path=database_path).loc[0, "help_level"] == 4
+
+
+@pytest.mark.parametrize("help_level", [0, 6])
+def test_help_level_is_between_1_and_5(help_level):
+    with pytest.raises(ValidationError):
+        Attempt(submission_id="answer-1", exercise_id=1, section="practice", skill_id="to_be", source="targeted",
+                your_answer="am", verdict="correct", graded_by="code", help_level=help_level)
 
 
 def test_every_version_above_1_has_a_migration():

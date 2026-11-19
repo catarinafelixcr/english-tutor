@@ -389,6 +389,20 @@ def get_word_traps(skill_id):
     return WORD_TRAPS[skill_id]
 
 
+def is_trap_from_the_list(skill_id, trap):
+    # True if this trap is the trap of one of the skill's reviewed pairs (capital letters and spaces ignored).
+    # Only such a trap is confirmed from the start; any other trap is checked once by the AI grader.
+    # Strict on purpose: a trap Gemini changed ("lost" for "lose") is not trusted.
+    if not trap:
+        return False
+
+    for word_trap in get_word_traps(skill_id):
+        if word_trap["trap"].strip().lower() == trap.strip().lower():
+            return True
+
+    return False
+
+
 def get_fill_the_gap_skills_up_to_level(level):
     # Fill-the-gap skills at this level or below: for B1, the A2 and B1 skills.
     allowed_levels = VALID_LEVELS[:VALID_LEVELS.index(level) + 1]

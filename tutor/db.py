@@ -24,7 +24,7 @@ PROJECT_FOLDER = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE_PATH = PROJECT_FOLDER / "data" / "tutor.db"
 
 # Change this number only together with a new entry in MIGRATIONS (below).
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 CREATE_TABLES_SQL = """
@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS exercises (
     hint             TEXT,
     trap             TEXT,
     trap_why         TEXT,
+    trap_confirmed   INTEGER NOT NULL DEFAULT 0,
     model            TEXT,
     prompt_version   TEXT,
     created_at       TEXT NOT NULL
@@ -69,6 +70,7 @@ CREATE TABLE IF NOT EXISTS attempts (
     mistake_text    TEXT,
     correction      TEXT,
     hint_used       INTEGER NOT NULL DEFAULT 0,
+    help_level      INTEGER,
     seconds_taken   REAL,
     graded_by       TEXT NOT NULL,
     model           TEXT,
@@ -112,7 +114,18 @@ CREATE TABLE IF NOT EXISTS problem_reports (
 );
 """
 
-# Migrations: for each version number, the SQL statements that bring the database from the version before to it.
+def confirm_list_traps(connection):
+    # Migration to version 4: every old trap starts unconfirmed (the column default is 0). Only a trap that equals
+    # the trap of a reviewed pair (skills.WORD_TRAPS) is confirmed. Python, because the lists live in skills.py.
+    query = "SELECT id, skill_id, trap FROM exercises WHERE trap IS NOT NULL AND trap_why IS NOT NULL"
+
+    for exercise_id, skill_id, trap in connection.execute(query).fetchall():
+        if skills.is_trap_from_the_list(skill_id, trap):
+            connection.execute("UPDATE exercises SET trap_confirmed = 1 WHERE id = ?", (exercise_id,))
+
+
+# Migrations: for each version number, the steps that bring the database from the version before to it.
+# A step is an SQL text, or a Python function that receives the open connection (same transaction).
 # CREATE_TABLES_SQL above is always the LATEST shape: a new database gets it directly and needs no migration.
 MIGRATIONS = {
     2: [
@@ -123,6 +136,12 @@ MIGRATIONS = {
     3: [
         "ALTER TABLE exercises ADD COLUMN trap TEXT",
         "ALTER TABLE exercises ADD COLUMN trap_why TEXT",
+    ],
+    # Step 2, Part 3b and 3c: a trap is graded by code only when confirmed; the help ladder step (empty for now).
+    4: [
+        "ALTER TABLE exercises ADD COLUMN trap_confirmed INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE attempts ADD COLUMN help_level INTEGER",
+        confirm_list_traps,
     ],
 }
 
@@ -135,17 +154,17 @@ ON CONFLICT (id) DO UPDATE SET
 INSERT_EXERCISE_SQL = """
 INSERT INTO exercises (
     section, exercise_type, skill_id, level, topic, sub_topic, prompt_text, expected_answer, accepted_answers, hint,
-    trap, trap_why, model, prompt_version, created_at
+    trap, trap_why, trap_confirmed, model, prompt_version, created_at
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 """
 
 INSERT_ATTEMPT_SQL = """
 INSERT INTO attempts (
     submission_id, exercise_id, section, skill_id, source, your_answer, verdict, error_type, explanation,
-    mistake_text, correction, hint_used, seconds_taken, graded_by, model, prompt_version, created_at
+    mistake_text, correction, hint_used, help_level, seconds_taken, graded_by, model, prompt_version, created_at
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 """
 
 # OR IGNORE: the same report twice (same answer, same kind) is skipped without an error.
@@ -242,8 +261,12 @@ def migrate_database(database_path, database_version):
         with connect(database_path) as connection:
             connection.execute("BEGIN")
 
-            for migration_statement in MIGRATIONS[target_version]:
-                connection.execute(migration_statement)
+            for migration_step in MIGRATIONS[target_version]:
+                if callable(migration_step):
+                    migration_step(connection)
+                    continue
+
+                connection.execute(migration_step)
 
             connection.execute("PRAGMA user_version = " + str(target_version))
 
@@ -293,7 +316,8 @@ def save_exercise(exercise, database_path=DEFAULT_DATABASE_PATH):
     exercise_values = (
         exercise.section, exercise.exercise_type, exercise.skill_id, exercise.level, exercise.topic, exercise.sub_topic,
         exercise.prompt_text, exercise.expected_answer, accepted_answers_text, exercise.hint, exercise.trap,
-        exercise.trap_why, exercise.model, exercise.prompt_version, to_iso_text(created_at),
+        exercise.trap_why, int(exercise.trap_confirmed), exercise.model, exercise.prompt_version,
+        to_iso_text(created_at),
     )
 
     with connect(database_path) as connection:
@@ -324,8 +348,8 @@ def make_attempt_values(attempt, default_created_at):
     attempt_values = (
         attempt.submission_id, attempt.exercise_id, attempt.section, attempt.skill_id, attempt.source,
         attempt.your_answer, attempt.verdict, attempt.error_type, attempt.explanation, attempt.mistake_text,
-        attempt.correction, int(attempt.hint_used), attempt.seconds_taken, attempt.graded_by, attempt.model,
-        attempt.prompt_version, to_iso_text(created_at),
+        attempt.correction, int(attempt.hint_used), attempt.help_level, attempt.seconds_taken, attempt.graded_by,
+        attempt.model, attempt.prompt_version, to_iso_text(created_at),
     )
 
     return attempt_values
@@ -393,6 +417,32 @@ def save_problem_report(report, database_path=DEFAULT_DATABASE_PATH):
     return new_row_saved
 
 
+# ---------- confirmed traps (Step 2, Part 3b) ----------
+
+def confirm_trap(exercise_id, database_path=DEFAULT_DATABASE_PATH):
+    # The AI grader agreed that the trap is wrong: from now on the code grades it with no request.
+    # Returns True if the row changed (False: no trap any more, or already confirmed).
+    query = "UPDATE exercises SET trap_confirmed = 1 WHERE id = ? AND trap IS NOT NULL AND trap_confirmed = 0"
+
+    with connect(database_path) as connection:
+        cursor = connection.execute(query, (exercise_id,))
+        row_changed = cursor.rowcount == 1
+
+    return row_changed
+
+
+def drop_trap(exercise_id, database_path=DEFAULT_DATABASE_PATH):
+    # The trap may be a right answer: remove it, so the code never grades it again. The exercise stays.
+    # Returns True if a trap was removed (False: it was already gone), so the caller logs it only once.
+    query = "UPDATE exercises SET trap = NULL, trap_why = NULL, trap_confirmed = 0 WHERE id = ? AND trap IS NOT NULL"
+
+    with connect(database_path) as connection:
+        cursor = connection.execute(query, (exercise_id,))
+        trap_removed = cursor.rowcount == 1
+
+    return trap_removed
+
+
 def get_problem_reports(database_path=DEFAULT_DATABASE_PATH):
     # All reports as a pandas DataFrame, oldest first. For Part 4 (gold file) and the hand review.
     query = "SELECT * FROM problem_reports ORDER BY created_at, id"
@@ -447,7 +497,8 @@ def row_to_exercise(exercise_row):
                         sub_topic=exercise_row["sub_topic"], prompt_text=exercise_row["prompt_text"],
                         expected_answer=exercise_row["expected_answer"],
                         accepted_answers=json.loads(exercise_row["accepted_answers"]), hint=exercise_row["hint"],
-                        trap=exercise_row["trap"], trap_why=exercise_row["trap_why"], model=exercise_row["model"],
+                        trap=exercise_row["trap"], trap_why=exercise_row["trap_why"],
+                        trap_confirmed=bool(exercise_row["trap_confirmed"]), model=exercise_row["model"],
                         prompt_version=exercise_row["prompt_version"],
                         created_at=datetime.fromisoformat(exercise_row["created_at"]))
 

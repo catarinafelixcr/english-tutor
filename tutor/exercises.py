@@ -112,6 +112,7 @@ def create_gap_exercise(skill_id, level, topic, database_path=db.DEFAULT_DATABAS
                         sub_topic=sub_topic, prompt_text=gap_exercise.sentence,
                         expected_answer=gap_exercise.expected_answer, accepted_answers=gap_exercise.accepted_answers,
                         hint=gap_exercise.hint, trap=gap_exercise.trap, trap_why=gap_exercise.trap_why,
+                        trap_confirmed=skills.is_trap_from_the_list(skill_id, gap_exercise.trap),
                         model=model_returned, prompt_version=prompt_version)
     exercise_id = db.save_exercise(exercise, database_path)
 
@@ -177,8 +178,9 @@ def create_gap_exercises(skill_id, level, topic, database_path=db.DEFAULT_DATABA
                             sub_topic=sub_topics[position], prompt_text=gap_exercise.sentence,
                             expected_answer=gap_exercise.expected_answer,
                             accepted_answers=gap_exercise.accepted_answers, hint=gap_exercise.hint,
-                            trap=gap_exercise.trap, trap_why=gap_exercise.trap_why, model=model_returned,
-                            prompt_version=prompt_version)
+                            trap=gap_exercise.trap, trap_why=gap_exercise.trap_why,
+                            trap_confirmed=skills.is_trap_from_the_list(skill_id, gap_exercise.trap),
+                            model=model_returned, prompt_version=prompt_version)
         exercise_id = db.save_exercise(exercise, database_path)
         saved_exercises.append((exercise, exercise_id))
 

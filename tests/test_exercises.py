@@ -296,6 +296,15 @@ def test_create_gap_exercises_saves_the_trap_and_its_reason(database_path, monke
     assert saved_exercise.trap_why == TO_BE_TRAP_WHY
 
 
+def test_a_trap_gemini_invented_is_saved_unconfirmed(database_path, monkeypatch, dropped_log_path):
+    install_fake_batch_ask(monkeypatch, FIVE_GOOD_SENTENCES)
+
+    exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+    saved_exercise = db.get_unanswered_exercises("gap", "A2", "to_be", None, database_path)[0][1]
+
+    assert saved_exercise.trap_confirmed is False
+
+
 # ---------- known Portuguese → English traps (word_choice, false_friends) ----------
 
 def make_word_choice_item(word_trap):
@@ -361,6 +370,23 @@ def test_an_item_without_the_portuguese_word_of_its_position_is_dropped(database
     assert len(saved_exercises) == exercises.BATCH_SIZE - 1
     assert log_lines[0]["position"] == 1
     assert "not in the brackets: lembrar" in log_lines[0]["reason"]
+
+
+def test_a_trap_from_the_list_is_confirmed_and_a_changed_one_is_not(database_path, monkeypatch, dropped_log_path):
+    chosen_traps = skills.WORD_TRAPS["word_choice"][:exercises.BATCH_SIZE]
+    fake_ask, items = install_fake_word_choice_ask(monkeypatch, chosen_traps)
+
+    # Position 0 is "perder → miss, trap lose". Gemini wrote another form of the trap: the strict rule says no.
+    items[0]["trap"] = "lost"
+
+    saved_exercises = exercises.create_gap_exercises("word_choice", "B1", "travel", database_path)
+
+    confirmed_values = []
+
+    for exercise, exercise_id in saved_exercises:
+        confirmed_values.append(exercise.trap_confirmed)
+
+    assert confirmed_values == [False, True, True, True, True]
 
 
 def test_create_gap_exercises_checks_the_clue_of_the_skill(database_path, monkeypatch, dropped_log_path):

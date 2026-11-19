@@ -391,6 +391,20 @@ def test_get_word_traps_is_empty_for_a_skill_with_no_list():
     assert skills.get_word_traps("word_choice") == skills.WORD_TRAPS["word_choice"]
 
 
+@pytest.mark.parametrize("skill_id, trap", [("word_choice", "lose"), ("word_choice", " Lose "),
+                                            ("false_friends", "actually")])
+def test_a_trap_of_a_reviewed_pair_is_from_the_list(skill_id, trap):
+    assert skills.is_trap_from_the_list(skill_id, trap) is True
+
+
+@pytest.mark.parametrize("skill_id, trap", [("word_choice", "lost"), ("word_choice", "actually"),
+                                            ("articles_no_article", "the manager"), ("word_choice", ""),
+                                            ("word_choice", None)])
+def test_any_other_trap_is_not_from_the_list(skill_id, trap):
+    # "lost": another form of "lose". "actually": a false_friends trap, not a word_choice one.
+    assert skills.is_trap_from_the_list(skill_id, trap) is False
+
+
 def test_get_gap_clue_refuses_a_skill_that_is_not_fill_the_gap():
     for skill_id in ["capitalization", "writing_general"]:
         with pytest.raises(ValueError, match="has no gap clue"):
