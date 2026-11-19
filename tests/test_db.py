@@ -470,6 +470,20 @@ def test_a_dropped_trap_cannot_be_confirmed(database_path):
     assert db.confirm_trap(exercise_id, database_path) is False
 
 
+def test_get_exercise_reads_one_exercise_with_its_trap(database_path):
+    exercise_id = db.save_exercise(make_exercise_with_trap(True), database_path)
+
+    saved_exercise = db.get_exercise(exercise_id, database_path)
+
+    assert saved_exercise.prompt_text == "I ___ 25 years old."
+    assert saved_exercise.trap == "have"
+    assert saved_exercise.trap_confirmed is True
+
+
+def test_get_exercise_gives_none_for_an_unknown_id(database_path):
+    assert db.get_exercise(999, database_path) is None
+
+
 def test_help_level_is_saved_and_read_back(database_path):
     exercise_id = db.save_exercise(make_exercise("to_be"), database_path)
     attempt = make_wrong_attempt(exercise_id, "to_be")

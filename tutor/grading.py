@@ -416,9 +416,21 @@ def check_the_trap(exercise_id, exercise, your_answer, grade, database_path):
         db.confirm_trap(exercise_id, database_path)
         return
 
-    if db.drop_trap(exercise_id, database_path):
-        write_grading_problem("trap_dropped", exercise_id, exercise, your_answer, grade,
-                              "the AI said " + grade.verdict + " for the trap " + exercise.trap)
+    drop_trap_and_log(exercise_id, exercise, your_answer, grade,
+                      "the AI said " + grade.verdict + " for the trap " + exercise.trap, database_path)
+
+
+def drop_trap_and_log(exercise_id, exercise, your_answer, grade, reason, database_path):
+    # The ONE way to drop a trap: remove it in the database, and write one "trap_dropped" line in the log.
+    # Used by the AI check, by a "grade is wrong" report and by scripts/drop_trap.py.
+    # grade: the AI grade, or None (a report or a script). Returns True if a trap was removed. A trap that is
+    # already gone is not logged again, so a double click or a rerun never writes two lines.
+    trap_removed = db.drop_trap(exercise_id, database_path)
+
+    if trap_removed:
+        write_grading_problem("trap_dropped", exercise_id, exercise, your_answer, grade, reason)
+
+    return trap_removed
 
 
 def choose_trap_error_type(skill_id):
@@ -632,8 +644,7 @@ def send_problem_report(report, exercise, database_path=db.DEFAULT_DATABASE_PATH
     if not answer_equals_the_trap(report.your_answer, exercise):
         return new_row_saved
 
-    if db.drop_trap(report.exercise_id, database_path):
-        write_grading_problem("trap_dropped", report.exercise_id, exercise, report.your_answer, None,
-                              "I reported the grade as wrong for the trap " + exercise.trap)
+    drop_trap_and_log(report.exercise_id, exercise, report.your_answer, None,
+                      "I reported the grade as wrong for the trap " + exercise.trap, database_path)
 
     return new_row_saved

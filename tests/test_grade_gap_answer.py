@@ -235,6 +235,34 @@ def test_an_ai_error_on_an_unconfirmed_trap_leaves_the_trap_alone(database_path,
     assert read_trap_columns(database_path, exercise_id) == ("lose", MISS_TRAP_WHY, 0)
 
 
+# ---------- drop_trap_and_log(): the one way to drop a trap ----------
+
+def read_problem_lines(database_path):
+    problems_log_path = database_path.parent / "grading_problems.jsonl"
+    problem_lines = []
+
+    for problem_text in problems_log_path.read_text(encoding="utf-8").splitlines():
+        problem_lines.append(json.loads(problem_text))
+
+    return problem_lines
+
+
+def test_drop_trap_and_log_drops_once_and_logs_the_reason_once(database_path):
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=True)
+
+    first_drop = grading.drop_trap_and_log(exercise_id, exercise, "", None, "hand review: test", database_path)
+    second_drop = grading.drop_trap_and_log(exercise_id, exercise, "", None, "hand review: test", database_path)
+    problem_lines = read_problem_lines(database_path)
+
+    assert first_drop is True
+    assert second_drop is False
+    assert read_trap_columns(database_path, exercise_id) == (None, None, 0)
+    assert len(problem_lines) == 1
+    assert problem_lines[0]["problem"] == "trap_dropped"
+    assert problem_lines[0]["details"] == "hand review: test"
+    assert problem_lines[0]["grade"] is None
+
+
 # ---------- "the grade is wrong" on a trap answer: the trap is dropped (your rule, 2026-11-19) ----------
 
 def report_wrong_grade(database_path, exercise_id, exercise, submission_id, your_answer, report_kind="wrong_grade"):

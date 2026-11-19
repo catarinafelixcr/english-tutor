@@ -267,8 +267,10 @@ WORD_TRAPS = {
          "used_for": "wanting something good to happen (espero que...)"},
         {"portuguese": "esperar", "answer": "expect", "trap": "wait",
          "used_for": "thinking that something will happen (esperamos 50 pessoas)"},
+        # Exercise #96 (2026-11-19): "I like to hear quiet music" is correct English, so the trap was not wrong.
         {"portuguese": "ouvir", "answer": "listen to", "trap": "hear",
-         "used_for": "paying attention on purpose: music, a podcast, a person who is talking"},
+         "used_for": "ONLY sentences where hear is clearly wrong: an order (Listen to me!), or listening with "
+                     "attention (carefully, every word). Never music or a podcast you like: hear can be right there"},
         {"portuguese": "ver", "answer": "watch", "trap": "see",
          "used_for": "looking at something for some time on purpose: TV, a film, a match"},
         {"portuguese": "ganhar", "answer": "earn", "trap": "win",

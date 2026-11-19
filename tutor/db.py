@@ -505,6 +505,18 @@ def row_to_exercise(exercise_row):
     return exercise
 
 
+def get_exercise(exercise_id, database_path=DEFAULT_DATABASE_PATH):
+    # One exercise as an Exercise model, or None if the id does not exist. For scripts (drop_trap.py).
+    with connect(database_path) as connection:
+        connection.row_factory = sqlite3.Row
+        exercise_row = connection.execute("SELECT * FROM exercises WHERE id = ?", (exercise_id,)).fetchone()
+
+    if exercise_row is None:
+        return None
+
+    return row_to_exercise(exercise_row)
+
+
 def get_unanswered_exercises(exercise_type, level, skill_id=None, topic=None, database_path=DEFAULT_DATABASE_PATH):
     # Practice exercises that were created but never answered, oldest first, as a list of (exercise id, Exercise).
     # The page shows these before asking the AI for new ones (no request spent).
