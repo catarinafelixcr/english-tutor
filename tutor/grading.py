@@ -412,12 +412,19 @@ def check_the_trap(exercise_id, exercise, your_answer, grade, database_path):
     # My answer was an UNCONFIRMED trap, and the AI graded it without knowing the trap (the grader prompt never
     # sees it). AI says wrong → the trap is confirmed. AI says correct or partial → the trap is not clearly
     # wrong: drop it and log it. A trap must be clearly wrong, because the code grades it with no AI.
+    # On confirmation, the grader's reason replaces Gemini's trap_why, which nobody checked (session review).
     if grade.verdict == "wrong":
-        db.confirm_trap(exercise_id, database_path)
+        db.confirm_trap(exercise_id, make_trap_why_from_grade(grade), database_path)
         return
 
     drop_trap_and_log(exercise_id, exercise, your_answer, grade,
                       "the AI said " + grade.verdict + " for the trap " + exercise.trap, database_path)
+
+
+def make_trap_why_from_grade(grade):
+    # "You wrote 'lose': you lose an object, but you miss a train." + " " + "miss a train"
+    # A wrong grade always has both parts (GapGrade requires them for wrong and partial).
+    return grade.why_wrong.strip() + " " + grade.rule.strip()
 
 
 def drop_trap_and_log(exercise_id, exercise, your_answer, grade, reason, database_path):

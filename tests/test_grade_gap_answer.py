@@ -165,6 +165,23 @@ def lose_grade(verdict):
             "corrected_sentence": "Hurry up, or we will miss the last train."}
 
 
+LOSE_GRADER_TRAP_WHY = "You wrote 'lose': you lose an object, but you miss a train. miss a train"
+
+
+def test_after_the_ai_confirms_a_trap_the_next_trap_answer_shows_the_grader_reason(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [lose_grade("wrong")])
+    exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
+    grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+
+    # The page reads the exercise again from the database for the next answer.
+    confirmed_exercise = db.get_exercise(exercise_id, database_path)
+    result = grading.grade_gap_answer(exercise_id, confirmed_exercise, "lose", False, 6.0, "English",
+                                      database_path)
+
+    assert result.graded_by == "code"
+    assert result.why_wrong == LOSE_GRADER_TRAP_WHY
+
+
 def test_an_unconfirmed_trap_goes_to_the_ai_and_a_wrong_verdict_confirms_it(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [lose_grade("wrong")])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
@@ -176,7 +193,8 @@ def test_an_unconfirmed_trap_goes_to_the_ai_and_a_wrong_verdict_confirms_it(data
     assert MISS_TRAP_WHY not in fake_ask.prompts_received[0]
     assert result.graded_by == "ai"
     assert result.state == "wrong"
-    assert read_trap_columns(database_path, exercise_id) == ("lose", MISS_TRAP_WHY, 1)
+    # Gemini's trap_why from the creation is replaced by the grader's reason: why_wrong + rule.
+    assert read_trap_columns(database_path, exercise_id) == ("lose", LOSE_GRADER_TRAP_WHY, 1)
     assert read_problems(database_path) == []
 
 

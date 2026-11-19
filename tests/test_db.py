@@ -437,15 +437,30 @@ def test_a_confirmed_trap_needs_a_trap():
                  expected_answer="am", trap_confirmed=True)
 
 
-def test_confirm_trap_confirms_an_unconfirmed_trap_once(database_path):
+GRADER_TRAP_WHY = "You wrote 'have': age uses be in English. I am 25 years old."
+
+
+def test_confirm_trap_confirms_an_unconfirmed_trap_once_with_the_grader_reason(database_path):
     exercise_id = db.save_exercise(make_exercise_with_trap(False), database_path)
 
-    first_change = db.confirm_trap(exercise_id, database_path)
-    second_change = db.confirm_trap(exercise_id, database_path)
+    first_change = db.confirm_trap(exercise_id, GRADER_TRAP_WHY, database_path)
+    second_change = db.confirm_trap(exercise_id, "another reason", database_path)
+    saved_exercise = db.get_exercise(exercise_id, database_path)
 
     assert first_change is True
     assert second_change is False
     assert read_trap_columns(database_path) == [("have", 1)]
+    # The second call changed nothing: the first reason stays.
+    assert saved_exercise.trap_why == GRADER_TRAP_WHY
+
+
+def test_confirm_trap_refuses_an_empty_reason(database_path):
+    exercise_id = db.save_exercise(make_exercise_with_trap(False), database_path)
+
+    with pytest.raises(ValueError, match="needs a trap_why"):
+        db.confirm_trap(exercise_id, "  ", database_path)
+
+    assert read_trap_columns(database_path) == [("have", 0)]
 
 
 def test_drop_trap_removes_the_trap_once_and_keeps_the_exercise(database_path):
@@ -467,7 +482,7 @@ def test_a_dropped_trap_cannot_be_confirmed(database_path):
     exercise_id = db.save_exercise(make_exercise_with_trap(False), database_path)
     db.drop_trap(exercise_id, database_path)
 
-    assert db.confirm_trap(exercise_id, database_path) is False
+    assert db.confirm_trap(exercise_id, GRADER_TRAP_WHY, database_path) is False
 
 
 def test_get_exercise_reads_one_exercise_with_its_trap(database_path):

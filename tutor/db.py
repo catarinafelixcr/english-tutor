@@ -419,13 +419,20 @@ def save_problem_report(report, database_path=DEFAULT_DATABASE_PATH):
 
 # ---------- confirmed traps (Step 2, Part 3b) ----------
 
-def confirm_trap(exercise_id, database_path=DEFAULT_DATABASE_PATH):
+def confirm_trap(exercise_id, trap_why, database_path=DEFAULT_DATABASE_PATH):
     # The AI grader agreed that the trap is wrong: from now on the code grades it with no request.
+    # trap_why: the GRADER's reason (why_wrong + rule), which replaces Gemini's unchecked text from the creation.
     # Returns True if the row changed (False: no trap any more, or already confirmed).
-    query = "UPDATE exercises SET trap_confirmed = 1 WHERE id = ? AND trap IS NOT NULL AND trap_confirmed = 0"
+    if not trap_why or trap_why.strip() == "":
+        raise ValueError("a confirmed trap needs a trap_why")
+
+    query = """
+    UPDATE exercises SET trap_confirmed = 1, trap_why = ?
+    WHERE id = ? AND trap IS NOT NULL AND trap_confirmed = 0
+    """
 
     with connect(database_path) as connection:
-        cursor = connection.execute(query, (exercise_id,))
+        cursor = connection.execute(query, (trap_why.strip(), exercise_id))
         row_changed = cursor.rowcount == 1
 
     return row_changed
