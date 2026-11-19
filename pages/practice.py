@@ -90,11 +90,16 @@ def get_skill_name(skill_id):
     return skills.get_skill(skill_id)["name"]
 
 
-def make_skill_option_label(skill_id):
-    if skill_id is None:
-        return "Any skill"
+def make_skill_option_labels(skill_options, level):
+    # {skill id: label} for the skill selector. A dict made when the selector is drawn, so a label never depends
+    # on the page memory (Streamlit and AppTest may call format_func outside the page run).
+    skill_option_labels = {None: "Any skill"}
 
-    return skills.make_skill_label(skills.get_skill(skill_id))
+    for skill_id in skill_options:
+        if skill_id is not None:
+            skill_option_labels[skill_id] = skills.make_skill_label_for_level(skills.get_skill(skill_id), level)
+
+    return skill_option_labels
 
 
 def make_topic_option_label(topic):
@@ -117,32 +122,27 @@ def make_session_counter_text():
 # ---------- the filters ----------
 
 def draw_filters():
-    # Returns (skill id or None, level, topic or None). The skill comes first, so the level list can follow it.
-    skill_options = [None]
-
-    for skill in skills.get_fill_the_gap_skills_by_category():
-        skill_options.append(skill["id"])
-
-    skill_column, level_column, topic_column = st.columns([3, 1, 2])
-
-    with skill_column:
-        skill_id = st.selectbox("Skill", skill_options, format_func=make_skill_option_label, key="practice_skill_id")
-
-    # With one skill: its level or higher, never lower. With any skill: every level (A2 first, the default).
-    lowest_level = skills.VALID_LEVELS[0]
-
-    if skill_id is not None:
-        lowest_level = skills.get_skill(skill_id)["level"]
-
-    level_options = skills.get_levels_from(lowest_level)
-
-    # The level I had is now too low for the skill: it jumps to the skill's level. This must happen BEFORE the
-    # selectbox is drawn (Streamlit refuses a change to a widget's value after the widget is on the page).
-    if st.session_state.get("practice_level") not in level_options:
-        st.session_state.practice_level = level_options[0]
+    # Returns (skill id or None, level, topic or None). Level before skill (Step 2, Part 3b): the skill list
+    # shows the skills of the chosen level first, then the lower ones; higher skills are hidden.
+    level_column, skill_column, topic_column = st.columns([1, 3, 2])
 
     with level_column:
-        level = st.selectbox("Level", level_options, key="practice_level")
+        level = st.selectbox("Level", skills.VALID_LEVELS, key="practice_level")
+
+    skill_options = [None]
+
+    for skill in skills.get_fill_the_gap_skills_for_level(level):
+        skill_options.append(skill["id"])
+
+    # The skill I had is above the new level: back to "Any skill". This must happen BEFORE the selectbox is drawn
+    # (Streamlit refuses a change to a widget's value after the widget is on the page).
+    if st.session_state.get("practice_skill_id") not in skill_options:
+        st.session_state.practice_skill_id = None
+
+    skill_option_labels = make_skill_option_labels(skill_options, level)
+
+    with skill_column:
+        skill_id = st.selectbox("Skill", skill_options, format_func=skill_option_labels.get, key="practice_skill_id")
 
     with topic_column:
         topic_options = [None] + list(exercises.TOPICS)
@@ -264,6 +264,10 @@ def check_answer(your_answer):
 def draw_answer_form():
     # A form: Enter sends the answer. The key changes with each exercise, so the box starts empty.
     submission_id = st.session_state.practice_submission_id
+
+    # What to do, from the clue type: the task, never the rule (Step 2, Part 3b).
+    instruction = exercises.choose_gap_instruction(st.session_state.practice_exercise)
+    st.markdown(":material/edit_note: " + escape_markdown(instruction))
 
     with st.form("practice_answer_form", border=False):
         your_answer = st.text_input("Your answer", key="practice_answer_" + submission_id,

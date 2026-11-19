@@ -305,6 +305,46 @@ def test_a_trap_gemini_invented_is_saved_unconfirmed(database_path, monkeypatch,
     assert saved_exercise.trap_confirmed is False
 
 
+# ---------- the instruction line above the answer box ----------
+
+def make_gap_exercise(skill_id, sentence):
+    return Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level="C1", prompt_text=sentence,
+                    expected_answer="x")
+
+
+@pytest.mark.parametrize("skill_id, sentence, gap_clue", [
+    ("past_simple", "Yesterday I ___ (go) home early.", "base_word"),
+    ("questions_negatives", "Why ___ (they / not / open) the door?", "words"),
+    ("word_choice", "Hurry, or we will ___ (perder) the train.", "portuguese"),
+    ("prepositions_time", "We walk ___ (the evening).", "add_words"),
+])
+def test_the_instruction_comes_from_the_clue_type_of_the_skill(skill_id, sentence, gap_clue):
+    assert skills.get_gap_clue(skill_id) == gap_clue
+    assert exercises.choose_gap_instruction(make_gap_exercise(skill_id, sentence)) == \
+        exercises.GAP_INSTRUCTIONS[gap_clue]
+
+
+def test_a_sentence_without_brackets_gets_the_no_clue_instruction():
+    # Even for a base_word skill: an old exercise made before clue types may have no brackets.
+    exercise = make_gap_exercise("past_simple", "Yesterday I ___ home early.")
+
+    assert exercises.choose_gap_instruction(exercise) == exercises.GAP_INSTRUCTIONS["none"]
+
+
+def test_an_old_sentence_with_brackets_for_a_no_clue_skill_gets_the_general_instruction():
+    # to_be has no clue today, but the Step 1 sentences have "(be)".
+    exercise = make_gap_exercise("to_be", "I ___ (be) tired today.")
+
+    assert skills.get_gap_clue("to_be") == "none"
+    assert exercises.choose_gap_instruction(exercise) == exercises.GENERAL_BRACKET_INSTRUCTION
+
+
+def test_no_instruction_names_a_tense_or_a_rule():
+    for instruction in list(exercises.GAP_INSTRUCTIONS.values()) + [exercises.GENERAL_BRACKET_INSTRUCTION]:
+        for rule_word in ["past", "present", "perfect", "tense", "article", "preposition", "plural"]:
+            assert rule_word not in instruction.lower(), instruction
+
+
 # ---------- known Portuguese → English traps (word_choice, false_friends) ----------
 
 def make_word_choice_item(word_trap):

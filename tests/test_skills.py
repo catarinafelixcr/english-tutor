@@ -391,6 +391,50 @@ def test_get_word_traps_is_empty_for_a_skill_with_no_list():
     assert skills.get_word_traps("word_choice") == skills.WORD_TRAPS["word_choice"]
 
 
+def find_skill_levels(skill_list):
+    skill_levels = []
+
+    for skill in skill_list:
+        skill_levels.append(skill["level"])
+
+    return skill_levels
+
+
+def test_the_skills_of_a2_are_only_a2_skills():
+    assert set(find_skill_levels(skills.get_fill_the_gap_skills_for_level("A2"))) == {"A2"}
+
+
+def test_the_skills_of_b2_come_first_then_b1_then_a2_and_c1_is_hidden():
+    skill_levels = find_skill_levels(skills.get_fill_the_gap_skills_for_level("B2"))
+
+    # Three blocks in this order: no level appears again after the next one started.
+    first_b1_position = skill_levels.index("B1")
+    first_a2_position = skill_levels.index("A2")
+
+    assert set(skill_levels[:first_b1_position]) == {"B2"}
+    assert set(skill_levels[first_b1_position:first_a2_position]) == {"B1"}
+    assert set(skill_levels[first_a2_position:]) == {"A2"}
+    assert "C1" not in skill_levels
+
+
+def test_the_skills_of_c1_are_every_fill_the_gap_skill_once():
+    c1_skill_ids = []
+
+    for skill in skills.get_fill_the_gap_skills_for_level("C1"):
+        c1_skill_ids.append(skill["id"])
+
+    assert sorted(c1_skill_ids) == sorted(skills.get_fill_the_gap_skill_ids())
+    assert "capitalization" not in c1_skill_ids
+
+
+def test_a_skill_of_the_chosen_level_has_no_level_in_its_label():
+    present_perfect = skills.get_skill("present_perfect")
+    label_without_level = "Verbs · " + present_perfect["name"]
+
+    assert skills.make_skill_label_for_level(present_perfect, "B1") == label_without_level
+    assert skills.make_skill_label_for_level(present_perfect, "B2") == label_without_level + " (B1)"
+
+
 @pytest.mark.parametrize("skill_id, trap", [("word_choice", "lose"), ("word_choice", " Lose "),
                                             ("false_friends", "actually")])
 def test_a_trap_of_a_reviewed_pair_is_from_the_list(skill_id, trap):

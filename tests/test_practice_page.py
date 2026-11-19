@@ -7,7 +7,7 @@ AppTest runs the page in the same Python process, so the monkeypatch changes bel
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from tutor import db, grading, llm, skills
+from tutor import db, exercises, grading, llm, skills
 from tutor.schemas import Exercise
 
 PAGE_PATH = str(db.PROJECT_FOLDER / "pages" / "practice.py")
@@ -119,18 +119,100 @@ def test_any_skill_hides_the_skill_name_until_i_answer(database_path, monkeypatc
     assert skill_name in get_caption_text(page)
 
 
-def test_choosing_a_b1_skill_moves_the_level_to_b1(database_path, monkeypatch):
+# ---------- level before skill (Step 2, Part 3b) ----------
+
+def test_the_level_selector_comes_first_and_a2_shows_only_a2_skills(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    selectbox_keys = []
+
+    for selectbox in page.selectbox:
+        selectbox_keys.append(selectbox.key)
+
+    skill_labels = page.selectbox(key="practice_skill_id").options
+
+    assert selectbox_keys == ["practice_level", "practice_skill_id", "practice_topic"]
+    assert page.selectbox(key="practice_level").options == ["A2", "B1", "B2", "C1"]
+    assert skill_labels[0] == "Any skill"
+    # A2 skills, all of the chosen level: no "(A2)" in any label, and no B1 skill.
+    assert "Verbs · " + skills.get_skill("to_be")["name"] in skill_labels
+    assert len(skill_labels) == 1 + len(skills.get_fill_the_gap_skills_for_level("A2"))
+
+    for skill_label in skill_labels:
+        assert "(A2)" not in skill_label
+
+
+def test_at_b1_the_b1_skills_come_first_and_the_a2_skills_show_their_level(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    page.selectbox(key="practice_level").set_value("B1").run()
+    skill_labels = page.selectbox(key="practice_skill_id").options
+    present_perfect_label = "Verbs · " + skills.get_skill("present_perfect")["name"]
+    to_be_label = "Verbs · " + skills.get_skill("to_be")["name"] + " (A2)"
+
+    assert present_perfect_label in skill_labels
+    assert to_be_label in skill_labels
+    assert skill_labels.index(present_perfect_label) < skill_labels.index(to_be_label)
+
+
+def test_a_skill_above_the_new_level_goes_back_to_any_skill(database_path, monkeypatch):
     # No B1 sentence in the stock and a busy AI: the page shows the error with "Try again", never a crash.
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
+    page.selectbox(key="practice_level").set_value("B1").run()
     page.selectbox(key="practice_skill_id").set_value("present_perfect").run()
 
-    assert page.selectbox(key="practice_level").value == "B1"
-    assert "A2" not in page.selectbox(key="practice_level").options
     assert len(page.exception) == 0
     assert "busy" in page.error[0].value
     assert page.button(key="practice_try_again_load") is not None
+
+    page.selectbox(key="practice_level").set_value("A2").run()
+
+    assert page.selectbox(key="practice_skill_id").value is None
+    assert len(page.exception) == 0
+    assert page.session_state["practice_exercise"].prompt_text in STOCK_SENTENCES
+
+
+def test_an_a2_skill_stays_chosen_when_the_level_goes_up(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    page.selectbox(key="practice_skill_id").set_value("to_be").run()
+    page.selectbox(key="practice_level").set_value("B1").run()
+
+    assert page.selectbox(key="practice_skill_id").value == "to_be"
+    assert len(page.exception) == 0
+
+
+# ---------- the instruction line (Step 2, Part 3b) ----------
+
+def get_markdown_text(page):
+    markdown_texts = []
+
+    for markdown in page.markdown:
+        markdown_texts.append(markdown.value)
+
+    return " | ".join(markdown_texts)
+
+
+def test_the_instruction_line_is_above_the_answer_box(database_path, monkeypatch):
+    # The stock sentences are to_be with "(be)": an old shape, so the general bracket instruction.
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    assert exercises.GENERAL_BRACKET_INSTRUCTION in get_markdown_text(page)
+
+
+def test_the_instruction_line_is_gone_after_the_answer(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    answer(page, "am")
+
+    assert exercises.GENERAL_BRACKET_INSTRUCTION not in get_markdown_text(page)
 
 
 # ---------- answering ----------

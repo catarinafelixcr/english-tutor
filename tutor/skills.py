@@ -443,6 +443,35 @@ def make_skill_label(skill):
     return make_category_title(skill["category"]) + " · " + skill["name"] + " (" + skill["level"] + ")"
 
 
+# ---------- level before skill (Step 2, Part 3b) ----------
+
+def get_fill_the_gap_skills_for_level(level):
+    # The skill selector after I chose a level: the skills OF this level first, then the lower levels, the
+    # nearest level first (for B2: B2, then B1, then A2). Inside one level: grouped by category, like before.
+    # Skills above the level are hidden: I choose the level first, so a higher skill makes no sense.
+    level_position = VALID_LEVELS.index(level)
+    skills_by_category = get_fill_the_gap_skills_by_category()
+    ordered_skills = []
+
+    for shown_level_position in range(level_position, -1, -1):
+        shown_level = VALID_LEVELS[shown_level_position]
+
+        for skill in skills_by_category:
+            if skill["level"] == shown_level:
+                ordered_skills.append(skill)
+
+    return ordered_skills
+
+
+def make_skill_label_for_level(skill, level):
+    # A skill of the chosen level needs no level in its label: "Verbs · Present perfect".
+    # A lower skill shows its level: "Verbs · Present simple (A2)".
+    if skill["level"] == level:
+        return make_category_title(skill["category"]) + " · " + skill["name"]
+
+    return make_skill_label(skill)
+
+
 def skills_as_prompt_text(skill_list):
     # One line per skill, for the AI: "to_be | Verb to be | A2 | typical mistake: ... | tag when: ..."
     prompt_lines = []

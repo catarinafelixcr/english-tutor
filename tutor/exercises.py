@@ -55,6 +55,43 @@ def choose_random_sub_topic(topic):
     return random.choice(TOPICS[topic])
 
 
+# ---------- the instruction line above the answer box (Step 2, Part 3b) ----------
+
+# One line per clue type (skills.GAP_CLUES). It describes the TASK, never the rule: "in the correct form",
+# never "in the past simple" (that would be a free hint).
+GAP_INSTRUCTIONS = {
+    "base_word": "Write the word in brackets in the correct form. Add other words if the sentence needs them.",
+    "words": "Use the words in brackets, in the correct order and form.",
+    "portuguese": "Write the Portuguese word in brackets in English.",
+    "add_words": "Write the words in brackets with the word they need before them, or alone if they need none.",
+    "none": "Write the missing word or words.",
+}
+
+# For an old exercise with brackets that do not match its skill's clue type today (made before clue types).
+GENERAL_BRACKET_INSTRUCTION = "Use the words in brackets to fill the gap."
+
+
+def choose_gap_instruction(exercise):
+    # The instruction comes from the skill's clue type, but the SENTENCE decides when they disagree: old
+    # exercises were made before clue types (2026-11-19), so a "none" instruction under a sentence with
+    # brackets, or a "brackets" instruction under a sentence without any, would confuse me.
+    sentence_has_brackets = "(" in exercise.prompt_text or "[" in exercise.prompt_text
+
+    if not sentence_has_brackets:
+        return GAP_INSTRUCTIONS["none"]
+
+    # A skill with no clue type (not a fill-the-gap skill today) must not crash the page.
+    if exercise.skill_id not in skills.GAP_CLUES:
+        return GENERAL_BRACKET_INSTRUCTION
+
+    gap_clue = skills.get_gap_clue(exercise.skill_id)
+
+    if gap_clue == "none":
+        return GENERAL_BRACKET_INSTRUCTION
+
+    return GAP_INSTRUCTIONS[gap_clue]
+
+
 def choose_word_traps(skill_id):
     # One known trap pair per exercise of the batch, all different (word_choice, false_friends).
     # An empty list for a skill with no known traps: the AI then finds the trap itself.
