@@ -5,6 +5,48 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-11-19 (second session) - Step 2 Part 3b: confirmed traps, database v4, reviewed pair lists
+
+**What I did**
+
+- **Confirmed traps (database v4).** New columns `exercises.trap_confirmed` and `attempts.help_level` (ready for the help ladder of Part 3c). The migration made a backup first and confirmed the traps that come from the reviewed list. The code grades a trap answer with no AI only when the trap is confirmed. An unconfirmed trap goes to the AI once: if the AI says "wrong", the trap is confirmed and its reason becomes the grader's `why_wrong` + `rule`; if it says "correct" or "partial", the trap is dropped and logged.
+- **A confirmed trap can be undone.** A "the grade is wrong" report on a trap answer drops the trap (trap and trap_why become NULL), logs it in `grading_problems.jsonl`, and that answer does not count for mastery. Reason: the AI grader is not measured yet, so one AI "wrong" is not proof.
+- **One way to compare answers** (`tutor/answers.py`): the same function compares my answer with the trap and a trap with the list.
+- **add_words fix:** the answer is the whole gap, never only "in" and never empty; the words in brackets may be the signal. prepositions_time went from "failed twice" to 5/5.
+- **Practice page:** the level selector comes before the skill selector, and an instruction line from the clue type sits above the answer box.
+- **Reviewed pair lists** (`docs/review/trap_whys.md`, `make_do_pairs.md`). Every pair now has a `why` that I reviewed. A trap from its pair is saved with this why, never Gemini's text. 29 word_choice pairs (17 new), 20 false_friends (atender new), 16 make_do. Verb traps list their forms (`trap_forms`: lose, lost, losing), so "did" counts as the trap "do". ainda → yet needs the gap at the end (`gap_at_end`), because "I still haven't finished" is correct English.
+- **My review changes:** kept "ask for" and "wash" (only for "the dishes"); removed "allow", "go to sleep" and "custom" (they need another structure or meaning); added "bookstore", "summarise", "sum up", "become", "nowadays", "at the moment"; stricter `used_for` for ganhar, passar and ficar; a new why for conhecer.
+- Cleanups: `drop_trap_and_log()` in one place, `scripts/drop_trap.py`, `get_levels_from()` removed.
+- 17 commits, from `4d771df` to `ce5ec6a`. Tests: 435 → 539, ruff clean. All details and every decision Claude made alone: `docs/review/2026-11-19-session.md`.
+
+**The 3 wrong confirmed traps**
+
+They were confirmed, so the code would have marked a CORRECT answer wrong, with no AI. We found them while checking the table of confirmed traps, and dropped them with `scripts/drop_trap.py`.
+
+| Exercise | Pair | Why the trap was not wrong | Fix in the list |
+| --- | --- | --- | --- |
+| #96 | ouvir → listen to, trap hear | "I like to hear quiet music" is correct English | used_for: only an order ("Listen to me!") or listening with attention |
+| #74 | ver → watch, trap see | "we will see a short demonstration video" is correct English | used_for: only TV, or watching on purpose for a long time |
+| #76 | levar → take, trap bring | "bring the documents to the conference room" is right if the speaker is in that room | used_for: the sentence must show where the speaker is, and that the place is somewhere else |
+
+The lesson: a pair is safe only if its `used_for` describes sentences where the trap is CLEARLY wrong. A general meaning ("watching something") is not enough. 7 confirmed traps are left: #72, #73, #75, #92, #93, #94, #95 (#93 and #96 also showed that Gemini's trap reasons can be vague, which is why the reasons now come from the list).
+
+**Problems and how we solved them**
+
+| Problem | Fix |
+| --- | --- |
+| Claude wrote #62–66 for the list exercises; they are comparatives | Checked with a read-only query: the real ids are #72–76. Fixed in both review files |
+| A reviewed why belongs to ONE pair, but the code confirmed a trap that matched any pair of the skill | Only the pair of the exercise's position confirms the trap |
+| Old make_do exercises: "fazer" + trap "do" fits 8 pairs | The script for old exercises skips them and prints them, instead of guessing |
+
+**Open decisions for next time**
+
+1. Run `python -m scripts.apply_list_trap_whys` (a dry run first, then `--apply`), so the old list exercises get the reviewed why instead of Gemini's.
+2. A demo for make_do and the new word_choice pairs (yet with the gap at the end, deixar, subir), then check every trap by hand.
+3. Finish my verdicts in `eval/gold_gap.csv` (Part 4a).
+4. Later: the trap whys in European Portuguese (a line in PLAN.md Step 4); Gemini proposing new pairs for my approval.
+5. Then Part 3c: rule cards and the help ladder.
+
 ## 2026-11-19 - Step 2 Part 4a (gold file), Part 3b (clue types, traps, prompt v2)
 
 **What I did**
