@@ -271,12 +271,16 @@ WORD_TRAPS = {
         {"portuguese": "ouvir", "answer": "listen to", "trap": "hear",
          "used_for": "ONLY sentences where hear is clearly wrong: an order (Listen to me!), or listening with "
                      "attention (carefully, every word). Never music or a podcast you like: hear can be right there"},
+        # Exercise #74 (2026-11-19): "we will see a short demonstration video" is correct English.
         {"portuguese": "ver", "answer": "watch", "trap": "see",
-         "used_for": "looking at something for some time on purpose: TV, a film, a match"},
+         "used_for": "ONLY TV (watch TV), or watching something on purpose for a long time (watch the children, "
+                     "watch the whole match). Never a film or a video: see a film is normal English"},
         {"portuguese": "ganhar", "answer": "earn", "trap": "win",
          "used_for": "money that you get for your work"},
+        # Exercise #76 (2026-11-19): "bring the documents to the conference room" is right if the speaker is there.
         {"portuguese": "levar", "answer": "take", "trap": "bring",
-         "used_for": "carrying something from here to another place"},
+         "used_for": "carrying something from here to another place. The sentence MUST show where the speaker is "
+                     "and that the place is somewhere else (from my desk to the client's office, home with you)"},
         {"portuguese": "conhecer", "answer": "meet", "trap": "know",
          "used_for": "seeing a person for the first time (conheci-o ontem)"},
         {"portuguese": "passar", "answer": "spend", "trap": "pass",

@@ -26,12 +26,22 @@ Marks: ⚠️ = I have a doubt, explained under the table.
 | 4 | esperar | hope | wait | waits, waited, waiting | Wait is for time that passes until something happens. To want something good to happen, use hope: I hope you are well. | |
 | 5 | esperar | expect | wait | waits, waited, waiting | Wait is for time that passes until something happens. To think that something will happen, use expect: we expect 50 people. | |
 | 6 | ouvir | listen to | hear | hears, heard, hearing | Hear is when a sound comes to you, even without trying. To pay attention on purpose, use listen to: listen to me. | |
-| 7 | ver | watch | see | sees, saw, seen, seeing | See is when something is in front of your eyes. To look at something for some time on purpose (TV, a film, a match), use watch. | |
+| 7 | ver | watch | see | sees, saw, seen, seeing | See is when something is in front of your eyes. To look at something on purpose for a long time (TV, the children, a whole match), use watch. ⚠️ changed | |
 | 8 | ganhar | earn | win | wins, won, winning | Win is for a game, a prize or a competition. Money you get for your work is earned. | |
-| 9 | levar | take | bring | brings, brought, bringing | Bring is to carry something TO the place where you are (or where the listener is). From here to another place, use take. | |
+| 9 | levar | take | bring | brings, brought, bringing | Bring is to carry something TO the place where you are (or where the listener is). From here to another place, use take. ⚠️ changed | |
 | 10 | conhecer | meet | know | knows, knew, known, knowing | Know is for a person you already know. The first time you see someone, use meet: I met him yesterday. | |
 | 11 | passar | spend | pass | passes, passed, passing | Pass is to go past something, or to succeed in a test. Time and money are spent: I spent the weekend at home. | |
 | 12 | ficar | get | stay | stays, stayed, staying | Stay is to remain in a place or in the same state. A change (ficar cansado, ficar doente) uses get: I got tired. | |
+
+**⚠️ changed (2026-11-19, after #74 and #76 were dropped): the used_for of #6, #7 and #9 is now stricter in
+`skills.py`** (already in the code, commits of tonight):
+
+- #6 ouvir: ONLY sentences where hear is clearly wrong: an order (Listen to me!), or listening with attention
+  (carefully, every word). Never music or a podcast you like (#96).
+- #7 ver: ONLY TV (watch TV), or watching something on purpose for a long time (watch the children, watch the
+  whole match). Never a film or a video: "see a film" is normal English (#74). I changed its why to match.
+- #9 levar: the sentence MUST show where the speaker is and that the place is somewhere else (from my desk to
+  the client's office, home with you). Otherwise "bring" can be right (#76).
 
 ## word_choice: the 17 new pairs you approved
 
