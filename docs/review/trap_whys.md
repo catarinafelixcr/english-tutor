@@ -3,7 +3,7 @@
 Written 2026-11-19 by Claude. **Nothing here is in the code yet** (Step F waits for this review).
 
 After your review, each pair in `skills.WORD_TRAPS` gets its `why`, and an exercise made from a pair saves the
-pair's `why` as `trap_why`, never Gemini's text. The exercises already confirmed from a list (#62–#66,
+pair's `why` as `trap_why`, never Gemini's text. The exercises already confirmed from a list (#72–#76,
 #92–#95) get the new text through a one-time script.
 
 **Style of every why:** 1–2 short sentences in simple English. First what the TRAP really means, then the right
