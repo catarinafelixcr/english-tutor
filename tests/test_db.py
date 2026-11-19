@@ -336,7 +336,7 @@ INSERT INTO exercises (section, exercise_type, skill_id, level, prompt_text, exp
                        created_at)
 VALUES ('practice', 'gap', 'word_choice', 'B1', 'Hurry, or we will ___ (perder) the train.', 'miss', 'lose',
         'You miss a train.', '2026-11-19T20:00:01+00:00'),
-       ('practice', 'gap', 'word_choice', 'B1', 'Yesterday we ___ (perder) the bus.', 'missed', 'lost',
+       ('practice', 'gap', 'word_choice', 'B1', 'Yesterday we ___ (perder) the bus.', 'missed', 'forgot',
         'You miss a bus.', '2026-11-19T20:00:02+00:00'),
        ('practice', 'gap', 'articles_no_article', 'B1', 'She thanked ___ (manager).', 'her manager',
         'the manager', 'Use a possessive.', '2026-11-19T20:00:03+00:00'),
@@ -370,8 +370,9 @@ def read_trap_columns(database_path):
 def test_the_version_4_migration_confirms_only_traps_from_the_lists(version_3_database_path):
     db.init_db(version_3_database_path)
 
-    # lose = a word_choice pair (confirmed); lost = a changed form; the manager = invented by Gemini; no trap.
-    assert read_trap_columns(version_3_database_path) == [("lose", 1), ("lost", 0), ("the manager", 0), (None, 0)]
+    # lose = a word_choice pair (confirmed); forgot = not the trap of any pair; the manager = invented by Gemini;
+    # and an exercise with no trap.
+    assert read_trap_columns(version_3_database_path) == [("lose", 1), ("forgot", 0), ("the manager", 0), (None, 0)]
     assert read_version(version_3_database_path) == 4
 
 
@@ -400,7 +401,7 @@ def test_init_db_twice_after_the_version_4_migration_changes_nothing(version_3_d
     db.init_db(version_3_database_path)
     db.init_db(version_3_database_path)
 
-    assert read_trap_columns(version_3_database_path) == [("lose", 1), ("lost", 0), ("the manager", 0), (None, 0)]
+    assert read_trap_columns(version_3_database_path) == [("lose", 1), ("forgot", 0), ("the manager", 0), (None, 0)]
     assert len(list_backups(version_3_database_path)) == 1
 
 
@@ -497,6 +498,43 @@ def test_get_exercise_reads_one_exercise_with_its_trap(database_path):
 
 def test_get_exercise_gives_none_for_an_unknown_id(database_path):
     assert db.get_exercise(999, database_path) is None
+
+
+def test_get_exercises_with_a_trap_gives_one_skill_and_skips_exercises_without_a_trap(database_path):
+    with_trap_id = db.save_exercise(make_exercise_with_trap(False), database_path)
+    db.save_exercise(make_exercise("to_be"), database_path)
+    other_skill_exercise = make_exercise_with_trap(False)
+    other_skill_exercise.skill_id = "present_simple"
+    db.save_exercise(other_skill_exercise, database_path)
+
+    exercises_with_a_trap = db.get_exercises_with_a_trap("to_be", database_path)
+
+    assert len(exercises_with_a_trap) == 1
+    assert exercises_with_a_trap[0][0] == with_trap_id
+
+
+REVIEWED_TRAP_WHY = "Have is for things you own. Age uses be: I am 25."
+
+
+def test_set_list_trap_why_writes_the_reviewed_text_and_confirms(database_path):
+    exercise_id = db.save_exercise(make_exercise_with_trap(False), database_path)
+
+    first_change = db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, database_path)
+    second_change = db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, database_path)
+    saved_exercise = db.get_exercise(exercise_id, database_path)
+
+    assert first_change is True
+    assert second_change is False
+    assert saved_exercise.trap_why == REVIEWED_TRAP_WHY
+    assert saved_exercise.trap_confirmed is True
+
+
+def test_set_list_trap_why_does_nothing_on_a_dropped_trap(database_path):
+    exercise_id = db.save_exercise(make_exercise_with_trap(True), database_path)
+    db.drop_trap(exercise_id, database_path)
+
+    assert db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, database_path) is False
+    assert db.get_exercise(exercise_id, database_path).trap_why is None
 
 
 def test_help_level_is_saved_and_read_back(database_path):

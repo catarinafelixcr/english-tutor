@@ -1,6 +1,7 @@
 """Tests for tutor/exercises.py, with a fake ask() instead of the real AI (no internet, no quota)."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
@@ -413,21 +414,126 @@ def test_an_item_without_the_portuguese_word_of_its_position_is_dropped(database
     assert "not in the brackets: lembrar" in log_lines[0]["reason"]
 
 
-def test_a_trap_from_the_list_is_confirmed_and_a_changed_one_is_not(database_path, monkeypatch, dropped_log_path):
+def test_a_trap_from_its_pair_is_confirmed_with_the_reviewed_why(database_path, monkeypatch, dropped_log_path):
     chosen_traps = skills.WORD_TRAPS["word_choice"][:exercises.BATCH_SIZE]
     fake_ask, items = install_fake_word_choice_ask(monkeypatch, chosen_traps)
 
-    # Position 0 is "perder → miss, trap lose". Gemini wrote another form of the trap: the strict rule says no.
+    # Position 0 is "perder → miss, trap lose". "lost" is a listed form: confirmed too.
+    # Position 1 is "lembrar → remind, trap remember". Gemini wrote a trap that is not in the pair: not confirmed.
+    # Position 2 is "emprestar → lend, trap borrow". Gemini wrote the trap of ANOTHER pair (lose): not confirmed,
+    # because only the pair of the position counts.
     items[0]["trap"] = "lost"
+    items[1]["trap"] = "forget"
+    items[2]["trap"] = "lose"
 
     saved_exercises = exercises.create_gap_exercises("word_choice", "B1", "travel", database_path)
 
     confirmed_values = []
+    trap_whys = []
 
     for exercise, exercise_id in saved_exercises:
         confirmed_values.append(exercise.trap_confirmed)
+        trap_whys.append(exercise.trap_why)
 
-    assert confirmed_values == [False, True, True, True, True]
+    assert confirmed_values == [True, False, False, True, True]
+    # A confirmed trap shows the REVIEWED why of its pair; an unconfirmed one keeps Gemini's text.
+    assert trap_whys[0] == chosen_traps[0]["why"]
+    assert trap_whys[1] == "Not the same meaning in English."
+    assert trap_whys[2] == "Not the same meaning in English."
+    assert trap_whys[3] == chosen_traps[3]["why"]
+
+    saved_exercise = db.get_exercise(saved_exercises[0][1], database_path)
+
+    assert saved_exercise.trap_why == chosen_traps[0]["why"]
+    assert saved_exercise.trap_confirmed is True
+
+
+def find_word_trap(skill_id, portuguese, answer):
+    for word_trap in skills.WORD_TRAPS[skill_id]:
+        if word_trap["portuguese"] == portuguese and word_trap["answer"] == answer:
+            return word_trap
+
+    return None
+
+
+def make_draft_for_pair(sentence, word_trap):
+    draft_values = make_word_choice_item(word_trap)
+    draft_values["sentence"] = sentence
+
+    return draft_values
+
+
+@pytest.mark.parametrize("sentence, problem_expected", [
+    ("I haven't finished the report ___ (ainda).", False),
+    ("Have you sent the email ___ (ainda)?", False),
+    ("I ___ (ainda) haven't finished the report.", True),
+    ("I haven't ___ (ainda) finished the report.", True),
+])
+def test_the_yet_pair_needs_the_gap_at_the_end(sentence, problem_expected):
+    # "I still haven't finished" is correct English, so the gap must be the last word (your rule, 2026-11-19).
+    # find_word_trap_problem() only reads draft.sentence, so a simple object with that one field is enough.
+    yet_pair = find_word_trap("word_choice", "ainda", "yet")
+    draft = SimpleNamespace(sentence=sentence)
+
+    problem = exercises.find_word_trap_problem(draft, yet_pair)
+
+    assert (problem != "") is problem_expected
+
+    if problem_expected:
+        assert "the gap must be the last word" in problem
+
+
+def test_a_pair_without_gap_at_end_accepts_the_gap_anywhere():
+    miss_pair = find_word_trap("word_choice", "perder", "miss")
+    draft = SimpleNamespace(sentence="We will ___ (perder) the train if we stay.")
+
+    assert exercises.find_word_trap_problem(draft, miss_pair) == ""
+
+
+# ---------- the pair of an OLD exercise (scripts/apply_list_trap_whys.py) ----------
+
+def make_old_exercise(skill_id, sentence, expected_answer, trap):
+    return Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level="B1", prompt_text=sentence,
+                    expected_answer=expected_answer, trap=trap, trap_why="Gemini's old text.")
+
+
+def test_an_old_exercise_finds_its_only_pair():
+    exercise = make_old_exercise("word_choice", "We will ___ (perder) the last bus.", "miss", "lose")
+
+    assert exercises.find_word_trap_for_exercise(exercise) == find_word_trap("word_choice", "perder", "miss")
+
+
+def test_an_old_exercise_with_a_trap_form_finds_its_pair():
+    exercise = make_old_exercise("word_choice", "Yesterday we ___ (perder) the bus.", "missed", "lost")
+
+    assert exercises.find_word_trap_for_exercise(exercise) == find_word_trap("word_choice", "perder", "miss")
+
+
+def test_two_pairs_with_the_same_word_and_trap_are_told_apart_by_the_answer():
+    # esperar → hope and esperar → expect both have the trap wait (exercise #73).
+    exercise = make_old_exercise("word_choice", "We should ___ (esperar) a big increase in sales.", "expect", "wait")
+
+    assert exercises.find_word_trap_for_exercise(exercise) == find_word_trap("word_choice", "esperar", "expect")
+
+
+def test_two_pairs_that_the_answer_cannot_tell_apart_give_none():
+    # "waited" matches neither "hope" nor "expect" exactly: the script must skip it, not guess.
+    exercise = make_old_exercise("word_choice", "We ___ (esperar) a big increase.", "expected", "wait")
+
+    assert exercises.find_word_trap_for_exercise(exercise) is None
+
+
+def test_an_old_make_do_exercise_with_eight_possible_pairs_gives_none():
+    # The 8 make pairs all have fazer + trap do + answer make: the noun is not checked, so no guess.
+    exercise = make_old_exercise("make_do", "I ___ (fazer) a big mistake.", "made", "did")
+
+    assert exercises.find_word_trap_for_exercise(exercise) is None
+
+
+def test_an_old_exercise_with_a_trap_from_no_pair_gives_none():
+    exercise = make_old_exercise("word_choice", "We will ___ (perder) the bus.", "miss", "forget")
+
+    assert exercises.find_word_trap_for_exercise(exercise) is None
 
 
 def test_create_gap_exercises_checks_the_clue_of_the_skill(database_path, monkeypatch, dropped_log_path):

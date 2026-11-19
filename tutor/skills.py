@@ -252,75 +252,269 @@ GAP_CLUES = {
 # - answer:     the right English word in this kind of sentence
 # - trap:       the word a Portuguese speaker writes by mistake
 # - used_for:   the kind of sentence where the answer is needed (it guides the AI)
-# - also_right: (optional) other answers that are right too; the AI puts them in accepted_answers
+# - why:        why the trap is wrong, reviewed by me (docs/review/trap_whys.md, 2026-11-19). An exercise made from
+#               a pair saves THIS text as trap_why, never Gemini's (Gemini's reasons were vague or odd: #93, #96).
+# - trap_forms: (optional) other forms of the trap ("lost" for "lose"): a trap in one of these forms is confirmed too
+# - also_right: (optional) other answers that are right too; the AI puts them in accepted_answers. Only words that fit
+#               the SAME structure as the answer (allow was removed from deixar: let me go / allow me TO go)
+# - gap_at_end: (optional) True when the gap must be the last word of the sentence (yet)
 # word_choice: one Portuguese word, two English words with different meanings.
 # false_friends: an English word that looks like the Portuguese word but means something else.
+# make_do: the brackets always show fazer; the noun after the gap (in used_for) decides make or do.
+MAKE_TRAP_FORMS = ["makes", "made", "making"]
+DO_TRAP_FORMS = ["does", "did", "doing", "done"]
+
 WORD_TRAPS = {
     "word_choice": [
-        {"portuguese": "perder", "answer": "miss", "trap": "lose",
-         "used_for": "a bus, a train, a flight, a meeting or a chance that you do not catch"},
+        {"portuguese": "perder", "answer": "miss", "trap": "lose", "trap_forms": ["loses", "lost", "losing"],
+         "used_for": "a bus, a train, a flight, a meeting or a chance that you do not catch",
+         "why": "Lose is for something you cannot find any more, like your keys. A bus, a train, a meeting or a "
+                "chance that goes without you: you miss it."},
         {"portuguese": "lembrar", "answer": "remind", "trap": "remember",
-         "used_for": "making ANOTHER person remember something (lembra-me de...)"},
+         "trap_forms": ["remembers", "remembered", "remembering"],
+         "used_for": "making ANOTHER person remember something (lembra-me de...)",
+         "why": "You remember something yourself. When you make ANOTHER person remember, you remind them: "
+                "remind me to call."},
         {"portuguese": "emprestar", "answer": "lend", "trap": "borrow",
-         "used_for": "giving something to another person for a short time"},
-        {"portuguese": "esperar", "answer": "hope", "trap": "wait",
-         "used_for": "wanting something good to happen (espero que...)"},
-        {"portuguese": "esperar", "answer": "expect", "trap": "wait",
-         "used_for": "thinking that something will happen (esperamos 50 pessoas)"},
+         "trap_forms": ["borrows", "borrowed", "borrowing"],
+         "used_for": "giving something to another person for a short time",
+         "why": "Borrow is to take something from someone for a short time. To give it for a short time, use lend: "
+                "I lend you my pen."},
+        {"portuguese": "esperar", "answer": "hope", "trap": "wait", "trap_forms": ["waits", "waited", "waiting"],
+         "used_for": "wanting something good to happen (espero que...)",
+         "why": "Wait is for time that passes until something happens. To want something good to happen, use hope: "
+                "I hope you are well."},
+        {"portuguese": "esperar", "answer": "expect", "trap": "wait", "trap_forms": ["waits", "waited", "waiting"],
+         "used_for": "thinking that something will happen (esperamos 50 pessoas)",
+         "why": "Wait is for time that passes until something happens. To think that something will happen, use "
+                "expect: we expect 50 people."},
         # Exercise #96 (2026-11-19): "I like to hear quiet music" is correct English, so the trap was not wrong.
-        {"portuguese": "ouvir", "answer": "listen to", "trap": "hear",
+        {"portuguese": "ouvir", "answer": "listen to", "trap": "hear", "trap_forms": ["hears", "heard", "hearing"],
          "used_for": "ONLY sentences where hear is clearly wrong: an order (Listen to me!), or listening with "
-                     "attention (carefully, every word). Never music or a podcast you like: hear can be right there"},
+                     "attention (carefully, every word). Never music or a podcast you like: hear can be right there",
+         "why": "Hear is when a sound comes to you, even without trying. To pay attention on purpose, use listen to: "
+                "listen to me."},
         # Exercise #74 (2026-11-19): "we will see a short demonstration video" is correct English.
-        {"portuguese": "ver", "answer": "watch", "trap": "see",
+        {"portuguese": "ver", "answer": "watch", "trap": "see", "trap_forms": ["sees", "saw", "seen", "seeing"],
          "used_for": "ONLY TV (watch TV), or watching something on purpose for a long time (watch the children, "
-                     "watch the whole match). Never a film or a video: see a film is normal English"},
-        {"portuguese": "ganhar", "answer": "earn", "trap": "win",
-         "used_for": "money that you get for your work"},
+                     "watch the whole match). Never a film or a video: see a film is normal English",
+         "why": "See is when something is in front of your eyes. To look at something on purpose for a long time "
+                "(TV, the children, a whole match), use watch."},
+        {"portuguese": "ganhar", "answer": "earn", "trap": "win", "trap_forms": ["wins", "won", "winning"],
+         "used_for": "money you get for your work (a salary). Never a prize, a game or the lottery: win money is "
+                     "correct there",
+         "why": "Win is for a game, a prize or a competition. Money you get for your work is earned."},
         # Exercise #76 (2026-11-19): "bring the documents to the conference room" is right if the speaker is there.
-        {"portuguese": "levar", "answer": "take", "trap": "bring",
+        {"portuguese": "levar", "answer": "take", "trap": "bring", "trap_forms": ["brings", "brought", "bringing"],
          "used_for": "carrying something from here to another place. The sentence MUST show where the speaker is "
-                     "and that the place is somewhere else (from my desk to the client's office, home with you)"},
+                     "and that the place is somewhere else (from my desk to the client's office, home with you)",
+         "why": "Bring is to carry something TO the place where you are (or where the listener is). From here to "
+                "another place, use take."},
         {"portuguese": "conhecer", "answer": "meet", "trap": "know",
-         "used_for": "seeing a person for the first time (conheci-o ontem)"},
-        {"portuguese": "passar", "answer": "spend", "trap": "pass",
-         "used_for": "time or money (passei o fim de semana em casa)"},
-        {"portuguese": "ficar", "answer": "get", "trap": "stay",
-         "used_for": "a change of state: ficar cansado, ficar nervoso, ficar doente"},
+         "trap_forms": ["knows", "knew", "known", "knowing"],
+         "used_for": "seeing a person for the first time (conheci-o ontem)",
+         "why": "Know is for a person you have known for some time. The first time you see someone, use meet: "
+                "I met him yesterday."},
+        {"portuguese": "passar", "answer": "spend", "trap": "pass", "trap_forms": ["passes", "passed", "passing"],
+         "used_for": "an amount of time (three days, the weekend) or money (passei o fim de semana em casa). "
+                     "Never pass the time",
+         "why": "Pass is to go past something, or to succeed in a test. Time and money are spent: I spent the "
+                "weekend at home."},
+        {"portuguese": "ficar", "answer": "get", "trap": "stay", "trap_forms": ["stays", "stayed", "staying"],
+         "also_right": ["become"],
+         "used_for": "ONLY a change of state: ficar cansado, ficar nervoso, ficar doente",
+         "why": "Stay is to remain in a place or in the same state. A change (ficar cansado, ficar doente) uses get: "
+                "I got tired."},
+
+        # The 17 pairs approved on 2026-11-19 ("acabar de" removed: it is a tense, not a word choice).
+        {"portuguese": "tirar", "answer": "get", "trap": "take", "trap_forms": ["takes", "took", "taken", "taking"],
+         "used_for": "a grade or a mark in a test or an exam (tirei 15)",
+         "why": "In English you do not take a grade: you get it. Get a good grade, get 15 in the test."},
+        {"portuguese": "marcar", "answer": "make", "trap": "mark", "trap_forms": ["marks", "marked", "marking"],
+         "also_right": ["book", "schedule"],
+         "used_for": "an appointment with a doctor or a dentist, or a meeting (marcar uma consulta)",
+         "why": "Mark is to put a sign on something. An appointment or a meeting is made (or booked): make an "
+                "appointment."},
+        {"portuguese": "fazer", "answer": "turn", "trap": "make", "trap_forms": MAKE_TRAP_FORMS,
+         "used_for": "a birthday: the age a person reaches (faço 30 anos)",
+         "why": "In English you do not make years. The age changes with turn: I turn 30 tomorrow."},
+        {"portuguese": "ainda", "answer": "yet", "trap": "still", "gap_at_end": True,
+         "used_for": "a negative sentence or a question, with the gap as the LAST word (ainda não acabei)",
+         "why": "Still is for something that continues. In a negative sentence or a question, at the end, use yet: "
+                "I haven't finished yet."},
+        {"portuguese": "pedir", "answer": "order", "trap": "ask", "trap_forms": ["asks", "asked", "asking"],
+         "also_right": ["ask for"],
+         "used_for": "food or a drink in a restaurant or a café, with the food AFTER the gap",
+         "why": "Ask is for a question or a favour. Food and drinks in a restaurant are ordered: I ordered a coffee."},
+        {"portuguese": "tocar", "answer": "play", "trap": "touch", "trap_forms": ["touches", "touched", "touching"],
+         "used_for": "a musical instrument (toco piano)",
+         "why": "Touch is to put your hand on something. Music on an instrument is played: she plays the piano."},
+        {"portuguese": "adormecer", "answer": "fall asleep", "trap": "sleep",
+         "trap_forms": ["sleeps", "slept", "sleeping"],
+         "used_for": "the moment someone starts to sleep, often without wanting to",
+         "why": "Sleep is the state of sleeping. The moment you start to sleep is fall asleep: I fell asleep on the "
+                "sofa."},
+        {"portuguese": "receita", "answer": "prescription", "trap": "recipe", "trap_forms": ["recipes"],
+         "used_for": "the paper from the doctor for medicine",
+         "why": "A recipe tells you how to cook a dish. The paper from the doctor for medicine is a prescription."},
+        {"portuguese": "conta", "answer": "bill", "trap": "account", "trap_forms": ["accounts"],
+         "also_right": ["check"],
+         "used_for": "what you pay at the end of a meal in a restaurant",
+         "why": "An account is at a bank or on a website. In a restaurant you ask for the bill (check in American "
+                "English)."},
+        {"portuguese": "nota", "answer": "grade", "trap": "note", "trap_forms": ["notes"], "also_right": ["mark"],
+         "used_for": "the number or letter a teacher gives to your work at school",
+         "why": "A note is a short written message. The number or letter for your work at school is a grade (mark "
+                "in British English)."},
+        {"portuguese": "lugar", "answer": "seat", "trap": "place", "trap_forms": ["places"],
+         "used_for": "where you sit in a train, a cinema, a plane or a bus",
+         "why": "Place is a general word for an area or a position. Where you sit in a train, a cinema or a plane "
+                "is a seat."},
+        {"portuguese": "carregar", "answer": "charge", "trap": "load", "trap_forms": ["loads", "loaded", "loading"],
+         "used_for": "a phone, a laptop or a battery (carregar o telemóvel)",
+         "why": "Load is to put things into a car, a machine or a program. A phone or a battery is charged."},
+        {"portuguese": "desligar", "answer": "hang up", "trap": "turn off",
+         "trap_forms": ["turns off", "turned off", "turning off"],
+         "used_for": "ending a phone call (desliguei a chamada)",
+         "why": "Turn off is for a machine or a light. To end a phone call, say hang up."},
+        {"portuguese": "ficar com", "answer": "keep", "trap": "stay with",
+         "trap_forms": ["stays with", "stayed with", "staying with"],
+         "used_for": "having something and not giving it back (fica com o troco)",
+         "why": "Stay with is to be with a person or in a place. To have something and not give it back, say keep: "
+                "keep the change."},
+        {"portuguese": "deixar", "answer": "let", "trap": "leave", "trap_forms": ["leaves", "left", "leaving"],
+         "used_for": "giving permission: let + person + verb (deixa-me ajudar)",
+         "why": "Leave is to go away from a place, or to put something somewhere. To give permission, say let: "
+                "let me help you."},
+        {"portuguese": "subir", "answer": "rise", "trap": "raise", "trap_forms": ["raises", "raised", "raising"],
+         "also_right": ["go up", "increase"],
+         "used_for": "prices, numbers or temperatures that go up BY THEMSELVES (no object after the gap)",
+         "why": "Raise always needs an object: you raise something. When prices go up by themselves, they rise."},
+        {"portuguese": "pôr", "answer": "put on", "trap": "put", "trap_forms": ["puts", "putting"],
+         "used_for": "clothes, shoes or a coat (pôr o casaco)",
+         "why": "Put alone is to place something somewhere. Clothes go on your body: put on your coat."},
     ],
     "false_friends": [
-        {"portuguese": "atualmente", "answer": "currently", "trap": "actually", "used_for": "at the present time"},
+        {"portuguese": "atualmente", "answer": "currently", "trap": "actually",
+         "also_right": ["nowadays", "at the moment"], "used_for": "at the present time",
+         "why": "Actually means \"na verdade\". For something true now, at the present time, say currently."},
         {"portuguese": "assistir a", "answer": "attend", "trap": "assist",
-         "used_for": "being present at a meeting, a class or a conference"},
-        {"portuguese": "assistir a", "answer": "watch", "trap": "assist", "used_for": "a film, a match, a show"},
-        {"portuguese": "pretender", "answer": "intend", "trap": "pretend", "used_for": "having a plan to do something"},
+         "trap_forms": ["assists", "assisted", "assisting"],
+         "used_for": "being present at a meeting, a class or a conference",
+         "why": "Assist means to help. To be present at a meeting, a class or a conference, say attend."},
+        {"portuguese": "assistir a", "answer": "watch", "trap": "assist",
+         "trap_forms": ["assists", "assisted", "assisting"],
+         "used_for": "a film, a match, a show",
+         "why": "Assist means to help. For a film, a match or a show, say watch."},
+        {"portuguese": "pretender", "answer": "intend", "trap": "pretend",
+         "trap_forms": ["pretends", "pretended", "pretending"], "used_for": "having a plan to do something",
+         "why": "Pretend means \"fingir\". To have a plan to do something, say intend: I intend to stay."},
         {"portuguese": "realizar", "answer": "carry out", "trap": "realize",
-         "used_for": "doing a project, a study, a test or a task"},
-        {"portuguese": "puxar", "answer": "pull", "trap": "push", "used_for": "moving something toward you"},
+         "trap_forms": ["realizes", "realized", "realizing", "realise", "realises", "realised", "realising"],
+         "used_for": "doing a project, a study, a test or a task",
+         "why": "Realize means \"perceber, dar-se conta\". To do a project, a study or a test, say carry out."},
+        {"portuguese": "puxar", "answer": "pull", "trap": "push", "trap_forms": ["pushes", "pushed", "pushing"],
+         "used_for": "moving something toward you",
+         "why": "Push is \"empurrar\". To move something toward you is pull: pull the door."},
         {"portuguese": "eventualmente", "answer": "possibly", "trap": "eventually",
-         "used_for": "something that may happen, or not"},
-        {"portuguese": "livraria", "answer": "bookshop", "trap": "library", "used_for": "a shop that sells books"},
+         "used_for": "something that may happen, or not",
+         "why": "Eventually means \"finalmente, no fim\". For something that may happen, or not, say possibly."},
+        {"portuguese": "livraria", "answer": "bookshop", "trap": "library", "trap_forms": ["libraries"],
+         "also_right": ["bookstore"], "used_for": "a shop that sells books",
+         "why": "A library lends books for free (\"biblioteca\"). A shop that sells books is a bookshop."},
         {"portuguese": "constipação", "answer": "cold", "trap": "constipation",
-         "used_for": "a small illness with a runny nose (estou com uma constipação)"},
+         "used_for": "a small illness with a runny nose (estou com uma constipação)",
+         "why": "Constipation is a problem of the stomach (\"prisão de ventre\"). A small illness with a runny nose "
+                "is a cold."},
         {"portuguese": "sensível", "answer": "sensitive", "trap": "sensible",
-         "used_for": "a person who is easily hurt or upset, or skin that reacts easily"},
+         "used_for": "a person who is easily hurt or upset, or skin that reacts easily",
+         "why": "Sensible means \"sensato\". A person who is easily hurt, or skin that reacts easily, is sensitive."},
         {"portuguese": "parentes", "answer": "relatives", "trap": "parents",
-         "used_for": "the people of your family: uncles, cousins, grandparents"},
-        {"portuguese": "compromisso", "answer": "appointment", "trap": "compromise",
-         "used_for": "a meeting at a fixed time (tenho um compromisso às três)"},
+         "used_for": "the people of your family: uncles, cousins, grandparents",
+         "why": "Parents are only your mother and father (\"pais\"). Uncles, cousins and grandparents are relatives."},
+        {"portuguese": "compromisso", "answer": "appointment", "trap": "compromise", "trap_forms": ["compromises"],
+         "used_for": "a meeting at a fixed time (tenho um compromisso às três)",
+         "why": "A compromise is an agreement where each side gives a little (\"cedência\"). A meeting at a fixed "
+                "time is an appointment."},
         {"portuguese": "resumir", "answer": "summarize", "trap": "resume",
-         "used_for": "saying the main points in a few words"},
+         "trap_forms": ["resumes", "resumed", "resuming"], "also_right": ["summarise", "sum up"],
+         "used_for": "saying the main points in a few words",
+         "why": "Resume means to start again after a pause (\"retomar\"). To say the main points in a few words, "
+                "say summarize."},
         {"portuguese": "data", "answer": "date", "trap": "data",
-         "used_for": "the day of the month: the date of the meeting"},
-        {"portuguese": "pasta", "answer": "folder", "trap": "pasta", "used_for": "a place for files on a computer"},
-        {"portuguese": "costume", "answer": "habit", "trap": "costume",
-         "used_for": "something you usually do (tenho o costume de...)", "also_right": ["custom"]},
-        {"portuguese": "esquisito", "answer": "strange", "trap": "exquisite", "used_for": "unusual, odd"},
-        {"portuguese": "fábrica", "answer": "factory", "trap": "fabric",
-         "used_for": "a building where things are made"},
-        {"portuguese": "discussão", "answer": "argument", "trap": "discussion",
+         "used_for": "the day of the month: the date of the meeting",
+         "why": "Data means information and numbers (\"dados\"). The day of the month is the date."},
+        {"portuguese": "pasta", "answer": "folder", "trap": "pasta", "used_for": "a place for files on a computer",
+         "why": "Pasta is food (\"massa\"). A place for files on a computer is a folder."},
+        # "custom" removed from also_right (2026-11-19): "I have a custom of..." is not natural English.
+        {"portuguese": "costume", "answer": "habit", "trap": "costume", "trap_forms": ["costumes"],
+         "used_for": "something you usually do (tenho o costume de...)",
+         "why": "A costume is clothes for a party or a play (\"fantasia\"). Something you usually do is a habit."},
+        {"portuguese": "esquisito", "answer": "strange", "trap": "exquisite", "used_for": "unusual, odd",
+         "why": "Exquisite means very beautiful and delicate (\"requintado\"). Unusual or odd is strange."},
+        {"portuguese": "fábrica", "answer": "factory", "trap": "fabric", "trap_forms": ["fabrics"],
+         "used_for": "a building where things are made",
+         "why": "Fabric is cloth (\"tecido\"). A building where things are made is a factory."},
+        {"portuguese": "discussão", "answer": "argument", "trap": "discussion", "trap_forms": ["discussions"],
          "used_for": "a quarrel: the sentence must show clearly that the people were angry (shouting, slamming a "
-                     "door), or discussion would also be right"},
+                     "door), or discussion would also be right",
+         "why": "A discussion is a calm talk about a topic. When people are angry and shout, it is an argument."},
+        {"portuguese": "atender", "answer": "answer", "trap": "attend",
+         "trap_forms": ["attends", "attended", "attending"],
+         "used_for": "a phone that rings (atender o telefone, atender uma chamada)",
+         "why": "Attend means to be present at an event (\"assistir a\"). To pick up a phone that rings, say answer: "
+                "answer the phone."},
+    ],
+    # Approved on 2026-11-19 (docs/review/make_do_pairs.md and trap_whys.md).
+    "make_do": [
+        {"portuguese": "fazer", "answer": "make", "trap": "do", "trap_forms": DO_TRAP_FORMS,
+         "used_for": "a mistake (fazer um erro)",
+         "why": "With a mistake, English uses make: make a mistake. Do is for tasks and work."},
+        {"portuguese": "fazer", "answer": "make", "trap": "do", "trap_forms": DO_TRAP_FORMS,
+         "used_for": "a phone call (fazer uma chamada)",
+         "why": "With a phone call, English uses make: make a call. Do is for tasks and work."},
+        {"portuguese": "fazer", "answer": "make", "trap": "do", "trap_forms": DO_TRAP_FORMS,
+         "used_for": "noise (fazer barulho)",
+         "why": "With noise, English uses make: make noise. Make is for things we cause or create."},
+        {"portuguese": "fazer", "answer": "make", "trap": "do", "trap_forms": DO_TRAP_FORMS,
+         "used_for": "plans for the weekend or for a trip (fazer planos)",
+         "why": "With plans, English uses make: make plans. Make is for things we create."},
+        {"portuguese": "fazer", "answer": "make", "trap": "do", "trap_forms": DO_TRAP_FORMS,
+         "used_for": "the bed (fazer a cama)",
+         "why": "With the bed, English uses make: make the bed. It is a fixed expression."},
+        {"portuguese": "fazer", "answer": "make", "trap": "do", "trap_forms": DO_TRAP_FORMS,
+         "used_for": "a promise (fazer uma promessa)",
+         "why": "With a promise, English uses make: make a promise."},
+        {"portuguese": "fazer", "answer": "make", "trap": "do", "trap_forms": DO_TRAP_FORMS,
+         "used_for": "progress (fazer progressos)",
+         "why": "With progress, English uses make: make progress."},
+        {"portuguese": "fazer", "answer": "make", "trap": "do", "trap_forms": DO_TRAP_FORMS,
+         "used_for": "a complaint (fazer uma reclamação)",
+         "why": "With a complaint, English uses make: make a complaint."},
+        {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS,
+         "used_for": "homework (fazer os trabalhos de casa)",
+         "why": "With homework, English uses do: do your homework. Do is for tasks and work."},
+        {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS, "also_right": ["get"],
+         "used_for": "exercise or sport at the gym (fazer exercício)",
+         "why": "With exercise and sport, English uses do: do exercise, do yoga."},
+        {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS,
+         "used_for": "the shopping (fazer as compras)",
+         "why": "With the shopping, English uses do: do the shopping. Do is for jobs at home."},
+        {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS, "also_right": ["wash"],
+         "used_for": "ONLY the dishes (fazer a loiça). Never the washing-up: wash would be wrong there",
+         "why": "With the dishes, English uses do: do the dishes. Do is for jobs at home."},
+        {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS,
+         "used_for": "someone a favour (fazer um favor)",
+         "why": "With a favour, English uses do: do someone a favour."},
+        {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS,
+         "used_for": "your best (fazer o seu melhor)",
+         "why": "With your best, English uses do: do your best."},
+        {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS,
+         "used_for": "business with a company (fazer negócio)",
+         "why": "With business, English uses do: do business with a company."},
+        {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS,
+         "also_right": ["carry out"], "used_for": "research (fazer uma pesquisa)",
+         "why": "With research, English uses do: do research. Do is for work and study."},
     ],
 }
 
@@ -406,14 +600,22 @@ def get_trap_and_its_forms(word_trap):
     return trap_texts
 
 
+def trap_matches_the_pair(word_trap, trap):
+    # True if this trap is the pair's trap or one of its listed forms ("did" for "do").
+    for trap_text in get_trap_and_its_forms(word_trap):
+        if answers_match(trap_text, trap):
+            return True
+
+    return False
+
+
 def is_trap_from_the_list(skill_id, trap):
-    # True if this trap is the trap of one of the skill's reviewed pairs, or one of its listed forms
-    # ("did" for "do"). Only such a trap is confirmed from the start; any other trap is checked once by the AI.
+    # True if this trap is the trap of one of the skill's reviewed pairs, or one of its listed forms.
+    # Used by the version-4 migration. New exercises use trap_matches_the_pair() with THEIR pair (exercises.py).
     # Strict on purpose: a form that is not in the list is not trusted.
     for word_trap in get_word_traps(skill_id):
-        for trap_text in get_trap_and_its_forms(word_trap):
-            if answers_match(trap_text, trap):
-                return True
+        if trap_matches_the_pair(word_trap, trap):
+            return True
 
     return False
 

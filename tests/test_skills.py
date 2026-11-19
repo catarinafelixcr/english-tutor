@@ -342,23 +342,50 @@ def test_word_traps_are_only_for_fill_the_gap_skills_with_a_portuguese_clue():
         assert skills.get_gap_clue(skill_id) == "portuguese", skill_id
 
 
-def test_every_word_trap_has_four_filled_fields_and_maybe_also_right_and_trap_forms():
+REQUIRED_PAIR_FIELDS = ["answer", "portuguese", "trap", "used_for", "why"]
+OPTIONAL_PAIR_FIELDS = ["also_right", "trap_forms", "gap_at_end"]
+
+
+def test_every_word_trap_has_five_filled_fields_and_only_known_optional_ones():
     for skill_id, word_traps in skills.WORD_TRAPS.items():
         for word_trap in word_traps:
-            field_names = sorted(word_trap)
+            field_names = []
 
-            if "also_right" in field_names:
-                field_names.remove("also_right")
+            for field_name in word_trap:
+                if field_name not in OPTIONAL_PAIR_FIELDS:
+                    field_names.append(field_name)
+
+            assert sorted(field_names) == sorted(REQUIRED_PAIR_FIELDS), skill_id + ": " + str(word_trap)
+
+            for field_name in REQUIRED_PAIR_FIELDS:
+                assert word_trap[field_name].strip() != "", skill_id + ": " + str(word_trap)
+
+            if "also_right" in word_trap:
                 assert len(word_trap["also_right"]) > 0, word_trap["portuguese"]
                 assert word_trap["trap"] not in word_trap["also_right"], word_trap["portuguese"]
 
-            if "trap_forms" in field_names:
-                field_names.remove("trap_forms")
+            if "gap_at_end" in word_trap:
+                assert word_trap["gap_at_end"] is True, word_trap["portuguese"]
 
-            assert field_names == ["answer", "portuguese", "trap", "used_for"], skill_id
 
-            for field_name in ["answer", "portuguese", "trap", "used_for"]:
-                assert word_trap[field_name].strip() != "", skill_id + ": " + str(word_trap)
+def test_the_review_decisions_of_2026_11_19_are_in_the_list():
+    # allow, go to sleep and custom need another structure or meaning: removed. bookstore, summarise added.
+    all_also_right = []
+
+    for word_traps in skills.WORD_TRAPS.values():
+        for word_trap in word_traps:
+            if "also_right" in word_trap:
+                all_also_right = all_also_right + word_trap["also_right"]
+
+    for removed_word in ["allow", "go to sleep", "custom"]:
+        assert removed_word not in all_also_right, removed_word
+
+    for added_word in ["bookstore", "summarise", "sum up", "become", "nowadays", "at the moment"]:
+        assert added_word in all_also_right, added_word
+
+    assert len(skills.WORD_TRAPS["word_choice"]) == 29
+    assert len(skills.WORD_TRAPS["false_friends"]) == 20
+    assert len(skills.WORD_TRAPS["make_do"]) == 16
 
 
 def check_trap_forms(word_trap):
@@ -422,7 +449,8 @@ def test_no_word_trap_pair_is_in_the_list_twice():
         seen_pairs = []
 
         for word_trap in word_traps:
-            pair = (word_trap["portuguese"], word_trap["answer"])
+            # used_for too: the make_do pairs all have fazer → make (or do); the noun makes each pair different.
+            pair = (word_trap["portuguese"], word_trap["answer"], word_trap["used_for"])
             assert pair not in seen_pairs, skill_id + ": " + str(pair)
             seen_pairs.append(pair)
 
@@ -483,16 +511,18 @@ def test_a_skill_of_the_chosen_level_has_no_level_in_its_label():
 
 
 @pytest.mark.parametrize("skill_id, trap", [("word_choice", "lose"), ("word_choice", " Lose "),
-                                            ("word_choice", "lose."), ("false_friends", "actually")])
+                                            ("word_choice", "lose."), ("word_choice", "lost"),
+                                            ("false_friends", "actually"), ("make_do", "did")])
 def test_a_trap_of_a_reviewed_pair_is_from_the_list(skill_id, trap):
+    # "lost" and "did": listed forms of "lose" and "do" (trap_forms, 2026-11-19).
     assert skills.is_trap_from_the_list(skill_id, trap) is True
 
 
-@pytest.mark.parametrize("skill_id, trap", [("word_choice", "lost"), ("word_choice", "actually"),
+@pytest.mark.parametrize("skill_id, trap", [("word_choice", "loosed"), ("word_choice", "actually"),
                                             ("articles_no_article", "the manager"), ("word_choice", ""),
                                             ("word_choice", None)])
 def test_any_other_trap_is_not_from_the_list(skill_id, trap):
-    # "lost": another form of "lose". "actually": a false_friends trap, not a word_choice one.
+    # "loosed": not a listed form. "actually": a false_friends trap, not a word_choice one.
     assert skills.is_trap_from_the_list(skill_id, trap) is False
 
 

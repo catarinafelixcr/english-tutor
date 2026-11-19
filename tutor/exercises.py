@@ -5,8 +5,10 @@ This file sits between the screens (pages/) and the AI (llm.py), so the pages st
 
 import json
 import random
+import re
 
 from tutor import db, llm, prompts, skills
+from tutor.answers import answers_match
 from tutor.schemas import (
     Exercise,
     GapExercise,
@@ -38,6 +40,10 @@ BATCH_SIZE = 5
 # Exercises the code dropped from a batch, with the reason. Not in ai_log.jsonl: there, one line = one request,
 # and the request counter depends on that.
 DROPPED_EXERCISES_LOG_PATH = db.PROJECT_FOLDER / "logs" / "dropped_exercises.jsonl"
+
+# The gap is the last word: "___" (maybe with its clue in brackets), then only end punctuation.
+# "I haven't finished it ___ (ainda)." matches; "I ___ (ainda) haven't finished it." does not.
+GAP_AT_END_PATTERN = r"___\s*(\([^)]*\))?\s*[.?!]*\s*$"
 
 
 # ---------- choices made by the code ----------
@@ -108,7 +114,54 @@ def find_word_trap_problem(draft, word_trap):
     if not contains_whole_words(draft.sentence, word_trap["portuguese"]):
         return "the Portuguese word of the situation is not in the brackets: " + word_trap["portuguese"]
 
+    # yet (ainda): "I still haven't finished" is correct English, so the gap must be the last word.
+    if "gap_at_end" in word_trap and re.search(GAP_AT_END_PATTERN, draft.sentence) is None:
+        return "the gap must be the last word of the sentence for this pair: " + word_trap["portuguese"]
+
     return ""
+
+
+def choose_trap_why_and_confirmation(gap_exercise, word_trap):
+    # Returns (trap_why, trap_confirmed) for a new exercise. word_trap: the pair of its position, or None.
+    # A trap from its pair (or a listed form of it) is confirmed, with the pair's REVIEWED why, never Gemini's text.
+    # Any other trap keeps Gemini's trap_why, unconfirmed: the AI grader checks it the first time.
+    if word_trap is None:
+        return gap_exercise.trap_why, False
+
+    if not skills.trap_matches_the_pair(word_trap, gap_exercise.trap):
+        return gap_exercise.trap_why, False
+
+    return word_trap["why"], True
+
+
+def find_word_trap_for_exercise(exercise):
+    # The reviewed pair an OLD exercise was made from, or None. For scripts/apply_list_trap_whys.py.
+    # The pair is found by the Portuguese word in the sentence and the trap (or a form of it). Two pairs can share
+    # both (esperar → hope / expect, trap wait): then the expected answer decides. Still two or none → None.
+    candidate_pairs = []
+
+    for word_trap in skills.get_word_traps(exercise.skill_id):
+        if not contains_whole_words(exercise.prompt_text, word_trap["portuguese"]):
+            continue
+
+        if not skills.trap_matches_the_pair(word_trap, exercise.trap):
+            continue
+
+        candidate_pairs.append(word_trap)
+
+    if len(candidate_pairs) == 1:
+        return candidate_pairs[0]
+
+    pairs_with_the_same_answer = []
+
+    for word_trap in candidate_pairs:
+        if answers_match(word_trap["answer"], exercise.expected_answer):
+            pairs_with_the_same_answer.append(word_trap)
+
+    if len(pairs_with_the_same_answer) == 1:
+        return pairs_with_the_same_answer[0]
+
+    return None
 
 
 # ---------- create and save one exercise ----------
@@ -145,12 +198,14 @@ def create_gap_exercise(skill_id, level, topic, database_path=db.DEFAULT_DATABAS
     # The code adds the skill and the level it chose. Pydantic needs field names here.
     gap_exercise = GapExercise(**draft.model_dump(), skill_id=skill_id, level=level)
 
+    # This one-sentence prompt gives the AI no pair, so its trap is never confirmed at creation.
+    trap_why, trap_confirmed = choose_trap_why_and_confirmation(gap_exercise, None)
+
     exercise = Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level=level, topic=topic,
                         sub_topic=sub_topic, prompt_text=gap_exercise.sentence,
                         expected_answer=gap_exercise.expected_answer, accepted_answers=gap_exercise.accepted_answers,
-                        hint=gap_exercise.hint, trap=gap_exercise.trap, trap_why=gap_exercise.trap_why,
-                        trap_confirmed=skills.is_trap_from_the_list(skill_id, gap_exercise.trap),
-                        model=model_returned, prompt_version=prompt_version)
+                        hint=gap_exercise.hint, trap=gap_exercise.trap, trap_why=trap_why,
+                        trap_confirmed=trap_confirmed, model=model_returned, prompt_version=prompt_version)
     exercise_id = db.save_exercise(exercise, database_path)
 
     return exercise, exercise_id
@@ -211,12 +266,19 @@ def create_gap_exercises(skill_id, level, topic, database_path=db.DEFAULT_DATABA
         # The code adds the skill and the level it chose, and the sub-topic of this position.
         gap_exercise = GapExercise(**draft.model_dump(), skill_id=skill_id, level=level)
 
+        # The pair of THIS position (the code chose it), or None for a skill with no pair list.
+        word_trap = None
+
+        if len(word_traps) > 0:
+            word_trap = word_traps[position]
+
+        trap_why, trap_confirmed = choose_trap_why_and_confirmation(gap_exercise, word_trap)
+
         exercise = Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level=level, topic=topic,
                             sub_topic=sub_topics[position], prompt_text=gap_exercise.sentence,
                             expected_answer=gap_exercise.expected_answer,
                             accepted_answers=gap_exercise.accepted_answers, hint=gap_exercise.hint,
-                            trap=gap_exercise.trap, trap_why=gap_exercise.trap_why,
-                            trap_confirmed=skills.is_trap_from_the_list(skill_id, gap_exercise.trap),
+                            trap=gap_exercise.trap, trap_why=trap_why, trap_confirmed=trap_confirmed,
                             model=model_returned, prompt_version=prompt_version)
         exercise_id = db.save_exercise(exercise, database_path)
         saved_exercises.append((exercise, exercise_id))

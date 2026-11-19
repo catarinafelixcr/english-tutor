@@ -328,6 +328,7 @@ Here you write freely and the AI finds every mistake, so one text can create sev
 - [ ] Add a "Give me a writing prompt" button that uses your level and topic.
 - [ ] Add a "Try again" button: you rewrite the text without looking at the fix, and the AI checks it again.
 - [ ] Add 15 rows to the gold file for writing. Include 5 correct texts, to check that the AI does not invent mistakes.
+- [ ] Trap whys in European Portuguese (2026-11-19, do not build before): each pair in `skills.WORD_TRAPS` has a reviewed English `why`. It needs a pt-PT version too, so the trap explanation follows the explanation language setting (Step 3). Reviewed by me, like the English texts.
 
 **Done when:** a text with 3 mistakes creates 3 attempts with correct skill tags, and a perfect text gets no invented mistakes.
 

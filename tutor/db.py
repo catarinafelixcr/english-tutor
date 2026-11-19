@@ -438,6 +438,24 @@ def confirm_trap(exercise_id, trap_why, database_path=DEFAULT_DATABASE_PATH):
     return row_changed
 
 
+def set_list_trap_why(exercise_id, trap_why, database_path=DEFAULT_DATABASE_PATH):
+    # An old exercise made from a reviewed pair: its trap_why becomes the pair's reviewed text, and it is confirmed.
+    # Returns True if the row changed (False: no trap any more, or already this text and confirmed).
+    if not trap_why or trap_why.strip() == "":
+        raise ValueError("a list trap needs a trap_why")
+
+    query = """
+    UPDATE exercises SET trap_why = ?, trap_confirmed = 1
+    WHERE id = ? AND trap IS NOT NULL AND (trap_why IS NOT ? OR trap_confirmed = 0)
+    """
+
+    with connect(database_path) as connection:
+        cursor = connection.execute(query, (trap_why.strip(), exercise_id, trap_why.strip()))
+        row_changed = cursor.rowcount == 1
+
+    return row_changed
+
+
 def drop_trap(exercise_id, database_path=DEFAULT_DATABASE_PATH):
     # The trap may be a right answer: remove it, so the code never grades it again. The exercise stays.
     # Returns True if a trap was removed (False: it was already gone), so the caller logs it only once.
@@ -522,6 +540,22 @@ def get_exercise(exercise_id, database_path=DEFAULT_DATABASE_PATH):
         return None
 
     return row_to_exercise(exercise_row)
+
+
+def get_exercises_with_a_trap(skill_id, database_path=DEFAULT_DATABASE_PATH):
+    # Every exercise of one skill that still has a trap, oldest first, as a list of (exercise id, Exercise).
+    query = "SELECT * FROM exercises WHERE skill_id = ? AND trap IS NOT NULL ORDER BY id"
+
+    with connect(database_path) as connection:
+        connection.row_factory = sqlite3.Row
+        exercise_rows = connection.execute(query, (skill_id,)).fetchall()
+
+    exercises_with_a_trap = []
+
+    for exercise_row in exercise_rows:
+        exercises_with_a_trap.append((exercise_row["id"], row_to_exercise(exercise_row)))
+
+    return exercises_with_a_trap
 
 
 def get_unanswered_exercises(exercise_type, level, skill_id=None, topic=None, database_path=DEFAULT_DATABASE_PATH):

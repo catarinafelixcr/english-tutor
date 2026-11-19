@@ -218,17 +218,18 @@ def test_word_traps_are_added_to_their_situation_lines():
 
 
 def test_a_pair_with_other_right_answers_lists_them_on_its_line():
-    costume_trap = None
+    # livraria → bookshop has also_right bookstore ("custom" was removed from costume on 2026-11-19).
+    bookshop_trap = None
 
     for word_trap in skills.WORD_TRAPS["false_friends"]:
-        if word_trap["portuguese"] == "costume":
-            costume_trap = word_trap
+        if word_trap["portuguese"] == "livraria":
+            bookshop_trap = word_trap
 
     prompt_text, prompt_version = prompts.build_gap_exercise_batch_prompt(
-        "B1", "travel", ["a delayed flight"], skills.get_skill("false_friends"), [], [costume_trap])
+        "B1", "travel", ["a delayed flight"], skills.get_skill("false_friends"), [], [bookshop_trap])
 
-    assert "| trap: costume |" in prompt_text
-    assert "| also right, put in accepted_answers: custom" in prompt_text
+    assert "| trap: library |" in prompt_text
+    assert "| also right, put in accepted_answers: bookstore" in prompt_text
 
 
 def test_the_situation_lines_have_no_trap_when_the_skill_has_none():
