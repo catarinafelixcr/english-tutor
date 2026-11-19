@@ -8,7 +8,6 @@ Safe to run twice: an exercise that already has a bad_sentence report is skipped
 """
 
 import argparse
-import uuid
 
 from tutor import db
 from tutor.schemas import ProblemReport
@@ -52,7 +51,7 @@ def report_one_exercise(exercise_id, comment, reported_exercise_ids):
         return
 
     # A script has no exercise on screen, so each report gets a new submission id (no attempt uses it).
-    report = ProblemReport(exercise_id=exercise_id, submission_id=str(uuid.uuid4()), kind="bad_sentence",
+    report = ProblemReport(exercise_id=exercise_id, submission_id=db.new_submission_id(), kind="bad_sentence",
                            comment=comment)
     db.save_problem_report(report)
     print("     reported")

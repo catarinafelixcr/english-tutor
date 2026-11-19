@@ -258,12 +258,6 @@ def test_fill_the_gap_skills_up_to_b1_are_the_a2_and_b1_skills():
             assert skill in selected_skills, skill["id"] + " is missing"
 
 
-def test_get_levels_from_gives_this_level_and_the_ones_above():
-    assert skills.get_levels_from("A2") == ["A2", "B1", "B2", "C1"]
-    assert skills.get_levels_from("B1") == ["B1", "B2", "C1"]
-    assert skills.get_levels_from("C1") == ["C1"]
-
-
 def test_skills_by_category_has_the_same_skills_as_fill_the_gap():
     sorted_skill_ids = get_skill_ids_of(skills.get_fill_the_gap_skills_by_category())
 

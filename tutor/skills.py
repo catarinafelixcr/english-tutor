@@ -415,12 +415,6 @@ def get_fill_the_gap_skills_up_to_level(level):
     return selected_skills
 
 
-def get_levels_from(level):
-    # This level and the ones above it: "B1" → ["B1", "B2", "C1"]. For the level selector in Practice:
-    # once I choose a skill, I can choose a higher level than the skill, never a lower one.
-    return VALID_LEVELS[VALID_LEVELS.index(level):]
-
-
 def category_and_level_order(skill):
     # Used to sort skills: first by the order of CATEGORIES, then from A2 to C1.
     return CATEGORIES.index(skill["category"]), VALID_LEVELS.index(skill["level"])

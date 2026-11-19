@@ -319,9 +319,10 @@ def make_gap_exercise(skill_id, sentence):
     ("prepositions_time", "We walk ___ (the evening).", "add_words"),
 ])
 def test_the_instruction_comes_from_the_clue_type_of_the_skill(skill_id, sentence, gap_clue):
+    instruction = exercises.choose_gap_instruction(make_gap_exercise(skill_id, sentence))
+
     assert skills.get_gap_clue(skill_id) == gap_clue
-    assert exercises.choose_gap_instruction(make_gap_exercise(skill_id, sentence)) == \
-        exercises.GAP_INSTRUCTIONS[gap_clue]
+    assert instruction == exercises.GAP_INSTRUCTIONS[gap_clue]
 
 
 def test_a_sentence_without_brackets_gets_the_no_clue_instruction():
