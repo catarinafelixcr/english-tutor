@@ -342,7 +342,7 @@ def test_word_traps_are_only_for_fill_the_gap_skills_with_a_portuguese_clue():
         assert skills.get_gap_clue(skill_id) == "portuguese", skill_id
 
 
-def test_every_word_trap_has_four_filled_fields_and_maybe_also_right():
+def test_every_word_trap_has_four_filled_fields_and_maybe_also_right_and_trap_forms():
     for skill_id, word_traps in skills.WORD_TRAPS.items():
         for word_trap in word_traps:
             field_names = sorted(word_trap)
@@ -352,10 +352,63 @@ def test_every_word_trap_has_four_filled_fields_and_maybe_also_right():
                 assert len(word_trap["also_right"]) > 0, word_trap["portuguese"]
                 assert word_trap["trap"] not in word_trap["also_right"], word_trap["portuguese"]
 
+            if "trap_forms" in field_names:
+                field_names.remove("trap_forms")
+
             assert field_names == ["answer", "portuguese", "trap", "used_for"], skill_id
 
             for field_name in ["answer", "portuguese", "trap", "used_for"]:
                 assert word_trap[field_name].strip() != "", skill_id + ": " + str(word_trap)
+
+
+def check_trap_forms(word_trap):
+    # The forms are other forms of the TRAP (did, doing...): never empty, never a right answer.
+    right_answers = [word_trap["answer"]]
+
+    if "also_right" in word_trap:
+        right_answers = right_answers + word_trap["also_right"]
+
+    assert len(word_trap["trap_forms"]) > 0, word_trap["portuguese"]
+
+    for trap_form in word_trap["trap_forms"]:
+        assert trap_form.strip() != "", word_trap["portuguese"]
+
+        for right_answer in right_answers:
+            assert trap_form.lower() != right_answer.lower(), word_trap["portuguese"] + ": " + trap_form
+
+
+def test_trap_forms_are_never_empty_and_never_a_right_answer():
+    for skill_id, word_traps in skills.WORD_TRAPS.items():
+        for word_trap in word_traps:
+            if "trap_forms" in word_trap:
+                check_trap_forms(word_trap)
+
+
+MAKE_PAIR_WITH_FORMS = {"portuguese": "fazer", "answer": "make", "trap": "do", "used_for": "a mistake",
+                        "trap_forms": ["does", "did", "doing", "done"]}
+
+
+@pytest.mark.parametrize("trap", ["do", "did", "Done.", "doing"])
+def test_any_form_of_a_list_trap_is_from_the_list(monkeypatch, trap):
+    # The make_do pairs are still under review, so the test uses its own pair.
+    monkeypatch.setitem(skills.WORD_TRAPS, "make_do", [MAKE_PAIR_WITH_FORMS])
+
+    assert skills.is_trap_from_the_list("make_do", trap) is True
+
+
+@pytest.mark.parametrize("trap", ["make", "made", "doo", "dos"])
+def test_a_word_that_is_not_a_form_of_the_trap_is_not_from_the_list(monkeypatch, trap):
+    monkeypatch.setitem(skills.WORD_TRAPS, "make_do", [MAKE_PAIR_WITH_FORMS])
+
+    assert skills.is_trap_from_the_list("make_do", trap) is False
+
+
+def test_the_check_on_trap_forms_refuses_a_form_that_is_a_right_answer():
+    bad_pair = dict(MAKE_PAIR_WITH_FORMS)
+    bad_pair["trap_forms"] = ["did", "make"]
+
+    with pytest.raises(AssertionError):
+        check_trap_forms(bad_pair)
 
 
 def test_a_word_trap_is_never_its_own_answer():

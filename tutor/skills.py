@@ -392,13 +392,24 @@ def get_word_traps(skill_id):
     return WORD_TRAPS[skill_id]
 
 
+def get_trap_and_its_forms(word_trap):
+    # The trap and its other forms, if the pair lists them: "do" + ["does", "did", "doing", "done"].
+    trap_texts = [word_trap["trap"]]
+
+    if "trap_forms" in word_trap:
+        trap_texts = trap_texts + word_trap["trap_forms"]
+
+    return trap_texts
+
+
 def is_trap_from_the_list(skill_id, trap):
-    # True if this trap is the trap of one of the skill's reviewed pairs (capital letters and spaces ignored).
-    # Only such a trap is confirmed from the start; any other trap is checked once by the AI grader.
-    # Strict on purpose: a trap Gemini changed ("lost" for "lose") is not trusted.
+    # True if this trap is the trap of one of the skill's reviewed pairs, or one of its listed forms
+    # ("did" for "do"). Only such a trap is confirmed from the start; any other trap is checked once by the AI.
+    # Strict on purpose: a form that is not in the list is not trusted.
     for word_trap in get_word_traps(skill_id):
-        if answers_match(word_trap["trap"], trap):
-            return True
+        for trap_text in get_trap_and_its_forms(word_trap):
+            if answers_match(trap_text, trap):
+                return True
 
     return False
 
