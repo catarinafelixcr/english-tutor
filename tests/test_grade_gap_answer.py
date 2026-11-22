@@ -111,7 +111,7 @@ def test_the_trap_is_graded_wrong_by_code_with_its_reason(database_path, monkeyp
     fake_ask = install_fake_ask(monkeypatch, [])
     exercise_id, exercise = save_exercise_with_trap(database_path)
 
-    result = grading.grade_gap_answer(exercise_id, exercise, your_answer, False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, your_answer, 1, 6.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert fake_ask.prompts_received == []
@@ -137,7 +137,7 @@ def test_an_answer_that_is_not_the_trap_still_goes_to_the_ai(database_path, monk
     fake_ask = install_fake_ask(monkeypatch, [wrong_grade])
     exercise_id, exercise = save_exercise_with_trap(database_path)
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "loose", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "loose", 1, 6.0, "English", database_path)
 
     assert len(fake_ask.prompts_received) == 1
     assert result.graded_by == "ai"
@@ -147,7 +147,7 @@ def test_an_old_exercise_without_a_trap_goes_to_the_ai(database_path, monkeypatc
     fake_ask = install_fake_ask(monkeypatch, [partial_grade("has write")])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    grading.grade_gap_answer(exercise_id, exercise, "write", False, 8.0, "English", database_path)
+    grading.grade_gap_answer(exercise_id, exercise, "write", 1, 8.0, "English", database_path)
 
     assert len(fake_ask.prompts_received) == 1
 
@@ -171,11 +171,11 @@ LOSE_GRADER_TRAP_WHY = "You wrote 'lose': you lose an object, but you miss a tra
 def test_after_the_ai_confirms_a_trap_the_next_trap_answer_shows_the_grader_reason(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [lose_grade("wrong")])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
-    grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
 
     # The page reads the exercise again from the database for the next answer.
     confirmed_exercise = db.get_exercise(exercise_id, database_path)
-    result = grading.grade_gap_answer(exercise_id, confirmed_exercise, "lose", False, 6.0, "English",
+    result = grading.grade_gap_answer(exercise_id, confirmed_exercise, "lose", 1, 6.0, "English",
                                       database_path)
 
     assert result.graded_by == "code"
@@ -186,7 +186,7 @@ def test_an_unconfirmed_trap_goes_to_the_ai_and_a_wrong_verdict_confirms_it(data
     fake_ask = install_fake_ask(monkeypatch, [lose_grade("wrong")])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
 
     assert len(fake_ask.prompts_received) == 1
     # The AI judges on its own: the grader prompt never contains the trap's reason.
@@ -201,11 +201,11 @@ def test_an_unconfirmed_trap_goes_to_the_ai_and_a_wrong_verdict_confirms_it(data
 def test_after_the_ai_confirms_a_trap_the_next_answer_is_graded_by_code(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [lose_grade("wrong")])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
-    grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
 
     # The page reads the exercise again from the database next time (here: the confirmed copy).
     exercise.trap_confirmed = True
-    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
 
     assert len(fake_ask.prompts_received) == 1
     assert result.graded_by == "code"
@@ -216,7 +216,7 @@ def test_an_unconfirmed_trap_the_ai_does_not_call_wrong_is_dropped_and_logged(da
     install_fake_ask(monkeypatch, [lose_grade(verdict)])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     # The AI's grade is the one I see and the one saved. Only the trap goes away.
@@ -238,7 +238,7 @@ def test_an_answer_that_is_not_the_unconfirmed_trap_leaves_the_trap_alone(databa
     install_fake_ask(monkeypatch, [catch_grade])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
 
-    grading.grade_gap_answer(exercise_id, exercise, "catch", False, 6.0, "English", database_path)
+    grading.grade_gap_answer(exercise_id, exercise, "catch", 1, 6.0, "English", database_path)
 
     assert read_trap_columns(database_path, exercise_id) == ("lose", MISS_TRAP_WHY, 0)
 
@@ -248,7 +248,7 @@ def test_an_ai_error_on_an_unconfirmed_trap_leaves_the_trap_alone(database_path,
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
 
     with pytest.raises(llm.AIUnavailableError):
-        grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+        grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
 
     assert read_trap_columns(database_path, exercise_id) == ("lose", MISS_TRAP_WHY, 0)
 
@@ -293,7 +293,7 @@ def report_wrong_grade(database_path, exercise_id, exercise, submission_id, your
 def test_a_wrong_grade_report_on_a_code_graded_trap_drops_the_trap(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=True)
-    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
 
     report_saved = report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose")
     reports_table = db.get_problem_reports(database_path)
@@ -312,7 +312,7 @@ def test_a_wrong_grade_report_on_the_answer_that_confirmed_a_trap_drops_it_too(d
     # One AI "wrong" is not proof: if I say that grade was wrong, the trap it confirmed goes away.
     install_fake_ask(monkeypatch, [lose_grade("wrong")])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=False)
-    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
 
     report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose")
 
@@ -322,7 +322,7 @@ def test_a_wrong_grade_report_on_the_answer_that_confirmed_a_trap_drops_it_too(d
 def test_the_same_wrong_grade_report_twice_logs_the_dropped_trap_once(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=True)
-    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
 
     first_report_saved = report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose")
     second_report_saved = report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose")
@@ -335,7 +335,7 @@ def test_the_same_wrong_grade_report_twice_logs_the_dropped_trap_once(database_p
 def test_a_wrong_grade_report_on_another_answer_keeps_the_trap(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [loose_grade()])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=True)
-    result = grading.grade_gap_answer(exercise_id, exercise, "loose", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "loose", 1, 6.0, "English", database_path)
 
     report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "loose")
 
@@ -347,7 +347,7 @@ def test_a_bad_sentence_report_on_a_trap_answer_keeps_the_trap(database_path, mo
     # bad_sentence already takes the whole exercise out of the stock; the trap does not matter any more.
     install_fake_ask(monkeypatch, [])
     exercise_id, exercise = save_exercise_with_trap(database_path, trap_confirmed=True)
-    result = grading.grade_gap_answer(exercise_id, exercise, "lose", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
 
     report_wrong_grade(database_path, exercise_id, exercise, result.submission_id, "lose", "bad_sentence")
 
@@ -367,7 +367,7 @@ def test_an_exact_match_is_graded_by_code_with_no_ai_call(database_path, monkeyp
     fake_ask = install_fake_ask(monkeypatch, [])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, " Written ", False, 8.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, " Written ", 1, 8.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert fake_ask.prompts_received == []
@@ -383,7 +383,7 @@ def test_a_capitalization_slip_saves_two_rows_with_no_ai_call(database_path, mon
     fake_ask = install_fake_ask(monkeypatch, [])
     exercise_id, exercise = save_exercise(database_path, "to_be", "___ (be) your office in Lisbon?", "Is")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "is", False, 5.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "is", 1, 5.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert fake_ask.prompts_received == []
@@ -404,7 +404,7 @@ def test_a_spelling_slip_is_green_with_a_reminder_and_a_detected_row(database_pa
     install_fake_ask(monkeypatch, [spelling_grade])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "writen", False, 9.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "writen", 1, 9.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert result.state == "correct"
@@ -423,7 +423,7 @@ def test_a_wrong_irregular_form_is_almost(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [writed_grade])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "writed", False, 9.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "writed", 1, 9.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert result.state == "almost"
@@ -435,8 +435,10 @@ def test_a_wrong_irregular_form_is_almost(database_path, monkeypatch):
 def test_a_partial_answer_saves_the_three_parts_in_explanation(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [partial_grade("has write")])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
+    exercise.hint = "The report is finished."
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "write", True, 15.5, "English", database_path)
+    # Help level 2 = the hint was shown (the help ladder, Step 2 Part 3c).
+    result = grading.grade_gap_answer(exercise_id, exercise, "write", 2, 15.5, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
     saved_attempt = saved_attempts.loc[0]
 
@@ -447,6 +449,7 @@ def test_a_partial_answer_saves_the_three_parts_in_explanation(database_path, mo
     assert saved_attempt["explanation"].startswith("You wrote: has write\nWhy: ")
     assert "\nRule: has + past participle" in saved_attempt["explanation"]
     assert bool(saved_attempt["hint_used"]) is True
+    assert saved_attempt["help_level"] == 2
     assert saved_attempt["seconds_taken"] == 15.5
 
 
@@ -456,7 +459,7 @@ def test_a_wrong_answer_is_red(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [wrong_grade])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "writes", False, 7.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "writes", 1, 7.0, "English", database_path)
 
     assert result.state == "wrong"
     assert result.mistake_text == "has writes"
@@ -468,7 +471,7 @@ def test_an_also_right_answer_saves_the_note_as_explanation(database_path, monke
     install_fake_ask(monkeypatch, [also_right_grade])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "finished", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "finished", 1, 6.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert result.state == "correct"
@@ -483,7 +486,7 @@ def test_a_bad_quote_is_retried_once_with_a_note_and_the_same_budget(database_pa
     fake_ask = install_fake_ask(monkeypatch, [partial_grade("have write"), partial_grade("has write")])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "write", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "write", 1, 6.0, "English", database_path)
 
     assert len(fake_ask.prompts_received) == 2
     assert "\"have write\"" in fake_ask.prompts_received[1]
@@ -496,7 +499,7 @@ def test_two_bad_quotes_use_my_answer_and_are_logged(database_path, monkeypatch)
     fake_ask = install_fake_ask(monkeypatch, [partial_grade("have write"), partial_grade("had write")])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "write", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "write", 1, 6.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert len(fake_ask.prompts_received) == 2
@@ -510,7 +513,7 @@ def test_a_failed_quote_retry_keeps_the_first_grade(database_path, monkeypatch):
     install_fake_ask(monkeypatch, planned_results)
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "write", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "write", 1, 6.0, "English", database_path)
 
     assert result.state == "partial"
     assert result.mistake_text == "write"
@@ -541,7 +544,7 @@ def test_the_same_words_twice_are_retried_with_a_note(database_path, monkeypatch
     fake_ask = install_fake_ask(monkeypatch, [writed_counted_twice(), writed_counted_once()])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "writed", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "writed", 1, 6.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert len(fake_ask.prompts_received) == 2
@@ -555,7 +558,7 @@ def test_the_same_words_twice_again_keep_the_verdict_and_drop_the_detected_row(d
     install_fake_ask(monkeypatch, [writed_counted_twice(), writed_counted_twice()])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "writed", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "writed", 1, 6.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert result.state == "wrong"
@@ -575,7 +578,7 @@ def test_a_detected_slip_on_other_words_is_kept(database_path, monkeypatch):
     sentence = "She has ___ (write) the reprot already."
     exercise_id, exercise = save_exercise(database_path, "present_perfect", sentence, "written")
 
-    grading.grade_gap_answer(exercise_id, exercise, "writes", False, 6.0, "English", database_path)
+    grading.grade_gap_answer(exercise_id, exercise, "writes", 1, 6.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert len(fake_ask.prompts_received) == 1
@@ -591,7 +594,7 @@ def test_a_note_on_a_wrong_answer_is_ignored(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [wrong_with_note])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "writes", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "writes", 1, 6.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert result.note == ""
@@ -606,7 +609,7 @@ def test_a_note_next_to_a_slip_is_not_shown(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [spelling_with_note])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "writen", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "writen", 1, 6.0, "English", database_path)
     saved_attempts = db.get_attempts(database_path=database_path)
 
     assert result.note == ""
@@ -622,7 +625,7 @@ def test_a_corrected_sentence_that_does_not_match_is_only_logged(database_path, 
     fake_ask = install_fake_ask(monkeypatch, [changed_grade])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "write", False, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "write", 1, 6.0, "English", database_path)
 
     assert len(fake_ask.prompts_received) == 1
     assert result.state == "partial"
@@ -634,7 +637,7 @@ def test_an_ai_error_saves_nothing_and_goes_up_to_the_page(database_path, monkey
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
     with pytest.raises(llm.AIUnavailableError):
-        grading.grade_gap_answer(exercise_id, exercise, "write", False, 6.0, "English", database_path)
+        grading.grade_gap_answer(exercise_id, exercise, "write", 1, 6.0, "English", database_path)
 
     assert len(db.get_attempts(database_path=database_path)) == 0
 
@@ -643,7 +646,7 @@ def test_the_prompt_gets_my_full_sentence_without_the_bracket(database_path, mon
     fake_ask = install_fake_ask(monkeypatch, [partial_grade("has write")])
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
 
-    grading.grade_gap_answer(exercise_id, exercise, "write", False, 6.0, "English", database_path)
+    grading.grade_gap_answer(exercise_id, exercise, "write", 1, 6.0, "English", database_path)
 
     assert "The learner's full sentence: She has write the report already." in fake_ask.prompts_received[0]
 
@@ -656,11 +659,11 @@ def test_the_same_answer_graded_twice_is_refused_before_the_ai_call(database_pat
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
     submission_id = db.new_submission_id()
 
-    first_result = grading.grade_gap_answer(exercise_id, exercise, "write", False, 6.0, "English", database_path,
+    first_result = grading.grade_gap_answer(exercise_id, exercise, "write", 1, 6.0, "English", database_path,
                                             submission_id)
 
     with pytest.raises(db.AnswerAlreadySavedError):
-        grading.grade_gap_answer(exercise_id, exercise, "write", False, 7.0, "English", database_path, submission_id)
+        grading.grade_gap_answer(exercise_id, exercise, "write", 1, 7.0, "English", database_path, submission_id)
 
     saved_attempts = db.get_attempts(database_path=database_path)
 
@@ -675,10 +678,10 @@ def test_the_same_exact_match_graded_twice_is_saved_once(database_path, monkeypa
     exercise_id, exercise = save_exercise(database_path, "present_perfect", WRITE_SENTENCE, "written")
     submission_id = db.new_submission_id()
 
-    grading.grade_gap_answer(exercise_id, exercise, "written", False, 6.0, "English", database_path, submission_id)
+    grading.grade_gap_answer(exercise_id, exercise, "written", 1, 6.0, "English", database_path, submission_id)
 
     with pytest.raises(db.AnswerAlreadySavedError):
-        grading.grade_gap_answer(exercise_id, exercise, "written", False, 6.0, "English", database_path,
+        grading.grade_gap_answer(exercise_id, exercise, "written", 1, 6.0, "English", database_path,
                                  submission_id)
 
     assert len(db.get_attempts(database_path=database_path)) == 1
@@ -701,7 +704,7 @@ def test_two_gradings_at_the_same_moment_save_the_answer_once(database_path, mon
 
     def grade_in_a_thread():
         try:
-            grading.grade_gap_answer(exercise_id, exercise, "write", False, 6.0, "English", database_path,
+            grading.grade_gap_answer(exercise_id, exercise, "write", 1, 6.0, "English", database_path,
                                      submission_id)
             outcomes.append("saved")
         except db.AnswerAlreadySavedError:

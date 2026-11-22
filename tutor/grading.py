@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from tutor import db, llm, prompts, skills
+from tutor import db, help_ladder, llm, prompts, skills
 from tutor.answers import CURLY_APOSTROPHES, answers_match, clean_answer
 from tutor.schemas import Attempt, make_gap_grade_schema
 
@@ -345,16 +345,19 @@ def write_grading_problem(problem_name, exercise_id, exercise, your_answer, grad
 
 # ---------- grading in code: the rows ----------
 
-def make_code_attempt(submission_id, exercise_id, exercise, your_answer, hint_used, seconds_taken):
+def make_code_attempt(submission_id, exercise_id, exercise, your_answer, help_level, seconds_taken):
     # Attempt is a Pydantic model: it needs keyword names (the exception in CLAUDE.md).
+    # help_level: the highest step of the help ladder (1 = no help). hint_used comes from it (help_ladder.py).
+    hint_used = help_ladder.hint_was_shown(exercise, help_level)
+
     return Attempt(submission_id=submission_id, exercise_id=exercise_id, section=exercise.section,
                    skill_id=exercise.skill_id, source="targeted", your_answer=your_answer, verdict="correct",
-                   hint_used=hint_used, seconds_taken=seconds_taken, graded_by="code")
+                   hint_used=hint_used, help_level=help_level, seconds_taken=seconds_taken, graded_by="code")
 
 
-def grade_exact_match(submission_id, exercise_id, exercise, your_answer, matched_answer, hint_used, seconds_taken,
+def grade_exact_match(submission_id, exercise_id, exercise, your_answer, matched_answer, help_level, seconds_taken,
                       database_path):
-    attempt = make_code_attempt(submission_id, exercise_id, exercise, your_answer, hint_used, seconds_taken)
+    attempt = make_code_attempt(submission_id, exercise_id, exercise, your_answer, help_level, seconds_taken)
     db.save_attempts([attempt], database_path)
 
     # The matched correct answer, not mine: "Written" (a capital I added myself) must not stay mid-sentence.
@@ -364,18 +367,19 @@ def grade_exact_match(submission_id, exercise_id, exercise, your_answer, matched
                      corrected_sentence=corrected_sentence)
 
 
-def grade_capitalization_slip(submission_id, exercise_id, exercise, your_answer, matched_answer, hint_used,
+def grade_capitalization_slip(submission_id, exercise_id, exercise, your_answer, matched_answer, help_level,
                               seconds_taken, database_path):
     # PLAN.md: the targeted attempt is correct + one detected capitalization attempt, with no AI call.
     my_answer = clean_answer(your_answer)
     reminder = make_reminder("capitalization", my_answer, matched_answer)
+    hint_used = help_ladder.hint_was_shown(exercise, help_level)
 
-    targeted_attempt = make_code_attempt(submission_id, exercise_id, exercise, your_answer, hint_used, seconds_taken)
+    targeted_attempt = make_code_attempt(submission_id, exercise_id, exercise, your_answer, help_level, seconds_taken)
     detected_attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section=exercise.section,
                                skill_id="capitalization", source="detected", your_answer=your_answer,
                                verdict="wrong", error_type="spelling", explanation=reminder, mistake_text=my_answer,
-                               correction=matched_answer, hint_used=hint_used, seconds_taken=seconds_taken,
-                               graded_by="code")
+                               correction=matched_answer, hint_used=hint_used, help_level=help_level,
+                               seconds_taken=seconds_taken, graded_by="code")
     db.save_attempts([targeted_attempt, detected_attempt], database_path)
 
     corrected_sentence = build_sentence_with_answer(exercise.prompt_text, matched_answer)
@@ -449,16 +453,17 @@ def choose_trap_error_type(skill_id):
     return "grammar"
 
 
-def grade_trap_answer(submission_id, exercise_id, exercise, your_answer, hint_used, seconds_taken, database_path):
+def grade_trap_answer(submission_id, exercise_id, exercise, your_answer, help_level, seconds_taken, database_path):
     # My answer is the trap the exercise was built around: wrong, explained with trap_why, no AI request.
     my_answer = clean_answer(your_answer)
     explanation = "You wrote: " + my_answer + "\nWhy: " + exercise.trap_why
+    hint_used = help_ladder.hint_was_shown(exercise, help_level)
 
     attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section=exercise.section,
                       skill_id=exercise.skill_id, source="targeted", your_answer=your_answer, verdict="wrong",
                       error_type=choose_trap_error_type(exercise.skill_id), explanation=explanation,
                       mistake_text=my_answer, correction=exercise.expected_answer, hint_used=hint_used,
-                      seconds_taken=seconds_taken, graded_by="code")
+                      help_level=help_level, seconds_taken=seconds_taken, graded_by="code")
     db.save_attempts([attempt], database_path)
 
     corrected_sentence = build_sentence_with_answer(exercise.prompt_text, exercise.expected_answer)
@@ -540,14 +545,17 @@ def ask_ai_for_grade(exercise_id, exercise, your_answer, explanation_language):
     return grade, model_returned, prompt_version
 
 
-def make_ai_attempts(submission_id, exercise_id, exercise, your_answer, hint_used, seconds_taken, grade,
+def make_ai_attempts(submission_id, exercise_id, exercise, your_answer, help_level, seconds_taken, grade,
                      model_returned, prompt_version):
-    # The targeted row, and a detected row when the AI found a slip of another skill.
+    # The targeted row, and a detected row when the AI found a slip of another skill. Both rows of one answer get
+    # the same help_level.
+    hint_used = help_ladder.hint_was_shown(exercise, help_level)
+
     targeted_attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section=exercise.section,
                                skill_id=exercise.skill_id, source="targeted", your_answer=your_answer,
                                verdict=grade.verdict, error_type=grade.error_type,
                                explanation=join_explanation(grade), mistake_text=grade.mistake_text or None,
-                               correction=grade.correction or None, hint_used=hint_used,
+                               correction=grade.correction or None, hint_used=hint_used, help_level=help_level,
                                seconds_taken=seconds_taken, graded_by="ai", model=model_returned,
                                prompt_version=prompt_version)
     attempt_list = [targeted_attempt]
@@ -563,7 +571,7 @@ def make_ai_attempts(submission_id, exercise_id, exercise, your_answer, hint_use
                                skill_id=detected_mistake.skill_id, source="detected", your_answer=your_answer,
                                verdict="wrong", error_type=detected_mistake.error_type,
                                explanation=detected_explanation, mistake_text=detected_mistake.mistake_text,
-                               correction=detected_mistake.correction, hint_used=hint_used,
+                               correction=detected_mistake.correction, hint_used=hint_used, help_level=help_level,
                                seconds_taken=seconds_taken, graded_by="ai", model=model_returned,
                                prompt_version=prompt_version)
     attempt_list.append(detected_attempt)
@@ -593,11 +601,13 @@ def make_ai_result(submission_id, your_answer, grade):
 
 # ---------- the function the page calls ----------
 
-def grade_gap_answer(exercise_id, exercise, your_answer, hint_used, seconds_taken,
+def grade_gap_answer(exercise_id, exercise, your_answer, help_level, seconds_taken,
                      explanation_language=prompts.DEFAULT_EXPLANATION_LANGUAGE,
                      database_path=db.DEFAULT_DATABASE_PATH, submission_id=None):
     # Grades one fill-the-gap answer, saves every row (CLAUDE.md, rule 3) and returns a GapResult.
     # The code first (no AI); the AI only when the code cannot decide (CLAUDE.md, rule 5).
+    # help_level: the highest step of the help ladder I used before checking, 1 (no help) to 5 (the answer shown).
+    # It is saved on every row of this answer; hint_used comes from it (Step 2, Part 3c).
     # An AI error goes up to the page: nothing is saved, so the exercise stays in the stock to try again.
     # submission_id: the page reserves one per exercise on screen, so a double click or a rerun while the AI
     # grades can never save the same answer twice (db.AnswerAlreadySavedError). None = a new one (scripts, tests).
@@ -612,20 +622,20 @@ def grade_gap_answer(exercise_id, exercise, your_answer, hint_used, seconds_take
         raise db.AnswerAlreadySavedError("this answer is already saved (submission " + submission_id + ")")
 
     if result_kind == EXACT_MATCH:
-        return grade_exact_match(submission_id, exercise_id, exercise, your_answer, matched_answer, hint_used,
+        return grade_exact_match(submission_id, exercise_id, exercise, your_answer, matched_answer, help_level,
                                  seconds_taken, database_path)
 
     if result_kind == CAPITALIZATION_SLIP:
         return grade_capitalization_slip(submission_id, exercise_id, exercise, your_answer, matched_answer,
-                                         hint_used, seconds_taken, database_path)
+                                         help_level, seconds_taken, database_path)
 
     if is_a_confirmed_trap(your_answer, exercise):
-        return grade_trap_answer(submission_id, exercise_id, exercise, your_answer, hint_used, seconds_taken,
+        return grade_trap_answer(submission_id, exercise_id, exercise, your_answer, help_level, seconds_taken,
                                  database_path)
 
     grade, model_returned, prompt_version = ask_ai_for_grade(exercise_id, exercise, your_answer,
                                                              explanation_language)
-    attempt_list = make_ai_attempts(submission_id, exercise_id, exercise, your_answer, hint_used, seconds_taken,
+    attempt_list = make_ai_attempts(submission_id, exercise_id, exercise, your_answer, help_level, seconds_taken,
                                     grade, model_returned, prompt_version)
     db.save_attempts(attempt_list, database_path)
 

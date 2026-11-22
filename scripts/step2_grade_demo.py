@@ -65,7 +65,7 @@ def grade_one_answer(database_path, sentence, expected_answer, your_answer, what
     print("  Expected       :", what_i_expect)
 
     try:
-        result = grading.grade_gap_answer(exercise_id, exercise, your_answer, False, 10.0, "English", database_path)
+        result = grading.grade_gap_answer(exercise_id, exercise, your_answer, 1, 10.0, "English", database_path)
     except llm.AIError as error:
         print("  AI error (" + type(error).__name__ + "):", error)
         return

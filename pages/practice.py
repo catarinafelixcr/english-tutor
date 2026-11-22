@@ -12,7 +12,7 @@ import time
 
 import streamlit as st
 
-from tutor import db, exercises, grading, llm, prompts, skills
+from tutor import db, exercises, grading, help_ladder, llm, prompts, skills
 from tutor.schemas import ProblemReport
 
 # Characters that Markdown reads as formatting: "___" would become a line or bold text, "$" a math formula.
@@ -45,7 +45,8 @@ EXERCISE_MEMORY = {
     # Reserved when the exercise appears: a double click on Check can never save the answer twice.
     "practice_submission_id": None,
     "practice_shown_at": None,
-    "practice_hint_used": False,
+    # The highest step of the help ladder I used (tutor/help_ladder.py): 1 = no help yet.
+    "practice_help_level": help_ladder.NO_HELP,
     "practice_result": None,
     "practice_already_saved": False,
     "practice_load_error": None,
@@ -239,7 +240,7 @@ def check_answer(your_answer):
         with st.spinner("Checking your answer..."):
             result = grading.grade_gap_answer(st.session_state.practice_exercise_id,
                                               st.session_state.practice_exercise, your_answer,
-                                              st.session_state.practice_hint_used, seconds_taken,
+                                              st.session_state.practice_help_level, seconds_taken,
                                               prompts.DEFAULT_EXPLANATION_LANGUAGE, db.DEFAULT_DATABASE_PATH,
                                               st.session_state.practice_submission_id)
     except db.AnswerAlreadySavedError:
@@ -311,13 +312,13 @@ def draw_hint_and_skip():
 
     with hint_column:
         if exercise.hint and st.button("Show hint", icon=":material/lightbulb:", key="practice_hint"):
-            st.session_state.practice_hint_used = True
+            st.session_state.practice_help_level = help_ladder.HINT
 
     with skip_column:
         if st.button("Skip: this sentence is bad", icon=":material/flag:", key="practice_skip_bad_sentence"):
             skip_bad_sentence()
 
-    if st.session_state.practice_hint_used:
+    if st.session_state.practice_help_level >= help_ladder.HINT:
         st.info(escape_markdown(exercise.hint), icon=":material/lightbulb:")
 
 
