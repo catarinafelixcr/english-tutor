@@ -75,6 +75,14 @@ def open_page():
     return page
 
 
+def open_page_with_one_try():
+    # "Try again" mode off: one answer shows the full result at once, as before Part 3d.
+    page = open_page()
+    page.toggle(key="practice_try_again_mode").set_value(False).run()
+
+    return page
+
+
 def answer(page, answer_text):
     page.text_input[0].input(answer_text)
     page.button(key="practice_check").click()
@@ -339,7 +347,7 @@ def test_after_the_rule_comes_the_answer_even_with_a_confirmed_trap(database_pat
 def test_a_typed_confirmed_trap_is_still_graded_by_code(database_path, monkeypatch):
     confirm_a_trap_on_every_exercise(database_path)
     fake_ask = install_fake_ask(monkeypatch, [])
-    page = open_page()
+    page = open_page_with_one_try()
 
     answer(page, "is")
 
@@ -407,7 +415,7 @@ def test_an_empty_answer_is_not_checked(database_path, monkeypatch):
 
 def test_a_wrong_answer_graded_by_the_ai_shows_the_three_parts(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [WRONG_GRADE])
-    page = open_page()
+    page = open_page_with_one_try()
 
     answer(page, "is")
 
@@ -425,7 +433,7 @@ def test_a_wrong_answer_graded_by_the_ai_shows_the_three_parts(database_path, mo
 
 def test_an_ai_error_while_grading_saves_nothing_and_check_works_again(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [llm.AIUnavailableError("The AI is busy."), WRONG_GRADE])
-    page = open_page()
+    page = open_page_with_one_try()
 
     answer(page, "is")
 
@@ -498,3 +506,178 @@ def test_a_bad_sentence_report_is_saved_once_with_my_answer(database_path, monke
     assert saved_reports.loc[0, "your_answer"] == "am"
     assert saved_reports.loc[0, "comment"] == "two answers fit"
     assert "Saved: " in get_caption_text(page)
+
+
+# ---------- "try again" mode (Step 2, Part 3d) ----------
+
+PARTIAL_GRADE = {"verdict": "partial", "error_type": "grammar", "mistake_text": "I being", "correction": "I am",
+                 "why_wrong": "Being is not a finished verb here.", "rule": "I am + adjective.",
+                 "corrected_sentence": "I am tired today.", "memory_tip": ""}
+
+
+def test_the_try_again_switch_is_on_by_default(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    assert page.toggle(key="practice_try_again_mode").value is True
+
+
+def test_a_wrong_first_try_shows_only_try_again(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [WRONG_GRADE])
+    page = open_page()
+
+    answer(page, "is")
+
+    page_text = get_markdown_text(page) + " | " + get_caption_text(page)
+
+    assert page.error[0].value == "Not right yet. Try again. (Try 2 of 3)"
+    # No explanation, no rule, no answer.
+    assert "With I, the verb be is am." not in page_text
+    assert "I am, you are" not in page_text
+    assert "Correct sentence" not in page_text
+    assert "Already tried: ~~is~~" in get_caption_text(page)
+    # The box is empty again, and the try is saved.
+    assert page.text_input[0].value == ""
+    assert count_attempts(database_path) == 1
+
+
+def test_a_partial_try_says_partly_right(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [PARTIAL_GRADE])
+    page = open_page()
+
+    answer(page, "being")
+
+    assert page.error[0].value == "Partly right. Try again. (Try 2 of 3)"
+
+
+def test_a_right_second_try_shows_the_result_and_both_tries_are_saved(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [WRONG_GRADE])
+    page = open_page()
+
+    answer(page, "is")
+    answer(page, "am")
+
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    assert page.success[0].value.startswith("**Correct!**")
+    assert "Your tries: is → am" in get_caption_text(page)
+    assert list(saved_attempts["try_number"]) == [1, 2]
+    assert saved_attempts.loc[1, "first_submission_id"] == saved_attempts.loc[0, "submission_id"]
+    assert saved_attempts.loc[0, "submission_id"] != saved_attempts.loc[1, "submission_id"]
+    # The right try is an exact match: only the first try needed the AI.
+    assert fake_ask.request_count == 1
+    # Right at the second try does not count as correct in the session counter (only the first try counts).
+    assert "1 answer · 0 correct" in get_caption_text(page)
+
+
+def make_wrong_grade(your_answer):
+    # The quote must be in the sentence with MY answer, or the grader asks again (one more request).
+    wrong_grade = dict(WRONG_GRADE)
+    wrong_grade["mistake_text"] = "I " + your_answer
+
+    return wrong_grade
+
+
+def test_after_three_wrong_tries_the_full_explanation_is_shown(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [make_wrong_grade("is"), make_wrong_grade("are"),
+                                              make_wrong_grade("be")])
+    page = open_page()
+
+    answer(page, "is")
+    answer(page, "are")
+    answer(page, "be")
+
+    result_text = page.error[0].value
+
+    assert result_text.startswith("**Not quite**")
+    assert "Why: With I, the verb be is am." in result_text
+    assert "You wrote: **I be**" in result_text
+    assert "Your tries: is → are → be" in get_caption_text(page)
+    assert count_attempts(database_path) == 3
+    # One request per wrong try: 2 more than with the mode off.
+    assert fake_ask.request_count == 3
+
+
+def test_the_same_answer_twice_is_not_sent_again(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [WRONG_GRADE])
+    page = open_page()
+
+    answer(page, "is")
+    answer(page, "Is.")
+
+    assert "You already tried this" in page.warning[0].value
+    assert count_attempts(database_path) == 1
+    assert fake_ask.request_count == 1
+    assert page.session_state["practice_try_number"] == 2
+
+
+def test_the_help_ladder_works_between_tries_and_each_try_saves_its_help_level(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [WRONG_GRADE])
+    page = open_page()
+
+    answer(page, "is")
+    click_more_help(page)
+    answer(page, "am")
+
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    assert list(saved_attempts["help_level"]) == [1, 2]
+
+
+def test_showing_the_answer_ends_the_tries(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [make_wrong_grade("is"), make_wrong_grade("are")])
+    page = open_page()
+
+    answer(page, "is")
+    click_more_help(page)
+    click_more_help(page)
+    click_more_help(page)
+    # I saw the answer, but typed a wrong one: the exercise is finished anyway, with the full explanation.
+    answer(page, "are")
+
+    assert page.error[0].value.startswith("**Not quite**")
+    assert page.button(key="practice_next") is not None
+    assert count_attempts(database_path) == 2
+
+
+def test_the_grade_is_wrong_covers_every_try(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [WRONG_GRADE])
+    page = open_page()
+
+    answer(page, "is")
+    answer(page, "am")
+    submission_id = page.session_state["practice_submission_id"]
+    page.radio(key="practice_report_kind_" + submission_id).set_value("wrong_grade")
+    page.button(key="practice_send_report").click().run()
+
+    saved_reports = db.get_problem_reports(database_path)
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    assert sorted(saved_reports["submission_id"]) == sorted(saved_attempts["submission_id"])
+    assert sorted(saved_reports["your_answer"]) == ["am", "is"]
+
+
+def test_a_bad_sentence_report_after_two_tries_is_saved_once(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [WRONG_GRADE])
+    page = open_page()
+
+    answer(page, "is")
+    answer(page, "am")
+    submission_id = page.session_state["practice_submission_id"]
+    page.radio(key="practice_report_kind_" + submission_id).set_value("bad_sentence")
+    page.button(key="practice_send_report").click().run()
+
+    assert len(db.get_problem_reports(database_path)) == 1
+
+
+def test_the_next_sentence_starts_again_at_try_1(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [WRONG_GRADE])
+    page = open_page()
+
+    answer(page, "is")
+    answer(page, "am")
+    page.button(key="practice_next").click().run()
+
+    assert page.session_state["practice_try_number"] == 1
+    assert page.session_state["practice_earlier_tries"] == []
+    assert len(page.error) == 0

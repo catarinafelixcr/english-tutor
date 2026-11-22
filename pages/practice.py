@@ -12,7 +12,7 @@ import time
 
 import streamlit as st
 
-from tutor import db, exercises, grading, help_ladder, llm, prompts, skills
+from tutor import db, exercises, grading, help_ladder, llm, prompts, skills, tries
 from tutor.schemas import ProblemReport
 
 # Characters that Markdown reads as formatting: "___" would become a line or bold text, "$" a math formula.
@@ -35,6 +35,8 @@ STARTING_MEMORY = {
     # A short message for the NEXT run (after st.rerun), shown once. Kept outside EXERCISE_MEMORY on purpose:
     # it must survive forget_current_exercise().
     "practice_flash_message": "",
+    # The "Try again mode" switch (Step 2, Part 3d): on by default.
+    "practice_try_again_mode": True,
 }
 
 # The memory of ONE exercise on screen. forget_current_exercise() puts these values back.
@@ -42,9 +44,16 @@ EXERCISE_MEMORY = {
     "practice_exercise_id": None,
     "practice_exercise": None,
     "practice_notice": "",
-    # Reserved when the exercise appears: a double click on Check can never save the answer twice.
+    # Reserved when the exercise appears, and again for each new try: a double click on Check can never save
+    # the same try twice.
     "practice_submission_id": None,
     "practice_shown_at": None,
+    # "Try again" mode: which try is on screen, the submission of try 1 (it links the tries), and my earlier tries
+    # (a list of dicts: submission_id, your_answer), shown as words only, and used by "The grade is wrong".
+    "practice_try_number": 1,
+    "practice_first_submission_id": None,
+    "practice_earlier_tries": [],
+    "practice_try_message": "",
     # The highest step of the help ladder I used (tutor/help_ladder.py): 1 = no help yet.
     "practice_help_level": help_ladder.NO_HELP,
     "practice_result": None,
@@ -72,8 +81,9 @@ def forget_current_exercise():
     for memory_key, starting_value in EXERCISE_MEMORY.items():
         st.session_state[memory_key] = starting_value
 
-    # A new list, so two exercises never share the same list object.
+    # New lists, so two exercises never share the same list object.
     st.session_state.practice_reports_sent = []
+    st.session_state.practice_earlier_tries = []
 
 
 # ---------- small text helpers ----------
@@ -226,14 +236,28 @@ def draw_exercise(chosen_skill_id):
         st.session_state.practice_flash_message = ""
 
 
+def get_earlier_answers():
+    earlier_answers = []
+
+    for earlier_try in st.session_state.practice_earlier_tries:
+        earlier_answers.append(earlier_try["your_answer"])
+
+    return earlier_answers
+
+
 def check_answer(your_answer):
     if grading.clean_answer(your_answer) == "":
         st.warning("Type an answer first.")
         return
 
+    # The same answer as an earlier try is not sent again: no new row, no AI request.
+    if tries.is_a_repeated_answer(your_answer, get_earlier_answers()):
+        st.warning("You already tried this. Try something different.")
+        return
+
     st.session_state.practice_grade_error = None
 
-    # Counted from the moment the exercise appeared. After an AI error, "Check" again keeps counting: honest time.
+    # Counted from the moment this try appeared. After an AI error, "Check" again keeps counting: honest time.
     seconds_taken = round(time.monotonic() - st.session_state.practice_shown_at, 1)
 
     try:
@@ -242,7 +266,9 @@ def check_answer(your_answer):
                                               st.session_state.practice_exercise, your_answer,
                                               st.session_state.practice_help_level, seconds_taken,
                                               prompts.DEFAULT_EXPLANATION_LANGUAGE, db.DEFAULT_DATABASE_PATH,
-                                              st.session_state.practice_submission_id)
+                                              st.session_state.practice_submission_id,
+                                              st.session_state.practice_try_number,
+                                              st.session_state.practice_first_submission_id)
     except db.AnswerAlreadySavedError:
         # A rerun while the AI was grading: the first run saved it. Nothing new is saved, no request is spent.
         st.session_state.practice_already_saved = True
@@ -252,14 +278,58 @@ def check_answer(your_answer):
         st.session_state.practice_grade_error = error
         return
 
+    if st.session_state.practice_try_number == 1:
+        st.session_state.practice_first_submission_id = result.submission_id
+
+    finished = tries.exercise_is_finished(st.session_state.practice_try_again_mode, result.state,
+                                          st.session_state.practice_try_number,
+                                          st.session_state.practice_help_level)
+
+    if not finished:
+        start_the_next_try(result)
+
+    finish_the_exercise(result)
+
+
+def start_the_next_try(result):
+    # Only a short message: no explanation, no hint, no answer. The new submission id gives a new, empty box.
+    st.session_state.practice_earlier_tries.append({"submission_id": result.submission_id,
+                                                    "your_answer": result.your_answer})
+    st.session_state.practice_try_message = tries.make_try_again_message(result.state)
+    st.session_state.practice_try_number = st.session_state.practice_try_number + 1
+    st.session_state.practice_submission_id = db.new_submission_id()
+    st.session_state.practice_shown_at = time.monotonic()
+
+    st.rerun()
+
+
+def finish_the_exercise(result):
     st.session_state.practice_result = result
+    st.session_state.practice_try_message = ""
     st.session_state.practice_answer_count = st.session_state.practice_answer_count + 1
 
-    if result.state == "correct":
+    # "correct" in the session counter = right at the FIRST try, the same rule as mastery (Step 3).
+    if result.state == "correct" and st.session_state.practice_try_number == 1:
         st.session_state.practice_correct_count = st.session_state.practice_correct_count + 1
 
     # Draws the page again from the top, now with the result instead of the answer box.
     st.rerun()
+
+
+def draw_try_message():
+    # Between tries: the short message, which try this is, and my earlier answers (only the words).
+    if st.session_state.practice_try_message == "":
+        return
+
+    st.error(st.session_state.practice_try_message + " (" + tries.make_tries_counter_text(
+        st.session_state.practice_try_number) + ")", icon=":material/replay:")
+
+    earlier_answers = []
+
+    for earlier_answer in get_earlier_answers():
+        earlier_answers.append("~~" + escape_markdown(earlier_answer) + "~~")
+
+    st.caption("Already tried: " + " · ".join(earlier_answers))
 
 
 def draw_answer_form():
@@ -269,6 +339,7 @@ def draw_answer_form():
     # What to do, from the clue type: the task, never the rule (Step 2, Part 3b).
     instruction = exercises.choose_gap_instruction(st.session_state.practice_exercise)
     st.markdown(":material/edit_note: " + escape_markdown(instruction))
+    draw_try_message()
 
     with st.form("practice_answer_form", border=False):
         your_answer = st.text_input("Your answer", key="practice_answer_" + submission_id,
@@ -404,6 +475,11 @@ def draw_result():
 
     st.caption("Your answer: " + escape_markdown(result.your_answer))
 
+    # After several tries: all of them, in order. The explanation below is about the last one.
+    if len(st.session_state.practice_earlier_tries) > 0:
+        all_answers = get_earlier_answers() + [result.your_answer]
+        st.caption("Your tries: " + escape_markdown(" → ".join(all_answers)))
+
     # Honest about the help: the saved help_level is the highest step I used.
     help_level = st.session_state.practice_help_level
 
@@ -426,15 +502,27 @@ def draw_result():
         st.markdown("**Memory tip:** " + escape_markdown(result.memory_tip))
 
 
-def send_report(report_kind, comment):
-    # Pydantic needs field names (the exception in CLAUDE.md).
-    report = ProblemReport(exercise_id=st.session_state.practice_exercise_id,
-                           submission_id=st.session_state.practice_submission_id, kind=report_kind,
-                           your_answer=st.session_state.practice_result.your_answer, comment=comment.strip())
+def choose_reported_tries(report_kind):
+    # "The grade is wrong" covers EVERY try of the exercise (my decision, 2026-11-22): one report per try, so
+    # mastery can leave out each one by its submission id. "The sentence is bad" is about the exercise: one report.
+    result = st.session_state.practice_result
+    last_try = {"submission_id": result.submission_id, "your_answer": result.your_answer}
 
+    if report_kind != "wrong_grade":
+        return [last_try]
+
+    return st.session_state.practice_earlier_tries + [last_try]
+
+
+def send_report(report_kind, comment):
     # A second click saves nothing new: the table has UNIQUE (submission_id, kind).
     # "The grade is wrong" on a trap answer also drops the trap (grading.send_problem_report).
-    grading.send_problem_report(report, st.session_state.practice_exercise, db.DEFAULT_DATABASE_PATH)
+    for reported_try in choose_reported_tries(report_kind):
+        # Pydantic needs field names (the exception in CLAUDE.md).
+        report = ProblemReport(exercise_id=st.session_state.practice_exercise_id,
+                               submission_id=reported_try["submission_id"], kind=report_kind,
+                               your_answer=reported_try["your_answer"], comment=comment.strip())
+        grading.send_problem_report(report, st.session_state.practice_exercise, db.DEFAULT_DATABASE_PATH)
 
     if report_kind not in st.session_state.practice_reports_sent:
         st.session_state.practice_reports_sent.append(report_kind)
@@ -467,6 +555,11 @@ start_page_memory()
 
 st.title("Practice")
 st.caption(make_session_counter_text())
+
+# Before the filters, so a click on it never changes the exercise on screen. Turned off between tries, the next
+# check is the last one.
+st.toggle("Try again mode", key="practice_try_again_mode",
+          help="A wrong or partial answer shows only 'Try again'. You get 3 tries; only the first counts.")
 
 chosen_skill_id, chosen_level, chosen_topic = draw_filters()
 chosen_filters = (chosen_skill_id, chosen_level, chosen_topic)

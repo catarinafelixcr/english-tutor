@@ -5,6 +5,44 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-11-22 (third session) - there_is_are card, "try again" mode built (database v5)
+
+**My decisions**
+
+1. **there_is_are:** haver and have are a false cognate, so the card tells no word history. It says only that "há" looks like "have", and that English never uses have to say that something exists. The card is in the code; all 10 cards of batch 1 are in now.
+2. **"Try again" mode**, as planned, with my answers:
+   - partial says "Partly right. Try again." ("Almost" is already the yellow "right + a slip" result);
+   - the help ladder works between tries, and each try saves its own help_level; "show the answer" ends the tries (one typed answer, then the exercise is finished, even if that answer is wrong);
+   - between tries I see my earlier answers, only the words (crossed out);
+   - "The grade is wrong" saves one report per try, so mastery can leave out every try;
+   - database v5: `try_number` and `first_submission_id` in `attempts`.
+
+**How it works (and why this way)**
+
+- Each try is its OWN submission (a new submission_id), linked to try 1 by `first_submission_id`. So the double-save protection (one submission is saved once) works for each try with no change. Try 1 points to itself, so "all tries of one exercise" is always `WHERE first_submission_id = ?` (`db.get_tries()`).
+- The migration gives every old row try 1 and its own submission_id: before today, every answer was a first try. Backup first, as always.
+- The logic with no screen is in `tutor/tries.py` (when the exercise is finished, the messages, a repeated answer), with tests. The page only draws.
+- The same answer as an earlier try is not sent again: no row, no AI request.
+- The session counter counts "correct" only when the first try was right: the same rule as mastery.
+- The switch is drawn above the filters. Turned off between tries, the next check is the last one.
+
+**Problems and how they were solved**
+
+| Problem | Fix |
+| --- | --- |
+| 3 old page tests expected the full result after one wrong answer | They now turn the mode off first (`open_page_with_one_try()`): they test the one-try behaviour, which still exists |
+| A test with 3 wrong tries used 4 requests, not 3 | Not a page bug: the fake grade quoted "I is" for the answer "are", so the quote check asked again. Each try now gets its own grade. Lesson: in real use, a quote retry can add one request per try |
+
+Commits `819a1fd` (card), `fa2e1f7` (database v5), and the page commit. Tests 582 → 624. Nothing pushed.
+
+**Next time**
+
+1. Test "try again" mode in the browser (and the there_is_are card at step 3).
+2. My review of rule cards batch 2.
+3. Still open from 3b: one make_do batch, subir, finish my gold verdicts.
+
+---
+
 ## 2026-11-22 (second session) - safe pairs, no options, rule cards in the code, "try again" plan
 
 **My decisions**

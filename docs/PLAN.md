@@ -248,12 +248,12 @@ This is the first version you can really study with, and it copies the page I bu
 
 **Part 3d: "Try again" mode (2026-11-22)**
 
-- [ ] A switch on the Practice page, "Try again mode", on by default. When it is on and my answer is wrong or partial, the app shows only "Not right yet. Try again." (wrong) or "Partly right. Try again." (partial): no explanation, no hint, no answer. I get 3 tries in all. A right try shows the full result at once. After the 3rd try that is not right, the full explanation of that try.
-- [ ] Between tries I see my earlier answers (only the words). The same answer as an earlier try is not sent again (no AI request).
-- [ ] The help ladder works between tries, and each try saves its own help_level. "Show the answer" ends the tries: I type the answer once and the exercise is finished.
+- [x] A switch on the Practice page, "Try again mode", on by default. When it is on and my answer is wrong or partial, the app shows only "Not right yet. Try again." (wrong) or "Partly right. Try again." (partial): no explanation, no hint, no answer. I get 3 tries in all. A right try shows the full result at once. After the 3rd try that is not right, the full explanation of that try.
+- [x] Between tries I see my earlier answers (only the words). The same answer as an earlier try is not sent again (no AI request).
+- [x] The help ladder works between tries, and each try saves its own help_level. "Show the answer" ends the tries: I type the answer once and the exercise is finished.
 - [x] Database version 5: `attempts.try_number` (1 to 3) and `attempts.first_submission_id` (the submission of try 1, which links the tries). Each try is its own submission, so the double-save protection works for each one. Old rows: try 1, linked to themselves. Backup and a migration test.
-- [ ] "The grade is wrong" covers every try of the exercise (one report per try submission).
-- [ ] Extra AI cost: a wrong try needs the AI to say wrong or partial, unless it is a confirmed trap or a repeated answer; a right try is usually an exact match. Normal case: at most 2 extra requests per exercise.
+- [x] "The grade is wrong" covers every try of the exercise (one report per try submission).
+- [x] Extra AI cost: a wrong try needs the AI to say wrong or partial, unless it is a confirmed trap or a repeated answer; a right try is usually an exact match. Normal case: at most 2 extra requests per exercise (a quote retry can add one more per try). The session counter's "correct" also means right at the first try.
 
 **Two more exercise types (same page, same grading code)**
 
