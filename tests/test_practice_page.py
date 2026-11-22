@@ -286,6 +286,8 @@ def test_the_help_button_names_the_next_step(database_path, monkeypatch):
 
 def test_a_skill_with_no_card_shows_its_name_and_not_written_yet(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
+    # to_be has a real card since 2026-11-22: take it out for this test.
+    monkeypatch.delitem(rule_cards.RULE_CARDS, "to_be")
     page = open_page()
 
     click_more_help(page)
@@ -308,6 +310,17 @@ def test_a_reviewed_card_shows_its_start_at_step_3(database_path, monkeypatch):
 
     assert "Be links the subject to a description." in markdown_text
     assert "For age and feelings: I am 32." in markdown_text
+    assert "not written yet" not in get_caption_text(page)
+
+
+def test_the_real_to_be_card_shows_at_step_3(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    click_more_help(page)
+    click_more_help(page)
+
+    assert "The verb be (am, is, are) links the subject to a description" in get_markdown_text(page)
     assert "not written yet" not in get_caption_text(page)
 
 

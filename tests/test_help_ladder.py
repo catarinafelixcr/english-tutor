@@ -156,6 +156,43 @@ def test_every_real_card_has_no_problems():
         assert rule_cards.find_card_problems(skill_id, card) == []
 
 
+# ---------- the real cards: batch 1, reviewed 2026-11-22 ----------
+
+BATCH_1_SKILL_IDS = ["to_be", "present_simple", "present_continuous", "past_simple", "articles_a_an",
+                     "prepositions_time", "subject_pronouns", "much_many", "questions_negatives"]
+
+
+def test_the_nine_approved_cards_of_batch_1_are_in_the_list():
+    for skill_id in BATCH_1_SKILL_IDS:
+        assert skill_id in rule_cards.RULE_CARDS, skill_id
+
+
+def test_there_is_are_waits_for_my_choice_of_wording():
+    # "haver has the same origin as have" may be false (docs/review/rule_cards_batch_1.md).
+    assert "there_is_are" not in rule_cards.RULE_CARDS
+
+
+def test_my_review_changes_of_batch_1_are_in_the_cards():
+    prepositions_card = rule_cards.RULE_CARDS["prepositions_time"]
+    questions_card = rule_cards.RULE_CARDS["questions_negatives"]
+
+    # at night is not a clock time.
+    assert "at + a clock time (at 9 o'clock), and also at night" in prepositions_card["en"]["when"]
+    assert "at + uma hora (at 9 o'clock), e também at night" in prepositions_card["pt"]["when"]
+    # "Onde trabalhas?" has onde: it is not a question made only with the voice.
+    assert "Gostas de café? → Do you like coffee?" in questions_card["en"]["portuguese"]
+    assert "Gostas de café? → Do you like coffee?" in questions_card["pt"]["portuguese"]
+    assert "Onde trabalhas" not in questions_card["en"]["portuguese"]
+    assert questions_card["en"]["what"].startswith("In a question, the helper verb (do, be, can...) comes before")
+
+
+def test_no_card_says_a_portuguese_tense_is_the_same_as_an_english_one():
+    # My rule (PLAN.md). The cards that compare tenses must say they are NOT the same.
+    for skill_id in ["present_simple", "present_continuous", "past_simple"]:
+        assert "not the same" in rule_cards.RULE_CARDS[skill_id]["en"]["portuguese"], skill_id
+        assert "não são" in rule_cards.RULE_CARDS[skill_id]["pt"]["portuguese"], skill_id
+
+
 # ---------- help_level is saved with the answer ----------
 
 @pytest.fixture

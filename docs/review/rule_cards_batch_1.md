@@ -1,7 +1,12 @@
-# Rule cards, batch 1 (10 A2 skills) — for my review
+# Rule cards, batch 1 (10 A2 skills) — reviewed
 
-Written by Claude on 2026-11-22. **Not in the code yet.** After my OK, the cards go into `tutor/rule_cards.py`.
-I review this batch before the other 4 batches, because I may want a different style.
+Written by Claude on 2026-11-22. **My review (2026-11-22):** cards 1, 3, 4, 5, 6, 8, 9 OK; changes in 2, 7 and 10;
+the style decisions OK. Cards 1 and 3–10 are in `tutor/rule_cards.py`.
+
+**Card 2 (`there_is_are`) is NOT in the code yet.** My wording says that haver "has the same origin as" have.
+Claude's note: as far as Claude knows, Latin *habere* (→ haver) and English *have* are a classic FALSE cognate: they
+look alike, but *have* comes from the same root as Latin *capere* (to take). What is true: haver used to mean "ter"
+(to have), like Latin *habere*. Two wordings to choose from are under card 2.
 
 ## How to review
 
@@ -63,8 +68,9 @@ My review:
 - **When to use it:** There is + one thing or an uncountable noun (there is a problem, there is some milk).
   There are + more than one (there are three files). In the past: there was / there were.
 - **Examples:** There is a problem with the data. · There are many people in the office.
-- **Compared with Portuguese:** Portuguese says há (há um problema, há muita gente). Há sounds like have, but English
-  never uses have here: it needs there + be, and be agrees with the noun after it (there is one, there are two).
+- **Compared with Portuguese:** Portuguese says há (há um problema, há muita gente). Há comes from the verb haver,
+  which is related to have, so many Portuguese speakers translate it as have. But English never uses have here: it
+  needs there + be, and be agrees with the noun after it (there is one, there are two).
 - **Typical mistake:** Have many people in the office. → There are many people in the office.
 
 **Português (pt-PT)**
@@ -74,12 +80,20 @@ My review:
   There are + mais do que uma (there are three files). No passado: there was / there were.
 - **Exemplos:** There is a problem with the data. (Há um problema com os dados.) · There are many people in the
   office. (Há muita gente no escritório.)
-- **Comparação com o português:** Em português dizemos há (há um problema, há muita gente). Há soa como have, mas o
-  inglês nunca usa have aqui: precisa de there + be, e be concorda com o nome que vem a seguir (there is one,
-  there are two).
+- **Comparação com o português:** Em português dizemos há (há um problema, há muita gente). Há vem do verbo haver,
+  que tem a mesma origem que have, por isso muitos portugueses traduzem por have. Mas o inglês nunca usa have aqui:
+  precisa de there + be, e be concorda com o nome que vem a seguir (there is one, there are two).
 - **Erro típico:** Have many people in the office. → There are many people in the office.
 
-My review:
+My review: change the comparison (done above, my wording). **Waiting:** "same origin" may be false (see the top).
+Choose one:
+
+- **A (meaning, true):** EN "Há comes from the verb haver, which used to mean 'to have' (like Latin habere), so many
+  Portuguese speakers translate it as have." · PT "Há vem do verbo haver, que antigamente queria dizer 'ter' (como o
+  latim habere), por isso muitos portugueses traduzem por have."
+- **B (look, true):** EN "Há (from haver) looks like have, and haver once meant 'to have', so many Portuguese speakers
+  translate it as have." · PT "Há (do verbo haver) parece-se com have, e haver já quis dizer 'ter', por isso muitos
+  portugueses traduzem por have."
 
 ---
 
@@ -212,7 +226,7 @@ My review:
 **English**
 
 - **What it is:** In, on and at say when something happens. Some time words take no preposition.
-- **When to use it:** at + a clock time (at 9 o'clock, at night) · on + a day or a date (on Monday, on 3 May) ·
+- **When to use it:** at + a clock time (at 9 o'clock), and also at night · on + a day or a date (on Monday, on 3 May) ·
   in + a month, a year, a season or a part of the day (in May, in 2026, in the morning). No preposition before
   this, next, last, every, today, tomorrow: this month, next Monday.
 - **Examples:** The meeting is on Monday at 10. · We moved to Lisbon in 2020.
@@ -225,7 +239,7 @@ My review:
 **Português (pt-PT)**
 
 - **O que é:** In, on e at dizem quando uma coisa acontece. Algumas palavras de tempo não levam preposição.
-- **Quando se usa:** at + uma hora (at 9 o'clock, at night) · on + um dia ou uma data (on Monday, on 3 May) ·
+- **Quando se usa:** at + uma hora (at 9 o'clock), e também at night · on + um dia ou uma data (on Monday, on 3 May) ·
   in + um mês, um ano, uma estação ou uma parte do dia (in May, in 2026, in the morning). Sem preposição antes de
   this, next, last, every, today, tomorrow: this month, next Monday.
 - **Exemplos:** The meeting is on Monday at 10. (A reunião é na segunda às 10.) · We moved to Lisbon in 2020.
@@ -304,27 +318,27 @@ My review:
 
 **English**
 
-- **What it is:** In the present simple and the past simple, questions and negatives need do, does or did, with the
-  base verb.
+- **What it is:** In a question, the helper verb (do, be, can...) comes before the subject. When there is no other
+  helper, questions and negatives need do, does or did, with the base verb.
 - **When to use it:** Negative: I don't like, she doesn't work, we didn't go. Question: do / does / did + subject +
   base verb: Where do you work? With be and with modals there is no do: What is he asking? Can you help?
 - **Examples:** I don't like coffee. · Where do you work?
-- **Compared with Portuguese:** Portuguese makes a negative with não before the verb, and a question often only with
-  the voice (Não gosto de café. Onde trabalhas?). English needs the helper verb do, and in a question the helper
-  comes before the subject.
+- **Compared with Portuguese:** Portuguese makes a negative with não before the verb, and a yes/no question often
+  only with the voice (Não gosto de café. Gostas de café? → Do you like coffee?). English needs the helper verb do,
+  and in a question the helper comes before the subject.
 - **Typical mistake:** I no like coffee. → I don't like coffee. · Where you work? → Where do you work? ·
   What he is asking? → What is he asking?
 
 **Português (pt-PT)**
 
-- **O que é:** No present simple e no past simple, as perguntas e as negativas precisam de do, does ou did, com o
-  verbo na forma base.
+- **O que é:** Numa pergunta, o verbo auxiliar (do, be, can...) vem antes do sujeito. Quando não há outro auxiliar,
+  as perguntas e as negativas precisam de do, does ou did, com o verbo na forma base.
 - **Quando se usa:** Negativa: I don't like, she doesn't work, we didn't go. Pergunta: do / does / did + sujeito +
   verbo na forma base: Where do you work? Com be e com os modais não há do: What is he asking? Can you help?
 - **Exemplos:** I don't like coffee. (Não gosto de café.) · Where do you work? (Onde trabalhas?)
-- **Comparação com o português:** Em português fazemos a negativa com não antes do verbo, e a pergunta muitas vezes
-  só com a entoação (Não gosto de café. Onde trabalhas?). O inglês precisa do verbo auxiliar do, e numa pergunta o
-  auxiliar vem antes do sujeito.
+- **Comparação com o português:** Em português fazemos a negativa com não antes do verbo, e uma pergunta de sim ou não
+  muitas vezes só com a entoação (Não gosto de café. Gostas de café? → Do you like coffee?). O inglês precisa do verbo
+  auxiliar do, e numa pergunta o auxiliar vem antes do sujeito.
 - **Erro típico:** I no like coffee. → I don't like coffee. · Where you work? → Where do you work? ·
   What he is asking? → What is he asking?
 
