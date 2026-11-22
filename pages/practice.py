@@ -47,8 +47,6 @@ EXERCISE_MEMORY = {
     "practice_shown_at": None,
     # The highest step of the help ladder I used (tutor/help_ladder.py): 1 = no help yet.
     "practice_help_level": help_ladder.NO_HELP,
-    # The 2 options of step 4, in the order chosen ONCE (None until step 4): the buttons never change places.
-    "practice_answer_options": None,
     "practice_result": None,
     "practice_already_saved": False,
     "practice_load_error": None,
@@ -311,10 +309,6 @@ def skip_bad_sentence():
 def go_up_one_help_step(next_help_step):
     st.session_state.practice_help_level = next_help_step
 
-    # The order of the options is chosen once, when step 4 opens.
-    if next_help_step == help_ladder.OPTIONS:
-        st.session_state.practice_answer_options = help_ladder.make_answer_options(st.session_state.practice_exercise)
-
     # Draws the page again, so the button shows the NEXT step and the new help appears.
     st.rerun()
 
@@ -325,7 +319,7 @@ def draw_help_and_skip():
     help_column, skip_column = st.columns(2)
 
     with help_column:
-        # No button after step 5: the answer is on the screen.
+        # No button after the last step: the answer is on the screen.
         if next_help_step is not None:
             button_label = "More help: " + help_ladder.HELP_STEP_NAMES[next_help_step]
 
@@ -348,10 +342,6 @@ def draw_help_step(help_step, exercise):
 
     if help_step == help_ladder.RULE:
         draw_rule_card(exercise.skill_id)
-        return
-
-    if help_step == help_ladder.OPTIONS:
-        draw_answer_options()
         return
 
     st.warning("The answer is **" + escape_markdown(exercise.expected_answer)
@@ -378,18 +368,6 @@ def draw_rule_card(skill_id):
 
             st.markdown(escape_markdown(card_text["portuguese"]))
             st.markdown("**" + escape_markdown(card_text["mistake"]) + "**")
-
-
-def draw_answer_options():
-    # Step 4: the expected answer and the confirmed trap. A click sends that option as my answer; the code grades
-    # both (an exact match, or the confirmed trap), so an option never needs an AI request.
-    st.markdown("Choose one:")
-    option_columns = st.columns(len(st.session_state.practice_answer_options))
-
-    for option_number, answer_option in enumerate(st.session_state.practice_answer_options):
-        with option_columns[option_number]:
-            if st.button(answer_option, key="practice_option_" + str(option_number), width="stretch"):
-                check_answer(answer_option)
 
 
 # ---------- the result ----------

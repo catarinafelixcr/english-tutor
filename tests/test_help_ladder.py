@@ -1,10 +1,9 @@
 """Tests for the help ladder (tutor/help_ladder.py) and the rule card checks (tutor/rule_cards.py).
 
-Step 2, Part 3c. The rule cards are not reviewed yet, so these tests use a FAKE card. No AI, no database, except
-the last tests, which save an answer in a temporary database to check help_level and hint_used.
+Step 2, Part 3c. The ladder: 1 type, 2 hint, 3 rule, 4 show the answer (the options step was removed on
+2026-11-22). The rule card tests use a FAKE card. No AI, no database, except the last tests, which save an answer
+in a temporary database to check help_level and hint_used.
 """
-
-import random
 
 import pytest
 
@@ -26,66 +25,37 @@ FAKE_CARD = {
 
 # ---------- helpers ----------
 
-def make_exercise(hint, trap, trap_confirmed, accepted_answers=None):
-    # A word_choice exercise. trap_why is filled whenever there is a trap (like a real saved exercise).
-    trap_why = None
-
-    if trap is not None:
-        trap_why = MISS_TRAP_WHY
-
-    if accepted_answers is None:
-        accepted_answers = []
-
+def make_exercise(hint, trap_confirmed):
+    # A word_choice exercise with the trap "lose".
     return Exercise(section="practice", exercise_type="gap", skill_id="word_choice", level="B1", topic="travel",
-                    prompt_text=MISS_SENTENCE, expected_answer="miss", accepted_answers=accepted_answers, hint=hint,
-                    trap=trap, trap_why=trap_why, trap_confirmed=trap_confirmed)
+                    prompt_text=MISS_SENTENCE, expected_answer="miss", hint=hint, trap="lose",
+                    trap_why=MISS_TRAP_WHY, trap_confirmed=trap_confirmed)
 
 
 def make_full_exercise():
-    # A hint and a confirmed trap: every step is possible.
-    return make_exercise("The train leaves without you.", "lose", True)
+    return make_exercise("The train leaves without you.", True)
 
 
 # ---------- which steps an exercise offers ----------
 
-def test_an_exercise_with_a_hint_and_a_confirmed_trap_offers_every_step():
+def test_an_exercise_with_a_hint_offers_every_step():
     exercise = make_full_exercise()
 
-    assert help_ladder.get_help_steps(exercise) == [2, 3, 4, 5]
+    assert help_ladder.get_help_steps(exercise) == [2, 3, 4]
 
 
 def test_no_hint_skips_step_2():
-    exercise = make_exercise(None, "lose", True)
+    exercise = make_exercise(None, True)
 
-    assert help_ladder.get_help_steps(exercise) == [3, 4, 5]
-
-
-def test_an_unconfirmed_trap_skips_step_4():
-    exercise = make_exercise("The train leaves without you.", "lose", False)
-
-    assert help_ladder.get_help_steps(exercise) == [2, 3, 5]
+    assert help_ladder.get_help_steps(exercise) == [3, 4]
 
 
-def test_no_trap_skips_step_4():
-    exercise = make_exercise("The train leaves without you.", None, False)
+def test_a_confirmed_trap_adds_no_step():
+    # The 2 options gave the answer away (2026-11-22): a trap no longer changes the ladder.
+    with_a_confirmed_trap = make_exercise("The train leaves without you.", True)
+    with_an_unconfirmed_trap = make_exercise("The train leaves without you.", False)
 
-    assert help_ladder.get_help_steps(exercise) == [2, 3, 5]
-
-
-def test_a_trap_that_is_also_an_accepted_answer_is_never_an_option():
-    # A safety net: a right answer must never be shown as the wrong option.
-    exercise = make_exercise("The train leaves without you.", "lose", True, ["Lose"])
-
-    assert help_ladder.can_show_options(exercise) is False
-    assert help_ladder.make_answer_options(exercise) == []
-
-
-def test_a_trap_without_its_reason_is_never_an_option():
-    # The code grades a trap only with its trap_why: without it, the option would need the AI. The Exercise model
-    # already refuses this; model_copy() skips the checks, to test the second protection in help_ladder.py.
-    exercise = make_full_exercise().model_copy(update={"trap_why": None})
-
-    assert help_ladder.can_show_options(exercise) is False
+    assert help_ladder.get_help_steps(with_a_confirmed_trap) == help_ladder.get_help_steps(with_an_unconfirmed_trap)
 
 
 # ---------- the next step ----------
@@ -96,54 +66,26 @@ def test_the_next_step_goes_up_one_step_at_a_time():
     assert help_ladder.get_next_help_step(exercise, 1) == 2
     assert help_ladder.get_next_help_step(exercise, 2) == 3
     assert help_ladder.get_next_help_step(exercise, 3) == 4
-    assert help_ladder.get_next_help_step(exercise, 4) == 5
 
 
 def test_there_is_no_step_after_the_answer():
     exercise = make_full_exercise()
 
-    assert help_ladder.get_next_help_step(exercise, 5) is None
+    assert help_ladder.get_next_help_step(exercise, 4) is None
 
 
-def test_the_next_step_jumps_over_a_step_the_exercise_cannot_offer():
-    # No hint and no confirmed trap: from no help straight to the rule, from the rule straight to the answer.
-    exercise = make_exercise(None, "lose", False)
+def test_the_next_step_jumps_over_the_hint_when_there_is_none():
+    exercise = make_exercise(None, False)
 
     assert help_ladder.get_next_help_step(exercise, 1) == 3
-    assert help_ladder.get_next_help_step(exercise, 3) == 5
 
 
 def test_the_steps_reached_stay_on_the_screen():
     exercise = make_full_exercise()
 
     assert help_ladder.get_steps_reached(exercise, 1) == []
+    assert help_ladder.get_steps_reached(exercise, 3) == [2, 3]
     assert help_ladder.get_steps_reached(exercise, 4) == [2, 3, 4]
-
-
-# ---------- the 2 options ----------
-
-def test_the_options_are_the_expected_answer_and_the_trap():
-    exercise = make_full_exercise()
-
-    assert sorted(help_ladder.make_answer_options(exercise)) == ["lose", "miss"]
-
-
-def test_the_right_answer_is_not_always_the_first_option():
-    exercise = make_full_exercise()
-    first_options = []
-    random.seed(7)
-
-    for repetition in range(30):
-        first_options.append(help_ladder.make_answer_options(exercise)[0])
-
-    assert "miss" in first_options
-    assert "lose" in first_options
-
-
-def test_an_unconfirmed_trap_gives_no_options():
-    exercise = make_exercise("The train leaves without you.", "lose", False)
-
-    assert help_ladder.make_answer_options(exercise) == []
 
 
 # ---------- hint_used ----------
@@ -153,13 +95,13 @@ def test_the_hint_counts_as_used_from_step_2():
 
     assert help_ladder.hint_was_shown(exercise, 1) is False
     assert help_ladder.hint_was_shown(exercise, 2) is True
-    assert help_ladder.hint_was_shown(exercise, 5) is True
+    assert help_ladder.hint_was_shown(exercise, 4) is True
 
 
 def test_an_exercise_with_no_hint_never_counts_the_hint_as_used():
-    exercise = make_exercise(None, "lose", True)
+    exercise = make_exercise(None, True)
 
-    assert help_ladder.hint_was_shown(exercise, 5) is False
+    assert help_ladder.hint_was_shown(exercise, 4) is False
 
 
 # ---------- the rule card (a fake one) ----------
@@ -210,7 +152,6 @@ def test_a_card_with_only_one_language_is_refused():
 
 
 def test_every_real_card_has_no_problems():
-    # Empty until I approve batch 1; then this test checks every card I add.
     for skill_id, card in rule_cards.RULE_CARDS.items():
         assert rule_cards.find_card_problems(skill_id, card) == []
 
@@ -233,7 +174,7 @@ def save_full_exercise(database_path):
     return exercise_id, exercise
 
 
-@pytest.mark.parametrize("help_level, hint_used", [(1, False), (2, True), (4, True), (5, True)])
+@pytest.mark.parametrize("help_level, hint_used", [(1, False), (2, True), (3, True), (4, True)])
 def test_an_exact_answer_saves_its_help_level(database_path, help_level, hint_used):
     exercise_id, exercise = save_full_exercise(database_path)
 
@@ -244,19 +185,26 @@ def test_an_exact_answer_saves_its_help_level(database_path, help_level, hint_us
     assert bool(saved_attempt["hint_used"]) is hint_used
 
 
-def test_the_trap_option_is_graded_wrong_by_code_with_help_level_4(database_path, monkeypatch):
-    # Choosing the trap among the 2 options: no AI request, wrong, help level 4.
+def test_a_confirmed_trap_is_still_graded_by_code_with_its_help_level(database_path, monkeypatch):
+    # The options are gone, but the trap still grades a typed answer in code, with no AI request.
     def fail_if_called(*arguments):
-        raise AssertionError("the AI must not be called for an option")
+        raise AssertionError("the AI must not be called for a confirmed trap")
 
     monkeypatch.setattr(grading.llm, "ask", fail_if_called)
     exercise_id, exercise = save_full_exercise(database_path)
 
-    result = grading.grade_gap_answer(exercise_id, exercise, "lose", 4, 6.0, "English", database_path)
+    result = grading.grade_gap_answer(exercise_id, exercise, "lose", 3, 6.0, "English", database_path)
     saved_attempt = db.get_attempts(database_path=database_path).loc[0]
 
     assert result.state == "wrong"
-    assert saved_attempt["help_level"] == 4
+    assert saved_attempt["help_level"] == 3
+
+
+def test_a_help_level_above_4_is_refused():
+    exercise = make_full_exercise()
+
+    with pytest.raises(ValueError):
+        grading.make_code_attempt("submission-1", 1, exercise, "miss", 5, 6.0)
 
 
 def test_both_rows_of_a_capitalization_slip_get_the_same_help_level(database_path):

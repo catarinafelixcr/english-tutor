@@ -12,6 +12,10 @@ memory that survives. This note is about two patterns on top of that:
 1. **`st.rerun()` right after changing the memory**, so everything ABOVE the button is drawn again with the new value.
 2. **A random value chosen once and kept in the memory**, so it does not change at every rerun.
 
+> Update, same day: the options step was removed after my browser test (2 options gave the answer away), so the
+> code of pattern 2 is no longer in `pages/practice.py` (it is in commit `83cd521`). The pattern is still the right
+> one for any value that must not change at each rerun.
+
 ## why I needed it
 
 The help ladder has one button whose label names the NEXT step: "More help: the hint", then "More help: what rule is

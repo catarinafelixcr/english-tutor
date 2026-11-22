@@ -28,7 +28,7 @@ The app teaches well only if it follows these seven rules, so every step below i
 2. **Every answer is saved.** Each attempt stores the skill, the section, your answer, the verdict, the type of error and the date. This table is the heart of the app.
 3. **Mastery score per skill.** Accuracy over your last 10 attempts on that skill. Below 60% with at least 5 attempts means weak. Above 85% means strong.
 4. **"You must study X."** When a skill is weak, Home shows it first, Learn opens a lesson about it, and Practice gives you more sentences on it.
-5. **You type first.** Typing the answer from memory teaches more than choosing from options, so typing is the main way to answer. Options (multiple choice) and word tiles appear only as help steps, after I tried, and an answer found with them counts less for mastery (changed 2026-11-19, help ladder in Step 2 Part 3c).
+5. **You type first.** Typing the answer from memory teaches more than choosing from options, so typing is the main way to answer. Help comes only after I tried, one step at a time (hint, rule, answer), and an answer I saw does not count for mastery (changed 2026-11-19, help ladder in Step 2 Part 3c). Options (multiple choice) were a help step until 2026-11-22: with 2 options the answer was too easy to guess, so they were removed.
 6. **Mistakes come back.** A wrong sentence returns after 1, 3, 7, 14 and 30 days. A second mistake sends it back to day 1.
 7. **The AI grader is tested.** An AI can grade wrongly. You keep a file of 50 answers that you graded by hand and measure how often the AI agrees. Aim for 90% or more before you trust it.
 
@@ -241,17 +241,16 @@ This is the first version you can really study with, and it copies the page I bu
 **Part 3c: rule cards and the help ladder**
 
 - [ ] A rule card for each of the 50 learning skills (the 49 fill-the-gap skills plus `capitalization`; not `writing_general`, `listening` or `speaking`): what it is, when to use it, 2 examples, the comparison with Portuguese, and the typical mistake, in English and European Portuguese. Claude writes them in batches of about 10 skills; I review each batch before the next. A Portuguese tense name is never said to equal an English one when the meaning differs ("pretérito perfeito composto" is not the present perfect). A Gemini script stays an idea for skills added later.
-- [x] The help ladder, one step at a time: (1) I type; (2) hint; (3) "What rule is this?" (skill name + the start of the card); (4) 2 options: the expected answer and the confirmed trap (decided 2026-11-22); (5) show the answer, which I then type. The highest step used is saved with the attempt (`help_level`, database version 4).
-- [x] Step 4 is skipped when the exercise has no confirmed trap: an unchecked trap could be a right answer shown as a wrong option.
-- [ ] Later: a third option, only from a safe rule per clue type. No third option for now: a weak one does not help, and one built by code could be correct by accident (2026-11-22).
+- [x] The help ladder, one step at a time: (1) I type; (2) hint; (3) "What rule is this?" (skill name + the start of the card); (4) show the answer, which I then type. The highest step used is saved with the attempt (`help_level` 1 to 4, database version 4). A step the exercise cannot offer is skipped (no hint → from 1 to 3).
+- [x] Options removed (2026-11-22, after my test in the browser): with only the expected answer and the trap, I almost always guessed the answer, so the step taught nothing. The trap is still used for code grading.
 - [ ] Rule cards: batches of 10 go first to `docs/review/rule_cards_batch_N.md`; only after my OK do they go into `tutor/rule_cards.py`.
-- [ ] Step 3 mastery: a correct answer with options counts 0.5; an answer I saw does not count and goes to Review like a wrong one.
+- [ ] Step 3 mastery: an answer I saw (help_level 4) does not count and goes to Review like a wrong one. Rows saved before 2026-11-22 have no help_level: read them as 1 (no help).
 
 **Two more exercise types (same page, same grading code)**
 
 - [ ] Fix the error (find the wrong word and fix it): the AI writes a sentence with one mistake, and you rewrite it correctly.
 - [ ] `capitalization` is available in Fix the error (for example "on monday i speak english"). For this skill only, the code check compares capital letters exactly.
-- [ ] Word order: the AI writes the correct sentence, the CODE shuffles its words (never in an accepted order), and you type the sentence. Word tiles (build the sentence by clicking the words) only as a help step, like the options (2026-11-19).
+- [ ] Word order: the AI writes the correct sentence, the CODE shuffles its words (never in an accepted order), and you type the sentence. Word tiles (build the sentence by clicking the words) only as a help step (2026-11-19). To decide again before building them: the options step was removed on 2026-11-22 because it gave the answer away, and tiles may do the same.
 - [ ] Word order skills: the `word_order` category plus `too_enough`, `phrasal_verbs_separable` and `have_something_done`, in one helper `get_word_order_skill_ids()` with a test. When a sentence has two correct orders, both are saved (expected answer + accepted answers).
 
 **Test the grader**

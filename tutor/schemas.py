@@ -120,9 +120,9 @@ class Attempt(BaseModel):
     mistake_text: str | None = None
     correction: str | None = None
     hint_used: bool = False
-    # The highest step of the help ladder I used, 1 to 5 (database version 4, tutor/help_ladder.py). Empty in the
-    # rows saved before 2026-11-22, and in scripts that do not pass it.
-    help_level: int | None = Field(default=None, ge=1, le=5)
+    # The highest step of the help ladder I used, 1 to 4 (database version 4, tutor/help_ladder.py). Empty in the
+    # rows saved before 2026-11-22. (1 to 5 for a few hours on 2026-11-22, with an options step that was removed.)
+    help_level: int | None = Field(default=None, ge=1, le=4)
     seconds_taken: float | None = Field(default=None, ge=0)
     graded_by: Literal["code", "ai"]
     model: str | None = None

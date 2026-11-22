@@ -264,7 +264,7 @@ FAKE_TO_BE_CARD = {
 
 
 def confirm_a_trap_on_every_exercise(database_path):
-    # The stock exercises (to_be, expected "am") get the confirmed trap "is", so step 4 is possible.
+    # The stock exercises (to_be, expected "am") get the confirmed trap "is": graded by code, with no AI.
     with db.connect(database_path) as connection:
         connection.execute("UPDATE exercises SET trap = 'is', trap_why = 'With I, be is am.', trap_confirmed = 1")
 
@@ -311,7 +311,9 @@ def test_a_reviewed_card_shows_its_start_at_step_3(database_path, monkeypatch):
     assert "not written yet" not in get_caption_text(page)
 
 
-def test_without_a_confirmed_trap_step_4_is_skipped(database_path, monkeypatch):
+def test_after_the_rule_comes_the_answer_even_with_a_confirmed_trap(database_path, monkeypatch):
+    # The 2 options gave the answer away, so they were removed (2026-11-22): a confirmed trap adds no step.
+    confirm_a_trap_on_every_exercise(database_path)
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
@@ -321,7 +323,19 @@ def test_without_a_confirmed_trap_step_4_is_skipped(database_path, monkeypatch):
     assert page.button(key="practice_more_help").label == "More help: show the answer"
 
 
-def test_step_5_shows_the_answer_and_i_type_it(database_path, monkeypatch):
+def test_a_typed_confirmed_trap_is_still_graded_by_code(database_path, monkeypatch):
+    confirm_a_trap_on_every_exercise(database_path)
+    fake_ask = install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    answer(page, "is")
+
+    assert page.error[0].value.startswith("**Not quite**")
+    assert "With I, be is am." in page.error[0].value
+    assert fake_ask.request_count == 0
+
+
+def test_step_4_shows_the_answer_and_i_type_it(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [])
     page = open_page()
 
@@ -336,7 +350,7 @@ def test_step_5_shows_the_answer_and_i_type_it(database_path, monkeypatch):
 
     assert page.success[0].value.startswith("**Correct!**")
     assert "Help used: show the answer" in get_caption_text(page)
-    assert saved_attempt["help_level"] == 5
+    assert saved_attempt["help_level"] == 4
     assert fake_ask.request_count == 0
 
 
@@ -356,71 +370,6 @@ def test_there_is_no_help_button_after_the_answer_is_shown(database_path, monkey
     assert "practice_more_help" not in help_button_keys
 
 
-def test_step_4_shows_the_answer_and_the_confirmed_trap(database_path, monkeypatch):
-    confirm_a_trap_on_every_exercise(database_path)
-    install_fake_ask(monkeypatch, [])
-    page = open_page()
-
-    click_more_help(page)
-    click_more_help(page)
-
-    assert page.button(key="practice_more_help").label == "More help: 2 options"
-
-    click_more_help(page)
-    option_labels = [page.button(key="practice_option_0").label, page.button(key="practice_option_1").label]
-
-    assert sorted(option_labels) == ["am", "is"]
-    assert page.session_state["practice_answer_options"] == option_labels
-
-
-def click_the_option(page, option_text):
-    for option_number in [0, 1]:
-        option_button = page.button(key="practice_option_" + str(option_number))
-
-        if option_button.label == option_text:
-            option_button.click().run()
-            return
-
-    raise AssertionError("no option button: " + option_text)
-
-
-def test_choosing_the_trap_is_wrong_with_no_ai_and_help_level_4(database_path, monkeypatch):
-    confirm_a_trap_on_every_exercise(database_path)
-    fake_ask = install_fake_ask(monkeypatch, [])
-    page = open_page()
-
-    click_more_help(page)
-    click_more_help(page)
-    click_more_help(page)
-    click_the_option(page, "is")
-    saved_attempts = db.get_attempts(database_path=database_path)
-
-    assert page.error[0].value.startswith("**Not quite**")
-    assert "With I, be is am." in page.error[0].value
-    assert fake_ask.request_count == 0
-    assert len(saved_attempts) == 1
-    assert saved_attempts.loc[0, "verdict"] == "wrong"
-    assert saved_attempts.loc[0, "help_level"] == 4
-
-
-def test_choosing_the_right_option_is_correct_with_help_level_4(database_path, monkeypatch):
-    confirm_a_trap_on_every_exercise(database_path)
-    fake_ask = install_fake_ask(monkeypatch, [])
-    page = open_page()
-
-    click_more_help(page)
-    click_more_help(page)
-    click_more_help(page)
-    click_the_option(page, "am")
-    saved_attempt = db.get_attempts(database_path=database_path).loc[0]
-
-    assert page.success[0].value.startswith("**Correct!**")
-    assert "Help used: 2 options" in get_caption_text(page)
-    assert fake_ask.request_count == 0
-    assert saved_attempt["help_level"] == 4
-    assert saved_attempt["hint_used"]
-
-
 def test_the_next_sentence_starts_with_no_help(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     page = open_page()
@@ -430,7 +379,6 @@ def test_the_next_sentence_starts_with_no_help(database_path, monkeypatch):
     page.button(key="practice_next").click().run()
 
     assert page.session_state["practice_help_level"] == 1
-    assert page.session_state["practice_answer_options"] is None
     assert page.button(key="practice_more_help").label == "More help: the hint"
 
 
