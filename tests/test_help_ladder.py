@@ -158,18 +158,27 @@ def test_every_real_card_has_no_problems():
 
 # ---------- the real cards: batch 1, reviewed 2026-11-22 ----------
 
-BATCH_1_SKILL_IDS = ["to_be", "present_simple", "present_continuous", "past_simple", "articles_a_an",
-                     "prepositions_time", "subject_pronouns", "much_many", "questions_negatives"]
+BATCH_1_SKILL_IDS = ["to_be", "there_is_are", "present_simple", "present_continuous", "past_simple",
+                     "articles_a_an", "prepositions_time", "subject_pronouns", "much_many", "questions_negatives"]
 
 
-def test_the_nine_approved_cards_of_batch_1_are_in_the_list():
+def test_the_ten_approved_cards_of_batch_1_are_in_the_list():
     for skill_id in BATCH_1_SKILL_IDS:
         assert skill_id in rule_cards.RULE_CARDS, skill_id
 
 
-def test_there_is_are_waits_for_my_choice_of_wording():
-    # "haver has the same origin as have" may be false (docs/review/rule_cards_batch_1.md).
-    assert "there_is_are" not in rule_cards.RULE_CARDS
+def test_there_is_are_tells_no_word_history():
+    # haver and have are a false cognate: the card says only that they look alike (my review, 2026-11-22).
+    there_is_are_card = rule_cards.RULE_CARDS["there_is_are"]
+
+    assert "Há looks like have" in there_is_are_card["en"]["portuguese"]
+    assert "never uses have to say that something exists" in there_is_are_card["en"]["portuguese"]
+    assert "Há parece-se com have" in there_is_are_card["pt"]["portuguese"]
+
+    for language in ["en", "pt"]:
+        assert "origin" not in there_is_are_card[language]["portuguese"]
+        assert "origem" not in there_is_are_card[language]["portuguese"]
+        assert "haver" not in there_is_are_card[language]["portuguese"]
 
 
 def test_my_review_changes_of_batch_1_are_in_the_cards():

@@ -3,8 +3,8 @@
 Shown at step 3 of the help ladder (tutor/help_ladder.py). The texts are REVIEWED by me before they come here:
 each batch is first written in docs/review/rule_cards_batch_N.md.
 
-Batch 1 (reviewed 2026-11-22): 9 A2 cards. there_is_are is waiting for my choice of wording (the "same origin as
-have" sentence may be false), so the page still says "The rule card for this skill is not written yet." for it.
+Batch 1 (reviewed 2026-11-22): 10 A2 cards. Every other skill still shows "The rule card for this skill is not
+written yet." until its batch is reviewed.
 
 The shape of one card (both languages have the same 5 parts):
 
@@ -48,6 +48,32 @@ RULE_CARDS = {
                           "frio). Em inglês usa-se be: I am 32, I am hungry, I am cold. Ser e estar são os dois be "
                           "em inglês.",
             "mistake": "I have 25 years. → I am 25 years old.",
+        },
+    },
+    # No word history here: haver and have look alike, but they are a false cognate (my review, 2026-11-22).
+    "there_is_are": {
+        "en": {
+            "what": "There is / there are says that something exists, or that it is in a place.",
+            "when": "There is + one thing or an uncountable noun (there is a problem, there is some milk). There "
+                    "are + more than one (there are three files). In the past: there was / there were.",
+            "examples": ["There is a problem with the data.", "There are many people in the office."],
+            "portuguese": "Portuguese says há (há um problema, há muita gente). Há looks like have, so many "
+                          "Portuguese speakers translate it as have. But English never uses have to say that "
+                          "something exists: it needs there + be, and be agrees with the noun after it (there is "
+                          "one, there are two).",
+            "mistake": "Have many people in the office. → There are many people in the office.",
+        },
+        "pt": {
+            "what": "There is / there are diz que uma coisa existe, ou que está num lugar.",
+            "when": "There is + uma coisa ou um nome incontável (there is a problem, there is some milk). There "
+                    "are + mais do que uma (there are three files). No passado: there was / there were.",
+            "examples": ["There is a problem with the data. (Há um problema com os dados.)",
+                         "There are many people in the office. (Há muita gente no escritório.)"],
+            "portuguese": "Em português dizemos há (há um problema, há muita gente). Há parece-se com have, por isso "
+                          "muitos portugueses traduzem por have. Mas o inglês nunca usa have para dizer que uma "
+                          "coisa existe: precisa de there + be, e be concorda com o nome que vem a seguir (there is "
+                          "one, there are two).",
+            "mistake": "Have many people in the office. → There are many people in the office.",
         },
     },
     "present_simple": {
