@@ -26,6 +26,7 @@ Each note says what it is, why I needed it, and how I used it here.
 | 011 | [One object shared by several calls (the request budget)](011-one-object-shared-by-several-calls.md) | 2 | 2026-11-16 |
 | 012 | [How Streamlit reruns a page and remembers things (session_state)](012-streamlit-reruns-and-session-state.md) | 2 | 2026-11-16 |
 | 013 | [st.rerun() after a click, and a value chosen once (the help ladder)](013-st-rerun-after-a-click.md) | 2 | 2026-11-22 |
+| 014 | [Linking the tries of one exercise (a self-referencing id)](014-linking-the-tries-of-one-exercise.md) | 2 | 2026-11-22 |
 
 ## Notes I expect to write
 

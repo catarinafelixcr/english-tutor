@@ -33,12 +33,14 @@ Newest entry at the top. One entry per work session.
 | 3 old page tests expected the full result after one wrong answer | They now turn the mode off first (`open_page_with_one_try()`): they test the one-try behaviour, which still exists |
 | A test with 3 wrong tries used 4 requests, not 3 | Not a page bug: the fake grade quoted "I is" for the answer "are", so the quote check asked again. Each try now gets its own grade. Lesson: in real use, a quote retry can add one request per try |
 
-Commits `819a1fd` (card), `fa2e1f7` (database v5), and the page commit. Tests 582 → 624. Nothing pushed.
+Commits `819a1fd` (card), `fa2e1f7` (database v5), `6f409da` (the page), and the journal commit. Tests 582 → 624. Learning note 014 (how the tries are linked). At the end of the session, everything was pushed to GitHub (my OK).
 
-**Next time**
+My real database is still version 4: it upgrades to version 5 (with a backup) the next time I open the app.
 
-1. Test "try again" mode in the browser (and the there_is_are card at step 3).
-2. My review of rule cards batch 2.
+**Open items (next time)**
+
+1. My browser test of "try again" mode: a wrong try, the same answer twice, the hint between tries, "show the answer" then a wrong word, and "The grade is wrong" after two tries. Also look at the there_is_are card at step 3.
+2. My review of rule cards batch 2 (`docs/review/rule_cards_batch_2.md`, the other 10 A2 skills, 3 doubts at the top). Only after my OK do they go into `tutor/rule_cards.py`.
 3. Still open from 3b: one make_do batch, subir, finish my gold verdicts.
 
 ---
