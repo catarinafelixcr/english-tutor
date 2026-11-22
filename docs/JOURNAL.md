@@ -5,6 +5,45 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-11-22 - Step 2 Part 3b (closing) and Part 3c: help ladder, rule cards batch 1
+
+Claude worked alone (auto mode) after my plan and my 4 answers. Full details, every decision with its alternatives, each demo sentence with its verdict, and a strict review of the diff: `docs/review/2026-11-22-session.md`.
+
+**My decisions before the session**
+
+1. Step 4 of the help ladder has only 2 options: the expected answer and the confirmed trap. A third option can come later, only from a safe rule per clue type (a code-built one could be correct by accident).
+2. Step 4 is skipped when the exercise has no confirmed trap.
+3. Rule cards for the 50 learning skills (49 fill-the-gap + capitalization). Each batch is first reviewed in `docs/review/rule_cards_batch_N.md`, then goes into `tutor/rule_cards.py`.
+4. The "about 30 word_choice pairs" task is done (29).
+
+**What Claude did**
+
+- **Old trap whys:** backup, then `apply_list_trap_whys --apply`: 7 confirmed traps now have my reviewed why. 5 old make_do exercises (#77–#81) were skipped: I decide them.
+- **Demos (10 Gemini requests, the limit):** fixed pairs, so ainda, deixar and subir were sure to come. 28 exercises saved; **8 traps dropped** because they could be correct English (take a ticket, ask room service for, sleep on the sofa, a note, my place, let's see the news, bring your umbrella, make the dishes); #107 reported as a bad sentence. One make_do batch failed with 503.
+- **Rule cards batch 1:** 10 A2 cards in English and pt-PT, waiting for my review. No tense name is said to equal an English one.
+- **Help ladder (`tutor/help_ladder.py`):** the next step, the steps an exercise can offer, the 2 options (only when the code can grade both with no AI), hint_used computed from help_level. `grade_gap_answer()` now receives help_level instead of hint_used.
+- **Practice page:** a "More help: <next step>" button; a click on an option is the answer; step 5 shows the answer and I type it; "Help used" under the result.
+- 5 commits (`7cb0de9` to this one). Tests 539 → 578, ruff clean. Nothing pushed.
+
+**Problems and how they were solved**
+
+| Problem | Fix |
+| --- | --- |
+| The trap-why script crashed in the console on `→` (cp1252) | Ran with `PYTHONIOENCODING=utf-8`. Still to fix in the scripts |
+| A normal demo picks pairs at random | A scratchpad script with fixed pairs and one shared budget of 10 requests |
+| levar and ver failed again, even with the stricter `used_for` | Traps dropped; the pair list needs my review (suggestions in the session file) |
+| 3b could not be ticked | Still open: one make_do batch, subir, #77–#81, the `used_for` review |
+
+**Next time**
+
+1. Review `docs/review/rule_cards_batch_1.md`, then the cards go into `tutor/rule_cards.py` and batch 2 starts.
+2. Click through the help ladder in the browser (only tested with AppTest).
+3. Decide #77–#81 and the `used_for` of levar, ver, adormecer, pedir, lugar, tirar, nota, the dishes.
+4. One make_do batch (mistake, phone call, noise, plans, the bed) and subir; then tick 3b.
+5. Finish my verdicts in `eval/gold_gap.csv` (Part 4a).
+
+---
+
 ## 2026-11-19 (second session) - Step 2 Part 3b: confirmed traps, database v4, reviewed pair lists
 
 **What I did**
