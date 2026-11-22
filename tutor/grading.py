@@ -417,12 +417,20 @@ def check_the_trap(exercise_id, exercise, your_answer, grade, database_path):
     # sees it). AI says wrong → the trap is confirmed. AI says correct or partial → the trap is not clearly
     # wrong: drop it and log it. A trap must be clearly wrong, because the code grades it with no AI.
     # On confirmation, the grader's reason replaces Gemini's trap_why, which nobody checked (session review).
+    # A REVIEWED why (a trap of an unsafe pair, 2026-11-22) is better than the grader's text, so it stays.
     if grade.verdict == "wrong":
-        db.confirm_trap(exercise_id, make_trap_why_from_grade(grade), database_path)
+        db.confirm_trap(exercise_id, choose_confirmed_trap_why(exercise, grade), database_path)
         return
 
     drop_trap_and_log(exercise_id, exercise, your_answer, grade,
                       "the AI said " + grade.verdict + " for the trap " + exercise.trap, database_path)
+
+
+def choose_confirmed_trap_why(exercise, grade):
+    if skills.is_a_reviewed_why(exercise.skill_id, exercise.trap_why):
+        return exercise.trap_why
+
+    return make_trap_why_from_grade(grade)
 
 
 def make_trap_why_from_grade(grade):

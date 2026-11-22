@@ -123,7 +123,8 @@ def find_word_trap_problem(draft, word_trap):
 
 def choose_trap_why_and_confirmation(gap_exercise, word_trap):
     # Returns (trap_why, trap_confirmed) for a new exercise. word_trap: the pair of its position, or None.
-    # A trap from its pair (or a listed form of it) is confirmed, with the pair's REVIEWED why, never Gemini's text.
+    # A trap from its pair (or a listed form of it) gets the pair's REVIEWED why, never Gemini's text. It is
+    # confirmed only if the pair is safe (2026-11-22): an unsafe pair's trap waits for one AI check.
     # Any other trap keeps Gemini's trap_why, unconfirmed: the AI grader checks it the first time.
     if word_trap is None:
         return gap_exercise.trap_why, False
@@ -131,7 +132,7 @@ def choose_trap_why_and_confirmation(gap_exercise, word_trap):
     if not skills.trap_matches_the_pair(word_trap, gap_exercise.trap):
         return gap_exercise.trap_why, False
 
-    return word_trap["why"], True
+    return word_trap["why"], word_trap["safe"]
 
 
 def find_word_trap_for_exercise(exercise):

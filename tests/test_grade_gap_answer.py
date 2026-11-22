@@ -8,7 +8,7 @@ import threading
 
 import pytest
 
-from tutor import db, grading, llm, prompts
+from tutor import db, grading, llm, prompts, skills
 from tutor.schemas import Exercise, ProblemReport
 
 WRITE_SENTENCE = "She has ___ (write) the report already."
@@ -180,6 +180,22 @@ def test_after_the_ai_confirms_a_trap_the_next_trap_answer_shows_the_grader_reas
 
     assert result.graded_by == "code"
     assert result.why_wrong == LOSE_GRADER_TRAP_WHY
+
+
+def test_a_reviewed_why_stays_when_the_ai_confirms_the_trap(database_path, monkeypatch):
+    # A trap of an UNSAFE pair is saved with the pair's reviewed why, unconfirmed (2026-11-22). When the AI says
+    # "wrong", the trap is confirmed, but the reviewed why is better than the grader's text, so it stays.
+    install_fake_ask(monkeypatch, [lose_grade("wrong")])
+    perder_why = skills.WORD_TRAPS["word_choice"][0]["why"]
+    exercise = Exercise(section="practice", exercise_type="gap", skill_id="word_choice", level="B1", topic="travel",
+                        prompt_text=MISS_SENTENCE, expected_answer="miss", trap="lose", trap_why=perder_why,
+                        trap_confirmed=False)
+    exercise_id = db.save_exercise(exercise, database_path)
+
+    grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
+    trap_columns = read_trap_columns(database_path, exercise_id)
+
+    assert trap_columns == ("lose", perder_why, 1)
 
 
 def test_an_unconfirmed_trap_goes_to_the_ai_and_a_wrong_verdict_confirms_it(database_path, monkeypatch):

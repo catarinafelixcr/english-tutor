@@ -414,8 +414,46 @@ def test_an_item_without_the_portuguese_word_of_its_position_is_dropped(database
     assert "not in the brackets: lembrar" in log_lines[0]["reason"]
 
 
-def test_a_trap_from_its_pair_is_confirmed_with_the_reviewed_why(database_path, monkeypatch, dropped_log_path):
+def make_safe_copies(word_traps):
+    # The same pairs, set to safe, for a test only (no pair in skills.py is safe on 2026-11-22).
+    safe_copies = []
+
+    for word_trap in word_traps:
+        safe_copy = dict(word_trap)
+        safe_copy["safe"] = True
+        safe_copies.append(safe_copy)
+
+    return safe_copies
+
+
+def test_a_trap_of_an_unsafe_pair_gets_the_reviewed_why_but_stays_unconfirmed(database_path, monkeypatch,
+                                                                               dropped_log_path):
+    # Every pair is unsafe today: the trap keeps the reviewed why, and the AI checks it once (2026-11-22).
     chosen_traps = skills.WORD_TRAPS["word_choice"][:exercises.BATCH_SIZE]
+    fake_ask, items = install_fake_word_choice_ask(monkeypatch, chosen_traps)
+    items[1]["trap"] = "forget"
+
+    saved_exercises = exercises.create_gap_exercises("word_choice", "B1", "travel", database_path)
+
+    confirmed_values = []
+    trap_whys = []
+
+    for exercise, exercise_id in saved_exercises:
+        confirmed_values.append(exercise.trap_confirmed)
+        trap_whys.append(exercise.trap_why)
+
+    assert confirmed_values == [False, False, False, False, False]
+    assert trap_whys[0] == chosen_traps[0]["why"]
+    assert trap_whys[1] == "Not the same meaning in English."
+
+    saved_exercise = db.get_exercise(saved_exercises[0][1], database_path)
+
+    assert saved_exercise.trap_why == chosen_traps[0]["why"]
+    assert saved_exercise.trap_confirmed is False
+
+
+def test_a_trap_from_a_safe_pair_is_confirmed_with_the_reviewed_why(database_path, monkeypatch, dropped_log_path):
+    chosen_traps = make_safe_copies(skills.WORD_TRAPS["word_choice"][:exercises.BATCH_SIZE])
     fake_ask, items = install_fake_word_choice_ask(monkeypatch, chosen_traps)
 
     # Position 0 is "perder → miss, trap lose". "lost" is a listed form: confirmed too.

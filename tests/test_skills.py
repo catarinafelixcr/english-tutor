@@ -342,11 +342,16 @@ def test_word_traps_are_only_for_fill_the_gap_skills_with_a_portuguese_clue():
         assert skills.get_gap_clue(skill_id) == "portuguese", skill_id
 
 
-REQUIRED_PAIR_FIELDS = ["answer", "portuguese", "trap", "used_for", "why"]
+REQUIRED_PAIR_TEXT_FIELDS = ["answer", "portuguese", "trap", "used_for", "why"]
+REQUIRED_PAIR_FIELDS = REQUIRED_PAIR_TEXT_FIELDS + ["safe"]
 OPTIONAL_PAIR_FIELDS = ["also_right", "trap_forms", "gap_at_end"]
 
+# The pairs I approved as safe (PLAN.md: at least 3 hand-checked exercises, 0 dropped, and my OK). Empty on
+# 2026-11-22. A pair set to safe in skills.py without being added here makes the test below fail.
+APPROVED_SAFE_PAIRS = []
 
-def test_every_word_trap_has_five_filled_fields_and_only_known_optional_ones():
+
+def test_every_word_trap_has_its_filled_fields_and_only_known_optional_ones():
     for skill_id, word_traps in skills.WORD_TRAPS.items():
         for word_trap in word_traps:
             field_names = []
@@ -356,8 +361,9 @@ def test_every_word_trap_has_five_filled_fields_and_only_known_optional_ones():
                     field_names.append(field_name)
 
             assert sorted(field_names) == sorted(REQUIRED_PAIR_FIELDS), skill_id + ": " + str(word_trap)
+            assert word_trap["safe"] in [True, False], skill_id + ": " + str(word_trap)
 
-            for field_name in REQUIRED_PAIR_FIELDS:
+            for field_name in REQUIRED_PAIR_TEXT_FIELDS:
                 assert word_trap[field_name].strip() != "", skill_id + ": " + str(word_trap)
 
             if "also_right" in word_trap:
@@ -366,6 +372,27 @@ def test_every_word_trap_has_five_filled_fields_and_only_known_optional_ones():
 
             if "gap_at_end" in word_trap:
                 assert word_trap["gap_at_end"] is True, word_trap["portuguese"]
+
+
+def test_only_the_pairs_i_approved_are_safe():
+    safe_pairs = []
+
+    for skill_id, word_traps in skills.WORD_TRAPS.items():
+        for word_trap in word_traps:
+            if word_trap["safe"]:
+                safe_pairs.append((skill_id, word_trap["portuguese"], word_trap["answer"], word_trap["used_for"]))
+
+    assert safe_pairs == APPROVED_SAFE_PAIRS
+
+
+def test_a_reviewed_why_is_recognised_and_gemini_text_is_not():
+    perder_why = skills.WORD_TRAPS["word_choice"][0]["why"]
+
+    assert skills.is_a_reviewed_why("word_choice", perder_why) is True
+    assert skills.is_a_reviewed_why("word_choice", " " + perder_why + " ") is True
+    assert skills.is_a_reviewed_why("word_choice", "Not the same meaning in English.") is False
+    assert skills.is_a_reviewed_why("word_choice", None) is False
+    assert skills.is_a_reviewed_why("to_be", perder_why) is False
 
 
 def test_the_review_decisions_of_2026_11_19_are_in_the_list():

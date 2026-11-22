@@ -24,16 +24,20 @@ def apply_to_one_exercise(exercise_id, exercise, apply_changes):
               exercise.prompt_text)
         return "skipped"
 
-    if exercise.trap_why == word_trap["why"] and exercise.trap_confirmed:
+    # Only a safe pair confirms the trap (2026-11-22). An unsafe pair changes the text only, and a trap already
+    # confirmed (by my hand check or the AI) stays confirmed.
+    confirm_the_trap = word_trap["safe"]
+
+    if exercise.trap_why == word_trap["why"] and (exercise.trap_confirmed or not confirm_the_trap):
         return "same"
 
     print("#" + str(exercise_id), exercise.skill_id, "| trap:", exercise.trap, "| pair:", word_trap["portuguese"],
-          "→", word_trap["answer"])
+          "→", word_trap["answer"], "| safe pair:", confirm_the_trap)
     print("     old:", exercise.trap_why)
     print("     new:", word_trap["why"])
 
     if apply_changes:
-        db.set_list_trap_why(exercise_id, word_trap["why"])
+        db.set_list_trap_why(exercise_id, word_trap["why"], confirm_the_trap)
 
     return "changed"
 

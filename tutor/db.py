@@ -438,19 +438,24 @@ def confirm_trap(exercise_id, trap_why, database_path=DEFAULT_DATABASE_PATH):
     return row_changed
 
 
-def set_list_trap_why(exercise_id, trap_why, database_path=DEFAULT_DATABASE_PATH):
-    # An old exercise made from a reviewed pair: its trap_why becomes the pair's reviewed text, and it is confirmed.
-    # Returns True if the row changed (False: no trap any more, or already this text and confirmed).
+def set_list_trap_why(exercise_id, trap_why, confirm, database_path=DEFAULT_DATABASE_PATH):
+    # An old exercise made from a reviewed pair: its trap_why becomes the pair's reviewed text.
+    # confirm True (a safe pair, or my hand check): the trap is confirmed too. confirm False: the confirmation stays
+    # as it is. It is NEVER taken away here: a hand check is better evidence than the AI (2026-11-22).
+    # Returns True if the row changed (False: no trap any more, or nothing new to write).
     if not trap_why or trap_why.strip() == "":
         raise ValueError("a list trap needs a trap_why")
 
+    # MAX(old, new): 0 stays 0 or becomes 1; 1 stays 1.
     query = """
-    UPDATE exercises SET trap_why = ?, trap_confirmed = 1
-    WHERE id = ? AND trap IS NOT NULL AND (trap_why IS NOT ? OR trap_confirmed = 0)
+    UPDATE exercises SET trap_why = ?, trap_confirmed = MAX(trap_confirmed, ?)
+    WHERE id = ? AND trap IS NOT NULL AND (trap_why IS NOT ? OR trap_confirmed < ?)
     """
+    confirm_value = int(confirm)
 
     with connect(database_path) as connection:
-        cursor = connection.execute(query, (trap_why.strip(), exercise_id, trap_why.strip()))
+        cursor = connection.execute(query, (trap_why.strip(), confirm_value, exercise_id, trap_why.strip(),
+                                            confirm_value))
         row_changed = cursor.rowcount == 1
 
     return row_changed

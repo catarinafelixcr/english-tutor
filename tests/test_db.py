@@ -519,8 +519,8 @@ REVIEWED_TRAP_WHY = "Have is for things you own. Age uses be: I am 25."
 def test_set_list_trap_why_writes_the_reviewed_text_and_confirms(database_path):
     exercise_id = db.save_exercise(make_exercise_with_trap(False), database_path)
 
-    first_change = db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, database_path)
-    second_change = db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, database_path)
+    first_change = db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, True, database_path)
+    second_change = db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, True, database_path)
     saved_exercise = db.get_exercise(exercise_id, database_path)
 
     assert first_change is True
@@ -529,11 +529,35 @@ def test_set_list_trap_why_writes_the_reviewed_text_and_confirms(database_path):
     assert saved_exercise.trap_confirmed is True
 
 
+def test_set_list_trap_why_of_an_unsafe_pair_changes_only_the_text(database_path):
+    exercise_id = db.save_exercise(make_exercise_with_trap(False), database_path)
+
+    first_change = db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, False, database_path)
+    second_change = db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, False, database_path)
+    saved_exercise = db.get_exercise(exercise_id, database_path)
+
+    assert first_change is True
+    assert second_change is False
+    assert saved_exercise.trap_why == REVIEWED_TRAP_WHY
+    assert saved_exercise.trap_confirmed is False
+
+
+def test_set_list_trap_why_never_takes_a_confirmation_away(database_path):
+    # A trap I checked by hand stays confirmed, even if its pair is not safe (2026-11-22).
+    exercise_id = db.save_exercise(make_exercise_with_trap(True), database_path)
+
+    db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, False, database_path)
+    saved_exercise = db.get_exercise(exercise_id, database_path)
+
+    assert saved_exercise.trap_why == REVIEWED_TRAP_WHY
+    assert saved_exercise.trap_confirmed is True
+
+
 def test_set_list_trap_why_does_nothing_on_a_dropped_trap(database_path):
     exercise_id = db.save_exercise(make_exercise_with_trap(True), database_path)
     db.drop_trap(exercise_id, database_path)
 
-    assert db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, database_path) is False
+    assert db.set_list_trap_why(exercise_id, REVIEWED_TRAP_WHY, True, database_path) is False
     assert db.get_exercise(exercise_id, database_path).trap_why is None
 
 
