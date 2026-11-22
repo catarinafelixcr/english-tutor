@@ -5,6 +5,35 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-11-22 (second session) - safe pairs, no options, rule cards in the code, "try again" plan
+
+**My decisions**
+
+1. **Safe pairs.** A stricter `used_for` was not enough (8 of 28 demo traps were correct English). Every pair now has `safe` (default False). Safe pair: the trap is confirmed from the start. Unsafe pair: the trap gets the reviewed why but starts unconfirmed, and the AI checks it once (if the AI says "wrong", the reviewed why stays). Rule: a pair becomes safe only with at least 3 hand-checked exercises, 0 dropped, and my OK. Today no pair qualifies.
+2. **A hand check beats the AI:** #75, #113 and #111 stay confirmed. Only #100 ("still") went back to unconfirmed.
+3. **#77** got the reviewed why of the "progress" pair (confirmed). **#78** stays unconfirmed: its sentence says "an error" and the why says "a mistake". #79 has no pair. #80 and #81 were already reported as bad.
+4. **The options step is gone.** In the browser, with only the answer and the trap, I almost always guessed. The ladder is now: type → hint → rule → answer (help_level 1 to 4). The trap still grades in code. The one old row with level 5 ("answer shown") became 4.
+5. **Rule cards batch 1:** 9 cards are in `tutor/rule_cards.py`. My changes: at night, "Gostas de café?", the new "What it is" of questions_negatives.
+
+**Problems and how they were solved**
+
+| Problem | Fix |
+| --- | --- |
+| My wording for there_is_are said haver has "the same origin" as have | Claude: probably false (habere / have is a classic false cognate). The card waits for my choice of two true wordings (in `rule_cards_batch_1.md`) |
+| The scripts crashed on → when the output is piped | `sys.stdout.reconfigure(encoding="utf-8")` in every script; checked with a forced cp1252 output |
+| When the AI confirms an unsafe pair's trap, the code would replace the reviewed why with the grader's text | The reviewed why stays (`grading.choose_confirmed_trap_why`) |
+
+Backups: `tutor_before_77_100_...`, `tutor_before_help_level_5_to_4_...` in `data/backups/`. Learning note 013 (`st.rerun()` after a click). Commits `4b7b8bd` → this one; tests 578 → 582; nothing pushed.
+
+**Next time**
+
+1. Choose the wording for there_is_are (A or B), then the card goes in.
+2. Review rule cards batch 2 (`docs/review/rule_cards_batch_2.md`, the other 10 A2 skills).
+3. Answer the questions of the "try again" plan; then it can be built (database v5).
+4. Still open from 3b: one make_do batch, subir, finish my gold verdicts.
+
+---
+
 ## 2026-11-22 - Step 2 Part 3b (closing) and Part 3c: help ladder, rule cards batch 1
 
 Claude worked alone (auto mode) after my plan and my 4 answers. Full details, every decision with its alternatives, each demo sentence with its verdict, and a strict review of the diff: `docs/review/2026-11-22-session.md`.
