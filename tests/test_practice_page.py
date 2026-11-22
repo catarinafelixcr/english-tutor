@@ -7,7 +7,7 @@ AppTest runs the page in the same Python process, so the monkeypatch changes bel
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from tutor import db, exercises, grading, llm, skills
+from tutor import db, exercises, grading, llm, rule_cards, skills
 from tutor.schemas import Exercise
 
 PAGE_PATH = str(db.PROJECT_FOLDER / "pages" / "practice.py")
@@ -240,13 +240,198 @@ def test_the_hint_is_shown_and_saved_with_the_answer(database_path, monkeypatch)
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
-    page.button(key="practice_hint").click().run()
+    page.button(key="practice_more_help").click().run()
 
     assert "How do you feel?" in page.info[0].value
 
     answer(page, "am")
+    saved_attempt = db.get_attempts(database_path=database_path).loc[0]
 
-    assert db.get_attempts(database_path=database_path).loc[0, "hint_used"]
+    assert saved_attempt["hint_used"]
+    assert saved_attempt["help_level"] == 2
+
+
+# ---------- the help ladder (Step 2, Part 3c) ----------
+
+FAKE_TO_BE_CARD = {
+    "en": {"what": "Be links the subject to a description.", "when": "For age and feelings: I am 32.",
+           "examples": ["I am 32 years old.", "We are tired."], "portuguese": "Portuguese uses ter for age.",
+           "mistake": "I have 25 years. → I am 25 years old."},
+    "pt": {"what": "Be liga o sujeito a uma descrição.", "when": "Para a idade: I am 32.",
+           "examples": ["I am 32 years old.", "We are tired."], "portuguese": "Em português usamos ter.",
+           "mistake": "I have 25 years. → I am 25 years old."},
+}
+
+
+def confirm_a_trap_on_every_exercise(database_path):
+    # The stock exercises (to_be, expected "am") get the confirmed trap "is", so step 4 is possible.
+    with db.connect(database_path) as connection:
+        connection.execute("UPDATE exercises SET trap = 'is', trap_why = 'With I, be is am.', trap_confirmed = 1")
+
+
+def click_more_help(page):
+    page.button(key="practice_more_help").click().run()
+
+
+def test_the_help_button_names_the_next_step(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    assert page.button(key="practice_more_help").label == "More help: the hint"
+
+    click_more_help(page)
+
+    assert page.button(key="practice_more_help").label == "More help: what rule is this?"
+
+
+def test_a_skill_with_no_card_shows_its_name_and_not_written_yet(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    click_more_help(page)
+    click_more_help(page)
+
+    assert "**Verb to be**" in get_markdown_text(page)
+    assert "The rule card for this skill is not written yet." in get_caption_text(page)
+    # The hint stays on the screen at step 3.
+    assert "How do you feel?" in page.info[0].value
+
+
+def test_a_reviewed_card_shows_its_start_at_step_3(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    monkeypatch.setitem(rule_cards.RULE_CARDS, "to_be", FAKE_TO_BE_CARD)
+    page = open_page()
+
+    click_more_help(page)
+    click_more_help(page)
+    markdown_text = get_markdown_text(page)
+
+    assert "Be links the subject to a description." in markdown_text
+    assert "For age and feelings: I am 32." in markdown_text
+    assert "not written yet" not in get_caption_text(page)
+
+
+def test_without_a_confirmed_trap_step_4_is_skipped(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    click_more_help(page)
+    click_more_help(page)
+
+    assert page.button(key="practice_more_help").label == "More help: show the answer"
+
+
+def test_step_5_shows_the_answer_and_i_type_it(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    click_more_help(page)
+    click_more_help(page)
+    click_more_help(page)
+
+    assert "The answer is **am**" in page.warning[0].value
+
+    answer(page, "am")
+    saved_attempt = db.get_attempts(database_path=database_path).loc[0]
+
+    assert page.success[0].value.startswith("**Correct!**")
+    assert "Help used: show the answer" in get_caption_text(page)
+    assert saved_attempt["help_level"] == 5
+    assert fake_ask.request_count == 0
+
+
+def test_there_is_no_help_button_after_the_answer_is_shown(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    click_more_help(page)
+    click_more_help(page)
+    click_more_help(page)
+
+    help_button_keys = []
+
+    for button in page.button:
+        help_button_keys.append(button.key)
+
+    assert "practice_more_help" not in help_button_keys
+
+
+def test_step_4_shows_the_answer_and_the_confirmed_trap(database_path, monkeypatch):
+    confirm_a_trap_on_every_exercise(database_path)
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    click_more_help(page)
+    click_more_help(page)
+
+    assert page.button(key="practice_more_help").label == "More help: 2 options"
+
+    click_more_help(page)
+    option_labels = [page.button(key="practice_option_0").label, page.button(key="practice_option_1").label]
+
+    assert sorted(option_labels) == ["am", "is"]
+    assert page.session_state["practice_answer_options"] == option_labels
+
+
+def click_the_option(page, option_text):
+    for option_number in [0, 1]:
+        option_button = page.button(key="practice_option_" + str(option_number))
+
+        if option_button.label == option_text:
+            option_button.click().run()
+            return
+
+    raise AssertionError("no option button: " + option_text)
+
+
+def test_choosing_the_trap_is_wrong_with_no_ai_and_help_level_4(database_path, monkeypatch):
+    confirm_a_trap_on_every_exercise(database_path)
+    fake_ask = install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    click_more_help(page)
+    click_more_help(page)
+    click_more_help(page)
+    click_the_option(page, "is")
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    assert page.error[0].value.startswith("**Not quite**")
+    assert "With I, be is am." in page.error[0].value
+    assert fake_ask.request_count == 0
+    assert len(saved_attempts) == 1
+    assert saved_attempts.loc[0, "verdict"] == "wrong"
+    assert saved_attempts.loc[0, "help_level"] == 4
+
+
+def test_choosing_the_right_option_is_correct_with_help_level_4(database_path, monkeypatch):
+    confirm_a_trap_on_every_exercise(database_path)
+    fake_ask = install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    click_more_help(page)
+    click_more_help(page)
+    click_more_help(page)
+    click_the_option(page, "am")
+    saved_attempt = db.get_attempts(database_path=database_path).loc[0]
+
+    assert page.success[0].value.startswith("**Correct!**")
+    assert "Help used: 2 options" in get_caption_text(page)
+    assert fake_ask.request_count == 0
+    assert saved_attempt["help_level"] == 4
+    assert saved_attempt["hint_used"]
+
+
+def test_the_next_sentence_starts_with_no_help(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+
+    click_more_help(page)
+    answer(page, "am")
+    page.button(key="practice_next").click().run()
+
+    assert page.session_state["practice_help_level"] == 1
+    assert page.session_state["practice_answer_options"] is None
+    assert page.button(key="practice_more_help").label == "More help: the hint"
 
 
 def test_an_empty_answer_is_not_checked(database_path, monkeypatch):
