@@ -24,7 +24,7 @@ PROJECT_FOLDER = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE_PATH = PROJECT_FOLDER / "data" / "tutor.db"
 
 # Change this number only together with a new entry in MIGRATIONS (below).
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 CREATE_TABLES_SQL = """
@@ -71,6 +71,8 @@ CREATE TABLE IF NOT EXISTS attempts (
     correction      TEXT,
     hint_used       INTEGER NOT NULL DEFAULT 0,
     help_level      INTEGER,
+    try_number           INTEGER NOT NULL DEFAULT 1,
+    first_submission_id  TEXT,
     seconds_taken   REAL,
     graded_by       TEXT NOT NULL,
     model           TEXT,
@@ -80,6 +82,7 @@ CREATE TABLE IF NOT EXISTS attempts (
 
 CREATE INDEX IF NOT EXISTS attempts_by_skill ON attempts (skill_id, created_at);
 CREATE INDEX IF NOT EXISTS attempts_by_submission ON attempts (submission_id);
+CREATE INDEX IF NOT EXISTS attempts_by_first_submission ON attempts (first_submission_id);
 
 CREATE TABLE IF NOT EXISTS reviews (
     exercise_id  INTEGER PRIMARY KEY REFERENCES exercises (id),
@@ -143,6 +146,13 @@ MIGRATIONS = {
         "ALTER TABLE attempts ADD COLUMN help_level INTEGER",
         confirm_list_traps,
     ],
+    # Step 2, "try again" mode (2026-11-22): which try an answer is, and the submission of try 1 that links them.
+    # Every old answer was a first try (the mode did not exist), so old rows get 1 and their own submission_id.
+    5: [
+        "ALTER TABLE attempts ADD COLUMN try_number INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE attempts ADD COLUMN first_submission_id TEXT",
+        "UPDATE attempts SET first_submission_id = submission_id WHERE first_submission_id IS NULL",
+    ],
 }
 
 UPSERT_SKILL_SQL = """
@@ -162,9 +172,10 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 INSERT_ATTEMPT_SQL = """
 INSERT INTO attempts (
     submission_id, exercise_id, section, skill_id, source, your_answer, verdict, error_type, explanation,
-    mistake_text, correction, hint_used, help_level, seconds_taken, graded_by, model, prompt_version, created_at
+    mistake_text, correction, hint_used, help_level, try_number, first_submission_id, seconds_taken, graded_by, model,
+    prompt_version, created_at
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 """
 
 # OR IGNORE: the same report twice (same answer, same kind) is skipped without an error.
@@ -345,11 +356,15 @@ def is_answer_saved(submission_id, database_path=DEFAULT_DATABASE_PATH):
 def make_attempt_values(attempt, default_created_at):
     # The values of one attempt, in the order of INSERT_ATTEMPT_SQL.
     created_at = attempt.created_at or default_created_at
+
+    # Try 1 links to itself, so "all the tries of one exercise" is always WHERE first_submission_id = ?.
+    first_submission_id = attempt.first_submission_id or attempt.submission_id
+
     attempt_values = (
         attempt.submission_id, attempt.exercise_id, attempt.section, attempt.skill_id, attempt.source,
         attempt.your_answer, attempt.verdict, attempt.error_type, attempt.explanation, attempt.mistake_text,
-        attempt.correction, int(attempt.hint_used), attempt.help_level, attempt.seconds_taken, attempt.graded_by,
-        attempt.model, attempt.prompt_version, to_iso_text(created_at),
+        attempt.correction, int(attempt.hint_used), attempt.help_level, attempt.try_number, first_submission_id,
+        attempt.seconds_taken, attempt.graded_by, attempt.model, attempt.prompt_version, to_iso_text(created_at),
     )
 
     return attempt_values
@@ -503,6 +518,27 @@ def get_attempts(skill_id=None, database_path=DEFAULT_DATABASE_PATH):
     attempts_table["hint_used"] = attempts_table["hint_used"].astype(bool)
 
     return attempts_table
+
+
+def get_tries(first_submission_id, database_path=DEFAULT_DATABASE_PATH):
+    # Every try of one exercise on screen ("try again" mode), in order: a list of dicts with try_number,
+    # submission_id, your_answer and verdict. Only the targeted row of each try (the verdict of the tested skill).
+    query = """
+    SELECT try_number, submission_id, your_answer, verdict FROM attempts
+    WHERE first_submission_id = ? AND source = 'targeted'
+    ORDER BY try_number, id
+    """
+
+    with connect(database_path) as connection:
+        try_rows = connection.execute(query, (first_submission_id,)).fetchall()
+
+    tries = []
+
+    for try_number, submission_id, your_answer, verdict in try_rows:
+        tries.append({"try_number": try_number, "submission_id": submission_id, "your_answer": your_answer,
+                      "verdict": verdict})
+
+    return tries
 
 
 def get_exercise_sentences(skill_id, database_path=DEFAULT_DATABASE_PATH):

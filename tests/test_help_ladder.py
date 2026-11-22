@@ -250,7 +250,8 @@ def test_a_help_level_above_4_is_refused():
     exercise = make_full_exercise()
 
     with pytest.raises(ValueError):
-        grading.make_code_attempt("submission-1", 1, exercise, "miss", 5, 6.0)
+        answer_facts = grading.make_answer_facts(exercise, 5, 6.0, 1, None)
+        grading.make_code_attempt("submission-1", 1, exercise, "miss", answer_facts)
 
 
 def test_both_rows_of_a_capitalization_slip_get_the_same_help_level(database_path):
@@ -264,3 +265,32 @@ def test_both_rows_of_a_capitalization_slip_get_the_same_help_level(database_pat
 
     assert len(saved_attempts) == 2
     assert list(saved_attempts["help_level"]) == [3, 3]
+
+
+# ---------- "try again" mode: the try is saved with the answer (database version 5) ----------
+
+def test_a_second_try_saves_its_try_number_and_its_link_to_try_1(database_path):
+    exercise_id, exercise = save_full_exercise(database_path)
+
+    first_result = grading.grade_gap_answer(exercise_id, exercise, "lose", 1, 6.0, "English", database_path)
+    grading.grade_gap_answer(exercise_id, exercise, "miss", 2, 4.0, "English", database_path, None, 2,
+                             first_result.submission_id)
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    assert list(saved_attempts["try_number"]) == [1, 2]
+    assert list(saved_attempts["first_submission_id"]) == [first_result.submission_id, first_result.submission_id]
+    assert list(saved_attempts["verdict"]) == ["wrong", "correct"]
+
+
+def test_both_rows_of_a_capitalization_slip_on_try_3_get_the_try_number(database_path):
+    exercise = Exercise(section="practice", exercise_type="gap", skill_id="prepositions_time", level="A2",
+                        topic="work", prompt_text="The meeting is ___ (Monday).", expected_answer="on Monday",
+                        hint="A day of the week.")
+    exercise_id = db.save_exercise(exercise, database_path)
+
+    grading.grade_gap_answer(exercise_id, exercise, "on monday", 1, 6.0, "English", database_path, None, 3,
+                             "first-try")
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    assert list(saved_attempts["try_number"]) == [3, 3]
+    assert list(saved_attempts["first_submission_id"]) == ["first-try", "first-try"]

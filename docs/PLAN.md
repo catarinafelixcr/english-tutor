@@ -246,6 +246,15 @@ This is the first version you can really study with, and it copies the page I bu
 - [ ] Rule cards: batches of 10 go first to `docs/review/rule_cards_batch_N.md`; only after my OK do they go into `tutor/rule_cards.py`.
 - [ ] Step 3 mastery: an answer I saw (help_level 4) does not count and goes to Review like a wrong one. Rows saved before 2026-11-22 have no help_level: read them as 1 (no help).
 
+**Part 3d: "Try again" mode (2026-11-22)**
+
+- [ ] A switch on the Practice page, "Try again mode", on by default. When it is on and my answer is wrong or partial, the app shows only "Not right yet. Try again." (wrong) or "Partly right. Try again." (partial): no explanation, no hint, no answer. I get 3 tries in all. A right try shows the full result at once. After the 3rd try that is not right, the full explanation of that try.
+- [ ] Between tries I see my earlier answers (only the words). The same answer as an earlier try is not sent again (no AI request).
+- [ ] The help ladder works between tries, and each try saves its own help_level. "Show the answer" ends the tries: I type the answer once and the exercise is finished.
+- [x] Database version 5: `attempts.try_number` (1 to 3) and `attempts.first_submission_id` (the submission of try 1, which links the tries). Each try is its own submission, so the double-save protection works for each one. Old rows: try 1, linked to themselves. Backup and a migration test.
+- [ ] "The grade is wrong" covers every try of the exercise (one report per try submission).
+- [ ] Extra AI cost: a wrong try needs the AI to say wrong or partial, unless it is a confirmed trap or a repeated answer; a right try is usually an exact match. Normal case: at most 2 extra requests per exercise.
+
 **Two more exercise types (same page, same grading code)**
 
 - [ ] Fix the error (find the wrong word and fix it): the AI writes a sentence with one mistake, and you rewrite it correctly.
@@ -283,6 +292,7 @@ This step adds the part you asked for: the app tells you what to study and teach
 - [ ] Write `skill_stats()`: for each skill, the number of attempts, accuracy over the last 10 attempts, and the date of the last attempt. Count a partial answer as half.
 - [ ] Give each skill a status: new (under 5 attempts), weak (under 60%), learning (60 to 85%), strong (over 85%).
 - [ ] Only targeted attempts count for the mastery score. Detected attempts are a warning signal.
+- [ ] Only the FIRST try counts for mastery (`try_number = 1`, Step 2 Part 3d). A wrong first try goes to Review (Step 7) even when a later try is right. Tries 2 and 3 are kept for a chart: how often I get it right on the second try.
 - [ ] Reported attempts do not count (decided 2026-11-16): every attempt on an exercise reported as `bad_sentence` (by exercise id), and every attempt of an answer reported as `wrong_grade` (by submission id), is left out of the mastery score, whatever the verdict. The rows stay in the database; only `mastery.py` leaves them out (`problem_reports`, Step 2 Part 3).
 - [ ] Write `recommend()`: return the 3 weakest skills. Start with the ones at or below your level, because basics like verb to be matter most. `writing_general`, `listening` and `speaking` are never recommended as grammar skills. `spelling` is a normal skill.
 - [ ] Detected mistakes become visible: if a skill gets 3 detected mistakes in 14 days, Home suggests 5 targeted sentences on it. Naturalness rows do not count for this rule.

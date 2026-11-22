@@ -373,7 +373,7 @@ def test_the_version_4_migration_confirms_only_traps_from_the_lists(version_3_da
     # lose = a word_choice pair (confirmed); forgot = not the trap of any pair; the manager = invented by Gemini;
     # and an exercise with no trap.
     assert read_trap_columns(version_3_database_path) == [("lose", 1), ("forgot", 0), ("the manager", 0), (None, 0)]
-    assert read_version(version_3_database_path) == 4
+    assert read_version(version_3_database_path) == db.SCHEMA_VERSION
 
 
 def test_the_version_4_migration_adds_an_empty_help_level_and_keeps_the_attempts(version_3_database_path):
@@ -393,7 +393,7 @@ def test_the_version_3_backup_is_made_before_the_migration(version_3_database_pa
     backups = list_backups(version_3_database_path)
 
     assert len(backups) == 1
-    assert backups[0].name.startswith("v3_tutor_before_v4_")
+    assert backups[0].name.startswith("v3_tutor_before_v" + str(db.SCHEMA_VERSION) + "_")
     assert read_version(backups[0]) == 3
 
 
@@ -405,11 +405,189 @@ def test_init_db_twice_after_the_version_4_migration_changes_nothing(version_3_d
     assert len(list_backups(version_3_database_path)) == 1
 
 
-def test_a_version_1_database_reaches_version_4(version_1_database_path):
+def test_a_version_1_database_reaches_the_latest_version(version_1_database_path):
     db.init_db(version_1_database_path)
 
-    assert read_version(version_1_database_path) == 4
+    assert read_version(version_1_database_path) == db.SCHEMA_VERSION
     assert read_trap_columns(version_1_database_path) == [(None, 0)]
+
+
+# ---------- migration from version 4 to version 5 ("try again" mode, 2026-11-22) ----------
+
+# A FROZEN copy of the version-4 attempts table (commit f0522c7): help_level, but no try columns.
+VERSION_4_TABLES_SQL = """
+CREATE TABLE skills (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, level TEXT NOT NULL, category TEXT NOT NULL, active INTEGER NOT NULL
+);
+CREATE TABLE exercises (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, section TEXT NOT NULL, exercise_type TEXT,
+    skill_id TEXT NOT NULL REFERENCES skills (id), level TEXT NOT NULL, topic TEXT, sub_topic TEXT,
+    prompt_text TEXT NOT NULL, expected_answer TEXT, accepted_answers TEXT NOT NULL DEFAULT '[]', hint TEXT,
+    trap TEXT, trap_why TEXT, trap_confirmed INTEGER NOT NULL DEFAULT 0, model TEXT, prompt_version TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id TEXT NOT NULL,
+    exercise_id INTEGER NOT NULL REFERENCES exercises (id), section TEXT NOT NULL,
+    skill_id TEXT NOT NULL REFERENCES skills (id), source TEXT NOT NULL, your_answer TEXT NOT NULL,
+    verdict TEXT NOT NULL, error_type TEXT, explanation TEXT NOT NULL DEFAULT '', mistake_text TEXT, correction TEXT,
+    hint_used INTEGER NOT NULL DEFAULT 0, help_level INTEGER, seconds_taken REAL, graded_by TEXT NOT NULL,
+    model TEXT, prompt_version TEXT, created_at TEXT NOT NULL
+);
+INSERT INTO skills VALUES ('to_be', 'Verb to be', 'A2', 'verbs', 1);
+INSERT INTO skills VALUES ('spelling', 'Spelling', 'A2', 'spelling', 1);
+INSERT INTO exercises (section, exercise_type, skill_id, level, prompt_text, expected_answer, created_at)
+VALUES ('practice', 'gap', 'to_be', 'A2', 'I ___ tired.', 'am', '2026-11-22T10:00:00+00:00');
+INSERT INTO attempts (submission_id, exercise_id, section, skill_id, source, your_answer, verdict, error_type,
+                      help_level, graded_by, created_at)
+VALUES ('answer-a', 1, 'practice', 'to_be', 'targeted', 'am', 'correct', NULL, 1, 'code',
+        '2026-11-22T10:01:00+00:00'),
+       ('answer-b', 1, 'practice', 'to_be', 'targeted', 'amm', 'correct', NULL, NULL, 'code',
+        '2026-11-22T10:02:00+00:00'),
+       ('answer-b', 1, 'practice', 'spelling', 'detected', 'amm', 'wrong', 'spelling', NULL, 'code',
+        '2026-11-22T10:02:00+00:00');
+PRAGMA user_version = 4;
+"""
+
+
+@pytest.fixture
+def version_4_database_path(tmp_path):
+    old_database_path = tmp_path / "v4_tutor.db"
+
+    with sqlite3.connect(old_database_path) as connection:
+        connection.executescript(VERSION_4_TABLES_SQL)
+
+    connection.close()
+
+    return old_database_path
+
+
+def read_try_columns(database_path):
+    with db.connect(database_path) as connection:
+        try_rows = connection.execute("SELECT submission_id, try_number, first_submission_id FROM attempts "
+                                      "ORDER BY id").fetchall()
+
+    return try_rows
+
+
+def test_the_version_5_migration_makes_every_old_answer_a_first_try(version_4_database_path):
+    db.init_db(version_4_database_path)
+
+    # Every old answer was a first try, linked to itself. Both rows of answer-b get the same values.
+    assert read_try_columns(version_4_database_path) == [("answer-a", 1, "answer-a"), ("answer-b", 1, "answer-b"),
+                                                          ("answer-b", 1, "answer-b")]
+    assert read_version(version_4_database_path) == 5
+
+
+def test_the_version_5_migration_keeps_every_attempt_and_its_help_level(version_4_database_path):
+    db.init_db(version_4_database_path)
+
+    saved_attempts = db.get_attempts(database_path=version_4_database_path)
+
+    assert len(saved_attempts) == 3
+    assert saved_attempts.loc[0, "help_level"] == 1
+    assert pd.isna(saved_attempts.loc[1, "help_level"])
+
+
+def test_the_version_4_backup_is_made_before_the_migration(version_4_database_path):
+    db.init_db(version_4_database_path)
+
+    backups = list_backups(version_4_database_path)
+
+    assert len(backups) == 1
+    assert backups[0].name.startswith("v4_tutor_before_v5_")
+    assert read_version(backups[0]) == 4
+    assert count_rows(backups[0], "attempts") == 3
+
+
+def test_init_db_twice_after_the_version_5_migration_changes_nothing(version_4_database_path):
+    db.init_db(version_4_database_path)
+    db.init_db(version_4_database_path)
+
+    assert len(read_try_columns(version_4_database_path)) == 3
+    assert len(list_backups(version_4_database_path)) == 1
+
+
+def test_an_old_answer_can_be_read_back_as_its_own_tries(version_4_database_path):
+    db.init_db(version_4_database_path)
+
+    tries = db.get_tries("answer-b", version_4_database_path)
+
+    # Only the targeted row: the detected spelling row is not a try.
+    assert tries == [{"try_number": 1, "submission_id": "answer-b", "your_answer": "amm", "verdict": "correct"}]
+
+
+# ---------- the tries of one exercise: save and read ----------
+
+def make_try(exercise_id, try_number, first_submission_id, your_answer, verdict):
+    error_type = None
+
+    if verdict != "correct":
+        error_type = "grammar"
+
+    return Attempt(submission_id=db.new_submission_id(), exercise_id=exercise_id, section="practice",
+                   skill_id="to_be", source="targeted", your_answer=your_answer, verdict=verdict,
+                   error_type=error_type, try_number=try_number, first_submission_id=first_submission_id,
+                   graded_by="code")
+
+
+def test_a_first_try_is_saved_linked_to_itself(database_path):
+    exercise_id = db.save_exercise(make_exercise("to_be"), database_path)
+    first_try = make_try(exercise_id, 1, None, "have", "wrong")
+    db.save_attempt(first_try, database_path)
+
+    assert read_try_columns(database_path) == [(first_try.submission_id, 1, first_try.submission_id)]
+
+
+def test_three_tries_are_read_back_in_order(database_path):
+    exercise_id = db.save_exercise(make_exercise("to_be"), database_path)
+    first_try = make_try(exercise_id, 1, None, "have", "wrong")
+    db.save_attempt(first_try, database_path)
+    db.save_attempt(make_try(exercise_id, 2, first_try.submission_id, "is", "wrong"), database_path)
+    db.save_attempt(make_try(exercise_id, 3, first_try.submission_id, "am", "correct"), database_path)
+
+    tries = db.get_tries(first_try.submission_id, database_path)
+    answers = []
+
+    for one_try in tries:
+        answers.append((one_try["try_number"], one_try["your_answer"], one_try["verdict"]))
+
+    assert answers == [(1, "have", "wrong"), (2, "is", "wrong"), (3, "am", "correct")]
+
+
+def test_the_tries_of_another_exercise_are_not_mixed_in(database_path):
+    exercise_id = db.save_exercise(make_exercise("to_be"), database_path)
+    first_try = make_try(exercise_id, 1, None, "have", "wrong")
+    other_answer = make_try(exercise_id, 1, None, "am", "correct")
+    db.save_attempt(first_try, database_path)
+    db.save_attempt(other_answer, database_path)
+
+    assert len(db.get_tries(first_try.submission_id, database_path)) == 1
+
+
+def test_a_second_try_with_the_submission_id_of_try_1_is_refused(database_path):
+    # Each try is its own submission, so the double-save protection works for each one.
+    with pytest.raises(ValidationError):
+        Attempt(submission_id="try-1", exercise_id=1, section="practice", skill_id="to_be", source="targeted",
+                your_answer="am", verdict="correct", try_number=2, first_submission_id="try-1", graded_by="code")
+
+
+def test_a_second_try_without_its_first_submission_id_is_refused():
+    with pytest.raises(ValidationError):
+        Attempt(submission_id="try-2", exercise_id=1, section="practice", skill_id="to_be", source="targeted",
+                your_answer="am", verdict="correct", try_number=2, graded_by="code")
+
+
+def test_a_fourth_try_is_refused():
+    with pytest.raises(ValidationError):
+        Attempt(submission_id="try-4", exercise_id=1, section="practice", skill_id="to_be", source="targeted",
+                your_answer="am", verdict="correct", try_number=4, first_submission_id="try-1", graded_by="code")
+
+
+def test_a_first_try_that_points_to_another_answer_is_refused():
+    with pytest.raises(ValidationError):
+        Attempt(submission_id="try-1", exercise_id=1, section="practice", skill_id="to_be", source="targeted",
+                your_answer="am", verdict="correct", try_number=1, first_submission_id="other", graded_by="code")
 
 
 # ---------- trap_confirmed and help_level: save, read, change ----------

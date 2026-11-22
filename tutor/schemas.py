@@ -123,6 +123,11 @@ class Attempt(BaseModel):
     # The highest step of the help ladder I used, 1 to 4 (database version 4, tutor/help_ladder.py). Empty in the
     # rows saved before 2026-11-22. (1 to 5 for a few hours on 2026-11-22, with an options step that was removed.)
     help_level: int | None = Field(default=None, ge=1, le=4)
+    # "Try again" mode (database version 5): which try of the exercise this answer is (1 to 3), and the
+    # submission_id of try 1, which links the tries. Only try 1 counts for mastery. first_submission_id None = this
+    # answer is its own first try (db.save_attempts() writes its own submission_id).
+    try_number: int = Field(default=1, ge=1, le=3)
+    first_submission_id: str | None = None
     seconds_taken: float | None = Field(default=None, ge=0)
     graded_by: Literal["code", "ai"]
     model: str | None = None
@@ -138,6 +143,23 @@ class Attempt(BaseModel):
     @classmethod
     def created_at_must_be_utc(cls, created_at):
         return convert_to_utc(created_at)
+
+    @model_validator(mode="after")
+    def a_later_try_must_point_to_its_first_try(self):
+        # Try 2 or 3 is a NEW submission, linked to the submission of try 1.
+        if self.try_number == 1:
+            if self.first_submission_id not in [None, self.submission_id]:
+                raise ValueError("try 1 is its own first try: first_submission_id must be its submission_id")
+
+            return self
+
+        if not self.first_submission_id:
+            raise ValueError("try " + str(self.try_number) + " needs the first_submission_id of try 1")
+
+        if self.first_submission_id == self.submission_id:
+            raise ValueError("try " + str(self.try_number) + " needs its own submission_id, not the one of try 1")
+
+        return self
 
     @model_validator(mode="after")
     def error_type_must_match_verdict(self):
