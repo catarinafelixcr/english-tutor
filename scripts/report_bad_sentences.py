@@ -8,6 +8,7 @@ Safe to run twice: an exercise that already has a bad_sentence report is skipped
 """
 
 import argparse
+import sys
 
 from tutor import db
 from tutor.schemas import ProblemReport
@@ -71,4 +72,6 @@ def main():
 
 
 if __name__ == "__main__":
+    # PowerShell can give Python a cp1252 output, which has no "→": print() would crash (UnicodeEncodeError).
+    sys.stdout.reconfigure(encoding="utf-8")
     main()

@@ -8,6 +8,7 @@ About 6 real AI requests (more if a quote is retried or Gemini is busy). The key
 Grading problems, if any, are written to logs/grading_problems.jsonl (the real log, on purpose).
 """
 
+import sys
 import tempfile
 from pathlib import Path
 
@@ -90,4 +91,6 @@ def main():
 
 
 if __name__ == "__main__":
+    # PowerShell can give Python a cp1252 output, which has no "→": print() would crash (UnicodeEncodeError).
+    sys.stdout.reconfigure(encoding="utf-8")
     main()
