@@ -7,7 +7,7 @@ import json
 import random
 import re
 
-from tutor import db, llm, prompts, skills
+from tutor import db, llm, prompts, quality, skills
 from tutor.answers import answers_match
 from tutor.schemas import (
     Exercise,
@@ -48,9 +48,19 @@ GAP_AT_END_PATTERN = r"___\s*(\([^)]*\))?\s*[.?!]*\s*$"
 
 # ---------- choices made by the code ----------
 
-def choose_random_skill(level):
-    # One fill-the-gap skill at this level or below (for B1: an A2 or a B1 skill).
-    return random.choice(skills.get_fill_the_gap_skills_up_to_level(level))
+def choose_random_skill(level, excluded_skill_ids=()):
+    # One fill-the-gap skill at this level or below (for B1: an A2 or a B1 skill), never an excluded one
+    # (a paused skill, tutor/quality.py).
+    candidate_skills = []
+
+    for skill in skills.get_fill_the_gap_skills_up_to_level(level):
+        if skill["id"] not in excluded_skill_ids:
+            candidate_skills.append(skill)
+
+    if len(candidate_skills) == 0:
+        raise quality.SkillPausedError("New sentences are paused for every skill of this level.")
+
+    return random.choice(candidate_skills)
 
 
 def choose_random_topic():
@@ -315,9 +325,14 @@ BUSY_STOCK_NOTICE = "The AI is busy right now, so you are practising with your s
 def refill_stock(skill_id, level, topic, stock_is_empty, database_path):
     # One batch. With exercises still in the stock, a busy AI stops at once (no 2 s + 4 s waits):
     # I keep practising instead of waiting. With an EMPTY stock, the normal retries are worth the wait.
-    # skill_id or topic None = "any": the code chooses one at random for this batch.
+    # skill_id or topic None = "any": the code chooses one at random for this batch, never a paused skill.
+    # A paused skill chosen by me raises quality.SkillPausedError: no request is spent on it.
+    paused_skill_ids = quality.find_paused_skill_ids(database_path)
+
     if skill_id is None:
-        skill_id = choose_random_skill(level)["id"]
+        skill_id = choose_random_skill(level, paused_skill_ids)["id"]
+    elif skill_id in paused_skill_ids:
+        raise quality.SkillPausedError(quality.describe_pause(skill_id, database_path))
 
     if topic is None:
         topic = choose_random_topic()
@@ -357,6 +372,12 @@ def get_next_gap_exercise(level, skill_id=None, topic=None, database_path=db.DEF
                 raise
 
             notice = BUSY_STOCK_NOTICE
+        except quality.SkillPausedError as error:
+            # The page shows the pause message; with saved sentences left, I practise them first.
+            if stock_is_empty:
+                raise
+
+            notice = str(error)
 
         stock = db.get_unanswered_exercises("gap", level, skill_id, topic, database_path)
 

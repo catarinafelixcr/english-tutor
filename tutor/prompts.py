@@ -237,11 +237,14 @@ def build_gap_exercise_batch_prompt(level, topic, sub_topics, skill, sentences_t
         sentences_to_avoid=make_sentences_to_avoid_text(sentences_to_avoid), clue_rules=make_clue_rules_text(skill),
     )
 
-    prompt_version = make_prompt_version(GAP_EXERCISE_BATCH_PROMPT_NAME, GAP_EXERCISE_BATCH_TEMPLATE
-                                         + TAG_WHEN_LINE_TEMPLATE + make_all_clue_rules_text()
-                                         + WORD_TRAP_LINE_TEMPLATE + ALSO_RIGHT_TEMPLATE)
+    return prompt_text, get_gap_exercise_batch_prompt_version()
 
-    return prompt_text, prompt_version
+
+def get_gap_exercise_batch_prompt_version():
+    # The same for every skill (a hash of the templates, before any value is inserted). tutor/quality.py uses it
+    # to count only the exercises made with the CURRENT prompt.
+    return make_prompt_version(GAP_EXERCISE_BATCH_PROMPT_NAME, GAP_EXERCISE_BATCH_TEMPLATE + TAG_WHEN_LINE_TEMPLATE
+                               + make_all_clue_rules_text() + WORD_TRAP_LINE_TEMPLATE + ALSO_RIGHT_TEMPLATE)
 
 
 # ---------- fill the gap: grade one answer (Step 2, Part 2) ----------

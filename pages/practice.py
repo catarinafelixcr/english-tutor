@@ -12,7 +12,7 @@ import time
 
 import streamlit as st
 
-from tutor import db, exercises, grading, help_ladder, llm, prompts, skills, tries
+from tutor import db, exercises, grading, help_ladder, llm, prompts, quality, skills, tries
 from tutor.schemas import ProblemReport
 
 # Characters that Markdown reads as formatting: "___" would become a line or bold text, "$" a math formula.
@@ -171,8 +171,8 @@ def load_next_exercise(level, skill_id, topic):
         with st.spinner("Getting your next sentence..."):
             exercise_id, exercise, notice = exercises.get_next_gap_exercise(level, skill_id, topic,
                                                                             db.DEFAULT_DATABASE_PATH)
-    except llm.AIError as error:
-        # Only an EMPTY stock + an AI error comes here. It is shown once; "Try again" asks again.
+    except (llm.AIError, quality.SkillPausedError) as error:
+        # Only an EMPTY stock + an AI error (or a paused skill) comes here. It is shown once; "Try again" asks again.
         st.session_state.practice_load_error = error
         return
 
@@ -194,6 +194,12 @@ def draw_ai_error(error, extra_text):
 
 def draw_load_error():
     error = st.session_state.practice_load_error
+
+    # A paused skill is not an AI problem: its own message, and no "Try again" (it would give the same answer).
+    if isinstance(error, quality.SkillPausedError):
+        st.warning(str(error), icon=":material/pause_circle:")
+        return
+
     draw_ai_error(error, "There are no saved sentences for these choices, and the AI could not create new ones now.")
 
     if not isinstance(error, ERRORS_WORTH_RETRYING):

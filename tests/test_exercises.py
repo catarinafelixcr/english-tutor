@@ -724,7 +724,7 @@ def test_any_skill_and_any_topic_refill_one_random_skill_and_topic(database_path
     assert len(fake_ask.prompts_received) == 1
 
 
-def return_the_to_be_skill(level):
+def return_the_to_be_skill(level, excluded_skill_ids=()):
     return skills.get_skill("to_be")
 
 
