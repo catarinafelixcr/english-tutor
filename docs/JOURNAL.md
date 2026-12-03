@@ -5,6 +5,41 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-03 - new computer: setup, Smart App Control, lost database
+
+**What happened**
+
+My old computer is lost. The code was safe on GitHub, but `data/tutor.db` (with `data/backups/`) and `logs/` were only on the old disk: both folders are in `.gitignore`, so they never went to GitHub. On the new PC, Windows Smart App Control blocked the unsigned `.pyd` files of pandas and numpy. I turned Smart App Control off (alternatives: WSL or Codespaces, in learning note 015).
+
+**What I lost**
+
+- Every exercise, attempt and problem report since 2026-11-16: the app's whole history. Mastery (Step 3) and the charts (Step 8) start again from zero.
+- The hand-confirmed traps (`trap_confirmed` of #75, #111, #113...), and the 5 skipped exercises #77–#81 (that open item is gone with them).
+- The AI log: today's request counter starts at 0 (it is only an estimate anyway).
+- The `eval/gold_gap.csv` notes point to old database exercise numbers ("db exercise #9"): those numbers mean nothing in the new database. The sentences and answers in the file are still complete.
+
+**Checks on the new PC**
+
+- `.env` exists (I did not open it). `data/tutor.db` exists, but there is no `data/backups/` folder, so it is a new database created on this PC, not the old one: created today at 18:26 (local time), 57 KB, version 5, 53 skills, 5 exercises (one AI batch), 0 attempts. `logs/ai_log.jsonl` has 1 line: that one batch request, today at 18:27.
+- Tests: **624 passed** (35 s), `ruff check .` clean. The project works on this PC with Python 3.13.
+
+**Decisions**
+
+1. Smart App Control off, so the project works with no change.
+2. A backup script for `data/tutor.db` to a folder I choose, keeping the last 10 copies: planned today, not built (plan in the chat of this session, to confirm next time).
+
+**Lesson:** `.gitignore` keeps a file out of GitHub, so it also keeps it out of my only copy outside the computer. Backups on the same disk protect from a bad migration, not from losing the disk.
+
+Learning note 015 (new PC setup and Smart App Control).
+
+**Open items (next time)**
+
+1. Confirm the backup plan, then build it.
+2. Were my gold verdicts (Part 4) committed? In git, the first rows of `my_verdict` are empty.
+3. Still open from 2026-11-22: my browser test of "try again" mode, my review of rule cards batch 2, one make_do batch, subir.
+
+---
+
 ## 2026-11-22 (third session) - there_is_are card, "try again" mode built (database v5)
 
 **My decisions**
