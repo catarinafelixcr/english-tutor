@@ -80,3 +80,5 @@ Not started.
 ## Notes
 
 Write here anything you learned, problems you found, and decisions you made.
+
+- 2026-12-03: new computer, old database lost. Backup built (`tutor/backup.py`, `python -m scripts.backup_db`, automatic once a day when the app opens). To do: set `BACKUP_FOLDER` in `.env` (OneDrive) and restart the app.

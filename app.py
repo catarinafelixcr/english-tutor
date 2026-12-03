@@ -1,8 +1,10 @@
 """English Tutor: the main file. It sets the browser tab and builds the menu on the left."""
 
+from datetime import datetime, timezone
+
 import streamlit as st
 
-from tutor import db
+from tutor import backup, db
 
 st.set_page_config("English Tutor", ":material/school:")
 
@@ -17,6 +19,23 @@ def prepare_database():
 
 
 prepare_database()
+
+
+# Automatic backup of the database (tutor/backup.py). The day text is the cache key, so this runs at most once
+# per day while the app stays open; the files in the backup folder also stop a second copy after a restart.
+# It never raises: a missing folder or a failed copy is only a small note in the menu, never an error page.
+@st.cache_resource
+def make_daily_backup(day_text):
+    backup_folder = backup.read_backup_folder()
+
+    return backup.run_automatic_backup(db.DEFAULT_DATABASE_PATH, backup_folder)
+
+
+today_text = backup.to_local_day(datetime.now(timezone.utc)).isoformat()
+backup_status, backup_message = make_daily_backup(today_text)
+
+if backup_status in ["not_set", "failed"]:
+    st.sidebar.caption(":orange[:material/warning: " + backup_message + "]")
 
 
 # one st.Page per section. "title" and "icon" must be written by name: st.Page does not accept them by position
