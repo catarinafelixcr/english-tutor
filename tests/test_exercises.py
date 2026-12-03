@@ -561,11 +561,103 @@ def test_two_pairs_that_the_answer_cannot_tell_apart_give_none():
     assert exercises.find_word_trap_for_exercise(exercise) is None
 
 
-def test_an_old_make_do_exercise_with_eight_possible_pairs_gives_none():
-    # The 8 make pairs all have fazer + trap do + answer make: the noun is not checked, so no guess.
+def test_an_old_make_do_exercise_finds_its_pair_by_the_noun():
+    # The 8 make pairs all have fazer + trap do + answer make. Since 2026-12-03 the noun tells them apart.
     exercise = make_old_exercise("make_do", "I ___ (fazer) a big mistake.", "made", "did")
 
+    assert exercises.find_word_trap_for_exercise(exercise) == find_make_do_pair("mistake")
+
+
+def test_an_old_make_do_exercise_without_any_pair_noun_gives_none():
+    # #106: dinner is the noun of no pair, so no why can be given to it.
+    exercise = make_old_exercise("make_do", EXERCISE_106, "make", "do")
+
     assert exercises.find_word_trap_for_exercise(exercise) is None
+
+
+# ---------- make_do: the sentence must contain the noun of its pair (2026-12-03) ----------
+
+EXERCISE_106 = "Every evening at seven o'clock, I ___ (fazer) dinner for my family in the kitchen."
+EXERCISE_107 = "On Friday afternoon, we need to ___ (fazer) plans for our trip to the mountains."
+
+
+def find_make_do_pair(sentence_word):
+    for word_trap in skills.WORD_TRAPS["make_do"]:
+        if sentence_word in word_trap["sentence_words"]:
+            return word_trap
+
+    raise AssertionError("no make_do pair with the word " + sentence_word)
+
+
+def test_every_make_do_pair_has_sentence_words():
+    for word_trap in skills.WORD_TRAPS["make_do"]:
+        assert len(word_trap["sentence_words"]) > 0, word_trap["used_for"]
+
+
+def test_exercise_107_with_the_phone_call_pair_is_dropped():
+    # The real case: the sentence is about plans, but it was at the position of the phone-call pair.
+    draft = SimpleNamespace(sentence=EXERCISE_107)
+
+    problem = exercises.find_word_trap_problem(draft, find_make_do_pair("call"))
+
+    assert "does not contain the noun of its pair" in problem
+
+
+def test_exercise_107_with_the_plans_pair_is_kept():
+    draft = SimpleNamespace(sentence=EXERCISE_107)
+
+    assert exercises.find_word_trap_problem(draft, find_make_do_pair("plans")) == ""
+
+
+def test_exercise_106_with_the_mistake_pair_is_dropped():
+    draft = SimpleNamespace(sentence=EXERCISE_106)
+
+    assert exercises.find_word_trap_problem(draft, find_make_do_pair("mistake")) != ""
+
+
+@pytest.mark.parametrize("sentence, sentence_word", [
+    ("I always ___ (fazer) sports on Saturday.", "sport"),
+    ("She ___ (fazer) her exercises every morning.", "exercise"),
+    ("Can you ___ (fazer) me a favor?", "favour"),
+    ("They ___ (fazer) many mistakes in the report.", "mistake"),
+    ("The Plans for the trip are ready, can you ___ (fazer) them?", "plans"),
+])
+def test_the_noun_can_be_in_any_listed_form_and_any_case(sentence, sentence_word):
+    draft = SimpleNamespace(sentence=sentence)
+
+    assert exercises.find_word_trap_problem(draft, find_make_do_pair(sentence_word)) == ""
+
+
+def test_the_noun_must_be_a_whole_word():
+    # "bedroom" is not "bed".
+    draft = SimpleNamespace(sentence="Please ___ (fazer) your bedroom tidy.")
+
+    assert exercises.find_word_trap_problem(draft, find_make_do_pair("bed")) != ""
+
+
+@pytest.mark.parametrize("skill_id", ["word_choice", "false_friends", "make_do"])
+def test_a_batch_never_has_two_pairs_the_code_cannot_tell_apart(skill_id):
+    # esperar → hope / expect, assistir a → attend / watch: never both in one batch. make_do pairs all say fazer,
+    # but their nouns differ, so they can share a batch.
+    for batch_number in range(300):
+        chosen_traps = exercises.choose_word_traps(skill_id)
+        chosen_keys = []
+
+        for word_trap in chosen_traps:
+            chosen_keys.append(exercises.make_word_trap_key(word_trap))
+
+        assert len(chosen_traps) == exercises.BATCH_SIZE
+        assert len(set(chosen_keys)) == exercises.BATCH_SIZE
+
+
+def test_esperar_appears_at_most_once_per_batch():
+    for batch_number in range(300):
+        portuguese_words = []
+
+        for word_trap in exercises.choose_word_traps("word_choice"):
+            portuguese_words.append(word_trap["portuguese"])
+
+        assert portuguese_words.count("esperar") <= 1
 
 
 def test_an_old_exercise_with_a_trap_from_no_pair_gives_none():

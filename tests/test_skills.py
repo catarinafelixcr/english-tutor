@@ -344,7 +344,7 @@ def test_word_traps_are_only_for_fill_the_gap_skills_with_a_portuguese_clue():
 
 REQUIRED_PAIR_TEXT_FIELDS = ["answer", "portuguese", "trap", "used_for", "why"]
 REQUIRED_PAIR_FIELDS = REQUIRED_PAIR_TEXT_FIELDS + ["safe"]
-OPTIONAL_PAIR_FIELDS = ["also_right", "trap_forms", "gap_at_end"]
+OPTIONAL_PAIR_FIELDS = ["also_right", "trap_forms", "gap_at_end", "sentence_words"]
 
 # The pairs I approved as safe (PLAN.md: at least 3 hand-checked exercises, 0 dropped, and my OK). Empty on
 # 2026-11-22. A pair set to safe in skills.py without being added here makes the test below fail.

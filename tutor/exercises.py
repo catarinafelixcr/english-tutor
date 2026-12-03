@@ -108,21 +108,58 @@ def choose_gap_instruction(exercise):
     return GAP_INSTRUCTIONS[gap_clue]
 
 
+def make_word_trap_key(word_trap):
+    # What the code can see in a sentence to tell two pairs apart: the Portuguese word, and the sentence words
+    # when the pair has them (all make_do pairs say "fazer"; their noun tells them apart).
+    sentence_words = tuple(word_trap.get("sentence_words", []))
+
+    return word_trap["portuguese"], sentence_words
+
+
 def choose_word_traps(skill_id):
-    # One known trap pair per exercise of the batch, all different (word_choice, false_friends).
-    # An empty list for a skill with no known traps: the AI then finds the trap itself.
+    # One known trap pair per exercise of the batch (word_choice, false_friends, make_do), never two pairs the code
+    # cannot tell apart: esperar → hope / expect in one batch could swap places, and each exercise would get the
+    # other pair's why. An empty list for a skill with no known traps: the AI then finds the trap itself.
     word_traps = skills.get_word_traps(skill_id)
 
     if len(word_traps) == 0:
         return []
 
-    return random.sample(word_traps, BATCH_SIZE)
+    shuffled_traps = random.sample(word_traps, len(word_traps))
+    chosen_traps = []
+    used_keys = []
+
+    for word_trap in shuffled_traps:
+        word_trap_key = make_word_trap_key(word_trap)
+
+        if word_trap_key in used_keys:
+            continue
+
+        chosen_traps.append(word_trap)
+        used_keys.append(word_trap_key)
+
+        if len(chosen_traps) == BATCH_SIZE:
+            break
+
+    return chosen_traps
+
+
+def contains_one_of_the_words(sentence, words):
+    for word in words:
+        if contains_whole_words(sentence, word):
+            return True
+
+    return False
 
 
 def find_word_trap_problem(draft, word_trap):
     # The AI must use the Portuguese word the code chose for this position. Returns a reason, or "" if it is fine.
     if not contains_whole_words(draft.sentence, word_trap["portuguese"]):
         return "the Portuguese word of the situation is not in the brackets: " + word_trap["portuguese"]
+
+    # make_do: the noun of the pair must be in the sentence (#107: "plans" got the phone-call pair and its why).
+    if "sentence_words" in word_trap and not contains_one_of_the_words(draft.sentence, word_trap["sentence_words"]):
+        return "the sentence does not contain the noun of its pair: " + ", ".join(word_trap["sentence_words"])
 
     # yet (ainda): "I still haven't finished" is correct English, so the gap must be the last word.
     if "gap_at_end" in word_trap and re.search(GAP_AT_END_PATTERN, draft.sentence) is None:
@@ -156,6 +193,11 @@ def find_word_trap_for_exercise(exercise):
             continue
 
         if not skills.trap_matches_the_pair(word_trap, exercise.trap):
+            continue
+
+        sentence_words = word_trap.get("sentence_words", [])
+
+        if len(sentence_words) > 0 and not contains_one_of_the_words(exercise.prompt_text, sentence_words):
             continue
 
         candidate_pairs.append(word_trap)
