@@ -51,7 +51,9 @@ DEFAULT_DAILY_LIMIT_MARGIN = 20
 DAILY_QUOTA_WORDS = ["perday", "per day", "quota_exceeded", "daily"]
 
 # The kinds of AI work. Each one reads AI_REASONING_EFFORT_<TASK> from .env (for example AI_REASONING_EFFORT_CREATE).
-TASKS = ["create", "grade"]
+# "solve" (2026-12-03): the blind solver of new exercises (tutor/blind_solve.py). Without AI_REASONING_EFFORT_SOLVE
+# in .env it uses AI_REASONING_EFFORT, like every task.
+TASKS = ["create", "grade", "solve"]
 
 
 # ---------- errors that pages can show ----------

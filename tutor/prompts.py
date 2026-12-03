@@ -397,3 +397,39 @@ def add_retry_notes(prompt_text, bad_quotes, same_words_twice, sentence_with_ans
         retry_prompt_text = retry_prompt_text + GAP_GRADE_SAME_WORDS_RETRY_NOTE
 
     return retry_prompt_text
+
+
+# ---------- the blind solver: Lite answers new exercises without seeing the answers (strategy a, 2026-12-03) ----------
+
+BLIND_SOLVE_PROMPT_NAME = "blind_solve"
+
+# Short on purpose: the small model follows long instructions badly (2026-12-03).
+BLIND_SOLVE_TEMPLATE = """You are a careful native speaker of English. Fill the gap (___) in each numbered sentence.
+
+Rules:
+- Write only the words that go in the gap, never the whole sentence.
+- Follow the instruction after each sentence. A word in brackets is a clue.
+- answer: the answer you think is best.
+- other_answers: every other answer that a native speaker would also find correct and natural in this sentence.
+  Leave it empty when only one answer fits.
+
+Sentences:
+{numbered_sentences}
+"""
+
+BLIND_SOLVE_LINE_TEMPLATE = "{number}. {sentence}\n   Instruction: {instruction}"
+
+
+def build_blind_solve_prompt(sentences_and_instructions):
+    # sentences_and_instructions: a list of (sentence, instruction). Numbered from 1 in this order.
+    sentence_lines = []
+
+    for position, sentence_and_instruction in enumerate(sentences_and_instructions):
+        sentence, instruction = sentence_and_instruction
+        sentence_lines.append(BLIND_SOLVE_LINE_TEMPLATE.format(number=position + 1, sentence=sentence,
+                                                               instruction=instruction))
+
+    prompt_text = BLIND_SOLVE_TEMPLATE.format(numbered_sentences="\n".join(sentence_lines))
+    prompt_version = make_prompt_version(BLIND_SOLVE_PROMPT_NAME, BLIND_SOLVE_TEMPLATE + BLIND_SOLVE_LINE_TEMPLATE)
+
+    return prompt_text, prompt_version

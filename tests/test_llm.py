@@ -564,7 +564,7 @@ def test_a_task_without_its_own_setting_uses_the_general_reasoning_effort(monkey
 
     settings = llm.read_ai_settings()
 
-    assert settings["reasoning_effort_by_task"] == {"create": "low", "grade": "low"}
+    assert settings["reasoning_effort_by_task"] == {"create": "low", "grade": "low", "solve": "low"}
 
 
 def test_an_empty_task_setting_means_the_model_default(monkeypatch):
@@ -577,7 +577,7 @@ def test_an_empty_task_setting_means_the_model_default(monkeypatch):
 
     settings = llm.read_ai_settings()
 
-    assert settings["reasoning_effort_by_task"] == {"create": "", "grade": "medium"}
+    assert settings["reasoning_effort_by_task"] == {"create": "", "grade": "medium", "solve": "low"}
 
 
 @pytest.mark.parametrize("task, expected_effort", [("create", ""), ("grade", "low")])

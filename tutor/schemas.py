@@ -751,3 +751,58 @@ def make_gap_grade_schema(tested_skill_id):
         detected_mistake: NewDetectedMistake | None = None
 
     return NewGapGrade
+
+
+# ---------- the blind solver (strategy a, 2026-12-03) ----------
+
+class BlindSolveAnswer(BaseModel):
+    """The solver's answer to ONE numbered sentence: its best answer, and the other answers it finds natural."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    number: int
+    answer: str
+    other_answers: list[str] = Field(default_factory=list)
+
+    @field_validator("answer")
+    @classmethod
+    def answer_must_not_be_empty(cls, answer):
+        if answer.strip() == "":
+            raise ValueError("an answer is empty")
+
+        return answer
+
+
+class BlindSolveBatch(BaseModel):
+    """The solver's answers to the numbered sentences of one batch."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # How many sentences were sent. make_blind_solve_schema() sets it; the AI never sees it.
+    sentence_count: ClassVar[int] = 0
+
+    answers: list[BlindSolveAnswer]
+
+    @model_validator(mode="after")
+    def one_answer_per_sentence(self):
+        # Exactly the numbers 1 to n, each once. Anything else = an invalid answer: llm.ask() retries once.
+        numbers = []
+
+        for solved_answer in self.answers:
+            numbers.append(solved_answer.number)
+
+        if sorted(numbers) != list(range(1, self.sentence_count + 1)):
+            raise ValueError("the answers must have the numbers 1 to " + str(self.sentence_count) + " once each, got "
+                             + str(numbers))
+
+        return self
+
+
+def make_blind_solve_schema(sentence_count):
+    # Different local name on purpose (see make_gap_exercise_batch_schema): no NameError in the class body.
+    number_of_sentences = sentence_count
+
+    class NumberedBlindSolveBatch(BlindSolveBatch):
+        sentence_count: ClassVar[int] = number_of_sentences
+
+    return NumberedBlindSolveBatch
