@@ -1,0 +1,374 @@
+"""Compare the three graders of the gold file: me, Claude and Gemini (Step 2, Part 4).
+
+Run it from the project folder:
+    python -m eval.run_eval --no-ai                 no AI request: compares me and Claude (and old Gemini results)
+    python -m eval.run_eval                          Gemini grades the rows of the split, then everything is compared
+    python -m eval.run_eval --resume                 continue a stopped Gemini run (only the rows without a verdict)
+    python -m eval.run_eval --split holdout          the holdout rows (ONCE, at the end, with the final prompt)
+    python -m eval.run_eval --make-split             draw the dev / holdout split ONCE, after all my verdicts
+
+Gemini grades each row exactly like the Practice page: the code check first (an exact match is correct with no
+request), then the AI grader. Its verdicts go to a results file (eval/gemini_gap_verdicts.csv by default), saved
+after EVERY row, so a stopped run loses nothing: --resume continues it. A run without --resume never overwrites a
+results file: give a new one with --results.
+
+Each run with Gemini and my verdicts adds one line to eval/results.csv (date, eval set, model, prompt version,
+effort, split, rows, agreement, kappa). The file goes in git; the Step 8 chart reads it.
+About 50 rows = about 50 requests (fewer: exact matches need none; more: a retry can add one).
+"""
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+from tutor import evaluation, grading, llm
+from tutor.schemas import Exercise
+
+EVAL_FOLDER = Path(__file__).resolve().parent
+GOLD_PATH = EVAL_FOLDER / "gold_gap.csv"
+CLAUDE_PATH = EVAL_FOLDER / "gold_gap_claude.csv"
+DEFAULT_GEMINI_PATH = EVAL_FOLDER / "gemini_gap_verdicts.csv"
+RESULTS_PATH = EVAL_FOLDER / "results.csv"
+
+GEMINI_COLUMNS = ["row_id", "gemini_verdict", "gemini_detected_skill", "gemini_mistake_text", "graded_by", "model",
+                  "prompt_version", "effort", "time_utc", "error"]
+RESULTS_COLUMNS = ["date_utc", "eval_set", "model", "prompt_version", "effort", "split", "rows", "agreement",
+                   "kappa", "agreement_2", "kappa_2"]
+
+GRADERS = [("me", "my_verdict", "my_detected_skill"), ("Claude", "claude_verdict", "claude_detected_skill"),
+           ("Gemini", "gemini_verdict", "gemini_detected_skill")]
+
+# Stop a Gemini run after this many rows in a row with a "busy" error.
+BUSY_ROWS_BEFORE_STOP = 3
+
+
+# ---------- reading the files ----------
+
+def read_csv_as_text(csv_path):
+    # Every cell as text, empty cells as "": nothing is turned into a number or NaN by surprise.
+    return pd.read_csv(csv_path, dtype=str, keep_default_na=False)
+
+
+def read_gemini_results(gemini_path):
+    if not Path(gemini_path).exists():
+        return pd.DataFrame(columns=GEMINI_COLUMNS)
+
+    return read_csv_as_text(gemini_path)
+
+
+def build_eval_table(gold_table, claude_table, gemini_table):
+    # One row per gold row, with the three graders side by side. A missing grader = empty cells.
+    eval_table = gold_table.merge(claude_table[["row_id", "claude_verdict", "claude_detected_skill"]], on="row_id",
+                                  how="left")
+    gemini_part = gemini_table[["row_id", "gemini_verdict", "gemini_detected_skill", "gemini_mistake_text"]]
+    eval_table = eval_table.merge(gemini_part, on="row_id", how="left")
+
+    # astype(object): a column with only missing cells is a float column, and pandas will not put "" in it.
+    return eval_table.astype(object).fillna("")
+
+
+def choose_default_split(gold_table):
+    # Before the split is drawn, every row is used. After it, the default is "dev": the holdout must be asked for.
+    split_values = gold_table["split"].str.strip()
+
+    if (split_values == "").all():
+        return "all"
+
+    return "dev"
+
+
+# ---------- grading one row with Gemini ----------
+
+def make_exercise_from_gold_row(gold_row):
+    # The gold row as an Exercise, so the app's own grading code can grade it.
+    accepted_text = gold_row["accepted_answers"].strip()
+
+    if accepted_text == "":
+        accepted_answers = []
+    else:
+        accepted_answers = json.loads(accepted_text)
+
+    return Exercise(section="practice", exercise_type="gap", skill_id=gold_row["skill_id"], level=gold_row["level"],
+                    prompt_text=gold_row["sentence"], expected_answer=gold_row["expected_answer"],
+                    accepted_answers=accepted_answers)
+
+
+def read_grade_effort():
+    # The effort the grader uses, for the results file: AI_REASONING_EFFORT_GRADE, or the general one if missing.
+    settings = llm.read_ai_settings()
+
+    return settings["model"], settings["reasoning_effort_by_task"]["grade"]
+
+
+def grade_gold_row(gold_row, model_asked, effort):
+    # Returns one results row (a dict). Like the Practice page: code check first, then the AI.
+    # Raises the AI errors that must stop the whole run (daily limit, configuration).
+    exercise = make_exercise_from_gold_row(gold_row)
+    learner_answer = gold_row["learner_answer"]
+    now_text = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    result_row = {"row_id": gold_row["row_id"], "gemini_verdict": "", "gemini_detected_skill": "",
+                  "gemini_mistake_text": "", "graded_by": "", "model": "", "prompt_version": "", "effort": effort,
+                  "time_utc": now_text, "error": ""}
+
+    code_result, matched_answer = grading.check_answer_in_code(learner_answer, exercise)
+
+    if code_result != grading.NO_MATCH:
+        result_row["gemini_verdict"] = "correct"
+        result_row["graded_by"] = "code"
+        return result_row
+
+    try:
+        grade, model_returned, prompt_version = grading.ask_ai_for_grade(gold_row["row_id"], exercise,
+                                                                         learner_answer, "en")
+    except (llm.AIUnavailableError, llm.AIInvalidAnswerError, llm.AIRequestRejectedError) as error:
+        result_row["error"] = type(error).__name__ + ": " + str(error)
+        result_row["model"] = model_asked
+        return result_row
+
+    detected_skill = ""
+
+    if grade.detected_mistake is not None:
+        detected_skill = grade.detected_mistake.skill_id
+
+    result_row["gemini_verdict"] = grade.verdict
+    result_row["gemini_detected_skill"] = detected_skill
+    result_row["gemini_mistake_text"] = grade.mistake_text or ""
+    result_row["graded_by"] = "ai"
+    result_row["model"] = model_returned
+    result_row["prompt_version"] = prompt_version
+
+    return result_row
+
+
+def find_rows_to_grade(gold_rows, gemini_table, resume):
+    # Without --resume: every row. With --resume: the rows with no Gemini verdict yet (an error is graded again).
+    if not resume:
+        return gold_rows
+
+    done_row_ids = set(gemini_table.loc[gemini_table["gemini_verdict"] != "", "row_id"])
+
+    return gold_rows[~gold_rows["row_id"].isin(done_row_ids)]
+
+
+def save_gemini_result(gemini_table, result_row, gemini_path):
+    # Replaces the row's old result (if any) and writes the whole file again: nothing is lost if the run stops.
+    other_rows = gemini_table[gemini_table["row_id"] != result_row["row_id"]]
+    new_table = pd.concat([other_rows, pd.DataFrame([result_row], columns=GEMINI_COLUMNS)], ignore_index=True)
+    new_table.to_csv(gemini_path, index=False)
+
+    return new_table
+
+
+def run_gemini(gold_rows, gemini_table, gemini_path, resume, grade_function=grade_gold_row):
+    # Grades the rows one by one. Returns (the new Gemini table, the reason it stopped early or "").
+    model_asked, effort = read_grade_effort()
+    rows_to_grade = find_rows_to_grade(gold_rows, gemini_table, resume)
+    busy_rows_in_a_row = 0
+
+    print("Gemini grades", len(rows_to_grade), "rows (model", model_asked + ", effort", repr(effort) + ")")
+
+    for row_number, (row_index, gold_row) in enumerate(rows_to_grade.iterrows(), start=1):
+        try:
+            result_row = grade_function(gold_row, model_asked, effort)
+        except (llm.AIDailyLimitError, llm.AIConfigurationError) as error:
+            return gemini_table, type(error).__name__ + ": " + str(error)
+
+        gemini_table = save_gemini_result(gemini_table, result_row, gemini_path)
+        print("  ", row_number, gold_row["row_id"], result_row["gemini_verdict"] or result_row["error"])
+
+        if result_row["error"].startswith("AIUnavailableError"):
+            busy_rows_in_a_row = busy_rows_in_a_row + 1
+        else:
+            busy_rows_in_a_row = 0
+
+        if busy_rows_in_a_row >= BUSY_ROWS_BEFORE_STOP:
+            return gemini_table, "the AI was busy " + str(BUSY_ROWS_BEFORE_STOP) + " rows in a row"
+
+    return gemini_table, ""
+
+
+# ---------- the report ----------
+
+def describe_pair(numbers):
+    return (str(numbers["rows"]) + " rows | 3 verdicts: " + evaluation.format_share(numbers["agreement_3"])
+            + " (kappa " + evaluation.format_kappa(numbers["kappa_3"]) + ") | partial = wrong: "
+            + evaluation.format_share(numbers["agreement_2"]) + " (kappa "
+            + evaluation.format_kappa(numbers["kappa_2"]) + ")")
+
+
+def check_quotes(eval_table):
+    # Rows with must_quote: does Gemini's mistake_text contain my exact wrong words? Returns (passed, rows).
+    quote_rows = eval_table[(eval_table["must_quote"].str.strip() != "") & (eval_table["gemini_verdict"] != "")]
+    quote_rows = quote_rows[quote_rows["gemini_verdict"] != "correct"]
+    passed_count = 0
+
+    for row_index, quote_row in quote_rows.iterrows():
+        if quote_row["must_quote"].strip().lower() in quote_row["gemini_mistake_text"].lower():
+            passed_count = passed_count + 1
+
+    return passed_count, len(quote_rows)
+
+
+def print_report(eval_table, split_name):
+    print()
+    print("=== Gold file:", len(eval_table), "rows, split:", split_name, "===")
+
+    for grader_name, verdict_column, skill_column in GRADERS:
+        graded_count = int((eval_table[verdict_column].str.strip() != "").sum())
+        print("  ", grader_name + ":", graded_count, "rows graded")
+
+    sure_table = evaluation.keep_sure_rows(eval_table)
+
+    for first_index in range(len(GRADERS)):
+        for second_index in range(first_index + 1, len(GRADERS)):
+            first_name, first_column, first_skill_column = GRADERS[first_index]
+            second_name, second_column, second_skill_column = GRADERS[second_index]
+            all_numbers = evaluation.compare_two_graders(eval_table, first_column, second_column)
+            sure_numbers = evaluation.compare_two_graders(sure_table, first_column, second_column)
+            skill_numbers = evaluation.compare_detected_skills(eval_table, first_skill_column, second_skill_column,
+                                                               first_column, second_column)
+
+            print()
+            print(first_name, "vs", second_name)
+            print("   all rows:   ", describe_pair(all_numbers))
+            print("   sure = yes: ", describe_pair(sure_numbers))
+            print("   detected skill:", evaluation.format_share(skill_numbers["agreement"]), "of",
+                  skill_numbers["rows"], "rows")
+
+    print_details(eval_table, "my_verdict", "gemini_verdict", "me", "Gemini")
+    print_details(eval_table, "my_verdict", "claude_verdict", "me", "Claude")
+
+    passed_count, quote_row_count = check_quotes(eval_table)
+
+    if quote_row_count > 0:
+        print()
+        print("Gemini quotes my exact words (must_quote):", passed_count, "of", quote_row_count, "rows")
+
+
+def print_details(eval_table, first_column, second_column, first_name, second_name):
+    first_verdicts, second_verdicts = evaluation.keep_rows_graded_by_both(eval_table, first_column, second_column)
+
+    if len(first_verdicts) == 0:
+        return
+
+    print()
+    print("Confusion matrix:", first_name, "(rows) vs", second_name, "(columns)")
+    print(evaluation.make_confusion_matrix(first_verdicts, second_verdicts).to_string())
+    print()
+    print("Per level:", first_name, "vs", second_name)
+    by_level = evaluation.compare_by_level(eval_table, first_column, second_column)
+
+    for row_index, level_row in by_level.iterrows():
+        print("  ", level_row["level"], "|", level_row["rows"], "rows |",
+              evaluation.format_share(level_row["agreement_3"]), "| kappa",
+              evaluation.format_kappa(level_row["kappa_3"]), "| partial = wrong:",
+              evaluation.format_share(level_row["agreement_2"]))
+
+
+def make_results_line(eval_table, gemini_table, split_name):
+    # One line for eval/results.csv: Gemini against MY verdicts. None when there is nothing to compare.
+    numbers = evaluation.compare_two_graders(eval_table, "my_verdict", "gemini_verdict")
+
+    if numbers["rows"] == 0:
+        return None
+
+    ai_rows = gemini_table[gemini_table["graded_by"] == "ai"]
+    model_names = sorted(set(ai_rows["model"]))
+    prompt_versions = sorted(set(ai_rows["prompt_version"]))
+    efforts = sorted(set(gemini_table["effort"]))
+
+    return {"date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "eval_set": "gap",
+            "model": " / ".join(model_names), "prompt_version": " / ".join(prompt_versions),
+            "effort": " / ".join(efforts), "split": split_name, "rows": numbers["rows"],
+            "agreement": numbers["agreement_3"], "kappa": numbers["kappa_3"], "agreement_2": numbers["agreement_2"],
+            "kappa_2": numbers["kappa_2"]}
+
+
+def append_results_line(results_line, results_path=RESULTS_PATH):
+    write_header = not Path(results_path).exists()
+    pd.DataFrame([results_line], columns=RESULTS_COLUMNS).to_csv(results_path, mode="a", header=write_header,
+                                                                 index=False)
+
+
+# ---------- the split ----------
+
+def make_split_in_gold_file(gold_path=GOLD_PATH):
+    # Draws the dev / holdout split ONCE and writes it in the gold file. Refused if any row already has a split.
+    gold_table = read_csv_as_text(gold_path)
+
+    if (gold_table["split"].str.strip() != "").any():
+        print("The gold file already has a split. It is drawn only once (PLAN.md): nothing changed.")
+        return False
+
+    gold_table["split"] = evaluation.make_holdout_split(gold_table)
+    gold_table.to_csv(gold_path, index=False)
+    print("Split written:", int((gold_table["split"] == "dev").sum()), "dev,",
+          int((gold_table["split"] == "holdout").sum()), "holdout")
+
+    return True
+
+
+# ---------- main ----------
+
+def main():
+    parser = argparse.ArgumentParser(description="Compare me, Claude and Gemini on the gold file.")
+    parser.add_argument("--no-ai", action="store_true", help="no AI request: use the results already saved")
+    parser.add_argument("--resume", action="store_true", help="continue a Gemini run (rows without a verdict)")
+    parser.add_argument("--split", choices=["all", "dev", "holdout"], help="default: all before the split, then dev")
+    parser.add_argument("--results", default=str(DEFAULT_GEMINI_PATH), help="the Gemini results file")
+    parser.add_argument("--make-split", action="store_true", help="draw the dev / holdout split once, then stop")
+    arguments = parser.parse_args()
+
+    if arguments.make_split:
+        try:
+            make_split_in_gold_file()
+        except ValueError as error:
+            print("No split:", error)
+        return
+
+    gold_table = read_csv_as_text(GOLD_PATH)
+    split_name = arguments.split or choose_default_split(gold_table)
+    gold_rows = evaluation.keep_split(gold_table, split_name)
+
+    if len(gold_rows) == 0:
+        print("No row in the split", repr(split_name) + ". Draw the split first, or use --split all.")
+        return
+
+    gemini_path = Path(arguments.results)
+    gemini_table = read_gemini_results(gemini_path)
+
+    if not arguments.no_ai:
+        if gemini_path.exists() and not arguments.resume:
+            print("The results file", gemini_path, "already exists. Use --resume to continue it, or --results with",
+                  "a new file name. Nothing was graded.")
+            return
+
+        gemini_table, stop_reason = run_gemini(gold_rows, gemini_table, gemini_path, arguments.resume)
+
+        if stop_reason:
+            print("Stopped early:", stop_reason, "| run again with --resume to continue.")
+
+    eval_table = build_eval_table(gold_rows, read_csv_as_text(CLAUDE_PATH), gemini_table)
+    print_report(eval_table, split_name)
+
+    if arguments.no_ai:
+        return
+
+    results_line = make_results_line(eval_table, gemini_table, split_name)
+
+    if results_line is None:
+        print("Not added to results.csv: no row has both my verdict and Gemini's.")
+        return
+
+    append_results_line(results_line)
+    print("Added to", RESULTS_PATH.name + ".")
+
+
+if __name__ == "__main__":
+    # PowerShell can give Python a cp1252 output, which has no "→": print() would crash (UnicodeEncodeError).
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()
