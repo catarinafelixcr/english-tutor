@@ -426,6 +426,25 @@ def test_an_add_words_signal_may_be_the_words_in_brackets(signal):
     assert draft.expected_answer == "in the evening"
 
 
+def test_a_gap_exercise_keeps_the_add_words_signal_of_its_draft():
+    # Bug of 2026-12-03: the draft passed, then GapExercise(skill_id="articles_a_an") refused the same signal
+    # ("the signal is the verb in brackets: new manager") and the whole batch crashed.
+    draft_schema = make_gap_exercise_draft_schema([], "add_words")
+    draft_values = make_clue_draft_values("We need ___ (new manager) for the team.", "new manager", "a new manager")
+    draft = draft_schema(**draft_values)
+
+    gap_exercise = GapExercise(**draft.model_dump(), skill_id="articles_a_an", level="A2")
+
+    assert gap_exercise.signal == "new manager"
+
+
+def test_a_gap_exercise_of_another_clue_still_refuses_the_words_in_brackets_as_signal():
+    draft_values = make_clue_draft_values("The museum ___ (open) at nine every morning.", "open", "opens")
+
+    with pytest.raises(ValidationError, match="verb in brackets"):
+        GapExercise(**draft_values, skill_id="present_simple", level="A2")
+
+
 @pytest.mark.parametrize("gap_clue, sentence, signal", [
     ("base_word", "The museum ___ (open) at nine every morning.", "open"),
     ("portuguese", "Hurry, or we will ___ (perder) the train.", "perder"),

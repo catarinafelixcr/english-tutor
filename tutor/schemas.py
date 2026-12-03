@@ -307,11 +307,15 @@ class GapExerciseDraft(BaseModel):
 
         return self
 
+    def find_gap_clue(self):
+        # The clue type of the draft schema. GapExercise (below) finds it from its skill_id instead.
+        return self.gap_clue
+
     def signal_is_the_add_words_clue(self):
         # add_words only (decision 5, 2026-11-19): the words in brackets decide the answer ("in" before
         # "the evening", "on" before "Monday", nothing before "last week"), so they may be the signal.
         # Found in the demo: 4 of 5 signals were the words in brackets, and the whole batch was refused.
-        if self.gap_clue != "add_words":
+        if self.find_gap_clue() != "add_words":
             return False
 
         signal_without_brackets = self.signal.strip("()").strip()
@@ -547,6 +551,16 @@ class GapExercise(GapExerciseDraft):
             raise ValueError("this skill id cannot be used in fill the gap: " + skill_id)
 
         return skill_id
+
+    def find_gap_clue(self):
+        # Bug found on 2026-12-03: GapExercise has the empty gap_clue of GapExerciseDraft, so an add_words draft
+        # whose signal is the words in brackets passed the draft check and then FAILED here, which crashed the
+        # whole batch (articles_a_an: "the signal is the verb in brackets: new manager"). The skill knows its clue.
+        # Only the signal check uses this: the clue check itself already ran on the draft.
+        if self.gap_clue != "":
+            return self.gap_clue
+
+        return skills.get_gap_clue(self.skill_id)
 
 
 # ---------- AI answers: grading a fill-the-gap answer (Step 2, Part 2) ----------
