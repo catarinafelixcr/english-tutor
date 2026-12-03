@@ -28,10 +28,12 @@ def main():
     if seed is None:
         seed = int(today_text.replace("-", ""))
 
+    row_count = review_export.REVIEW_ROW_COUNT
+
     if arguments.review == "exercises":
-        review_table = review_export.make_exercise_review_table(db.DEFAULT_DATABASE_PATH, seed=seed)
+        review_table = review_export.make_exercise_review_table(db.DEFAULT_DATABASE_PATH, row_count, seed)
     else:
-        review_table = review_export.make_explanation_review_table(db.DEFAULT_DATABASE_PATH, seed=seed)
+        review_table = review_export.make_explanation_review_table(db.DEFAULT_DATABASE_PATH, row_count, seed)
 
     if len(review_table) == 0:
         print("Nothing to review yet in the database. No file written.")

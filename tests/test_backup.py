@@ -220,6 +220,30 @@ def test_old_copies_removed_only_after_a_good_new_copy(database_path, tmp_path, 
     assert backup.read_backup_time(backup.list_backups(backup_folder)[0]) == make_moment(1)
 
 
+def test_a_locked_old_copy_does_not_make_the_backup_fail(database_path, tmp_path, monkeypatch):
+    backup_folder = tmp_path / "copies"
+
+    for day in range(1, 11):
+        backup.back_up_database(database_path, backup_folder, make_moment(day))
+
+    real_unlink = Path.unlink
+
+    def unlink_with_a_lock(path, missing_ok=False):
+        if "2026-12-01" in path.name:
+            raise PermissionError("locked by OneDrive")
+
+        real_unlink(path, missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", unlink_with_a_lock)
+
+    backup_path, removed_paths = backup.back_up_database(database_path, backup_folder, make_moment(11))
+
+    # The new copy is saved; the locked oldest copy stays until next time.
+    assert backup_path.is_file()
+    assert removed_paths == []
+    assert len(backup.list_backups(backup_folder)) == 11
+
+
 def test_one_second_apart_is_two_copies(database_path, tmp_path):
     backup_folder = tmp_path / "copies"
     first_moment = make_moment(3)

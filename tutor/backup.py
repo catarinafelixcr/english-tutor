@@ -102,10 +102,17 @@ def remove_old_backups(backup_folder, copies_to_keep=COPIES_TO_KEEP):
     if number_to_remove <= 0:
         return []
 
-    removed_paths = backup_paths[:number_to_remove]
+    removed_paths = []
 
-    for old_path in removed_paths:
-        old_path.unlink()
+    for old_path in backup_paths[:number_to_remove]:
+        # OneDrive can lock a file while it uploads it. A copy that cannot be removed now is removed next time:
+        # the new copy is already saved, so this must never make the backup fail.
+        try:
+            old_path.unlink()
+        except OSError:
+            continue
+
+        removed_paths.append(old_path)
 
     return removed_paths
 

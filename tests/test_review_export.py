@@ -49,7 +49,7 @@ def test_exercise_review_has_20_rows_and_empty_columns_to_fill(database_path):
     for number in range(30):
         save_gap_exercise(database_path, number)
 
-    review_table = review_export.make_exercise_review_table(database_path, seed=5)
+    review_table = review_export.make_exercise_review_table(database_path, 20, 5)
 
     assert len(review_table) == 20
     assert list(review_table["exercise_id"]) == sorted(review_table["exercise_id"])
@@ -62,9 +62,9 @@ def test_the_same_seed_gives_the_same_rows(database_path):
     for number in range(30):
         save_gap_exercise(database_path, number)
 
-    first_table = review_export.make_exercise_review_table(database_path, seed=5)
-    second_table = review_export.make_exercise_review_table(database_path, seed=5)
-    other_table = review_export.make_exercise_review_table(database_path, seed=6)
+    first_table = review_export.make_exercise_review_table(database_path, 20, 5)
+    second_table = review_export.make_exercise_review_table(database_path, 20, 5)
+    other_table = review_export.make_exercise_review_table(database_path, 20, 6)
 
     assert list(first_table["exercise_id"]) == list(second_table["exercise_id"])
     assert list(first_table["exercise_id"]) != list(other_table["exercise_id"])

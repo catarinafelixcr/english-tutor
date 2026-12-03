@@ -212,8 +212,8 @@ def test_holdout_is_the_same_every_time():
 def test_another_seed_gives_another_holdout():
     table = make_fifty_rows()
 
-    first_split = evaluation.make_holdout_split(table, seed=1)
-    second_split = evaluation.make_holdout_split(table, seed=2)
+    first_split = evaluation.make_holdout_split(table, "my_verdict", 15, 1)
+    second_split = evaluation.make_holdout_split(table, "my_verdict", 15, 2)
 
     assert not first_split.equals(second_split)
 
@@ -230,7 +230,7 @@ def test_holdout_refuses_a_verdict_with_one_row():
     table = make_table(["correct"] * 10 + ["partial"], [""] * 11)
 
     with pytest.raises(ValueError, match="cannot be in both splits"):
-        evaluation.make_holdout_split(table, holdout_row_count=3)
+        evaluation.make_holdout_split(table, "my_verdict", 3)
 
 
 def test_format_numbers():
