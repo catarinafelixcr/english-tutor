@@ -26,14 +26,14 @@ My old computer is lost. The code was safe on GitHub, but `data/tutor.db` (with 
 **Decisions**
 
 1. Smart App Control off, so the project works with no change.
-2. A backup of `data/tutor.db` to a folder I choose (`BACKUP_FOLDER` in `.env`, OneDrive), keeping the last 10 copies: a manual command and an automatic copy when the app opens, at most once a day.
+2. A backup of `data/tutor.db` to a folder I choose (`BACKUP_FOLDER` in `.env`: a folder in Google Drive for desktop, `G:\O meu disco`, set by me with the full path; I tested the backup command and it works), keeping the last 10 copies: a manual command and an automatic copy when the app opens, at most once a day.
 3. After the setup I left Claude alone (auto mode) with 5 tasks, at most 60 Gemini requests, and no eval with Gemini.
 
 **Lesson:** `.gitignore` keeps a file out of GitHub, so it also keeps it out of my only copy outside the computer. Backups on the same disk protect from a bad migration, not from losing the disk.
 
 **What Claude did alone** (full details, every decision with its alternatives, a strict review of the diff and all the questions: `docs/review/2026-12-03-session.md`)
 
-1. **Backup**: `tutor/backup.py` (SQLite `backup()` into a `.partial` file, checked, then renamed; only `tutor_backup_<UTC time>.db` files are ever removed; a locked OneDrive copy never makes it fail), `python -m scripts.backup_db`, the daily copy in `app.py` (a small orange note in the menu while `BACKUP_FOLDER` is not set). 20 tests.
+1. **Backup**: `tutor/backup.py` (SQLite `backup()` into a `.partial` file, checked, then renamed; only `tutor_backup_<UTC time>.db` files are ever removed; a copy locked by the cloud app while it uploads never makes it fail; Claude wrote it for OneDrive, but I use Google Drive for desktop, and it works the same), `python -m scripts.backup_db`, the daily copy in `app.py` (a small orange note in the menu while `BACKUP_FOLDER` is not set). 20 tests.
 2. **Stock** for the new database: one batch per A2 skill, the MD1 make_do batch, two subir batches; 30 Gemini requests. Claude read every one of the 119 exercises: **27 reported as bad sentences, 9 traps dropped** (could be correct English), 1 trap why replaced. subject_pronouns, possessive_pronouns and adjective_position were 14 of 14 bad: a prompt problem. subir still has no good exercise.
 3. **A real bug** found by the stock run: an add_words batch crashed when Gemini chose the words in brackets as the signal (`GapExercise` did not know the skill's clue type). It could crash the Practice page. Fixed with 2 tests.
 4. **Rule cards batches 3, 4, 5** (cards 21–50: all B1, B2 and C1 skills) in `docs/review/`, NOT in the code. Every learning skill now has a card waiting for my review.
@@ -45,8 +45,8 @@ Tests 624 → 696. Learning note 015. Commits `8a902da` → `9597330` and the cl
 
 **Open items (next time)**
 
-1. Set `BACKUP_FOLDER` in `.env` (OneDrive) and restart the app.
-2. Had I started my gold verdicts on the old PC? In git, `my_verdict` is empty in all 50 rows.
+1. ~~Set `BACKUP_FOLDER`~~ Done (Google Drive for desktop), the command works.
+2. Gold verdicts: I don't remember starting them, so they count as not started. I fill all 50 from zero.
 3. Answer the questions at the end of `docs/review/2026-12-03-session.md` (stock prompts for 3 skills, make_do why check, "do dinner"...).
 4. Review rule cards batch 2, then 3, 4, 5.
 5. Still open from 2026-11-22: my browser test of "try again" mode; subir.

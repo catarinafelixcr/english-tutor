@@ -61,13 +61,22 @@ Using conda instead of pip does not help: conda's DLLs are not signed either.
 | `logs/` (`ai_log.jsonl`, `dropped_exercises.jsonl`, `grading_problems.jsonl`) | Every AI request, the token counts, the dropped exercises | In `.gitignore` because it holds full prompts and error bodies |
 | `.env` | My settings and the API key | Never in git (rule 1); I rebuilt it from `.env.example` |
 
-The lesson: **`.gitignore` keeps a file out of GitHub, so it also keeps it out of my only off-computer copy.** A backup must be on another device or in the cloud (see the backup script planned in docs/JOURNAL.md, 2026-12-03).
+The lesson: **`.gitignore` keeps a file out of GitHub, so it also keeps it out of my only off-computer copy.** A backup must be on another device or in the cloud.
+
+**My backup now (2026-12-03):** Google Drive for desktop. It shows my Google Drive as a drive letter in Windows (`G:\O meu disco`) and copies every file there to the cloud by itself. `BACKUP_FOLDER` in `.env` points to a folder inside it (the full path), so:
+
+```text
+python -m scripts.backup_db      a copy now (always), the last 10 are kept
+streamlit run app.py             a copy when the app opens, at most once a day
+```
+
+A copy on G: is first saved on my PC and then uploaded by Google Drive, so it survives a lost computer. The app does not warn "same disk" for it, because G: is not the project's disk (C:).
 
 What was NOT lost: all code, tests, prompts, docs, the gold file (`eval/gold_gap.csv`), the rule cards, the skill list and the reviewed trap pairs, because they are in git.
 
 ## mistakes I made and how I fixed them
 
-- I had no copy of `data/tutor.db` outside the computer. Fix: a backup script to a folder I choose (planned, not built yet).
+- I had no copy of `data/tutor.db` outside the computer. Fix: a backup to a folder in Google Drive for desktop (`tutor/backup.py`, `python -m scripts.backup_db`, and a daily copy when the app opens). I tested the command myself: it works.
 - On the new PC, pandas and numpy did not import. Fix: I turned Smart App Control off (alternatives above).
 
 ## links
