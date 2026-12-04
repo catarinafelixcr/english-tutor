@@ -1,10 +1,10 @@
-"""Tests for tutor/review_export.py: the CSV files of my two hand reviews."""
+"""Tests for tutor/review_export.py: the CSV files of my hand reviews."""
 
 import pandas as pd
 import pytest
 
 from tutor import db, review_export
-from tutor.schemas import Attempt, Exercise
+from tutor.schemas import Attempt, Exercise, ProblemReport
 
 
 @pytest.fixture
@@ -103,3 +103,64 @@ def test_a_review_file_is_never_overwritten(tmp_path):
         review_export.write_new_csv(table, csv_path)
 
     assert csv_path.read_text() == "my review"
+
+
+# ---------- good examples (strategy b, 2026-12-04) ----------
+
+def report_bad_sentence(database_path, exercise_id):
+    report = ProblemReport(exercise_id=exercise_id, submission_id=db.new_submission_id(), kind="bad_sentence")
+    db.save_problem_report(report, database_path)
+
+
+def test_good_examples_has_every_kept_exercise_and_no_reported_one(database_path):
+    exercise_ids = []
+
+    for number in range(25):
+        exercise_ids.append(save_gap_exercise(database_path, number))
+
+    report_bad_sentence(database_path, exercise_ids[3])
+
+    examples_table = review_export.make_good_examples_table(database_path)
+
+    # Not a sample of 20: every kept exercise.
+    assert len(examples_table) == 24
+    assert exercise_ids[3] not in list(examples_table["exercise_id"])
+    assert list(examples_table.columns) == review_export.GOOD_EXAMPLES_COLUMNS
+
+
+def test_good_examples_has_the_skill_the_clue_and_empty_columns_to_fill(database_path):
+    save_gap_exercise(database_path, 1)
+
+    example_row = review_export.make_good_examples_table(database_path).iloc[0]
+
+    assert example_row["skill_name"] == review_export.skills.get_skill("to_be")["name"]
+    assert example_row["clue_type"] == review_export.skills.get_gap_clue("to_be")
+    assert example_row["accepted_answers"] == "'s"
+    assert example_row["good_example"] == ""
+    assert example_row["notes"] == ""
+
+
+def test_good_examples_shows_what_the_solver_found(database_path):
+    first_id = save_gap_exercise(database_path, 1)
+    second_id = save_gap_exercise(database_path, 2)
+    third_id = save_gap_exercise(database_path, 3)
+
+    solver_findings = {first_id: "was | will be", second_id: ""}
+    examples_table = review_export.make_good_examples_table(database_path, solver_findings)
+    findings_by_id = dict(zip(examples_table["exercise_id"], examples_table["solver_also_natural"]))
+
+    assert findings_by_id[first_id] == "was | will be"
+    assert findings_by_id[second_id] == ""
+    assert findings_by_id[third_id] == review_export.NOT_CHECKED_BY_SOLVER
+
+
+def test_good_examples_are_grouped_by_skill(database_path):
+    later_exercise = Exercise(section="practice", exercise_type="gap", skill_id="much_many", level="A2",
+                              topic="travel", prompt_text="How ___ money?", expected_answer="much", hint="money")
+    db.save_exercise(later_exercise, database_path)
+    save_gap_exercise(database_path, 1)
+
+    examples_table = review_export.make_good_examples_table(database_path)
+
+    assert list(examples_table["skill_id"]) == ["much_many", "to_be"]
+

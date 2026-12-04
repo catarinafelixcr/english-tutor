@@ -5,6 +5,9 @@
 2. 20 explanations of wrong or partial answers: is any rule or grammar term wrong? (Example from the grade demo:
    "present continuous" for "have been living".)
 
+3. Good examples (strategy b, 2026-12-04): ALL the kept exercises (no bad_sentence report), for me to mark the
+   good ones, so the best sentences of each skill can later be shown to the AI as examples. Not a sample.
+
 Each review is a CSV with empty columns for me to fill. The rows are a random sample, with a seed, so the same
 database and seed give the same rows. A file is never overwritten.
 """
@@ -36,6 +39,25 @@ WHERE attempts.graded_by = 'ai' AND attempts.source = 'targeted' AND attempts.ve
       AND attempts.explanation != ''
 ORDER BY attempts.id
 """
+
+
+# The kept exercises: Practice gap exercises with no bad_sentence report. Grouped by skill.
+GOOD_EXAMPLES_SQL = """
+SELECT exercises.id, exercises.skill_id, exercises.level, exercises.prompt_text, exercises.expected_answer,
+       exercises.accepted_answers, exercises.trap, exercises.trap_why, exercises.hint
+FROM exercises
+WHERE exercises.section = 'practice' AND exercises.exercise_type = 'gap'
+      AND NOT EXISTS (SELECT 1 FROM problem_reports
+                      WHERE problem_reports.exercise_id = exercises.id AND problem_reports.kind = 'bad_sentence')
+ORDER BY exercises.skill_id, exercises.id
+"""
+
+GOOD_EXAMPLES_COLUMNS = ["exercise_id", "skill_id", "skill_name", "level", "clue_type", "sentence", "expected_answer",
+                         "accepted_answers", "trap", "trap_why", "hint", "solver_also_natural", "good_example",
+                         "notes"]
+
+# solver_also_natural when the blind solver never saw the exercise.
+NOT_CHECKED_BY_SOLVER = "(not checked)"
 
 
 def read_table(sql_text, database_path):
@@ -86,6 +108,34 @@ def make_explanation_review_table(database_path=db.DEFAULT_DATABASE_PATH, row_co
     sample["notes"] = ""
 
     return sample.rename(columns={"prompt_text": "sentence"})
+
+
+def make_good_examples_table(database_path=db.DEFAULT_DATABASE_PATH, solver_findings=None):
+    # One row per kept exercise, with two empty columns for me: good_example (yes / no) and notes.
+    # solver_findings: exercise_id → the natural answers the blind solver found that the exercise does not accept
+    # ("" = none: the solver saw no ambiguity). An exercise not in it gets NOT_CHECKED_BY_SOLVER.
+    if solver_findings is None:
+        solver_findings = {}
+
+    exercises_table = read_table(GOOD_EXAMPLES_SQL, database_path)
+    example_rows = []
+
+    for row_index, exercise_row in exercises_table.iterrows():
+        exercise_id = int(exercise_row["id"])
+        skill = skills.get_skill(exercise_row["skill_id"])
+        accepted_answers = json.loads(exercise_row["accepted_answers"] or "[]")
+
+        example_rows.append({"exercise_id": exercise_id, "skill_id": exercise_row["skill_id"],
+                             "skill_name": skill["name"], "level": exercise_row["level"],
+                             "clue_type": skills.get_gap_clue(exercise_row["skill_id"]),
+                             "sentence": exercise_row["prompt_text"],
+                             "expected_answer": exercise_row["expected_answer"],
+                             "accepted_answers": " | ".join(accepted_answers), "trap": exercise_row["trap"] or "",
+                             "trap_why": exercise_row["trap_why"] or "", "hint": exercise_row["hint"],
+                             "solver_also_natural": solver_findings.get(exercise_id, NOT_CHECKED_BY_SOLVER),
+                             "good_example": "", "notes": ""})
+
+    return pd.DataFrame(example_rows, columns=GOOD_EXAMPLES_COLUMNS)
 
 
 def write_new_csv(table, csv_path):
