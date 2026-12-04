@@ -1244,3 +1244,23 @@ def test_the_sentence_of_an_unanswered_exercise_can_change_but_not_of_an_answere
         db.set_exercise_prompt_text(answered_id, "How ___ (muito) friends came?", database_path)
 
     assert db.get_exercise(answered_id, database_path).prompt_text == "How ___ (muitos) friends came?"
+
+
+# ---------- notices shown (Step 3, Part 2) ----------
+
+def test_a_notice_is_saved_once_per_skill_kind_and_day(tmp_path):
+    database_path = tmp_path / "tutor.db"
+    db.init_db(database_path)
+    db.init_db(database_path)
+
+    assert not db.notice_was_shown("to_be", "study_now", "2026-12-04", database_path)
+
+    db.save_notice_shown("to_be", "study_now", "2026-12-04", database_path)
+    db.save_notice_shown("to_be", "study_now", "2026-12-04", database_path)
+
+    assert db.notice_was_shown("to_be", "study_now", "2026-12-04", database_path)
+    assert not db.notice_was_shown("to_be", "study_now", "2026-12-05", database_path)
+    assert not db.notice_was_shown("articles", "study_now", "2026-12-04", database_path)
+
+    with db.connect(database_path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM notices_shown").fetchone()[0] == 1

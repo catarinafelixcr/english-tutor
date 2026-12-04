@@ -115,6 +115,17 @@ CREATE TABLE IF NOT EXISTS problem_reports (
     created_at     TEXT NOT NULL,
     UNIQUE (submission_id, kind)
 );
+
+-- Step 3, Part 2 (2026-12-04). A NEW table: no migration. One row each time a notice ("study_now") was shown for a
+-- skill, at most one per skill, kind and day (the Lisbon day, "2026-12-04"), so it is shown once a day.
+CREATE TABLE IF NOT EXISTS notices_shown (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    skill_id   TEXT NOT NULL REFERENCES skills (id),
+    kind       TEXT NOT NULL,
+    day        TEXT NOT NULL,
+    shown_at   TEXT NOT NULL,
+    UNIQUE (skill_id, kind, day)
+);
 """
 
 def confirm_list_traps(connection):
@@ -633,6 +644,23 @@ def get_exercises_by_model(skill_id, model, database_path=DEFAULT_DATABASE_PATH)
         exercises_found.append((exercise_row["id"], row_to_exercise(exercise_row)))
 
     return exercises_found
+
+
+def notice_was_shown(skill_id, kind, day, database_path=DEFAULT_DATABASE_PATH):
+    query = "SELECT 1 FROM notices_shown WHERE skill_id = ? AND kind = ? AND day = ?"
+
+    with connect(database_path) as connection:
+        notice_row = connection.execute(query, (skill_id, kind, day)).fetchone()
+
+    return notice_row is not None
+
+
+def save_notice_shown(skill_id, kind, day, database_path=DEFAULT_DATABASE_PATH):
+    # A second save of the same skill, kind and day changes nothing (OR IGNORE + the UNIQUE rule).
+    query = "INSERT OR IGNORE INTO notices_shown (skill_id, kind, day, shown_at) VALUES (?, ?, ?, ?)"
+
+    with connect(database_path) as connection:
+        connection.execute(query, (skill_id, kind, day, to_iso_text(utc_now())))
 
 
 def get_exercise_ids_by_model(model, database_path=DEFAULT_DATABASE_PATH):

@@ -4,11 +4,13 @@ A temporary database with 5 saved sentences (the stock, so no refill), and a FAK
 AppTest runs the page in the same Python process, so the monkeypatch changes below reach the page too.
 """
 
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from tutor import db, exercises, fixed_bank, grading, llm, quality, rule_cards, skills
-from tutor.schemas import Exercise
+from tutor.schemas import Attempt, Exercise
 
 PAGE_PATH = str(db.PROJECT_FOLDER / "pages" / "practice.py")
 
@@ -736,3 +738,61 @@ def test_a_correct_answer_with_no_slip_shows_no_card(database_path, monkeypatch)
     answer(page, "am")
 
     assert find_card_expanders(page) == []
+
+
+# ---------- Step 3, Part 2: the study box and the "seen" line ----------
+
+def save_first_answer(database_path, exercise_id, skill_id, verdict, answered_at):
+    submission_id = db.new_submission_id()
+    error_type = None
+
+    if verdict != "correct":
+        error_type = "grammar"
+
+    attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section="practice", skill_id=skill_id,
+                      source="targeted", your_answer="an answer", verdict=verdict, error_type=error_type,
+                      try_number=1, first_submission_id=submission_id, graded_by="code", created_at=answered_at)
+    db.save_attempt(attempt, database_path)
+
+
+def test_the_fifth_wrong_answer_shows_the_study_box(database_path, monkeypatch):
+    # 4 wrong answers saved before (to_be is still "new"), then a 5th wrong one on the page: new → weak.
+    earlier = datetime.now(timezone.utc) - timedelta(hours=3)
+
+    for answer_number in range(4):
+        old_exercise = Exercise(section="practice", exercise_type="gap", skill_id="to_be", level="A2",
+                                prompt_text="Old sentence " + str(answer_number) + " ___ (be).", expected_answer="am")
+        old_exercise_id = db.save_exercise(old_exercise, database_path)
+        save_first_answer(database_path, old_exercise_id, "to_be", "wrong", earlier + timedelta(minutes=answer_number))
+
+    install_fake_ask(monkeypatch, [WRONG_GRADE])
+    page = open_page_with_one_try()
+
+    answer(page, "is")
+
+    markdown_texts = []
+
+    for markdown_element in page.markdown:
+        markdown_texts.append(markdown_element.value)
+
+    markdown_text = " ".join(markdown_texts)
+
+    assert "**Verb to be** is weak: 0% in your last 5 answers. Study it now?" in markdown_text
+    assert page.button(key="practice_study_now").label == "Study it now"
+
+
+def test_a_bank_item_seen_2_days_ago_shows_the_seen_line(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    two_days_ago = datetime.now(timezone.utc) - timedelta(days=2, hours=1)
+    bank_exercises = fixed_bank.get_current_bank_exercises("adjective_position", database_path)
+
+    for position in range(len(bank_exercises)):
+        save_first_answer(database_path, bank_exercises[position][0], "adjective_position", "correct",
+                          two_days_ago + timedelta(minutes=position))
+
+    page = open_page_with_one_try()
+    page.selectbox(key="practice_skill_id").set_value("adjective_position").run()
+
+    answer(page, page.session_state["practice_exercise"].expected_answer)
+
+    assert "Seen 2 days ago: this answer does not count for your score." in get_caption_text(page)

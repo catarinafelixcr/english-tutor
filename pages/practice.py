@@ -12,7 +12,7 @@ import time
 
 import streamlit as st
 
-from tutor import db, exercises, grading, help_ladder, llm, prompts, quality, skills, tries
+from tutor import db, exercises, grading, help_ladder, llm, mastery, prompts, quality, skills, tries
 from tutor.schemas import ProblemReport
 
 # Characters that Markdown reads as formatting: "___" would become a line or bold text, "$" a math formula.
@@ -57,6 +57,9 @@ EXERCISE_MEMORY = {
     # The highest step of the help ladder I used (tutor/help_ladder.py): 1 = no help yet.
     "practice_help_level": help_ladder.NO_HELP,
     "practice_result": None,
+    # Step 3, Part 2: the "you must study X" box and the "seen" line, computed ONCE when the exercise is finished
+    # (computing it again would find the box already shown today, and it would disappear).
+    "practice_after_answer": None,
     "practice_already_saved": False,
     "practice_load_error": None,
     "practice_grade_error": None,
@@ -311,6 +314,9 @@ def start_the_next_try(result):
 
 def finish_the_exercise(result):
     st.session_state.practice_result = result
+    st.session_state.practice_after_answer = mastery.check_after_answer(
+        st.session_state.practice_first_submission_id, st.session_state.practice_exercise.skill_id,
+        db.DEFAULT_DATABASE_PATH)
     st.session_state.practice_try_message = ""
     st.session_state.practice_answer_count = st.session_state.practice_answer_count + 1
 
@@ -527,6 +533,29 @@ def draw_result():
         st.markdown("**Memory tip:** " + escape_markdown(result.memory_tip))
 
     draw_result_rule_cards(result, st.session_state.practice_exercise.skill_id)
+    draw_after_answer()
+
+
+def draw_after_answer():
+    # Step 3, Part 2: the "seen" line (a bank answer that does not count) and the "you must study X" box.
+    after_answer = st.session_state.practice_after_answer
+
+    if after_answer is None:
+        return
+
+    if after_answer["seen_line"] != "":
+        st.caption(":material/history: " + after_answer["seen_line"])
+
+    if after_answer["study_message"] == "":
+        return
+
+    with st.container(border=True):
+        st.markdown(":material/school: " + after_answer["study_message"])
+
+        if st.button("Study it now", key="practice_study_now", icon=":material/menu_book:"):
+            # Learn reads this key and opens the skill.
+            st.session_state.learn_skill_id = st.session_state.practice_exercise.skill_id
+            st.switch_page("pages/learn.py")
 
 
 def choose_reported_tries(report_kind):

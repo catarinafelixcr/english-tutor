@@ -76,6 +76,14 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - A detail I had to decide: the 7 days start from the LAST time I saw the item, even when that time did not count (day 0, day 3, day 9: day 9 is only 6 days after day 3, so it does not count). A test shows it.
 - My real data today: 5 skills with 1 to 4 counted answers each, so every skill is still "new".
 - Tests 895 → 928.
+
+**Step 3, Part 2 built (Claude alone, with my OK to go on): recommend(), the study box, the "seen" line**
+
+- `mastery.recommend()`: weak before learning, my level before higher levels, the lowest score first; never new, strong or general skills; at most 3.
+- The "you must study X" box, with my rule: shown when the tested skill is weak after the answer and not shown for it today (new → weak too: the Step 3 "done when" test). Once per skill per Lisbon day, saved in a NEW table `notices_shown` (no change to an existing table). Computed once when the exercise is finished, so it never interrupts the tries.
+- The "seen" line under a bank answer that does not count: "Seen 3 days ago: this answer does not count for your score."
+- Learn (for now) opens the chosen skill with its whole reviewed card.
+- Tests 928 → 949 (new → weak, the same day never twice, the next day again, the Lisbon day in winter and summer, 2 page tests).
 - Tests 884 → 895.
 
 ---

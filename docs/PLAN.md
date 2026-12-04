@@ -324,9 +324,10 @@ This step adds the part you asked for: the app tells you what to study and teach
 - [x] Only targeted attempts count for the mastery score. Detected attempts are a warning signal.
 - [x] Only the FIRST try counts for mastery (`try_number = 1`, Step 2 Part 3d). A wrong first try goes to Review (Step 7) even when a later try is right. Tries 2 and 3 are kept for a chart: how often I get it right on the second try.
 - [x] A REPEATED fixed-bank item (Step 2 Part 3e) counts for mastery only if I last saw it 7 or more days ago (decided 2026-12-04): sooner, I might remember the sentence, not the rule. The first time always counts.
+- [x] Show it (decided 2026-12-04, built in Step 3 Part 2): when a bank answer does not count because I saw the item less than 7 days ago, a small line under the result: "Seen 3 days ago: this answer does not count for your score." Otherwise I may think the score is broken.
 - [x] Help (decided 2026-12-04): a right answer after help level 2 or 3 (hint or rule) counts as half, like partial. Help level 4 (I saw the answer) does not count.
 - [x] Reported attempts do not count (decided 2026-11-16): every attempt on an exercise reported as `bad_sentence` (by exercise id), and every attempt of an answer reported as `wrong_grade` (by submission id), is left out of the mastery score, whatever the verdict. The rows stay in the database; only `mastery.py` leaves them out (`problem_reports`, Step 2 Part 3).
-- [ ] Write `recommend()`: return the 3 weakest skills. Start with the ones at or below your level, because basics like verb to be matter most. `writing_general`, `listening` and `speaking` are never recommended as grammar skills. `spelling` is a normal skill.
+- [x] Write `recommend()`: return the 3 weakest skills. Start with the ones at or below your level, because basics like verb to be matter most. `writing_general`, `listening` and `speaking` are never recommended as grammar skills. `spelling` is a normal skill.
 - [ ] Detected mistakes become visible: if a skill gets 3 detected mistakes in 14 days, Home suggests 5 targeted sentences on it. Naturalness rows do not count for this rule. (Part 1 computes the warning, `skill_stats()` column `warning`; Home shows it in Part 4.)
 - [x] Test: naturalness rows never change the mastery score and never create a warning.
 - [x] Write tests with fake attempts to check the statuses.
@@ -334,8 +335,8 @@ This step adds the part you asked for: the app tells you what to study and teach
 
 **"You must study X" message**
 
-- [ ] After each answer in Practice (and in Writing, once Step 4 exists), check the skill. If it just became weak, show a box: "You missed verb to be in 6 of your last 10 answers. Study it now?" with a button to the lesson.
-- [ ] Show the message once per skill per day, so it does not annoy you.
+- [x] After each answer in Practice (and in Writing, once Step 4 exists), check the skill. If it just became weak, show a box: "You missed verb to be in 6 of your last 10 answers. Study it now?" with a button to the lesson. Built 2026-12-04 (Part 2) with my rule: the box appears when the tested skill is weak after the answer (new → weak too) and was not shown for that skill today; a skill that stays weak gets one reminder per day. Text: "**Verb to be** is weak: 40% in your last 10 answers. Study it now?" The button opens Learn with the skill.
+- [x] Show the message once per skill per day, so it does not annoy you. (table `notices_shown`, Lisbon days.)
 
 **Learn section**
 

@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from tutor import db, fixed_bank, mastery
-from tutor.schemas import Attempt, ProblemReport
+from tutor.schemas import Attempt, Exercise, ProblemReport
 
 NOW = datetime(2026, 12, 20, 12, 0, 0, tzinfo=timezone.utc)
 
@@ -343,3 +343,168 @@ def test_load_skill_stats_reads_the_database_and_keeps_every_row(tmp_path):
     assert row["score"] == 0.0
     # Mastery leaves rows out; the database keeps them all.
     assert len(db.get_attempts(None, database_path)) == 3
+
+
+# ---------- recommend() (Part 2) ----------
+
+def make_stats(stats_rows):
+    return pd.DataFrame(stats_rows, columns=mastery.STATS_COLUMNS)
+
+
+def stats_row(skill_id, status, score, answers=10):
+    return {"skill_id": skill_id, "answers": answers, "score": score, "status": status, "last_answer": NOW,
+            "warning": False}
+
+
+def test_recommend_weak_before_learning_and_the_lowest_score_first():
+    stats = make_stats([stats_row("to_be", "learning", 0.62), stats_row("articles_a_an", "weak", 0.5),
+                        stats_row("past_simple", "weak", 0.3), stats_row("much_many", "learning", 0.7)])
+
+    assert mastery.recommend(stats, "A2") == ["past_simple", "articles_a_an", "to_be"]
+
+
+def test_recommend_never_new_strong_or_general_skills():
+    stats = make_stats([stats_row("to_be", "new", 0.0, 3), stats_row("articles_a_an", "strong", 0.95),
+                        stats_row("writing_general", "weak", 0.2), stats_row("past_simple", "learning", 0.7)])
+
+    assert mastery.recommend(stats, "A2") == ["past_simple"]
+
+
+def test_recommend_my_level_before_higher_levels():
+    above_level_skill_id = None
+
+    for skill in mastery.skills.SKILLS:
+        if skill["level"] == "B2" and skill["category"] != "general":
+            above_level_skill_id = skill["id"]
+            break
+
+    stats = make_stats([stats_row(above_level_skill_id, "weak", 0.1), stats_row("to_be", "weak", 0.5)])
+
+    assert mastery.recommend(stats, "A2") == ["to_be", above_level_skill_id]
+    assert mastery.recommend(stats, "B2") == [above_level_skill_id, "to_be"]
+
+
+def test_recommend_with_nothing_weak_is_empty():
+    assert mastery.recommend(make_stats([stats_row("to_be", "strong", 1.0)]), "A2") == []
+    assert mastery.recommend(make_stats([]), "A2") == []
+
+
+# ---------- the "seen" line (Part 2) ----------
+
+@pytest.mark.parametrize("days_ago_before, days_ago_now, days_since_seen", [
+    (5, 2, 3), (3, 2, 1), (2.2, 2, 0), (10, 2, None),
+])
+def test_days_since_a_bank_item_was_seen(days_ago_before, days_ago_now, days_since_seen):
+    fake_attempts = FakeAttempts()
+    fake_attempts.add("adjective_position", "correct", days_ago=days_ago_before, exercise_id=7)
+    this_submission = fake_attempts.add("adjective_position", "correct", days_ago=days_ago_now, exercise_id=7)
+
+    assert mastery.find_early_bank_repeat(fake_attempts.table(), [7], this_submission) == days_since_seen
+
+
+def test_no_seen_line_for_a_normal_exercise_or_a_first_time():
+    fake_attempts = FakeAttempts()
+    fake_attempts.add("to_be", "correct", days_ago=3, exercise_id=7)
+    normal_submission = fake_attempts.add("to_be", "correct", days_ago=2, exercise_id=7)
+    first_time_submission = fake_attempts.add("adjective_position", "correct", days_ago=1, exercise_id=8)
+
+    assert mastery.find_early_bank_repeat(fake_attempts.table(), [8], normal_submission) is None
+    assert mastery.find_early_bank_repeat(fake_attempts.table(), [8], first_time_submission) is None
+
+
+@pytest.mark.parametrize("days_since_seen, seen_line", [
+    (None, ""),
+    (0, "Seen earlier today: this answer does not count for your score."),
+    (1, "Seen 1 day ago: this answer does not count for your score."),
+    (3, "Seen 3 days ago: this answer does not count for your score."),
+])
+def test_the_seen_line(days_since_seen, seen_line):
+    assert mastery.make_seen_line(days_since_seen) == seen_line
+
+
+# ---------- the "you must study X" box (Part 2, my rule of 2026-12-04) ----------
+
+class StudyBoxDatabase:
+    """A temporary database with to_be exercises, to save first answers on them."""
+
+    def __init__(self, database_path):
+        self.database_path = database_path
+        db.init_db(database_path)
+
+    def answer(self, verdict, answered_at):
+        exercise = Exercise(section="practice", exercise_type="gap", skill_id="to_be", level="A2",
+                            prompt_text="I ___ (be) tired.", expected_answer="am")
+        exercise_id = db.save_exercise(exercise, self.database_path)
+        submission_id = db.new_submission_id()
+        error_type = None
+
+        if verdict != "correct":
+            error_type = "grammar"
+
+        attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section="practice", skill_id="to_be",
+                          source="targeted", your_answer="is", verdict=verdict, error_type=error_type, try_number=1,
+                          first_submission_id=submission_id, graded_by="code", created_at=answered_at)
+        db.save_attempt(attempt, self.database_path)
+
+        return submission_id
+
+    def check(self, submission_id, now):
+        return mastery.check_after_answer(submission_id, "to_be", self.database_path, now)
+
+
+def test_new_to_weak_shows_the_box(tmp_path):
+    study_database = StudyBoxDatabase(tmp_path / "tutor.db")
+
+    for answer_number in range(4):
+        submission_id = study_database.answer("wrong", NOW - timedelta(hours=5 - answer_number))
+        # 1 to 4 answers: still new, no box.
+        assert study_database.check(submission_id, NOW)["study_message"] == ""
+
+    fifth_submission = study_database.answer("wrong", NOW - timedelta(hours=1))
+    study_message = study_database.check(fifth_submission, NOW)["study_message"]
+
+    assert study_message == "**Verb to be** is weak: 0% in your last 5 answers. Study it now?"
+
+
+def test_the_box_is_never_shown_twice_on_the_same_day(tmp_path):
+    study_database = StudyBoxDatabase(tmp_path / "tutor.db")
+
+    for answer_number in range(5):
+        submission_id = study_database.answer("wrong", NOW - timedelta(hours=6 - answer_number))
+
+    assert study_database.check(submission_id, NOW)["study_message"] != ""
+
+    sixth_submission = study_database.answer("wrong", NOW - timedelta(minutes=30))
+
+    assert study_database.check(sixth_submission, NOW)["study_message"] == ""
+
+
+def test_a_skill_that_stays_weak_gets_the_box_again_the_next_day(tmp_path):
+    study_database = StudyBoxDatabase(tmp_path / "tutor.db")
+
+    for answer_number in range(5):
+        submission_id = study_database.answer("wrong", NOW - timedelta(hours=6 - answer_number))
+
+    assert study_database.check(submission_id, NOW)["study_message"] != ""
+
+    next_day = NOW + timedelta(days=1)
+    next_day_submission = study_database.answer("wrong", next_day - timedelta(minutes=5))
+
+    assert study_database.check(next_day_submission, next_day)["study_message"] != ""
+
+
+def test_no_box_for_a_learning_skill(tmp_path):
+    study_database = StudyBoxDatabase(tmp_path / "tutor.db")
+
+    for verdict in ["correct", "correct", "correct", "wrong", "wrong"]:
+        submission_id = study_database.answer(verdict, NOW - timedelta(hours=1))
+
+    assert study_database.check(submission_id, NOW)["study_message"] == ""
+
+
+def test_the_day_is_the_lisbon_day():
+    # 23:30 UTC on 4 December is 23:30 in Lisbon in winter; 00:30 UTC on the 5th is the 5th.
+    assert mastery.get_local_day(datetime(2026, 12, 4, 23, 30, tzinfo=timezone.utc)) == "2026-12-04"
+    assert mastery.get_local_day(datetime(2026, 12, 5, 0, 30, tzinfo=timezone.utc)) == "2026-12-05"
+    # In summer Lisbon is UTC+1: 23:30 UTC on 4 July is already the 5th.
+    assert mastery.get_local_day(datetime(2026, 7, 4, 23, 30, tzinfo=timezone.utc)) == "2026-07-05"

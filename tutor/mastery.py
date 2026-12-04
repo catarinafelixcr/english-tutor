@@ -17,13 +17,19 @@ forever. Status: new (under 5 counted answers), weak (under 60%), strong (over 8
 
 Detected rows never change the score. A skill with 3 detected mistakes in the last 14 days gets a warning;
 naturalness rows never count. The rows stay in the attempts table: only this file leaves them out.
+
+Part 2 (2026-12-04): recommend() (the weakest skills), and after each finished exercise in Practice the "you must
+study X" box (when the tested skill is weak, once per skill per Lisbon day) and the "seen" line (a bank answer that
+does not count).
 """
 
+import math
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from tutor import db, fixed_bank, help_ladder
+from tutor import db, fixed_bank, help_ladder, skills
 
 SCORE_WINDOW = 10
 MINIMUM_ANSWERS = 5
@@ -36,6 +42,13 @@ WARNING_DAYS = 14
 WARNING_MISTAKES = 3
 
 STATS_COLUMNS = ["skill_id", "answers", "score", "status", "last_answer", "warning"]
+
+RECOMMENDED_SKILL_COUNT = 3
+RECOMMENDED_STATUSES = ["weak", "learning"]
+
+# Days for "once a day" are Lisbon days (PLAN.md, Step 1: Steps 3 and 7 count days in Europe/Lisbon).
+LOCAL_TIME_ZONE = ZoneInfo("Europe/Lisbon")
+STUDY_NOTICE_KIND = "study_now"
 
 
 # ---------- one answer ----------
@@ -162,3 +175,123 @@ def load_skill_stats(database_path=db.DEFAULT_DATABASE_PATH, now=None):
     counted_answers = keep_counted_answers(attempts, reports, bank_exercise_ids)
 
     return skill_stats(counted_answers, attempts, now)
+
+
+# ---------- recommendations (Part 2) ----------
+
+def get_recommend_sort_key(stats_row):
+    # Weak before learning; my level and below before higher levels; then the lowest score first.
+    status_position = RECOMMENDED_STATUSES.index(stats_row["status"])
+    above_my_level = stats_row["above_my_level"]
+
+    return (status_position, above_my_level, stats_row["score"], stats_row["skill_id"])
+
+
+def recommend(stats, level):
+    # The skill ids to study first (at most 3). Never new or strong skills (not enough answers, or nothing to fix),
+    # never the general skills (writing_general, listening, speaking).
+    allowed_levels = skills.VALID_LEVELS[:skills.VALID_LEVELS.index(level) + 1]
+    candidate_rows = []
+
+    for stats_row in stats.to_dict("records"):
+        if stats_row["status"] not in RECOMMENDED_STATUSES:
+            continue
+
+        skill = skills.get_skill(stats_row["skill_id"])
+
+        if skill["category"] == "general":
+            continue
+
+        stats_row["above_my_level"] = skill["level"] not in allowed_levels
+        candidate_rows.append(stats_row)
+
+    candidate_rows.sort(key=get_recommend_sort_key)
+    recommended_skill_ids = []
+
+    for stats_row in candidate_rows[:RECOMMENDED_SKILL_COUNT]:
+        recommended_skill_ids.append(stats_row["skill_id"])
+
+    return recommended_skill_ids
+
+
+# ---------- after one finished exercise in Practice (Part 2) ----------
+
+def get_local_day(moment):
+    return moment.astimezone(LOCAL_TIME_ZONE).date().isoformat()
+
+
+def find_early_bank_repeat(attempts, bank_exercise_ids, first_submission_id):
+    # The days since I last saw this bank item, when this answer does NOT count (seen less than 7 days ago); None
+    # when it counts or is not a bank item. Whole days, rounded down: 0 = earlier today or less than 24 hours.
+    first_tries = attempts[(attempts["source"] == "targeted") & (attempts["try_number"] == 1)]
+    this_answer = first_tries[first_tries["submission_id"] == first_submission_id]
+
+    if len(this_answer) == 0:
+        return None
+
+    exercise_id = this_answer["exercise_id"].iloc[0]
+
+    if exercise_id not in bank_exercise_ids:
+        return None
+
+    answered_at = this_answer["created_at"].iloc[0]
+    earlier_tries = first_tries[(first_tries["exercise_id"] == exercise_id) & (first_tries["created_at"] < answered_at)]
+
+    if len(earlier_tries) == 0:
+        return None
+
+    time_since_last_seen = answered_at - earlier_tries["created_at"].max()
+
+    if time_since_last_seen >= pd.Timedelta(days=BANK_REPEAT_MINIMUM_DAYS):
+        return None
+
+    return math.floor(time_since_last_seen / pd.Timedelta(days=1))
+
+
+def make_seen_line(days_since_seen):
+    if days_since_seen is None:
+        return ""
+
+    if days_since_seen == 0:
+        seen_text = "Seen earlier today"
+    elif days_since_seen == 1:
+        seen_text = "Seen 1 day ago"
+    else:
+        seen_text = "Seen " + str(days_since_seen) + " days ago"
+
+    return seen_text + ": this answer does not count for your score."
+
+
+def make_study_message(stats_row):
+    skill_name = skills.get_skill(stats_row["skill_id"])["name"]
+    answers_in_score = min(stats_row["answers"], SCORE_WINDOW)
+    score_percent = round(stats_row["score"] * 100)
+
+    return ("**" + skill_name + "** is weak: " + str(score_percent) + "% in your last " + str(answers_in_score)
+            + " answers. Study it now?")
+
+
+def check_after_answer(first_submission_id, skill_id, database_path=db.DEFAULT_DATABASE_PATH, now=None):
+    # After one finished exercise: {"study_message": "" or the box text, "seen_line": "" or the caption}.
+    # The box: the tested skill is weak after this answer, and the box was not shown for it today (my rule,
+    # 2026-12-04: new → weak shows it too, and a skill that stays weak gets one reminder per day). Calling this
+    # records the box as shown.
+    if now is None:
+        now = datetime.now(timezone.utc)
+
+    attempts = db.get_attempts(None, database_path)
+    reports = db.get_problem_reports(database_path)
+    bank_exercise_ids = db.get_exercise_ids_by_model(fixed_bank.BANK_MODEL, database_path)
+    stats = skill_stats(keep_counted_answers(attempts, reports, bank_exercise_ids), attempts, now)
+
+    seen_line = make_seen_line(find_early_bank_repeat(attempts, bank_exercise_ids, first_submission_id))
+    study_message = ""
+    skill_rows = stats[stats["skill_id"] == skill_id]
+    today = get_local_day(now)
+
+    if len(skill_rows) == 1 and skill_rows.iloc[0]["status"] == "weak":
+        if not db.notice_was_shown(skill_id, STUDY_NOTICE_KIND, today, database_path):
+            study_message = make_study_message(skill_rows.iloc[0])
+            db.save_notice_shown(skill_id, STUDY_NOTICE_KIND, today, database_path)
+
+    return {"study_message": study_message, "seen_line": seen_line}
