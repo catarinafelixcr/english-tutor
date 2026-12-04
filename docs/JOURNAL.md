@@ -29,6 +29,14 @@ I answered the 11 questions and finished the rule card review; Claude did Parts 
 
 Tests 797 → 842. Questions for me: 5, in the session file.
 
+**My decisions after the session**
+
+- possessive_pronouns and adjective_position: **no more Gemini.** After 4 tries, each fix moved the problem somewhere else. Instead, a fixed bank of 30 reviewed exercises per skill, in the code. Claude wrote the 60 items, with the trap and the why for each, in `docs/review/fixed_bank_possessives_adjectives.md`, for my review. The possessive items use only body parts and "do your best", because with clothes "the" can be right ("put on the coat").
+- much_many: the clue is always "(muito)", because "(muitos)" already says "many". Not built yet: Claude shows the plan first.
+- #174 "buy comfortable seats" is bad.
+- My README goals committed alone ("Update README goals").
+- Part 4 (the gold file): I cannot judge English well enough to give the verdicts. Claude's proposal, in the session file: a verdict decided by design when each row is written, two blind judges (Claude in a fresh context and a model of another family, never Gemini), and every disagreement explained in Portuguese; an unclear row is replaced, not kept. To discuss next session.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)
