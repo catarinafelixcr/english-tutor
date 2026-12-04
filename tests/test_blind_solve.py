@@ -112,7 +112,7 @@ def test_an_accepted_answer_is_solved():
 
 def test_another_answer_is_not_solved():
     # "I don't know if ___ is right": the solver writes "this", the exercise expects "it".
-    exercise = make_exercise("I don't know if ___ is right.", "it", skill_id="subject_pronouns")
+    exercise = make_exercise("I don't know if ___ is right.", "it", None, None, "subject_pronouns")
 
     judgement = blind_solve.judge_solved_answer(exercise, BlindSolveAnswer(number=1, answer="this"))
 
@@ -121,7 +121,7 @@ def test_another_answer_is_not_solved():
 
 
 def test_the_trap_as_best_answer_is_marked():
-    exercise = make_exercise("I ___ (perder) the bus.", "missed", trap="lost", skill_id="word_choice")
+    exercise = make_exercise("I ___ (perder) the bus.", "missed", None, "lost", "word_choice")
 
     judgement = blind_solve.judge_solved_answer(exercise, BlindSolveAnswer(number=1, answer="lost"))
 
@@ -130,7 +130,7 @@ def test_the_trap_as_best_answer_is_marked():
 
 
 def test_other_answers_are_split_into_extras_and_the_trap():
-    exercise = make_exercise("I ___ (perder) the bus.", "missed", ["just missed"], "lost", skill_id="word_choice")
+    exercise = make_exercise("I ___ (perder) the bus.", "missed", ["just missed"], "lost", "word_choice")
     solved_answer = BlindSolveAnswer(number=1, answer="missed", other_answers=["just missed", "lost", "caught", " "])
 
     judgement = blind_solve.judge_solved_answer(exercise, solved_answer)
@@ -231,7 +231,7 @@ def test_only_accepted_natural_answers_keep_the_exercise():
 
 def test_a_natural_answer_not_accepted_makes_the_exercise_ambiguous():
     # 2026-12-03 #88: "When ___ (we / finish) this project?" expects "do we finish"; "will we finish" also fits.
-    exercise = make_exercise("When ___ (we / finish) this project?", "do we finish", skill_id="questions_negatives")
+    exercise = make_exercise("When ___ (we / finish) this project?", "do we finish", None, None, "questions_negatives")
 
     judgement = blind_solve.judge_natural_answers(exercise, ["will we finish", "do we finish"])
 
@@ -240,7 +240,7 @@ def test_a_natural_answer_not_accepted_makes_the_exercise_ambiguous():
 
 
 def test_the_trap_as_a_natural_answer_is_unaccepted_and_marked():
-    exercise = make_exercise("I ___ (perder) the bus.", "missed", trap="lost", skill_id="word_choice")
+    exercise = make_exercise("I ___ (perder) the bus.", "missed", None, "lost", "word_choice")
 
     judgement = blind_solve.judge_natural_answers(exercise, ["lost"])
 
@@ -252,10 +252,11 @@ def test_the_trap_as_a_natural_answer_is_unaccepted_and_marked():
     ("There is", "there's"),
     ("don't they update", "do not they update"),
     ("can't", "cannot"),
+    ("I can not go", "I cannot go"),   # "can not" is two words: replaced before the words are split
     ("It’s", "it is"),                 # a curly apostrophe
 ])
 def test_a_contraction_of_the_expected_answer_is_not_ambiguous(natural_answer, expected_answer):
-    exercise = make_exercise("Look, ___ a problem.", expected_answer, skill_id="there_is_are")
+    exercise = make_exercise("Look, ___ a problem.", expected_answer, None, None, "there_is_are")
 
     judgement = blind_solve.judge_natural_answers(exercise, [natural_answer])
 
@@ -265,7 +266,7 @@ def test_a_contraction_of_the_expected_answer_is_not_ambiguous(natural_answer, e
 
 def test_he_s_is_never_expanded():
     # "he's" can be "he is" or "he has": not in the contraction table.
-    exercise = make_exercise("___ finished the report.", "he has", skill_id="present_perfect")
+    exercise = make_exercise("___ finished the report.", "he has", None, None, "present_perfect")
 
     judgement = blind_solve.judge_natural_answers(exercise, ["he's"])
 

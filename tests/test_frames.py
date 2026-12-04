@@ -8,7 +8,7 @@ from tutor import exercises, frames, llm, prompts, skills
 from tutor.schemas import GapExerciseDraft
 
 
-def make_draft(sentence, expected_answer, trap="x", trap_why="Gemini's why.", accepted_answers=None, signal=None):
+def make_draft(sentence, expected_answer, signal=None, trap="x", trap_why="Gemini's why.", accepted_answers=None):
     if accepted_answers is None:
         accepted_answers = []
 
@@ -100,7 +100,7 @@ def test_subject_pronouns_has_no_brackets_now():
 
 def test_a_good_possessive_sentence_gets_the_code_trap_and_why():
     frame = make_possessive_frame("my brother", "man", "bag")
-    draft = make_draft("My brother cannot find ___ bag at the airport.", "his", trap="the", accepted_answers=["hiss"])
+    draft = make_draft("My brother cannot find ___ bag at the airport.", "his", None, "the", "Gemini's why.", ["hiss"])
 
     changed_draft, problem = frames.apply_frame(draft, frame)
 
@@ -126,7 +126,7 @@ def test_an_adjective_between_the_gap_and_the_thing_is_fine():
 ])
 def test_a_possessive_sentence_that_breaks_the_frame_is_dropped(sentence, expected_answer, signal, reason):
     frame = make_possessive_frame("my brother", "man", "bag")
-    draft = make_draft(sentence, expected_answer, "x", "Gemini's why.", [], signal)
+    draft = make_draft(sentence, expected_answer, signal)
 
     changed_draft, problem = frames.apply_frame(draft, frame)
 
@@ -138,7 +138,7 @@ def test_a_possessive_sentence_that_breaks_the_frame_is_dropped(sentence, expect
 
 def test_the_code_reverses_the_words_in_brackets_and_sets_the_trap():
     # 2026-12-03 #91: the AI wrote "(heavy / weights)", already in the right order.
-    draft = make_draft("I lift ___ (heavy / weights) every morning.", "heavy weights", signal="every morning")
+    draft = make_draft("I lift ___ (heavy / weights) every morning.", "heavy weights", "every morning")
 
     changed_draft, problem = frames.apply_frame(draft, {"skill_id": "adjective_position"})
 
@@ -149,7 +149,7 @@ def test_the_code_reverses_the_words_in_brackets_and_sets_the_trap():
 
 
 def test_brackets_in_the_wrong_order_stay_wrong():
-    draft = make_draft("She has ___ (car / red).", "red car", signal="She has")
+    draft = make_draft("She has ___ (car / red).", "red car", "She has")
 
     changed_draft, problem = frames.apply_frame(draft, {"skill_id": "adjective_position"})
 
@@ -161,7 +161,7 @@ def test_brackets_in_the_wrong_order_stay_wrong():
     ("She has ___ (car / blue).", "red car", "not the words of the answer"),
 ])
 def test_an_adjective_sentence_that_breaks_the_frame_is_dropped(sentence, expected_answer, reason):
-    changed_draft, problem = frames.apply_frame(make_draft(sentence, expected_answer, signal="She has"),
+    changed_draft, problem = frames.apply_frame(make_draft(sentence, expected_answer, "She has"),
                                                 {"skill_id": "adjective_position"})
 
     assert changed_draft is None
@@ -172,15 +172,15 @@ def test_an_adjective_sentence_that_breaks_the_frame_is_dropped(sentence, expect
 
 def test_an_it_sentence_at_the_start_with_a_capital_is_kept():
     frame = {"skill_id": "subject_pronouns", "owner": "", "answer": "it"}
-    draft = make_draft("___ is raining, so take an umbrella.", "It", signal="raining")
+    draft = make_draft("___ is raining, so take an umbrella.", "It", "raining")
 
     assert frames.apply_frame(draft, frame)[1] == ""
 
 
 def test_a_person_sentence_needs_the_person_before_the_gap():
     frame = {"skill_id": "subject_pronouns", "owner": "my sister", "answer": "she"}
-    good_draft = make_draft("My sister stayed home because ___ was sick.", "she", signal="stayed home")
-    bad_draft = make_draft("Maria stayed home because ___ was sick.", "she", signal="stayed home")
+    good_draft = make_draft("My sister stayed home because ___ was sick.", "she", "stayed home")
+    bad_draft = make_draft("Maria stayed home because ___ was sick.", "she", "stayed home")
 
     assert frames.apply_frame(good_draft, frame)[1] == ""
     assert "person is not in the sentence" in frames.apply_frame(bad_draft, frame)[1]
@@ -188,7 +188,7 @@ def test_a_person_sentence_needs_the_person_before_the_gap():
 
 def test_a_subject_sentence_with_another_pronoun_is_dropped():
     frame = {"skill_id": "subject_pronouns", "owner": "", "answer": "it"}
-    draft = make_draft("Look at the graph: ___ is going up.", "this", signal="going up")
+    draft = make_draft("Look at the graph: ___ is going up.", "this", "going up")
 
     assert "not the pronoun of the frame" in frames.apply_frame(draft, frame)[1]
 

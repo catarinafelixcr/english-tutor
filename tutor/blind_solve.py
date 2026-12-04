@@ -26,7 +26,7 @@ CONTRACTIONS = {
     "there's": "there is", "it's": "it is", "i'm": "i am", "you're": "you are", "we're": "we are",
     "they're": "they are", "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not",
     "don't": "do not", "doesn't": "does not", "didn't": "did not", "haven't": "have not", "hasn't": "has not",
-    "won't": "will not", "can't": "cannot", "can not": "cannot",
+    "won't": "will not", "can't": "cannot",
 }
 
 
@@ -120,15 +120,16 @@ def judge_solved_answer(exercise, solved_answer):
 
 
 def expand_contractions(answer):
-    # "There's" → "there is". Lower case, cleaned like every answer.
+    # "There's" → "there is". Lower case, cleaned like every answer. "can not" (two words) becomes "cannot" before
+    # the words are split, so it also works inside a longer answer ("I can not go").
+    cleaned_answer = " " + clean_answer(answer).lower() + " "
+    cleaned_answer = cleaned_answer.replace(" can not ", " cannot ")
     expanded_words = []
 
-    for word in clean_answer(answer).lower().split():
+    for word in cleaned_answer.split():
         expanded_words.append(CONTRACTIONS.get(word, word))
 
-    expanded_answer = " ".join(expanded_words)
-
-    return CONTRACTIONS.get(expanded_answer, expanded_answer)
+    return " ".join(expanded_words)
 
 
 def is_a_right_answer_with_contractions(answer, exercise):
