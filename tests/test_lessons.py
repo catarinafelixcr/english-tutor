@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from tutor import db, lessons, mastery, rule_cards, skills
+from tutor import card_view, db, lessons, mastery, rule_cards, skills
 from tutor.schemas import Attempt, Exercise, ProblemReport
 
 LEARN_PAGE_PATH = str(Path(__file__).parent.parent / "pages" / "learn.py")
@@ -245,6 +245,7 @@ def test_the_learn_page_lists_the_skills_by_category(database_path):
     assert len(page.exception) == 0
     assert page.subheader[0].value == "Study first"
     assert len(page.expander) == len(lessons.build_skill_overview(make_stats([])))
+    assert page.expander[0].label == "Verbs · not practised yet"
 
 
 def test_a_lesson_shows_the_card_my_mistakes_and_saves_one_event(database_path):
@@ -255,9 +256,11 @@ def test_a_lesson_shows_the_card_my_mistakes_and_saves_one_event(database_path):
     markdown_text = get_all_markdown(page)
 
     assert len(page.exception) == 0
-    assert page.header[0].value == "Verb to be (A2)"
+    assert page.header[0].value == "Verb to be"
+    assert ":blue-badge[A2] needs work" not in markdown_text
     assert rule_cards.RULE_CARDS["to_be"]["en"]["what"][:30] in markdown_text.replace("\\", "")
-    assert "You wrote: **I is** → **I am**" in markdown_text
+    # The sentence of this fake mistake does not contain "I is": the wrong part → the right part.
+    assert ":red[~~I is~~] → :green[**I am**]" in markdown_text
     assert page.button(key="learn_practise").label == "Practise 5 sentences"
     # Two runs of the same lesson: one event.
     assert db.count_lesson_events("to_be", database_path) == 1
@@ -279,3 +282,86 @@ def test_capitalization_has_no_practise_button(database_path):
         button_keys.append(button.key)
 
     assert "learn_practise" not in button_keys
+
+
+def test_the_language_is_a_choice_of_two(database_path):
+    page = open_learn_page("to_be")
+
+    assert page.segmented_control(key="learn_explanation_language").options == ["English", "Portuguese"]
+    assert page.segmented_control(key="learn_explanation_language").value == "English"
+
+
+# ---------- Step 3b part c: the words and marks of Learn ----------
+
+def make_entries(statuses):
+    entries = []
+
+    for status in statuses:
+        entries.append({"status": status})
+
+    return entries
+
+
+@pytest.mark.parametrize("statuses, summary", [
+    (["new", "new"], "not practised yet"),
+    (["weak", "new"], "1 needs work"),
+    (["weak", "weak", "learning", "strong"], "2 need work · 1 learning · 1 strong"),
+    (["strong", "new"], "1 strong"),
+])
+def test_the_category_summary(statuses, summary):
+    assert lessons.make_category_summary(make_entries(statuses)) == summary
+
+
+def test_a_mistake_is_shown_in_the_result_marks():
+    mistake = {"sentence": "I ___ (be) tired.", "your_answer": "is", "mistake_text": "is", "correction": "am"}
+
+    assert lessons.make_mistake_markdown(mistake) == "I :red[~~is~~] :green[**am**] tired."
+
+
+def test_a_mistake_with_no_correction_is_only_red():
+    mistake = {"sentence": "I ___ (be) tired.", "your_answer": "is", "mistake_text": "is", "correction": ""}
+
+    assert lessons.make_mistake_markdown(mistake) == ":red[~~is~~]"
+
+
+@pytest.mark.parametrize("answered_at, text", [
+    (datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc), "today"),
+    (datetime(2026, 12, 3, 22, 0, tzinfo=timezone.utc), "yesterday"),
+    (datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc), "5 days ago"),
+])
+def test_days_ago(answered_at, text):
+    assert lessons.make_days_ago_text(answered_at, datetime(2026, 12, 4, 18, 0, tzinfo=timezone.utc)) == text
+
+
+# ---------- the card layout (tutor/card_view.py) ----------
+
+def test_a_card_mistake_uses_the_result_marks():
+    assert card_view.make_mistake_lines("I have 25 years. → I am 25 years old.") == \
+        ["I :red[~~have~~] :green[**am**] 25 :red[~~years.~~] :green[**years old.**]"]
+
+
+def test_a_card_with_two_mistakes_gives_two_lines():
+    mistake_lines = card_view.make_mistake_lines("Turn off it. → Turn it off. · I go. → I went.")
+
+    assert len(mistake_lines) == 2
+    assert mistake_lines[1] == "I :red[~~go.~~] :green[**went.**]"
+
+
+def test_a_mistake_that_changes_too_much_is_wrong_then_right():
+    assert card_view.make_mistake_line("on monday i speak english. → On Monday I speak English.") == \
+        ":red[~~on monday i speak english.~~] → :green[**On Monday I speak English.**]"
+
+
+def test_every_real_card_has_five_sections_in_order():
+    for skill_id, card in rule_cards.RULE_CARDS.items():
+        english_sections = card_view.make_card_sections(card["en"], "English")
+        portuguese_sections = card_view.make_card_sections(card["pt"], "Portuguese")
+
+        english_headings = []
+
+        for heading, section_lines in english_sections:
+            english_headings.append(heading)
+            assert len(section_lines) > 0
+
+        assert english_headings == ["WHAT IT IS", "WHEN", "EXAMPLES", "PORTUGUESE", "TYPICAL MISTAKE"]
+        assert portuguese_sections[0][0] == "O QUE É"

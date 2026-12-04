@@ -16,6 +16,7 @@ import time
 import streamlit as st
 
 from tutor import (
+    card_view,
     daily,
     db,
     exercises,
@@ -480,16 +481,17 @@ def get_card_language():
     return st.session_state.get("chosen_explanation_language", prompts.DEFAULT_EXPLANATION_LANGUAGE)
 
 
-def draw_rest_of_card(card_text):
-    for example in card_text["examples"]:
-        st.markdown("- " + escape_markdown(example))
+def draw_card_sections(card_sections):
+    # The card like a page of a grammar book (tutor/card_view.py): small headings, the mistake in the result marks.
+    for heading, section_lines in card_sections:
+        st.caption(heading)
 
-    st.markdown(escape_markdown(card_text["portuguese"]))
-    st.markdown("**" + escape_markdown(card_text["mistake"]) + "**")
+        for section_line in section_lines:
+            st.markdown(section_line)
 
 
 def draw_rule_card(skill_id):
-    # Step 3, "What rule is this?": the skill name and the start of its card; the rest is in a closed box.
+    # Help step 3, "What rule is this?": the skill name and the start of its card; the rest is in a closed box.
     skill_name, card_text = help_ladder.describe_rule(skill_id, get_card_language())
 
     with st.container(border=True):
@@ -499,11 +501,11 @@ def draw_rule_card(skill_id):
             st.caption(help_ladder.NO_CARD_TEXT)
             return
 
-        st.markdown(escape_markdown(card_text["what"]))
-        st.markdown(escape_markdown(card_text["when"]))
+        card_sections = card_view.make_card_sections(card_text, get_card_language())
+        draw_card_sections(card_sections[:2])
 
         with st.expander("See the whole card"):
-            draw_rest_of_card(card_text)
+            draw_card_sections(card_sections[2:])
 
 
 def draw_result_rule_cards(result, tested_skill_id):
@@ -516,9 +518,7 @@ def draw_result_rule_cards(result, tested_skill_id):
 
         with st.expander(help_ladder.RESULT_CARD_TITLE + skill_name, icon=":material/menu_book:"):
             st.caption(help_ladder.RESULT_CARD_NOTE)
-            st.markdown(escape_markdown(card_text["what"]))
-            st.markdown(escape_markdown(card_text["when"]))
-            draw_rest_of_card(card_text)
+            draw_card_sections(card_view.make_card_sections(card_text, get_card_language()))
 
 
 # ---------- the result ----------

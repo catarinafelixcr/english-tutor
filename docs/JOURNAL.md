@@ -146,6 +146,13 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - Every smaller choice is in `docs/review/2026-12-04-session-2.md` (for example: the help ladder stays one button, because one step at a time is my rule).
 - Tests 1040 → 1068.
 
+**Step 3b part c built: Learn**
+
+- Skill rows: name + level badge, the status in words ("needs work · 4 of 10 right"), "Open". Category titles with a count ("Verbs · 2 need work · 1 strong").
+- A lesson reads like a grammar book page: the card with small headings (shared with Practice in `tutor/card_view.py`), its typical mistake in the same red/green marks as a result, then "Your mistakes" in the same marks with "2 days ago", then "Practise 5 sentences".
+- Not done: the bold key words in the cards (Q7), because they change reviewed text and need my review first.
+- Tests 1068 → 1082.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

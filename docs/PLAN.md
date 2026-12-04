@@ -366,7 +366,7 @@ The app works, but it is not intuitive and it does not help memory enough. It mu
 - [ ] DESIGN.md reviewed by me, with my browser-test notes and answers to its questions. (2026-12-04: Q1 and Q2 answered by me, Q3, Q5, Q6, Q7 Claude's choices for my review, Q4 the font to try.)
 - [x] The base: the theme (`.streamlit/config.toml`), the shared style helpers, and a test with no emojis and no exclamation marks in the app texts. (Part a, 2026-12-04: `tutor/style.py`, `tests/test_style.py`; the TEST DATABASE banner is orange.)
 - [x] Practice: type, then level, then skill; the sentence and the answer box first, the rest closed; wrong and right forms with typography; the status-change line. (Part b, 2026-12-04.)
-- [ ] Learn: statuses as words, the card like a book page, my mistakes in the same style as the results.
+- [x] Learn: statuses as words, the card like a book page, my mistakes in the same style as the results. (Part c, 2026-12-04; the bold key words of Q7 wait for my review.)
 - [ ] Home and the menu: the thin daily bar, the quiet AI counter.
 - [ ] The grader prompt tone (only with my OK, question Q1 of DESIGN.md).
 

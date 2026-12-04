@@ -5,6 +5,8 @@ from tutor/rule_cards.py, the mistakes from the attempts table, and the 5 senten
 "lesson mode" (the same tries, help ladder and grading as Practice).
 """
 
+from datetime import date, datetime, timezone
+
 import pandas as pd
 
 from tutor import db, mastery, skills, style
@@ -117,6 +119,37 @@ def read_skill_status(skill_id, stats):
     return skill_row["status"], score, skill_row["answers"]
 
 
+def make_category_summary(category_entries):
+    # The short count on a category title: "2 need work · 1 strong", or "not practised yet" (DESIGN.md, section 7).
+    counts = {"weak": 0, "learning": 0, "strong": 0}
+
+    for entry in category_entries:
+        if entry["status"] in counts:
+            counts[entry["status"]] = counts[entry["status"]] + 1
+
+    summary_parts = []
+
+    if counts["weak"] == 1:
+        summary_parts.append("1 needs work")
+    elif counts["weak"] > 1:
+        summary_parts.append(str(counts["weak"]) + " need work")
+
+    if counts["learning"] > 0:
+        summary_parts.append(str(counts["learning"]) + " learning")
+
+    if counts["strong"] > 0:
+        summary_parts.append(str(counts["strong"]) + " strong")
+
+    if len(summary_parts) == 0:
+        return style.status_words("new")
+
+    return " · ".join(summary_parts)
+
+
+def make_category_title(category, category_entries):
+    return CATEGORY_NAMES.get(category, category) + " · " + make_category_summary(category_entries)
+
+
 # ---------- my last mistakes on a skill ----------
 
 def text_or_default(value, default):
@@ -151,6 +184,43 @@ def get_recent_mistakes(skill_id, database_path=db.DEFAULT_DATABASE_PATH, count=
                                 "created_at": mistake_row["created_at"]})
 
     return recent_mistakes
+
+
+def make_mistake_markdown(mistake):
+    # My mistake in the same marks as a result: the sentence with my answer, the wrong words red and struck through,
+    # the right ones green. When the sentence cannot be rebuilt, the wrong part → the right part.
+    my_sentence = style.fill_the_gap(mistake["sentence"], mistake["your_answer"])
+    mistake_text = mistake["mistake_text"]
+    correction = mistake["correction"]
+
+    if correction != "" and mistake_text in my_sentence:
+        marked_sentence = style.mark_changes(my_sentence, my_sentence.replace(mistake_text, correction, 1))
+
+        if marked_sentence is not None:
+            return marked_sentence
+
+    if correction == "":
+        return style.wrong_form(mistake_text)
+
+    return style.wrong_form(mistake_text) + " → " + style.right_form(correction)
+
+
+def make_days_ago_text(answered_at, now=None):
+    # "today", "yesterday", "5 days ago", in Lisbon days.
+    if now is None:
+        now = datetime.now(timezone.utc)
+
+    answered_day = date.fromisoformat(mastery.get_local_day(answered_at))
+    today = date.fromisoformat(mastery.get_local_day(now))
+    days_ago = (today - answered_day).days
+
+    if days_ago <= 0:
+        return "today"
+
+    if days_ago == 1:
+        return "yesterday"
+
+    return str(days_ago) + " days ago"
 
 
 # ---------- the lesson mode in Practice ----------

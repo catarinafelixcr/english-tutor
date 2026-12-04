@@ -1,34 +1,17 @@
-"""Learn: a lesson on one grammar skill, then 5 sentences about it. (Step 3, Part 3, 2026-12-04)
+"""Learn: a lesson on one grammar skill, then 5 sentences about it. (Step 3, Part 3; the look of Step 3b part c.)
 
 My rule: a lesson = the reviewed rule card + my last 5 mistakes on that skill + 5 practice sentences. No AI.
-The 5 sentences run on the Practice page in a lesson mode (the same tries, help and grading). The logic lives in
-tutor/lessons.py and tutor/mastery.py; this page only draws (CLAUDE.md, rule 7).
+The page reads like a page of a grammar book (docs/DESIGN.md, section 7): the rule, then MY mistakes in the same
+marks as the results, then the exercises. The 5 sentences run on the Practice page in a lesson mode.
+The logic lives in tutor/lessons.py, tutor/card_view.py and tutor/mastery.py; this page only draws (CLAUDE.md, rule 7).
 """
 
 import streamlit as st
 
-from tutor import db, help_ladder, lessons, mastery, skills
-
-# Characters that Markdown reads as formatting (the same list as the Practice page).
-MARKDOWN_SPECIAL_CHARACTERS = ["\\", "`", "*", "_", "$", "#", "|", "~", "[", "]", "<", ">"]
-
-# The colour of each status. The word is always written too (the Step 8 rule: never the colour alone).
-STATUS_COLORS = {"weak": "red", "learning": "orange", "new": "gray", "strong": "green"}
+from tutor import card_view, db, help_ladder, lessons, mastery, skills, style
+from tutor.style import escape_markdown
 
 EXPLANATION_LANGUAGES = ["English", "Portuguese"]
-
-
-def escape_markdown(text):
-    escaped_text = text
-
-    for special_character in MARKDOWN_SPECIAL_CHARACTERS:
-        escaped_text = escaped_text.replace(special_character, "\\" + special_character)
-
-    return escaped_text
-
-
-def make_status_text(status, score, answers):
-    return ":" + STATUS_COLORS[status] + "[" + lessons.describe_status(status, score, answers) + "]"
 
 
 def remember_language():
@@ -41,17 +24,27 @@ def open_skill(skill_id):
     st.session_state.learn_skill_id = skill_id
 
 
+def close_skill():
+    st.session_state.learn_skill_id = None
+
+
 # ---------- the skill list ----------
 
-def draw_skill_button(entry, button_key):
-    name_column, status_column = st.columns([3, 2])
+def make_skill_name_markdown(entry):
+    return escape_markdown(entry["name"]) + " " + style.level_badge(entry["level"])
+
+
+def draw_skill_row(entry, button_key):
+    name_column, status_column, button_column = st.columns([4, 3, 1])
 
     with name_column:
-        st.button(entry["name"] + " (" + entry["level"] + ")", key=button_key, on_click=open_skill,
-                  args=(entry["skill_id"],))
+        st.markdown(make_skill_name_markdown(entry))
 
     with status_column:
-        st.markdown(make_status_text(entry["status"], entry["score"], entry["answers"]))
+        st.caption(lessons.describe_status(entry["status"], entry["score"], entry["answers"]))
+
+    with button_column:
+        st.button("Open", key=button_key, on_click=open_skill, args=(entry["skill_id"],))
 
 
 def draw_skill_list():
@@ -70,17 +63,17 @@ def draw_skill_list():
     st.subheader("Study first")
 
     if len(recommended_skill_ids) == 0:
-        st.caption("No weak skill yet. A skill needs 5 answers in Practice before it gets a score.")
+        st.caption("Nothing needs work yet. A skill gets a score after 5 answers in Practice.")
 
     for skill_id in recommended_skill_ids:
-        draw_skill_button(entry_by_skill_id[skill_id], "learn_first_" + skill_id)
+        draw_skill_row(entry_by_skill_id[skill_id], "learn_first_" + skill_id)
 
     st.subheader("All skills")
 
     for category, category_entries in overview:
-        with st.expander(lessons.CATEGORY_NAMES.get(category, category)):
+        with st.expander(lessons.make_category_title(category, category_entries), key="learn_category_" + category):
             for entry in category_entries:
-                draw_skill_button(entry, "learn_open_" + entry["skill_id"])
+                draw_skill_row(entry, "learn_open_" + entry["skill_id"])
 
 
 # ---------- one lesson ----------
@@ -102,19 +95,17 @@ def draw_card(skill_id, explanation_language):
         return
 
     with st.container(border=True):
-        st.caption(":material/verified: The rule (reviewed)")
-        st.markdown(escape_markdown(card_text["what"]))
-        st.markdown(escape_markdown(card_text["when"]))
+        st.markdown(":material/menu_book: **The rule** · reviewed")
 
-        for example in card_text["examples"]:
-            st.markdown("- " + escape_markdown(example))
+        for heading, section_lines in card_view.make_card_sections(card_text, explanation_language):
+            st.caption(heading)
 
-        st.markdown(escape_markdown(card_text["portuguese"]))
-        st.markdown("**" + escape_markdown(card_text["mistake"]) + "**")
+            for section_line in section_lines:
+                st.markdown(section_line)
 
 
 def draw_recent_mistakes(skill_id):
-    st.subheader("Your last mistakes")
+    st.subheader("Your mistakes")
     recent_mistakes = lessons.get_recent_mistakes(skill_id, db.DEFAULT_DATABASE_PATH)
 
     if len(recent_mistakes) == 0:
@@ -122,14 +113,13 @@ def draw_recent_mistakes(skill_id):
         return
 
     for mistake in recent_mistakes:
-        with st.container(border=True):
-            st.markdown(escape_markdown(mistake["sentence"]))
-            mistake_line = "You wrote: **" + escape_markdown(mistake["mistake_text"]) + "**"
+        mistake_column, when_column = st.columns([5, 1])
 
-            if mistake["correction"] != "":
-                mistake_line = mistake_line + " → **" + escape_markdown(mistake["correction"]) + "**"
+        with mistake_column:
+            st.markdown(lessons.make_mistake_markdown(mistake))
 
-            st.markdown(mistake_line)
+        with when_column:
+            st.caption(lessons.make_days_ago_text(mistake["created_at"]))
 
 
 def start_practice(skill_id, status):
@@ -137,41 +127,36 @@ def start_practice(skill_id, status):
     st.switch_page("pages/practice.py")
 
 
+def draw_language_choice():
+    # The starting value through the memory: a widget with a default AND a memory value makes Streamlit warn.
+    if "learn_explanation_language" not in st.session_state:
+        st.session_state.learn_explanation_language = st.session_state.get("chosen_explanation_language",
+                                                                            EXPLANATION_LANGUAGES[0])
+
+    return st.segmented_control("Explanation", EXPLANATION_LANGUAGES, required=True,
+                                key="learn_explanation_language", on_change=remember_language)
+
+
 def draw_lesson(skill_id):
     skill = skills.get_skill(skill_id)
     stats = mastery.load_skill_stats(db.DEFAULT_DATABASE_PATH)
-    skill_rows = stats[stats["skill_id"] == skill_id]
-    status, score, answers = "new", None, 0
+    status, score, answers = lessons.read_skill_status(skill_id, stats)
 
-    if len(skill_rows) == 1:
-        status = skill_rows.iloc[0]["status"]
-        answers = skill_rows.iloc[0]["answers"]
+    st.button("All skills", key="learn_back", on_click=close_skill)
 
-        if answers > 0:
-            score = skill_rows.iloc[0]["score"]
+    st.header(skill["name"])
+    st.markdown(style.level_badge(skill["level"]) + " " + lessons.describe_status_long(status, score, answers))
 
-    if st.button("All skills", icon=":material/arrow_back:", key="learn_back"):
-        st.session_state.learn_skill_id = None
-        st.rerun()
-
-    st.header(skill["name"] + " (" + skill["level"] + ")")
-    st.markdown(make_status_text(status, score, answers))
-
-    saved_language = st.session_state.get("chosen_explanation_language", EXPLANATION_LANGUAGES[0])
-    explanation_language = st.radio("Explanation language", EXPLANATION_LANGUAGES, horizontal=True,
-                                    index=EXPLANATION_LANGUAGES.index(saved_language),
-                                    key="learn_explanation_language", on_change=remember_language)
+    explanation_language = draw_language_choice()
     draw_card(skill_id, explanation_language)
     draw_recent_mistakes(skill_id)
-
-    st.subheader("Practise")
 
     if not lessons.can_practise(skill_id):
         st.caption("This skill has no fill-the-gap sentences yet (it comes with Fix the error).")
         return
 
     if st.button("Practise " + str(lessons.LESSON_SENTENCE_COUNT) + " sentences", type="primary",
-                 icon=":material/edit:", key="learn_practise"):
+                 key="learn_practise"):
         start_practice(skill_id, status)
 
 
