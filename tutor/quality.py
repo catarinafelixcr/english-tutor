@@ -26,12 +26,13 @@ SKILLS_CHECKED_AFTER_PAUSE = {}
 # starts a skill from zero, so without this list a changed prompt would un-pause a skill before anybody checked that
 # the change works. Take a skill out only after an experiment shows a bad rate under 30%.
 # Only refill_stock() reads it: exercises.create_gap_exercises() itself still works, for the experiments.
-FRAMES_NOT_TESTED_YET = "its new code-built frames (2026-12-03) are not tested yet; its old sentences were 14 of 14 bad"
-
+# 2026-12-04 frames experiment (eval/experiments/frames_2026-12-04.csv): subject_pronouns 2 bad of 10 → un-paused;
+# the other two are still bad, for the reasons below.
 MANUALLY_PAUSED_SKILLS = {
-    "possessive_pronouns": FRAMES_NOT_TESTED_YET,
-    "adjective_position": FRAMES_NOT_TESTED_YET,
-    "subject_pronouns": FRAMES_NOT_TESTED_YET,
+    "possessive_pronouns": ("its code-built frames still give bad sentences (2026-12-04: 5 bad and 3 ambiguous of 10: "
+                            "strange meanings, and 'the' also fits)"),
+    "adjective_position": ("its code-built frames still give bad sentences (2026-12-04: 7 of 9 bad: the article "
+                           "before the gap is missing, 'buy new bag')"),
 }
 
 QUALITY_SQL = """

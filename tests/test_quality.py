@@ -145,9 +145,10 @@ def test_the_pause_message_has_the_numbers(database_path):
 
 # ---------- skills paused by hand (2026-12-04) ----------
 
-def test_the_3_framed_skills_are_paused_by_hand():
-    # They stay paused until the frames experiment shows a bad rate under 30%.
-    assert sorted(quality.MANUALLY_PAUSED_SKILLS) == ["adjective_position", "possessive_pronouns", "subject_pronouns"]
+def test_the_2_framed_skills_still_bad_are_paused_by_hand():
+    # 2026-12-04 frames experiment: subject_pronouns (2 bad of 10) was un-paused; these two stay paused until an
+    # experiment shows a bad rate under 30%.
+    assert sorted(quality.MANUALLY_PAUSED_SKILLS) == ["adjective_position", "possessive_pronouns"]
 
 
 def test_a_skill_paused_by_hand_stays_paused_with_no_exercise_at_all(database_path):
@@ -170,7 +171,7 @@ def test_a_skill_paused_by_hand_is_listed_once_and_shows_its_reason(database_pat
 def test_refill_of_a_skill_paused_by_hand_spends_no_request(database_path, monkeypatch):
     monkeypatch.setattr(exercises, "create_gap_exercises", fail_if_called)
 
-    with pytest.raises(quality.SkillPausedError, match="not tested yet"):
+    with pytest.raises(quality.SkillPausedError, match="still give bad sentences"):
         exercises.refill_stock("possessive_pronouns", "A2", "travel", True, database_path)
 
 
