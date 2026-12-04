@@ -7,7 +7,7 @@ import json
 import random
 import re
 
-from tutor import blind_solve, db, frames, llm, prompts, quality, skills
+from tutor import blind_solve, db, fixed_bank, frames, llm, prompts, quality, skills
 from tutor.answers import answers_match
 from tutor.schemas import (
     Exercise,
@@ -438,8 +438,14 @@ def refill_stock(skill_id, level, topic, stock_is_empty, database_path):
     # A paused skill chosen by me raises quality.SkillPausedError: no request is spent on it.
     paused_skill_ids = quality.find_paused_skill_ids(database_path)
 
+    # The fixed-bank skills never go to the AI (my decision, 2026-12-04).
+    excluded_skill_ids = paused_skill_ids + fixed_bank.FIXED_BANK_SKILL_IDS
+
+    if skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
+        raise quality.SkillPausedError(skill_id + " uses the fixed bank: no new sentences from the AI.")
+
     if skill_id is None:
-        skill_id = choose_random_skill(level, paused_skill_ids)["id"]
+        skill_id = choose_random_skill(level, excluded_skill_ids)["id"]
     elif skill_id in paused_skill_ids:
         raise quality.SkillPausedError(quality.describe_pause(skill_id, database_path))
 
@@ -452,6 +458,43 @@ def refill_stock(skill_id, level, topic, stock_is_empty, database_path):
         budget = llm.make_fail_fast_budget()
 
     create_gap_exercises(skill_id, level, topic, database_path, budget)
+
+
+def is_usable_stock_exercise(exercise):
+    # The fixed-bank skills are not in the stock: their bank exercises come from fixed_bank.py, and their old Gemini
+    # sentences stay in the database but never come back.
+    return exercise.skill_id not in fixed_bank.FIXED_BANK_SKILL_IDS
+
+
+def choose_bank_skill_for_any_skill(level):
+    # With "any skill": a fixed-bank skill as often as any other skill (2 of the N skills of this level), or None.
+    # Not by the size of the stock: the bank has 30 unanswered exercises per skill, the other skills about 3.
+    level_skill_count = 0
+    bank_skill_ids = []
+
+    for skill in skills.get_fill_the_gap_skills_up_to_level(level):
+        level_skill_count = level_skill_count + 1
+
+        if skill["id"] in fixed_bank.FIXED_BANK_SKILL_IDS:
+            bank_skill_ids.append(skill["id"])
+
+    if len(bank_skill_ids) == 0:
+        return None
+
+    if random.random() >= len(bank_skill_ids) / level_skill_count:
+        return None
+
+    return random.choice(bank_skill_ids)
+
+
+def get_usable_stock(level, skill_id, topic, database_path):
+    usable_stock = []
+
+    for exercise_id, exercise in db.get_unanswered_exercises("gap", level, skill_id, topic, database_path):
+        if is_usable_stock_exercise(exercise):
+            usable_stock.append((exercise_id, exercise))
+
+    return usable_stock
 
 
 def choose_from_stock(stock, skill_id):
@@ -468,7 +511,20 @@ def get_next_gap_exercise(level, skill_id=None, topic=None, database_path=db.DEF
     # skill_id and topic are filters (None = any skill, any topic). Practice never depends on a live request
     # while the stock has exercises: only an EMPTY stock + an AI error raises the llm.AIError (the page shows
     # it with a "Try again" button).
-    stock = db.get_unanswered_exercises("gap", level, skill_id, topic, database_path)
+    # A fixed-bank skill: the next exercise of its bank, with no AI request. The level and topic filters do not
+    # apply (the bank is A2, with no topic). With "any skill" and "any topic", a bank skill is sometimes chosen;
+    # with a topic chosen, never (the bank has no topic).
+    bank_skill_id = skill_id
+
+    if skill_id is None and topic is None:
+        bank_skill_id = choose_bank_skill_for_any_skill(level)
+
+    if bank_skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
+        exercise_id, exercise = fixed_bank.choose_next_bank_exercise(bank_skill_id, database_path)
+
+        return exercise_id, exercise, ""
+
+    stock = get_usable_stock(level, skill_id, topic, database_path)
     notice = ""
 
     if len(stock) < MINIMUM_STOCK:
@@ -488,7 +544,7 @@ def get_next_gap_exercise(level, skill_id=None, topic=None, database_path=db.DEF
 
             notice = str(error)
 
-        stock = db.get_unanswered_exercises("gap", level, skill_id, topic, database_path)
+        stock = get_usable_stock(level, skill_id, topic, database_path)
 
     # The refill worked, but the checks dropped every new item (2026-12-04: more likely with the blind solver).
     # Before, choose_from_stock() crashed on the empty list.

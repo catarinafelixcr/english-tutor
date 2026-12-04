@@ -13,7 +13,7 @@ creates no new batch until I look at it.
 
 import pandas as pd
 
-from tutor import db, prompts
+from tutor import db, fixed_bank, prompts
 
 MINIMUM_BAD_SENTENCES = 3
 MAXIMUM_BAD_RATE = 0.30
@@ -30,13 +30,9 @@ SKILLS_CHECKED_AFTER_PAUSE = {}
 # Only refill_stock() reads it: exercises.create_gap_exercises() itself still works, for the experiments.
 # 2026-12-04 frames experiment (eval/experiments/frames_2026-12-04.csv): subject_pronouns 2 bad of 10 → un-paused;
 # the other two are still bad, for the reasons below.
-MANUALLY_PAUSED_SKILLS = {
-    "possessive_pronouns": ("its code-built frames still give bad sentences (2026-12-04, second frames: 11 of 15 "
-                            "bad: the situation does not fit the action, 'presenting results, my aunt brushed her "
-                            "teeth')"),
-    "adjective_position": ("its code-built frames still give bad sentences (2026-12-04, plural nouns: 3 of 9 bad: "
-                           "specific things need 'the', 'look at dark clouds over the airport')"),
-}
+# 2026-12-04, second frames experiment: possessive_pronouns 11 bad of 15, adjective_position 3 bad of 9. My decision:
+# no more Gemini for them; they use the fixed bank (tutor/fixed_bank.py), so they left this list.
+MANUALLY_PAUSED_SKILLS = {}
 
 QUALITY_SQL = """
 SELECT exercises.id, exercises.skill_id, exercises.prompt_version, exercises.created_at,
@@ -109,7 +105,15 @@ def find_paused_skill_ids(database_path=db.DEFAULT_DATABASE_PATH):
         if skill_id not in paused_skill_ids:
             paused_skill_ids.append(skill_id)
 
-    return paused_skill_ids
+    # A fixed-bank skill is never paused (2026-12-04): it asks the AI for nothing, so the page never shows a pause
+    # message for it, even when its old Gemini sentences have a bad rate.
+    not_bank_skill_ids = []
+
+    for skill_id in paused_skill_ids:
+        if skill_id not in fixed_bank.FIXED_BANK_SKILL_IDS:
+            not_bank_skill_ids.append(skill_id)
+
+    return not_bank_skill_ids
 
 
 def describe_pause(skill_id, database_path=db.DEFAULT_DATABASE_PATH):

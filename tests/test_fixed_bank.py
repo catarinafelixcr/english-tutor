@@ -1,0 +1,367 @@
+"""Tests for the fixed bank (tutor/fixed_bank.py, my decision of 2026-12-04)."""
+
+from datetime import datetime, timezone
+
+import pytest
+
+from tutor import db, exercises, fixed_bank, llm, skills
+from tutor.answers import answers_match
+from tutor.schemas import Attempt, ProblemReport, contains_whole_words
+
+POSSESSIVE_WORDS = ["my", "your", "his", "her", "its", "our", "their"]
+
+
+@pytest.fixture
+def database_path(tmp_path):
+    path = tmp_path / "tutor.db"
+    db.init_db(path)
+
+    return path
+
+
+def every_bank_exercise():
+    bank_exercises = []
+
+    for skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
+        bank_exercises.extend(fixed_bank.get_bank_exercises(skill_id))
+
+    return bank_exercises
+
+
+def save_first_try(database_path, exercise_id, skill_id, verdict, created_at, help_level=1):
+    submission_id = db.new_submission_id()
+    error_type = None
+
+    if verdict != "correct":
+        error_type = "word_order"
+
+    attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section="practice", skill_id=skill_id,
+                      source="targeted", your_answer="an answer", verdict=verdict, error_type=error_type,
+                      help_level=help_level,
+                      try_number=1, first_submission_id=submission_id, graded_by="code", created_at=created_at)
+    db.save_attempt(attempt, database_path)
+
+
+def make_date(day, hour):
+    return datetime(2026, 12, day, hour, 0, 0, tzinfo=timezone.utc)
+
+
+# ---------- the bank itself ----------
+
+def test_each_skill_has_30_different_sentences():
+    for skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
+        sentences = []
+
+        for exercise in fixed_bank.get_bank_exercises(skill_id):
+            sentences.append(exercise.prompt_text)
+
+        assert len(sentences) == 30
+        assert len(set(sentences)) == 30
+
+
+def test_every_bank_exercise_is_a_good_gap_exercise():
+    for exercise in every_bank_exercise():
+        assert exercise.prompt_text.count("___") == 1, exercise.prompt_text
+        assert not exercise.prompt_text.startswith("___"), exercise.prompt_text
+        assert exercise.level == "A2"
+        assert exercise.trap_confirmed is True
+        assert exercise.model == fixed_bank.BANK_MODEL
+        assert not answers_match(exercise.trap, exercise.expected_answer), exercise.prompt_text
+        assert exercise.expected_answer in exercise.trap_why, exercise.prompt_text
+
+
+def test_no_hint_gives_the_answer_away():
+    for exercise in every_bank_exercise():
+        for answer_word in exercise.expected_answer.split(" "):
+            assert not contains_whole_words(exercise.hint, answer_word), exercise.prompt_text
+
+
+def test_no_possessive_sentence_shows_another_possessive_word():
+    # "My brother fell off his bike and broke ___ arm" would give the answer away.
+    for exercise in fixed_bank.get_bank_exercises("possessive_pronouns"):
+        sentence_without_the_owner = exercise.prompt_text.split("___")[1]
+
+        for possessive_word in POSSESSIVE_WORDS:
+            assert not contains_whole_words(sentence_without_the_owner, possessive_word), exercise.prompt_text
+
+        assert exercise.trap == "the"
+
+
+def test_the_brackets_follow_the_clue_type_of_the_skill():
+    assert skills.get_gap_clue("possessive_pronouns") == "none"
+    assert skills.get_gap_clue("adjective_position") == "words"
+
+    for exercise in fixed_bank.get_bank_exercises("possessive_pronouns"):
+        assert "(" not in exercise.prompt_text
+
+    for exercise in fixed_bank.get_bank_exercises("adjective_position"):
+        adjective, noun = exercise.expected_answer.split(" ")
+        # The Portuguese order in the brackets, which is also the trap.
+        assert "___ (" + noun + " / " + adjective + ")" in exercise.prompt_text
+        assert exercise.trap == noun + " " + adjective
+
+
+def test_the_why_of_a_possessive_names_the_owner_and_the_portuguese():
+    first_exercise = fixed_bank.get_bank_exercises("possessive_pronouns")[0]
+
+    assert first_exercise.trap_why == ("In English, body parts take a possessive: my brother → his arm. Portuguese "
+                                       "uses the article (partiu o braço), so \"the\" feels right, but English says "
+                                       "his arm.")
+
+
+def test_a_changed_item_gets_a_new_version_and_the_others_keep_theirs(monkeypatch):
+    versions_before = fixed_bank.get_current_versions("adjective_position")
+    changed_bank = list(fixed_bank.ADJECTIVE_BANK)
+    changed_bank[0] = dict(changed_bank[0], hint="Another hint")
+    monkeypatch.setattr(fixed_bank, "ADJECTIVE_BANK", changed_bank)
+    versions_after = fixed_bank.get_current_versions("adjective_position")
+
+    assert versions_before[0].startswith("fixed_bank@")
+    assert versions_after[0] != versions_before[0]
+    assert versions_after[1:] == versions_before[1:]
+
+
+# ---------- my review (2026-12-04) ----------
+
+def find_bank_exercise(skill_id, sentence_start):
+    for exercise in fixed_bank.get_bank_exercises(skill_id):
+        if exercise.prompt_text.startswith(sentence_start):
+            return exercise
+
+    raise AssertionError("no bank sentence starts with " + sentence_start)
+
+
+@pytest.mark.parametrize("sentence_start, article", [
+    ("My brother broke", "an"), ("Ana slipped", "a"), ("My father cut", "a"), ("Pedro twisted", "an"),
+    ("Tiago broke", "a"),
+])
+def test_a_or_an_is_also_accepted_where_it_is_natural(sentence_start, article):
+    # "broke a leg skiing", "twisted an ankle": natural English, never graded wrong.
+    exercise = find_bank_exercise("possessive_pronouns", sentence_start)
+
+    assert exercise.accepted_answers == [article]
+
+
+def test_voice_and_breath_have_their_own_why():
+    voice_exercise = find_bank_exercise("possessive_pronouns", "Maria lost")
+    breath_exercise = find_bank_exercise("possessive_pronouns", "The swimmers held")
+
+    assert voice_exercise.trap_why.startswith("In English, your body and things like your voice or breath take a "
+                                              "possessive: Maria → her voice.")
+    assert "(sustiveram a respiração)" in breath_exercise.trap_why
+    assert breath_exercise.prompt_text == "The swimmers held ___ breath underwater."
+
+
+def test_do_your_best_says_dar_o_seu_melhor():
+    assert "dar o (seu) melhor" in find_bank_exercise("possessive_pronouns", "João always").trap_why
+    assert "dar o (seu) melhor" in find_bank_exercise("possessive_pronouns", "Rita did").trap_why
+
+
+def test_the_changed_adjective_items():
+    transport_exercise = find_bank_exercise("adjective_position", "In Lisbon")
+    emails_exercise = find_bank_exercise("adjective_position", "I never answer")
+
+    assert transport_exercise.prompt_text == "In Lisbon you can use ___ (transport / public) to get around."
+    assert find_bank_exercise("adjective_position", "For long walks").hint == "Walking for hours"
+    assert emails_exercise.prompt_text == "I never answer ___ (emails / important) on my phone."
+    assert emails_exercise.hint == "Work messages that need care"
+
+
+# ---------- saving the bank ----------
+
+def test_saving_the_bank_twice_gives_no_duplicates(database_path):
+    fixed_bank.save_missing_bank_exercises("possessive_pronouns", database_path)
+    fixed_bank.save_missing_bank_exercises("possessive_pronouns", database_path)
+
+    assert len(db.get_exercises_by_model("possessive_pronouns", fixed_bank.BANK_MODEL, database_path)) == 30
+    assert db.get_exercises_by_model("adjective_position", fixed_bank.BANK_MODEL, database_path) == []
+
+
+# ---------- the order (my rule, 2026-12-04) ----------
+
+def make_try(verdict, day, help_level=1):
+    return {"verdict": verdict, "help_level": help_level, "created_at": make_date(day, 10).isoformat()}
+
+
+def test_never_answered_exercises_come_first_in_the_bank_order():
+    last_first_tries = {2: make_try("wrong", 1)}
+
+    assert fixed_bank.order_bank_exercises([1, 2, 3], last_first_tries) == [1, 3, 2]
+
+
+def test_when_all_were_answered_the_wrong_ones_come_first_then_the_oldest():
+    last_first_tries = {1: make_try("correct", 1), 2: make_try("wrong", 3), 3: make_try("correct", 2),
+                        4: make_try("partial", 2), 5: make_try("correct", 6)}
+
+    # Wrong or partial (oldest first): 4, 2. Then right (oldest first): 1, 3. The last answered (5) goes last.
+    assert fixed_bank.order_bank_exercises([1, 2, 3, 4, 5], last_first_tries) == [4, 2, 1, 3, 5]
+
+
+def test_an_answer_i_saw_comes_back_like_a_wrong_one():
+    last_first_tries = {1: make_try("correct", 1), 2: make_try("correct", 2, 4), 3: make_try("correct", 5)}
+
+    assert fixed_bank.order_bank_exercises([1, 2, 3], last_first_tries) == [2, 1, 3]
+
+
+def test_the_last_answered_exercise_never_comes_straight_back():
+    # Only one wrong exercise, answered last: it waits for one other exercise first.
+    last_first_tries = {1: make_try("correct", 1), 2: make_try("wrong", 5)}
+
+    assert fixed_bank.order_bank_exercises([1, 2], last_first_tries) == [1, 2]
+
+
+def test_a_bank_of_one_exercise_still_gives_it():
+    assert fixed_bank.order_bank_exercises([7], {7: make_try("wrong", 1)}) == [7]
+
+
+# ---------- the bank in the database ----------
+
+def test_the_first_exercise_is_the_first_of_the_bank(database_path):
+    exercise_id, exercise = fixed_bank.choose_next_bank_exercise("adjective_position", database_path)
+
+    assert exercise.prompt_text == fixed_bank.ADJECTIVE_BANK[0]["sentence"]
+
+
+# Code check 1 of my review: a changed item never shows its old text again.
+@pytest.mark.parametrize("changed_field, new_value", [("sentence", "I always eat ___ (peppers / red) at lunch."),
+                                                      ("hint", "A new hint")])
+def test_the_old_saved_exercise_of_a_changed_item_is_never_shown_again(database_path, monkeypatch, changed_field,
+                                                                       new_value):
+    old_order = fixed_bank.get_bank_order("adjective_position", database_path)
+    old_first_id, old_first_exercise = old_order[0]
+    changed_bank = list(fixed_bank.ADJECTIVE_BANK)
+    changed_bank[0] = dict(changed_bank[0])
+    changed_bank[0][changed_field] = new_value
+    monkeypatch.setattr(fixed_bank, "ADJECTIVE_BANK", changed_bank)
+
+    new_order = fixed_bank.get_bank_order("adjective_position", database_path)
+    new_ids = []
+
+    for exercise_id, exercise in new_order:
+        new_ids.append(exercise_id)
+        assert not (exercise.prompt_text == old_first_exercise.prompt_text
+                    and exercise.hint == old_first_exercise.hint)
+
+    assert old_first_id not in new_ids
+    assert len(new_order) == 30
+    # The 29 unchanged items keep their rows.
+    for exercise_id, exercise in old_order[1:]:
+        assert exercise_id in new_ids
+
+
+# Code check 2 of my review: all 30 answered → the wrong ones first, then the ones answered longest ago.
+def test_the_whole_order_when_all_30_were_answered(database_path):
+    bank_exercises = fixed_bank.get_current_bank_exercises("possessive_pronouns", database_path)
+    answer_days = {}
+
+    # One answer per day, from 1 to 30 December, in a mixed order; positions 6 and 20 were wrong.
+    mixed_positions = list(range(15, 30)) + list(range(0, 15))
+
+    for day_number in range(30):
+        position = mixed_positions[day_number]
+        exercise_id = bank_exercises[position][0]
+        verdict = "correct"
+
+        if position == 6 or position == 20:
+            verdict = "wrong"
+
+        save_first_try(database_path, exercise_id, "possessive_pronouns", verdict, make_date(day_number + 1, 10))
+        answer_days[exercise_id] = day_number + 1
+
+    ordered_ids = []
+
+    for exercise_id, exercise in fixed_bank.get_bank_order("possessive_pronouns", database_path):
+        ordered_ids.append(exercise_id)
+
+    # Position 20 was answered on day 6, position 6 on day 22: the older wrong one first.
+    assert ordered_ids[:2] == [bank_exercises[20][0], bank_exercises[6][0]]
+
+    right_days = []
+
+    for exercise_id in ordered_ids[2:]:
+        right_days.append(answer_days[exercise_id])
+
+    assert right_days == sorted(right_days)
+    assert len(ordered_ids) == 30
+
+
+def test_a_wrong_first_try_comes_back_before_the_right_ones(database_path):
+    fixed_bank.save_missing_bank_exercises("adjective_position", database_path)
+    bank_exercises = db.get_exercises_by_model("adjective_position", fixed_bank.BANK_MODEL, database_path)
+    # One answer per day, from 1 to 30 December; only the 5th one was wrong.
+    for position in range(len(bank_exercises)):
+        exercise_id = bank_exercises[position][0]
+        verdict = "correct"
+
+        if position == 4:
+            verdict = "wrong"
+
+        save_first_try(database_path, exercise_id, "adjective_position", verdict, make_date(position + 1, 10))
+
+    next_exercise_id, next_exercise = fixed_bank.choose_next_bank_exercise("adjective_position", database_path)
+
+    assert next_exercise_id == bank_exercises[4][0]
+
+
+def test_a_sentence_reported_as_bad_never_comes_back(database_path):
+    first_exercise_id, first_exercise = fixed_bank.choose_next_bank_exercise("possessive_pronouns", database_path)
+    report = ProblemReport(exercise_id=first_exercise_id, submission_id=db.new_submission_id(), kind="bad_sentence")
+    db.save_problem_report(report, database_path)
+
+    next_exercise_id, next_exercise = fixed_bank.choose_next_bank_exercise("possessive_pronouns", database_path)
+
+    assert next_exercise_id != first_exercise_id
+    assert next_exercise.prompt_text == fixed_bank.POSSESSIVE_BANK[1]["sentence"]
+
+
+# ---------- Practice ----------
+
+def fail_if_the_ai_is_called(*arguments, **keyword_arguments):
+    raise AssertionError("a fixed-bank skill never asks the AI")
+
+
+def test_practice_takes_a_bank_skill_from_the_bank_with_no_ai(database_path, monkeypatch):
+    monkeypatch.setattr(llm, "ask", fail_if_the_ai_is_called)
+
+    # The level and topic I chose do not matter: the bank is A2, with no topic.
+    exercise_id, exercise, notice = exercises.get_next_gap_exercise("B1", "possessive_pronouns", "travel",
+                                                                    database_path)
+
+    assert exercise.model == fixed_bank.BANK_MODEL
+    assert notice == ""
+
+
+# Code check 3 of my review: a bank skill is never paused.
+def test_a_bank_skill_is_never_paused_even_by_hand(database_path, monkeypatch):
+    from tutor import quality
+
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"possessive_pronouns": "old reason", "to_be": "reason"})
+
+    assert quality.find_paused_skill_ids(database_path) == ["to_be"]
+
+
+def test_old_gemini_sentences_of_a_bank_skill_leave_the_stock(database_path):
+    old_exercise = fixed_bank.get_bank_exercises("possessive_pronouns")[0].model_copy(
+        update={"prompt_text": "My mother washes ___ car.", "model": "gemini-test", "topic": "daily life"})
+    db.save_exercise(old_exercise, database_path)
+
+    assert exercises.get_usable_stock("A2", None, None, database_path) == []
+
+
+@pytest.mark.real_bank_choice
+def test_any_skill_chooses_a_bank_skill_as_often_as_another_skill(monkeypatch):
+    monkeypatch.setattr(exercises.random, "random", lambda: 0.0)
+    assert exercises.choose_bank_skill_for_any_skill("A2") in fixed_bank.FIXED_BANK_SKILL_IDS
+
+    monkeypatch.setattr(exercises.random, "random", lambda: 0.99)
+    assert exercises.choose_bank_skill_for_any_skill("A2") is None
+
+
+@pytest.mark.real_bank_choice
+def test_any_skill_can_give_a_bank_exercise(database_path, monkeypatch):
+    monkeypatch.setattr(llm, "ask", fail_if_the_ai_is_called)
+    monkeypatch.setattr(exercises.random, "random", lambda: 0.0)
+
+    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", None, None, database_path)
+
+    assert exercise.skill_id in fixed_bank.FIXED_BANK_SKILL_IDS

@@ -7,7 +7,7 @@ AppTest runs the page in the same Python process, so the monkeypatch changes bel
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from tutor import db, exercises, grading, llm, rule_cards, skills
+from tutor import db, exercises, fixed_bank, grading, llm, quality, rule_cards, skills
 from tutor.schemas import Exercise
 
 PAGE_PATH = str(db.PROJECT_FOLDER / "pages" / "practice.py")
@@ -681,3 +681,22 @@ def test_the_next_sentence_starts_again_at_try_1(database_path, monkeypatch):
     assert page.session_state["practice_try_number"] == 1
     assert page.session_state["practice_earlier_tries"] == []
     assert len(page.error) == 0
+
+
+# ---------- the fixed bank (2026-12-04) ----------
+
+def test_a_bank_skill_shows_a_bank_sentence_and_never_the_pause_message(database_path, monkeypatch):
+    # Even with the skill in the pause list (by mistake), the page takes it from the bank, with no AI request.
+    fake_ask = install_fake_ask(monkeypatch, [])
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"possessive_pronouns": "an old reason"})
+    page = open_page()
+
+    page.selectbox(key="practice_skill_id").set_value("possessive_pronouns").run()
+
+    assert len(page.exception) == 0
+    assert page.session_state["practice_exercise"].prompt_text == fixed_bank.POSSESSIVE_BANK[0]["sentence"]
+
+    for warning in page.warning:
+        assert "paused" not in warning.value
+
+    assert fake_ask.request_count == 0

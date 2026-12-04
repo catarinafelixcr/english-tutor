@@ -599,6 +599,65 @@ def get_exercises_with_a_trap(skill_id, database_path=DEFAULT_DATABASE_PATH):
     return exercises_with_a_trap
 
 
+def set_exercise_prompt_text(exercise_id, prompt_text, database_path=DEFAULT_DATABASE_PATH):
+    # Only for a sentence still in the stock (never answered): a fix of its clue, like "(muitos)" → "(muito)".
+    # Refused for an answered exercise, so the sentence of a saved attempt never changes.
+    with connect(database_path) as connection:
+        answer_row = connection.execute("SELECT 1 FROM attempts WHERE exercise_id = ? LIMIT 1",
+                                        (exercise_id,)).fetchone()
+
+        if answer_row is not None:
+            raise ValueError("exercise " + str(exercise_id) + " was answered: its sentence cannot change")
+
+        connection.execute("UPDATE exercises SET prompt_text = ? WHERE id = ?", (prompt_text, exercise_id))
+
+
+def get_exercises_by_model(skill_id, model, database_path=DEFAULT_DATABASE_PATH):
+    # The exercises of one skill made by one "model" (for the fixed bank: "fixed_bank"), answered or not, in the
+    # order they were saved, as a list of (exercise id, Exercise). A sentence I reported as bad is left out.
+    query = """
+    SELECT * FROM exercises
+    WHERE skill_id = ? AND model = ?
+      AND NOT EXISTS (SELECT 1 FROM problem_reports
+                      WHERE problem_reports.exercise_id = exercises.id AND problem_reports.kind = 'bad_sentence')
+    ORDER BY id
+    """
+
+    with connect(database_path) as connection:
+        connection.row_factory = sqlite3.Row
+        exercise_rows = connection.execute(query, (skill_id, model)).fetchall()
+
+    exercises_found = []
+
+    for exercise_row in exercise_rows:
+        exercises_found.append((exercise_row["id"], row_to_exercise(exercise_row)))
+
+    return exercises_found
+
+
+def get_last_first_tries(exercise_ids, database_path=DEFAULT_DATABASE_PATH):
+    # exercise id → the FIRST try of the LAST time I answered it: {"verdict", "help_level", "created_at"}.
+    # Only the targeted row (the tested skill). Exercises never answered are not in the result.
+    if len(exercise_ids) == 0:
+        return {}
+
+    placeholders = ", ".join(["?"] * len(exercise_ids))
+    query = ("SELECT exercise_id, verdict, help_level, created_at FROM attempts "
+             "WHERE source = 'targeted' AND try_number = 1 AND exercise_id IN (" + placeholders + ") "
+             "ORDER BY created_at, id")
+
+    with connect(database_path) as connection:
+        try_rows = connection.execute(query, list(exercise_ids)).fetchall()
+
+    last_first_tries = {}
+
+    # Oldest first, so the last row of each exercise wins.
+    for exercise_id, verdict, help_level, created_at in try_rows:
+        last_first_tries[exercise_id] = {"verdict": verdict, "help_level": help_level, "created_at": created_at}
+
+    return last_first_tries
+
+
 def get_unanswered_exercises(exercise_type, level, skill_id=None, topic=None, database_path=DEFAULT_DATABASE_PATH):
     # Practice exercises that were created but never answered, oldest first, as a list of (exercise id, Exercise).
     # The page shows these before asking the AI for new ones (no request spent).

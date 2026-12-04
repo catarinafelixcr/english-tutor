@@ -32,10 +32,26 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 **My decisions after the session**
 
 - possessive_pronouns and adjective_position: **no more Gemini.** After 4 tries, each fix moved the problem somewhere else. Instead, a fixed bank of 30 reviewed exercises per skill, in the code. Claude wrote the 60 items, with the trap and the why for each, in `docs/review/fixed_bank_possessives_adjectives.md`, for my review. The possessive items use only body parts and "do your best", because with clothes "the" can be right ("put on the coat").
-- much_many: the clue is always "(muito)", because "(muitos)" already says "many". Not built yet: Claude shows the plan first.
+- much_many: the clue is always "(muito)", because "(muitos)" already says "many".
 - #174 "buy comfortable seats" is bad.
 - My README goals committed alone ("Update README goals").
 - Part 4 (the gold file): I cannot judge English well enough to give the verdicts. Claude's proposal, in the session file: a verdict decided by design when each row is written, two blind judges (Claude in a fresh context and a model of another family, never Gemini), and every disagreement explained in Portuguese; an unclear row is replaced, not kept. To discuss next session.
+
+**Built after my OK (same day)**
+
+- `tutor/fixed_bank.py`: the 60 items in the code. Practice takes these 2 skills from the bank, with no AI request; their old Gemini sentences never come back; the traps are graded by code. Order (my rule): never answered first; then the ones I got wrong; then the ones answered longest ago. The item I answered last never comes straight back.
+- **A problem found by the tests:** my first version put all 60 bank items into the "any skill" stock, so almost every sentence in "any skill" would have come from the bank (60 items against about 3 per other skill). Now "any skill" chooses a bank skill only as often as any other skill.
+- much_many: the prompt asks for "(muito)", and the code changes "(muitos)", "(muitas)" or "(muita)" to "(muito)". 4 sentences in the stock were changed (#181, #183, #184, #185), after a backup; an answered sentence can never change (a test).
+- PLAN.md Step 3: decide later if a repeated bank item counts for mastery like a new one (I might remember the sentence, not the rule).
+- Tests 842 → 871. The first answers on the bank are the real test: I will see if the sentences feel natural.
+
+**Bank review done (same day, me and a reviewer)**
+
+- Possessives: "a / an" is natural in 5 items ("broke a leg skiing", "twisted an ankle"), so it is an accepted answer there and never graded wrong. Voice and breath are not body parts: they got their own why. "under the water" → "underwater". The do-your-best why says "dar o (seu) melhor".
+- Adjectives: "to get around", a new hint for item 13, and a new item 22 (the old one needed "the important emails"). The 4 doubts: all kept.
+- **My 3 code checks:** (1) each item has its own version, so a changed item is saved as a new exercise and its old text is never shown again (the other items keep their rows and their history); (2) a test of the whole order with all 30 answered; (3) a bank skill is never paused, even if it is in the pause list by mistake, so the page never shows the pause message for it (a page test).
+- Tests 871 → 884.
+- My question for next time: the "rule" in a Gemini grade is written by Gemini, not taken from the reviewed rule cards, and the exercise prompt does not use the cards either. Claude's plan to use the cards is in the session file.
 
 ---
 

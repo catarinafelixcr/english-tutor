@@ -145,18 +145,16 @@ def test_the_pause_message_has_the_numbers(database_path):
 
 # ---------- skills paused by hand (2026-12-04) ----------
 
-def test_the_2_framed_skills_still_bad_are_paused_by_hand():
-    # 2026-12-04 frames experiment: subject_pronouns (2 bad of 10) was un-paused; these two stay paused until an
-    # experiment shows a bad rate under 30%.
-    assert sorted(quality.MANUALLY_PAUSED_SKILLS) == ["adjective_position", "possessive_pronouns"]
+def test_no_skill_is_paused_by_hand_now():
+    # 2026-12-04: the two framed skills still bad left the list; they use the fixed bank, not Gemini.
+    assert quality.MANUALLY_PAUSED_SKILLS == {}
 
 
-def test_a_skill_paused_by_hand_stays_paused_with_no_exercise_at_all(database_path):
+def test_a_skill_paused_by_hand_stays_paused_with_no_exercise_at_all(database_path, monkeypatch):
     # The new prompt version of a framed skill counts no exercise yet: without the list it would be un-paused.
-    paused_skill_ids = quality.find_paused_skill_ids(database_path)
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"to_be": "a reason"})
 
-    for skill_id in quality.MANUALLY_PAUSED_SKILLS:
-        assert skill_id in paused_skill_ids
+    assert "to_be" in quality.find_paused_skill_ids(database_path)
 
 
 def test_a_skill_paused_by_hand_is_listed_once_and_shows_its_reason(database_path, monkeypatch):
@@ -170,8 +168,16 @@ def test_a_skill_paused_by_hand_is_listed_once_and_shows_its_reason(database_pat
 
 def test_refill_of_a_skill_paused_by_hand_spends_no_request(database_path, monkeypatch):
     monkeypatch.setattr(exercises, "create_gap_exercises", fail_if_called)
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"to_be": "its sentences are bad"})
 
-    with pytest.raises(quality.SkillPausedError, match="still give bad sentences"):
+    with pytest.raises(quality.SkillPausedError, match="its sentences are bad"):
+        exercises.refill_stock("to_be", "A2", "travel", True, database_path)
+
+
+def test_refill_of_a_fixed_bank_skill_spends_no_request(database_path, monkeypatch):
+    monkeypatch.setattr(exercises, "create_gap_exercises", fail_if_called)
+
+    with pytest.raises(quality.SkillPausedError, match="fixed bank"):
         exercises.refill_stock("possessive_pronouns", "A2", "travel", True, database_path)
 
 

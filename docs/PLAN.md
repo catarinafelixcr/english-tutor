@@ -255,6 +255,14 @@ This is the first version you can really study with, and it copies the page I bu
 - [x] "The grade is wrong" covers every try of the exercise (one report per try submission).
 - [x] Extra AI cost: a wrong try needs the AI to say wrong or partial, unless it is a confirmed trap or a repeated answer; a right try is usually an exact match. Normal case: at most 2 extra requests per exercise (a quote retry can add one more per try). The session counter's "correct" also means right at the first try.
 
+**Part 3e: a fixed bank for two skills (2026-12-04)**
+
+- [x] possessive_pronouns and adjective_position stop using Gemini: after 4 tries (prompt rules, two kinds of code frames), each fix moved the problem somewhere else. Instead, a fixed bank of 30 exercises per skill in `tutor/fixed_bank.py` (like `WORD_TRAPS`), first written for my review in `docs/review/fixed_bank_possessives_adjectives.md`. The traps are confirmed from the start (graded by code). The old Gemini sentences of these 2 skills never come back.
+- [x] My review of the 60 bank items (and the 4 doubts at the end of the review file). Done 2026-12-04 with a reviewer: a / an accepted where natural ("broke a leg"), a why for voice and breath, 3 adjective items changed. Each item has its own version: a changed item is saved as a new exercise, and its old text is never shown again.
+- [x] The order of a bank: first the items never answered; when all were answered, first the ones I got wrong (the first try was wrong or partial, or I saw the answer), then the ones answered longest ago. The item I answered last never comes straight back.
+- [x] With "any skill", a bank skill is chosen as often as any other skill (not by the size of its stock).
+- [x] much_many: the clue is always "(muito)", never "(muitos)" / "(muitas)" / "(muita)": the plural gives "many" away. The prompt says it, and the code writes "(muito)" if the AI did not. The sentences in the stock were changed too (after a backup).
+
 **Two more exercise types (same page, same grading code)**
 
 - [ ] Fix the error (find the wrong word and fix it): the AI writes a sentence with one mistake, and you rewrite it correctly.
@@ -293,6 +301,7 @@ This step adds the part you asked for: the app tells you what to study and teach
 - [ ] Give each skill a status: new (under 5 attempts), weak (under 60%), learning (60 to 85%), strong (over 85%).
 - [ ] Only targeted attempts count for the mastery score. Detected attempts are a warning signal.
 - [ ] Only the FIRST try counts for mastery (`try_number = 1`, Step 2 Part 3d). A wrong first try goes to Review (Step 7) even when a later try is right. Tries 2 and 3 are kept for a chart: how often I get it right on the second try.
+- [ ] To decide later (2026-12-04): does a REPEATED fixed-bank item (Step 2 Part 3e) count the same as a new exercise for mastery? The second time, I might remember the sentence, not the rule.
 - [ ] Reported attempts do not count (decided 2026-11-16): every attempt on an exercise reported as `bad_sentence` (by exercise id), and every attempt of an answer reported as `wrong_grade` (by submission id), is left out of the mastery score, whatever the verdict. The rows stay in the database; only `mastery.py` leaves them out (`problem_reports`, Step 2 Part 3).
 - [ ] Write `recommend()`: return the 3 weakest skills. Start with the ones at or below your level, because basics like verb to be matter most. `writing_general`, `listening` and `speaking` are never recommended as grammar skills. `spelling` is a normal skill.
 - [ ] Detected mistakes become visible: if a skill gets 3 detected mistakes in 14 days, Home suggests 5 targeted sentences on it. Naturalness rows do not count for this rule.
