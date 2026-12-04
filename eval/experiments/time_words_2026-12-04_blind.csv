@@ -1,0 +1,6 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,Where ___ (they / put) the delivery boxes yesterday?,did they put,[],The shipment arrived late and you are looking for the missing materials.,good,yesterday leaves only the past
+2,Why ___ (you / not / show) those numbers last month?,didn't you show,[],The client is asking about past sales data from a previous report.,good,last month leaves only the past
+3,What ___ (we / discuss) usually in this room every morning?,do we discuss,[],You are starting the quick morning team update.,bad,usually after the verb is unnatural (What do we usually discuss); usually + every morning repeat
+4,How many tasks ___ (we / select) usually on Mondays?,do we select,[],You are deciding the work list for the upcoming period.,bad,usually after the verb is unnatural (How many tasks do we usually select)
+5,Why ___ (you / not / share) your notes after every meeting?,don't you share,[],You want your manager to send their notes regularly.,good,"after every meeting: a habit, present simple"
