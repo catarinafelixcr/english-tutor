@@ -367,7 +367,7 @@ The app works, but it is not intuitive and it does not help memory enough. It mu
 - [x] The base: the theme (`.streamlit/config.toml`), the shared style helpers, and a test with no emojis and no exclamation marks in the app texts. (Part a, 2026-12-04: `tutor/style.py`, `tests/test_style.py`; the TEST DATABASE banner is orange.)
 - [x] Practice: type, then level, then skill; the sentence and the answer box first, the rest closed; wrong and right forms with typography; the status-change line. (Part b, 2026-12-04.)
 - [x] Learn: statuses as words, the card like a book page, my mistakes in the same style as the results. (Part c, 2026-12-04; the bold key words of Q7 wait for my review.)
-- [ ] Home and the menu: the thin daily bar, the quiet AI counter.
+- [x] Home and the menu: the thin daily bar, the quiet AI counter. (Part d, 2026-12-04.)
 - [ ] The grader prompt tone (only with my OK, question Q1 of DESIGN.md).
 
 **Done when:** I find no emoji, no exclamation mark, and no colour used for anything other than its one meaning, and in Practice the sentence is the first thing I see.

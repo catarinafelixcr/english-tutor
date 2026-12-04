@@ -153,6 +153,12 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - Not done: the bold key words in the cards (Q7), because they change reviewed text and need my review first.
 - Tests 1068 → 1082.
 
+**Step 3b part d built: Home and the menu**
+
+- Home: the same thin daily bar as Practice, "Streak: 4 days" as a plain line, "Study first" as one row with "Open the lesson", the small mistakes with their count ("3 in the last 14 days").
+- The menu: "AI today: 65 / 480" with no robot icon (my wording kept: the DESIGN mockup had changed it, and Claude kept mine), orange near the limit; the backup warning in orange with no icon.
+- Tests 1082 → 1086.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

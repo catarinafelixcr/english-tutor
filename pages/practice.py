@@ -198,7 +198,7 @@ def draw_choices():
 def draw_daily_bar():
     # The thin bar of the daily goal (DESIGN.md, section 8). It replaces the session counter.
     today_numbers = daily.get_today_numbers(db.DEFAULT_DATABASE_PATH)
-    st.progress(practice_view.get_daily_fraction(today_numbers), text=practice_view.make_daily_text(today_numbers))
+    st.progress(daily.get_daily_fraction(today_numbers), text=daily.make_daily_text(today_numbers))
 
 
 # ---------- loading the next exercise ----------

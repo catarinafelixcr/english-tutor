@@ -3,7 +3,7 @@
 
 import pytest
 
-from tutor import grading, lessons, mastery, practice_view, style
+from tutor import daily, grading, lessons, mastery, practice_view, style
 from tutor.schemas import Exercise
 
 
@@ -135,10 +135,10 @@ def test_the_daily_text_and_bar():
     halfway = {"answers_today": 6, "goal": 12, "streak": 0, "goal_reached": False}
     reached = {"answers_today": 16, "goal": 15, "streak": 1, "goal_reached": True}
 
-    assert practice_view.make_daily_text(halfway) == "Today 6 / 12"
-    assert practice_view.get_daily_fraction(halfway) == 0.5
-    assert practice_view.make_daily_text(reached) == "Today 16 / 15 · Today's goal: done."
-    assert practice_view.get_daily_fraction(reached) == 1.0
+    assert daily.make_daily_text(halfway) == "Today 6 / 12"
+    assert daily.get_daily_fraction(halfway) == 0.5
+    assert daily.make_daily_text(reached) == "Today 16 / 15 · Today's goal: done."
+    assert daily.get_daily_fraction(reached) == 1.0
 
 
 # ---------- the score words and the status change (mastery.py) ----------

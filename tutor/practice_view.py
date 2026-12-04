@@ -94,17 +94,3 @@ def make_choices_title(exercise_type, level, skill_id, topic, lesson):
         topic_text = topic.capitalize()
 
     return " · ".join([EXERCISE_TYPE_NAMES[exercise_type], level, skill_text, topic_text])
-
-
-def make_daily_text(today_numbers):
-    # Over the thin bar: "Today 12 / 15", and "Today's goal: done." once reached. No colour, no icon.
-    daily_text = "Today " + str(today_numbers["answers_today"]) + " / " + str(today_numbers["goal"])
-
-    if today_numbers["goal_reached"]:
-        daily_text = daily_text + " · Today's goal: done."
-
-    return daily_text
-
-
-def get_daily_fraction(today_numbers):
-    return min(today_numbers["answers_today"] / today_numbers["goal"], 1.0)

@@ -437,7 +437,7 @@ Small mistakes that come back
 [+] Settings
 ```
 
-The menu, at the bottom, in a grey caption: `AI requests today: 65 of 480`. It turns orange near the limit (orange = attention about the app).
+The menu, in a grey caption with no icon: `AI today: 65 / 480` (Catarina's wording from Step 3, kept). It turns orange near the limit (orange = attention about the app).
 
 ---
 

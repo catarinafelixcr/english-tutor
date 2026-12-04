@@ -84,13 +84,37 @@ def get_today_numbers(database_path=db.DEFAULT_DATABASE_PATH, now=None):
             "goal_reached": answers_today >= goal}
 
 
+# ---------- the daily bar (Home and Practice, docs/DESIGN.md section 8) ----------
+
+def make_daily_text(today_numbers):
+    # Over the thin bar: "Today 12 / 15", and "Today's goal: done." once reached. No colour, no icon.
+    daily_text = "Today " + str(today_numbers["answers_today"]) + " / " + str(today_numbers["goal"])
+
+    if today_numbers["goal_reached"]:
+        daily_text = daily_text + " · Today's goal: done."
+
+    return daily_text
+
+
+def get_daily_fraction(today_numbers):
+    return min(today_numbers["answers_today"] / today_numbers["goal"], 1.0)
+
+
+def make_streak_text(streak):
+    if streak == 1:
+        return "Streak: 1 day"
+
+    return "Streak: " + str(streak) + " days"
+
+
 # ---------- the AI counter in the menu ----------
 
 NEAR_THE_LIMIT_SHARE = 0.9
 
 
 def make_ai_usage_text(usage):
-    # ("AI today: 37 / 480", near the limit True/False), or None when the counter is hidden (llm.describe_usage_today).
+    # ("AI today: 37 / 480", near the limit True/False), or None when the counter is hidden
+    # (llm.describe_usage_today). My wording (Step 3 decision); a plain grey line, orange near the limit.
     if usage is None:
         return None
 
@@ -102,12 +126,17 @@ def make_ai_usage_text(usage):
 
 # ---------- the warnings on Home ----------
 
-def find_warning_skill_ids(stats):
-    # Skills with 3 detected mistakes in 14 days (mastery.find_warning_skill_ids), that I can practise in 5 sentences.
-    warning_skill_ids = []
+def find_warnings(stats, database_path=db.DEFAULT_DATABASE_PATH, now=None):
+    # [(skill id, mistakes in 14 days)] for the skills with a warning (3 detected mistakes in 14 days,
+    # mastery.find_warning_skill_ids) that I can practise in 5 sentences.
+    if now is None:
+        now = datetime.now(timezone.utc)
+
+    mistake_counts = mastery.count_recent_detected_mistakes(db.get_attempts(None, database_path), now)
+    warnings = []
 
     for stats_row in stats.to_dict("records"):
         if stats_row["warning"] and lessons.can_practise(stats_row["skill_id"]):
-            warning_skill_ids.append(stats_row["skill_id"])
+            warnings.append((stats_row["skill_id"], mistake_counts.get(stats_row["skill_id"], 0)))
 
-    return warning_skill_ids
+    return warnings

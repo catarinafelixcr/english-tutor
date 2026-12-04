@@ -51,7 +51,7 @@ if not using_test_database:
     backup_status, backup_message = make_daily_backup(today_text)
 
     if backup_status in ["not_set", "failed"]:
-        st.sidebar.caption(":orange[:material/warning: " + backup_message + "]")
+        st.sidebar.caption(style.attention(backup_message))
 
 
 # one st.Page per section. "title" and "icon" must be written by name: st.Page does not accept them by position
@@ -76,16 +76,16 @@ menu_sections = {
 }
 
 # The AI requests of today against the REAL stop point (the limit minus the margin), Step 3 Part 4. Hidden when .env
-# has no model or no limit. Orange near the stop point.
+# has no model or no limit. A quiet grey line with no icon (docs/DESIGN.md, section 9); orange near the stop point.
 ai_usage_text = daily.make_ai_usage_text(llm.describe_usage_today())
 
 if ai_usage_text is not None:
     usage_text, near_the_limit = ai_usage_text
 
     if near_the_limit:
-        st.sidebar.caption(":orange[:material/smart_toy: " + usage_text + "]")
+        st.sidebar.caption(style.attention(usage_text))
     else:
-        st.sidebar.caption(":material/smart_toy: " + usage_text)
+        st.sidebar.caption(usage_text)
 
 selected_page = st.navigation(menu_sections)
 selected_page.run()

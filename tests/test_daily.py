@@ -151,7 +151,7 @@ def test_no_usage_no_text():
     assert daily.make_ai_usage_text(None) is None
 
 
-def test_the_home_warnings_are_skills_i_can_practise():
+def test_the_home_warnings_are_skills_i_can_practise(database_path):
     stats = pd.DataFrame([
         {"skill_id": "irregular_verbs", "answers": 3, "score": 1.0, "status": "new", "last_answer": NOW,
          "warning": True},
@@ -160,7 +160,7 @@ def test_the_home_warnings_are_skills_i_can_practise():
         {"skill_id": "to_be", "answers": 6, "score": 0.5, "status": "weak", "last_answer": NOW, "warning": False},
     ], columns=mastery.STATS_COLUMNS)
 
-    assert daily.find_warning_skill_ids(stats) == ["irregular_verbs"]
+    assert daily.find_warnings(stats, database_path, NOW) == [("irregular_verbs", 0)]
 
 
 # ---------- the Home page ----------
@@ -182,12 +182,36 @@ def open_home_page():
     return page
 
 
+def get_daily_bar_text(page):
+    return page.get("progress")[0].proto.text
+
+
+def get_home_markdown(page):
+    markdown_texts = []
+
+    for markdown_element in page.markdown:
+        markdown_texts.append(markdown_element.value)
+
+    return " | ".join(markdown_texts)
+
+
+def get_home_captions(page):
+    caption_texts = []
+
+    for caption in page.caption:
+        caption_texts.append(caption.value)
+
+    return " | ".join(caption_texts)
+
+
 def test_home_with_no_answers(home_database):
     page = open_home_page()
 
     assert len(page.exception) == 0
-    assert page.metric[0].value == "0 / 15"
-    assert page.metric[1].value == "0 days"
+    assert get_daily_bar_text(page) == "Today 0 / 15"
+    assert "Streak: 0 days" in get_home_markdown(page)
+    # No coloured box and no metric: a thin bar and plain lines (DESIGN.md, section 9).
+    assert len(page.metric) == 0
 
 
 def test_home_shows_my_weak_skill_with_study_now(home_database):
@@ -195,13 +219,10 @@ def test_home_shows_my_weak_skill_with_study_now(home_database):
         save_wrong_answer(home_database, "to_be", answer_number)
 
     page = open_home_page()
-    markdown_texts = []
 
-    for markdown_element in page.markdown:
-        markdown_texts.append(markdown_element.value)
-
-    assert "**Verb to be** · needs work · 0 of 5 right" in markdown_texts
-    assert page.button(key="home_study_now").label == "Study now"
+    assert "Verb to be :blue-badge[A2]" in get_home_markdown(page)
+    assert "needs work · 0 of 5 right" in get_home_captions(page)
+    assert page.button(key="home_study_now").label == "Open the lesson"
 
 
 def test_home_saves_a_new_daily_goal(home_database):
@@ -211,7 +232,7 @@ def test_home_saves_a_new_daily_goal(home_database):
     page.run()
 
     assert daily.get_daily_goal(home_database) == 20
-    assert page.metric[0].value == "0 / 20"
+    assert get_daily_bar_text(page) == "Today 0 / 20"
 
 
 def save_wrong_answer(database_path, skill_id, answer_number):
@@ -224,3 +245,28 @@ def save_wrong_answer(database_path, skill_id, answer_number):
                       first_submission_id=submission_id, graded_by="code",
                       created_at=datetime.now(timezone.utc) - timedelta(minutes=answer_number + 1))
     db.save_attempt(attempt, database_path)
+
+
+def test_home_shows_the_small_mistakes_with_their_count(home_database):
+    for answer_number in range(3):
+        exercise = Exercise(section="practice", exercise_type="gap", skill_id="past_simple", level="A2",
+                            prompt_text="Slip " + str(answer_number) + " ___.", expected_answer="wrote")
+        exercise_id = db.save_exercise(exercise, home_database)
+        submission_id = db.new_submission_id()
+        attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section="practice",
+                          skill_id="irregular_verbs", source="detected", your_answer="writed", verdict="wrong",
+                          error_type="grammar", try_number=1, first_submission_id=submission_id, graded_by="ai",
+                          model="gemini-test", prompt_version="grade@test",
+                          created_at=datetime.now(timezone.utc) - timedelta(hours=answer_number + 1))
+        db.save_attempt(attempt, home_database)
+
+    page = open_home_page()
+
+    assert "Irregular verb forms :blue-badge[A2]" in get_home_markdown(page)
+    assert "3 in the last 14 days" in get_home_captions(page)
+    assert page.button(key="home_warning_irregular_verbs").label == "Practise 5 sentences"
+
+
+@pytest.mark.parametrize("streak, text", [(0, "Streak: 0 days"), (1, "Streak: 1 day"), (4, "Streak: 4 days")])
+def test_the_streak_text(streak, text):
+    assert daily.make_streak_text(streak) == text

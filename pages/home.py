@@ -1,12 +1,14 @@
-"""Home: today's plan (Step 3, Part 4, 2026-12-04). No AI.
+"""Home: today's plan (Step 3, Part 4; the look of Step 3b part d, docs/DESIGN.md sections 8 and 9). No AI.
 
-The daily goal and the streak, reviews due (Step 7), the skill to study first, and the skills with small mistakes
-in other exercises. The logic lives in tutor/daily.py and tutor/mastery.py; this page only draws.
+The thin bar of the daily goal and the streak, reviews due (Step 7), the skill to study first, and the skills with
+small mistakes in other exercises. The logic lives in tutor/daily.py, tutor/lessons.py and tutor/mastery.py; this
+page only draws.
 """
 
 import streamlit as st
 
-from tutor import daily, db, lessons, mastery, skills
+from tutor import daily, db, lessons, mastery, skills, style
+from tutor.style import escape_markdown
 
 
 def open_lesson(skill_id):
@@ -19,19 +21,17 @@ def start_five_sentences(skill_id, status):
     st.switch_page("pages/practice.py")
 
 
+def make_skill_name_markdown(skill_id):
+    skill = skills.get_skill(skill_id)
+
+    return escape_markdown(skill["name"]) + " " + style.level_badge(skill["level"])
+
+
 def draw_goal_and_streak(today_numbers):
-    goal_column, streak_column = st.columns(2)
-
-    with goal_column:
-        st.metric("Answers today", str(today_numbers["answers_today"]) + " / " + str(today_numbers["goal"]))
-        st.progress(min(today_numbers["answers_today"] / today_numbers["goal"], 1.0))
-
-        if today_numbers["goal_reached"]:
-            st.caption(":green[:material/check_circle: Daily goal reached.]")
-
-    with streak_column:
-        st.metric("Streak", str(today_numbers["streak"]) + " days")
-        st.caption("Days in a row with the daily goal reached.")
+    # The same thin bar as Practice, and one plain line for the streak. No colour, no icon.
+    st.progress(daily.get_daily_fraction(today_numbers), text=daily.make_daily_text(today_numbers))
+    st.markdown(daily.make_streak_text(today_numbers["streak"]))
+    st.caption("Days in a row with the daily goal reached.")
 
 
 def draw_study_first(stats):
@@ -41,37 +41,44 @@ def draw_study_first(stats):
     st.subheader("Study first")
 
     if len(recommended_skill_ids) == 0:
-        st.caption("No weak skill yet. A skill needs 5 answers in Practice before it gets a score.")
+        st.caption("Nothing needs work yet. A skill gets a score after 5 answers in Practice.")
         return
 
     skill_id = recommended_skill_ids[0]
-    stats_row = stats[stats["skill_id"] == skill_id].iloc[0]
+    status, score, answers = lessons.read_skill_status(skill_id, stats)
+    name_column, status_column, button_column = st.columns([3, 3, 2])
 
-    with st.container(border=True):
-        st.markdown("**" + skills.get_skill(skill_id)["name"] + "** · "
-                    + lessons.describe_status(stats_row["status"], stats_row["score"], stats_row["answers"]))
+    with name_column:
+        st.markdown(make_skill_name_markdown(skill_id))
 
-        if st.button("Study now", type="primary", icon=":material/menu_book:", key="home_study_now"):
+    with status_column:
+        st.caption(lessons.describe_status(status, score, answers))
+
+    with button_column:
+        if st.button("Open the lesson", type="primary", key="home_study_now"):
             open_lesson(skill_id)
 
 
 def draw_warnings(stats):
-    warning_skill_ids = daily.find_warning_skill_ids(stats)
+    warnings = daily.find_warnings(stats, db.DEFAULT_DATABASE_PATH)
 
-    if len(warning_skill_ids) == 0:
+    if len(warnings) == 0:
         return
 
     st.subheader("Small mistakes that come back")
-    st.caption("3 or more mistakes in other exercises in the last 14 days.")
+    st.caption("Mistakes in other exercises, 3 or more in the last 14 days.")
 
-    for skill_id in warning_skill_ids:
-        name_column, button_column = st.columns([3, 2])
+    for skill_id, mistake_count in warnings:
+        name_column, count_column, button_column = st.columns([3, 3, 2])
 
         with name_column:
-            st.markdown("**" + skills.get_skill(skill_id)["name"] + "**")
+            st.markdown(make_skill_name_markdown(skill_id))
+
+        with count_column:
+            st.caption(str(mistake_count) + " in the last 14 days")
 
         with button_column:
-            if st.button("Practise 5 sentences", key="home_warning_" + skill_id, icon=":material/edit:"):
+            if st.button("Practise 5 sentences", key="home_warning_" + skill_id):
                 start_five_sentences(skill_id, mastery.get_skill_status(stats, skill_id))
 
 

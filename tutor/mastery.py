@@ -130,14 +130,24 @@ def get_status(answer_count, score):
     return "learning"
 
 
-def find_warning_skill_ids(attempts, now):
-    # Skills with at least 3 detected mistakes (counted by submission) in the last 14 days. Never naturalness.
+def count_recent_detected_mistakes(attempts, now):
+    # {skill id: detected mistakes (counted by submission) in the last 14 days}. Never naturalness.
     since = now - timedelta(days=WARNING_DAYS)
     detected_mistakes = attempts[(attempts["source"] == "detected") & (attempts["verdict"] != "correct")
                                  & (attempts["error_type"] != "naturalness") & (attempts["created_at"] >= since)]
-    mistake_counts = detected_mistakes.groupby("skill_id")["submission_id"].nunique()
 
-    return set(mistake_counts[mistake_counts >= WARNING_MISTAKES].index)
+    return detected_mistakes.groupby("skill_id")["submission_id"].nunique().to_dict()
+
+
+def find_warning_skill_ids(attempts, now):
+    # Skills with at least 3 detected mistakes in the last 14 days.
+    warning_skill_ids = set()
+
+    for skill_id, mistake_count in count_recent_detected_mistakes(attempts, now).items():
+        if mistake_count >= WARNING_MISTAKES:
+            warning_skill_ids.add(skill_id)
+
+    return warning_skill_ids
 
 
 def skill_stats(counted_answers, attempts, now):
