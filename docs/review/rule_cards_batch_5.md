@@ -1,6 +1,6 @@
 # Rule cards, batch 5 (the 9 B2 skills and the 3 C1 skills) — for my review
 
-Written by Claude on 2026-12-03, alone (auto mode). **Not in the code.** After my OK, the cards go into
+Written by Claude on 2026-12-03, alone (auto mode). **Reviewed on 2026-12-04 and in the code (`tutor/rule_cards.py`).** After my OK, the cards go into
 `tutor/rule_cards.py`. With batches 1 to 5, every learning skill has a card (50 cards).
 
 ## How to review
@@ -56,7 +56,7 @@ Doubts Claude wants me to check (also repeated under each card):
 - **Erro típico:** When I arrived, the meeting already finished. → When I arrived, the meeting had already
   finished.
 
-My review: (doubt 1: mention acabara?)
+My review (2026-12-04): OK. Claude's note: (doubt 1: mention acabara?)
 
 ---
 
@@ -90,7 +90,7 @@ My review: (doubt 1: mention acabara?)
   errado). O português também recua o tempo (disse que estava), por isso esta parte é parecida.
 - **Erro típico:** She said me that she was busy. → She told me that she was busy.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -126,7 +126,7 @@ My review:
   be, e não por it mustn't be.
 - **Erro típico:** He must forget the meeting. → He must have forgotten the meeting.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -159,7 +159,7 @@ My review:
   a meio: would come em vez de would have come.
 - **Erro típico:** If I had known, I would come. → If I had known, I would have come.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -190,7 +190,7 @@ My review:
   simple, passado → past perfect. Um presente depois de wish (I wish I can) está errado.
 - **Erro típico:** I wish I can speak better. → I wish I could speak better.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -205,7 +205,8 @@ My review:
 - **Examples:** I had my hair cut yesterday. · We need to have the laptop repaired.
 - **Compared with Portuguese:** Portuguese often says it as if you did it yourself (Cortei o cabelo ontem), and
   everyone understands that a hairdresser did it. In English, I cut my hair means that you did it yourself. To
-  show that someone else did it, English needs have + object + participle.
+  show that someone else did it, English needs have + object + participle. When Portuguese uses mandar + verb
+  (mandei arranjar o carro), English uses have something done.
 - **Typical mistake:** I cut my hair yesterday (at the hairdresser). → I had my hair cut yesterday.
 
 **Português (pt-PT)**
@@ -218,10 +219,11 @@ My review:
   (Temos de mandar arranjar o portátil.)
 - **Comparação com o português:** Em português dizemos muitas vezes como se fôssemos nós a fazer (Cortei o cabelo
   ontem), e toda a gente percebe que foi o cabeleireiro. Em inglês, I cut my hair quer dizer que foste tu que o
-  cortaste. Para mostrar que foi outra pessoa, o inglês precisa de have + objeto + particípio.
+  cortaste. Para mostrar que foi outra pessoa, o inglês precisa de have + objeto + particípio. Quando o português
+  usa mandar + verbo (mandei arranjar o carro), o inglês usa have something done.
 - **Erro típico:** I cut my hair yesterday (at the hairdresser). → I had my hair cut yesterday.
 
-My review:
+My review (2026-12-04): changed: mandar + verb added to the comparison.
 
 ---
 
@@ -254,7 +256,7 @@ My review:
   → Can you tell me where the station is?
 - **Erro típico:** Can you tell me where is the station? → Can you tell me where the station is?
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -285,7 +287,7 @@ My review:
   buscá-la). Em inglês o pronome vai entre o verbo e a palavra pequena: turn it off, pick her up.
 - **Erro típico:** Turn off it. → Turn it off. · I will pick up you at 8. → I will pick you up at 8.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -296,7 +298,7 @@ My review:
 - **What it is:** A collocation is two or more words that native speakers usually use together (ask a question, take
   a photo, heavy rain). Another word may be grammatical, but it sounds wrong.
 - **When to use it:** Learn the noun with its verb or adjective: ask a question, take a photo, take a break, pay
-  attention, have a shower, catch a cold, heavy traffic, strong coffee, a high price. Not make vs do: that is its
+  attention, have a shower (take a shower in American English), catch a cold, heavy traffic, strong coffee, a high price. Not make vs do: that is its
   own skill.
 - **Examples:** Can I ask a question? · Let's take a short break.
 - **Compared with Portuguese:** Portuguese has its own collocations, and translated word by word they give an English
@@ -309,7 +311,7 @@ My review:
 - **O que é:** Uma colocação são duas ou mais palavras que os falantes nativos costumam usar juntas (ask a question,
   take a photo, heavy rain). Outra palavra pode estar gramaticalmente certa, mas soa mal.
 - **Quando se usa:** Aprende o nome com o seu verbo ou adjetivo: ask a question, take a photo, take a break, pay
-  attention, have a shower, catch a cold, heavy traffic, strong coffee, a high price. Não é make vs do: isso é outra
+  attention, have a shower (take a shower em inglês americano), catch a cold, heavy traffic, strong coffee, a high price. Não é make vs do: isso é outra
   competência.
 - **Exemplos:** Can I ask a question? (Posso fazer uma pergunta?) · Let's take a short break. (Vamos fazer uma pausa
   curta.)
@@ -318,7 +320,7 @@ My review:
   have a shower, prestar atenção → pay attention.
 - **Erro típico:** Can I make a question? → Can I ask a question?
 
-My review: (doubt 2: no "take / make a decision")
+My review (2026-12-04): changed: "(take a shower in American English)". Claude's note: (doubt 2: no "take / make a decision")
 
 ---
 
@@ -354,7 +356,7 @@ My review: (doubt 2: no "take / make a decision")
   simple.
 - **Erro típico:** If I took that job, I would be rich now. → If I had taken that job, I would be rich now.
 
-My review: (doubt 4: the second example)
+My review (2026-12-04): OK. Claude's note: (doubt 4: the second example)
 
 ---
 
@@ -387,7 +389,7 @@ My review: (doubt 4: the second example)
   forma informal, People say that... Uma frase que começa por Says that não tem sujeito, por isso está errada.
 - **Erro típico:** Says that the company will close. → It is said that the company will close.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -420,4 +422,4 @@ My review:
   mantém a ordem normal: I have never seen this.
 - **Erro típico:** Never I have seen this. → Never have I seen this.
 
-My review: (doubt 3)
+My review (2026-12-04): OK. Claude's note: (doubt 3)

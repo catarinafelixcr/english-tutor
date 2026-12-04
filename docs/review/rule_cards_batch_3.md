@@ -1,6 +1,6 @@
 # Rule cards, batch 3 (10 B1 skills: tenses, modals, conditionals, passive) — for my review
 
-Written by Claude on 2026-12-03, alone (auto mode). **Not in the code.** After my OK, the cards go into
+Written by Claude on 2026-12-03, alone (auto mode). **Reviewed on 2026-12-04 and in the code (`tutor/rule_cards.py`).** After my OK, the cards go into
 `tutor/rule_cards.py`. Batch 2 (the other 10 A2 skills) is still waiting for my review: review it first, because a
 change I ask for there may also apply here.
 
@@ -61,7 +61,7 @@ Doubts Claude wants me to check (also repeated under each card):
   pequena, ia à praia todos os dias), e aí o inglês usa o past simple ou used to, nunca o past continuous.
 - **Erro típico:** I watched TV when she called. → I was watching TV when she called.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -98,7 +98,7 @@ My review:
   tempo que decide: tempo terminado → past simple; ligado ao agora → present perfect.
 - **Erro típico:** I have seen him yesterday. → I saw him yesterday.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -133,7 +133,7 @@ My review:
   I moved here three years ago — mudei-me para cá há três anos).
 - **Erro típico:** I live here since 2020. → I have lived here since 2020.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -150,7 +150,8 @@ My review:
 - **Compared with Portuguese:** Portuguese often uses the presente for the future (Amanhã vou ao dentista. Amanhã
   janto com a Ana). English uses the present simple for the future only for timetables: a personal plan needs
   going to or the present continuous. Ir + infinitivo (vou mudar) looks like going to and often matches. The
-  futuro simples (farei) is not the same as will: in Portugal it is formal in speech, while will is very common.
+  futuro simples (farei) is not the same as will: in Portugal it is not used much in everyday speech,
+  while will is very common.
 - **Typical mistake:** Tomorrow I go to the dentist at 10. → Tomorrow I am going to the dentist at 10.
 
 **Português (pt-PT)**
@@ -165,10 +166,11 @@ My review:
 - **Comparação com o português:** O português usa muitas vezes o presente para o futuro (Amanhã vou ao dentista.
   Amanhã janto com a Ana). O inglês só usa o present simple para o futuro nos horários: um plano pessoal precisa de
   going to ou do present continuous. Ir + infinitivo (vou mudar) parece-se com going to e muitas vezes coincide. O
-  futuro simples (farei) não é o mesmo que will: em Portugal é formal na fala, e will é muito comum.
+  futuro simples (farei) não é o mesmo que will: em Portugal não se usa muito na fala do dia a dia, e will
+  é muito comum.
 - **Erro típico:** Tomorrow I go to the dentist at 10. → Tomorrow I am going to the dentist at 10.
 
-My review: (doubt 1: "the futuro simples is formal in speech" is a generalisation; keep or remove?)
+My review (2026-12-04): changed: "not used much in everyday speech". Claude's note: (doubt 1: "the futuro simples is formal in speech" is a generalisation; keep or remove?)
 
 ---
 
@@ -209,7 +211,7 @@ My review: (doubt 1: "the futuro simples is formal in speech" is a generalisatio
 - **Erro típico:** I am used to wake up early. → I am used to waking up early. · I use to wake up early. → I
   usually wake up early.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -248,7 +250,7 @@ My review:
 - **Erro típico:** I enjoy to read. → I enjoy reading. · Is it possible create an app? → Is it possible to create
   an app?
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -285,7 +287,7 @@ My review:
 - **Erro típico:** You mustn't come, it is optional. → You don't have to come, it is optional. · Yesterday I must
   work late. → Yesterday I had to work late.
 
-My review: (doubt 3: ter de, not ter que)
+My review (2026-12-04): OK. Claude's note: (doubt 3: ter de, not ter que)
 
 ---
 
@@ -318,7 +320,7 @@ My review: (doubt 3: ter de, not ter que)
   it rains, When you arrive). O will vai só na outra parte da frase.
 - **Erro típico:** If it will rain, I stay home. → If it rains, I will stay home.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -329,7 +331,8 @@ My review:
 - **What it is:** if + past simple, would + base verb: an imaginary or unlikely situation, now or in the future.
 - **When to use it:** For something that is not true now (If I had more time, I would learn Japanese), or that is
   unlikely (If I won the lottery, I would stop working). With be, were is correct for every person: If I were you,
-  I would ask. **Never would in the if part.**
+  I would ask. **Never would in the if part.** In everyday speech you will also hear If I was you; If I were you is
+  always correct.
 - **Examples:** If I had more time, I would learn to play the piano. · If I were you, I would talk to the manager.
 - **Compared with Portuguese:** Portuguese uses the pretérito imperfeito do conjuntivo after se (Se eu tivesse
   dinheiro, viajava / viajaria). English uses the past simple after if (If I had money). It looks like a past
@@ -342,7 +345,8 @@ My review:
   futuro.
 - **Quando se usa:** Para uma coisa que não é verdade agora (If I had more time, I would learn Japanese), ou que é
   pouco provável (If I won the lottery, I would stop working). Com be, were está correto para todas as pessoas: If I
-  were you, I would ask. **Nunca would na parte do if.**
+  were you, I would ask. **Nunca would na parte do if.** Na fala do dia a dia também vais ouvir If I was you; If I
+  were you está sempre correto.
 - **Exemplos:** If I had more time, I would learn to play the piano. (Se tivesse mais tempo, aprendia a tocar
   piano.) · If I were you, I would talk to the manager. (Se fosse a ti, falava com o chefe.)
 - **Comparação com o português:** O português usa o pretérito imperfeito do conjuntivo depois de se (Se eu tivesse
@@ -350,7 +354,7 @@ My review:
   passado, mas o sentido é presente ou futuro: a forma do passado mostra que a situação é imaginária.
 - **Erro típico:** If I would have money, I would travel. → If I had money, I would travel.
 
-My review: (doubt 2: the card does not mention "If I was you"; should it?)
+My review (2026-12-04): changed: one line about If I was you. Claude's note: (doubt 2: the card does not mention "If I was you"; should it?)
 
 ---
 
@@ -385,4 +389,4 @@ My review: (doubt 2: the card does not mention "If I was you"; should it?)
   Sem be, a frase está errada.
 - **Erro típico:** The report wrote by Ana yesterday. → The report was written by Ana yesterday.
 
-My review:
+My review (2026-12-04): OK.

@@ -1,6 +1,6 @@
 # Rule cards, batch 2 (the other 10 A2 skills) — for my review
 
-Written by Claude on 2026-11-22. **Not in the code yet.** After my OK, the cards go into `tutor/rule_cards.py`.
+Written by Claude on 2026-11-22. **Reviewed on 2026-12-04 and in the code (`tutor/rule_cards.py`).** After my OK, the cards go into `tutor/rule_cards.py`.
 With batch 1, this completes A2 (20 skills; `there_is_are` still waits for my wording choice).
 
 ## How to review
@@ -53,7 +53,7 @@ Doubts Claude wants me to check (also repeated under each card):
   são muitas vezes palavras diferentes. Writed e goed parecem lógicos, mas não existem.
 - **Erro típico:** I writed the email. → I wrote the email. · I have went there. → I have gone there.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -86,7 +86,7 @@ My review:
   speak. Depois de um modal, o inglês usa o verbo na forma base, sem to.
 - **Erro típico:** I can to speak English. → I can speak English. · You should to rest. → You should rest.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -115,7 +115,7 @@ My review:
   móveis. Em inglês são incontáveis, por isso nunca levam -s. Para os contar, usa-se a piece of: two pieces of advice.
 - **Erro típico:** I need some informations. → I need some information.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -124,9 +124,10 @@ My review:
 **English**
 
 - **What it is:** In, on and at say where something or someone is.
-- **When to use it:** in + inside a space (in the room, in Lisbon, in the car) · on + a surface (on the table, on the
-  wall, on the second floor), and also on the bus and on the train · at + a point, or a place where something happens
-  (at the bus stop, at work, at home, at the door).
+- **When to use it:** in + inside a space (in the room, in Lisbon) · on + a surface (on the table, on the wall, on
+  the second floor) · at + a point, or a place where something happens (at the bus stop, at work, at home, at the
+  door). Transport: on for big transport where you can stand and walk (on the bus, on the train, on the plane), in
+  for small ones where you only sit (in the car, in a taxi).
 - **Examples:** I am at the bus stop. · Your keys are on the table.
 - **Compared with Portuguese:** Portuguese uses em for almost all of these (na paragem, na mesa, no escritório).
   English has three words. A good guide: in for inside, on for a surface, at for a point on the map or a place where
@@ -136,9 +137,10 @@ My review:
 **Português (pt-PT)**
 
 - **O que é:** In, on e at dizem onde uma coisa ou uma pessoa está.
-- **Quando se usa:** in + dentro de um espaço (in the room, in Lisbon, in the car) · on + uma superfície (on the table,
-  on the wall, on the second floor), e também on the bus e on the train · at + um ponto, ou um lugar onde algo
-  acontece (at the bus stop, at work, at home, at the door).
+- **Quando se usa:** in + dentro de um espaço (in the room, in Lisbon) · on + uma superfície (on the table, on the
+  wall, on the second floor) · at + um ponto, ou um lugar onde algo acontece (at the bus stop, at work, at home, at
+  the door). Transportes: on para os grandes, onde podes estar de pé e andar (on the bus, on the train, on the
+  plane); in para os pequenos, onde só vais sentado (in the car, in a taxi).
 - **Exemplos:** I am at the bus stop. (Estou na paragem do autocarro.) · Your keys are on the table. (As tuas chaves
   estão na mesa.)
 - **Comparação com o português:** Em português usamos em para quase tudo (na paragem, na mesa, no escritório). O
@@ -146,7 +148,7 @@ My review:
   lugar onde fazes alguma coisa (at the station, at work).
 - **Erro típico:** I am in the bus stop. → I am at the bus stop.
 
-My review: (doubt 2: keep "on the bus / in the car" at A2?)
+My review (2026-12-04): changed: the transport tip (on for big transport, in for small). Claude's note: (doubt 2: keep "on the bus / in the car" at A2?)
 
 ---
 
@@ -170,13 +172,13 @@ My review: (doubt 2: keep "on the bus / in the car" at A2?)
 - **Quando se usa:** his = de um homem (his wife) · her = de uma mulher (her husband) · its = de uma coisa ou de um
   animal (its colour) · their = de mais do que uma pessoa (their house).
 - **Exemplos:** My brother and his wife live in Porto. (O meu irmão e a mulher dele vivem no Porto.) · Ana called her
-  manager. (A Ana ligou à chefe dela.)
+  manager. (A Ana ligou ao chefe dela.)
 - **Comparação com o português:** Seu / sua concordam com a coisa (o meu irmão e a sua mulher: sua porque mulher é
   feminino). O inglês concorda com o dono: my brother → his wife. Dele e dela funcionam como o inglês (a mulher dele =
   his wife).
 - **Erro típico:** My brother and her wife. → My brother and his wife.
 
-My review: (note: "Ana called her manager" is translated "a chefe dela"; the English does not say if the manager is a
+My review (2026-12-04): changed: "A Ana ligou ao chefe dela". Claude's note: (note: "Ana called her manager" is translated "a chefe dela"; the English does not say if the manager is a
 man or a woman. Change to "o chefe dela" if you prefer.)
 
 ---
@@ -187,10 +189,11 @@ man or a woman. Change to "o chefe dela" if you prefer.)
 
 - **What it is:** A comparative compares two things (easier, more expensive). A superlative says which one is first
   in a group (the easiest, the most expensive).
-- **When to use it:** Short adjectives take -er / the -est (cheap → cheaper → the cheapest, easy → easier → the
-  easiest). Long adjectives take more / the most (more interesting, the most interesting). Two irregular ones: good →
-  better → the best, bad → worse → the worst. After a comparative comes than; after a superlative, a place takes in
-  (the best in the team).
+- **When to use it:** Short adjectives (one syllable, or two syllables ending in -y: easy, busy) take -er / the
+  -est (cheap → cheaper → the cheapest, easy → easier → the easiest). Long adjectives take more / the most (more
+  interesting, the most interesting). Two irregular ones: good → better → the best, bad → worse → the worst. After a
+  comparative comes than. After a superlative: in + a place or a group (in the world, in the team); of + a period
+  of time (of the week, of my life).
 - **Examples:** This task is easier than that one. · It is the most important meeting of the week.
 - **Compared with Portuguese:** Portuguese uses mais for almost everything (mais fácil, o mais bonito). English uses
   more only with long adjectives: easier, not more easy. And o mais bonito do mundo becomes the most beautiful in the
@@ -202,10 +205,11 @@ man or a woman. Change to "o chefe dela" if you prefer.)
 
 - **O que é:** Um comparativo compara duas coisas (easier, more expensive). Um superlativo diz qual é o primeiro de um
   grupo (the easiest, the most expensive).
-- **Quando se usa:** Os adjetivos curtos levam -er / the -est (cheap → cheaper → the cheapest, easy → easier → the
-  easiest). Os adjetivos longos levam more / the most (more interesting, the most interesting). Dois irregulares:
-  good → better → the best, bad → worse → the worst. Depois de um comparativo vem than; depois de um superlativo, um
-  lugar leva in (the best in the team).
+- **Quando se usa:** Os adjetivos curtos (uma sílaba, ou duas sílabas acabadas em -y: easy, busy) levam -er / the
+  -est (cheap → cheaper → the cheapest, easy → easier → the easiest). Os adjetivos longos levam more / the most
+  (more interesting, the most interesting). Dois irregulares: good → better → the best, bad → worse → the worst.
+  Depois de um comparativo vem than. Depois de um superlativo: in + um lugar ou um grupo (in the world, in the
+  team); of + um período de tempo (of the week, of my life).
 - **Exemplos:** This task is easier than that one. (Esta tarefa é mais fácil do que aquela.) · It is the most
   important meeting of the week. (É a reunião mais importante da semana.)
 - **Comparação com o português:** Em português usamos mais para quase tudo (mais fácil, o mais bonito). O inglês só
@@ -214,7 +218,7 @@ man or a woman. Change to "o chefe dela" if you prefer.)
 - **Erro típico:** This task is more easy than that. → This task is easier than that. · The more beautiful city of
   the world. → The most beautiful city in the world.
 
-My review: (note: the second example uses "of the week", which is correct: of for a time or a group, in for a place.
+My review (2026-12-04): changed: short adjectives defined; in + a place or a group, of + a period of time. Claude's note: (note: the second example uses "of the week", which is correct: of for a time or a group, in for a place.
 The card says "a place takes in", so the example does not break the rule. Change it if it confuses you.)
 
 ---
@@ -243,7 +247,7 @@ The card says "a place takes in", so the example does not break the rule. Change
   concorda com ele (carros vermelhos). Em inglês vem antes, e nunca muda: a red car, red cars.
 - **Erro típico:** I have a car red. → I have a red car.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -275,7 +279,7 @@ My review:
   atrasado → He is always late.
 - **Erro típico:** I go always to the gym. → I always go to the gym.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -304,7 +308,7 @@ My review:
   (necessário), recommend (recomendar).
 - **Erro típico:** I have finised the report. → I have finished the report.
 
-My review: (doubt 3: the 3 double-letter words. Note: "I have finished the report" is translated "Acabei o relatório",
+My review (2026-12-04): OK. Claude's note: (doubt 3: the 3 double-letter words. Note: "I have finished the report" is translated "Acabei o relatório",
 following batch 1: the pretérito perfeito simples, not "tenho acabado", which means something else.)
 
 ---
@@ -334,4 +338,4 @@ following batch 1: the pretérito perfeito simples, not "tenho acabado", which m
   Portuguese. E I é sempre maiúsculo, mesmo a meio da frase.
 - **Erro típico:** on monday i speak english. → On Monday I speak English.
 
-My review: (doubt 1: months in pt-PT, minúscula since the 1990 agreement.)
+My review (2026-12-04): OK. Claude's note: (doubt 1: months in pt-PT, minúscula since the 1990 agreement.)

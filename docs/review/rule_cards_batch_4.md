@@ -1,6 +1,6 @@
 # Rule cards, batch 4 (the other 8 B1 skills: articles, prepositions, pronouns, vocabulary) — for my review
 
-Written by Claude on 2026-12-03, alone (auto mode). **Not in the code.** After my OK, the cards go into
+Written by Claude on 2026-12-03, alone (auto mode). **Reviewed on 2026-12-04 and in the code (`tutor/rule_cards.py`).** After my OK, the cards go into
 `tutor/rule_cards.py`. Review batch 2 first, then 3, then this one.
 
 ## How to review
@@ -54,7 +54,7 @@ Doubts Claude wants me to check (also repeated under each card):
   France. Uma ideia geral em português tem muitas vezes o / a / os / as; em inglês não tem nada.
 - **Erro típico:** The life is hard. → Life is hard. · I spoke with the my brother. → I spoke with my brother.
 
-My review: (doubt 1: articles with people's names in pt-PT)
+My review (2026-12-04): OK. Claude's note: (doubt 1: articles with people's names in pt-PT)
 
 ---
 
@@ -66,8 +66,8 @@ My review: (doubt 1: articles with people's names in pt-PT)
   together with the word.
 - **When to use it:** Common ones: depend on, listen to, wait for, look for, agree with, think about, pay for,
   interested in, good at, afraid of, married to, different from. Some verbs take no preposition in English but
-  take one in Portuguese, and the other way round: discuss the plan (discutir o plano), enter the room (entrar na
-  sala).
+  take one in Portuguese, and the other way round: discuss the plan, not discuss about the plan (think of falar
+  sobre), enter the room (entrar na sala).
 - **Examples:** It depends on the data. · She is very good at statistics.
 - **Compared with Portuguese:** Portuguese also has fixed prepositions, but they are often different: depender de →
   depend on, ser bom a → be good at, casado com → married to. And some Portuguese verbs have no preposition where
@@ -81,7 +81,8 @@ My review: (doubt 1: articles with people's names in pt-PT)
   palavra.
 - **Quando se usa:** Alguns comuns: depend on, listen to, wait for, look for, agree with, think about, pay for,
   interested in, good at, afraid of, married to, different from. Alguns verbos não têm preposição em inglês mas têm
-  em português, e vice-versa: discuss the plan (discutir o plano), enter the room (entrar na sala).
+  em português, e vice-versa: discuss the plan, e não discuss about the plan (pensa em falar sobre), enter the
+  room (entrar na sala).
 - **Exemplos:** It depends on the data. (Depende dos dados.) · She is very good at statistics. (Ela é muito boa a
   estatística.)
 - **Comparação com o português:** O português também tem preposições fixas, mas muitas vezes são diferentes: depender
@@ -90,7 +91,7 @@ My review: (doubt 1: articles with people's names in pt-PT)
   chaves → look for the keys.
 - **Erro típico:** It depends of you. → It depends on you. · I am waiting the bus. → I am waiting for the bus.
 
-My review: (doubt 2: "ser bom a")
+My review (2026-12-04): changed: "discuss the plan, not discuss about the plan (think of falar sobre)". Claude's note: (doubt 2: "ser bom a")
 
 ---
 
@@ -127,7 +128,7 @@ My review: (doubt 2: "ser bom a")
   late).
 - **Erro típico:** The man which called you. → The man who called you.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -162,7 +163,7 @@ My review:
   por as ... as (tão rápido como → as fast as).
 - **Erro típico:** I am enough old to decide. → I am old enough to decide.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -198,7 +199,7 @@ My review:
   escolhemos o verbo formal.
 - **Erro típico:** Please fill this form. → Please fill in this form.
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -234,7 +235,7 @@ My review:
   a question, faço 30 anos → I turn 30.
 - **Erro típico:** I did a mistake. → I made a mistake. · I need to make my homework. → I need to do my homework.
 
-My review: (doubt 3: keep the "general idea"?)
+My review (2026-12-04): OK. Claude's note: (doubt 3: keep the "general idea"?)
 
 ---
 
@@ -268,7 +269,7 @@ My review: (doubt 3: keep the "general idea"?)
   tivesse desaparecido.
 - **Erro típico:** I lost the bus. → I missed the bus. · Can you borrow me your pen? → Can you lend me your pen?
 
-My review:
+My review (2026-12-04): OK.
 
 ---
 
@@ -302,4 +303,4 @@ My review:
 - **Erro típico:** Actually I live in Lisbon (= atualmente). → Currently I live in Lisbon. · I assisted a meeting.
   → I attended a meeting.
 
-My review: (doubt 4: four pairs in "when to use it")
+My review (2026-12-04): OK. Claude's note: (doubt 4: four pairs in "when to use it")

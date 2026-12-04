@@ -240,10 +240,10 @@ This is the first version you can really study with, and it copies the page I bu
 
 **Part 3c: rule cards and the help ladder**
 
-- [ ] A rule card for each of the 50 learning skills (the 49 fill-the-gap skills plus `capitalization`; not `writing_general`, `listening` or `speaking`): what it is, when to use it, 2 examples, the comparison with Portuguese, and the typical mistake, in English and European Portuguese. Claude writes them in batches of about 10 skills; I review each batch before the next. A Portuguese tense name is never said to equal an English one when the meaning differs ("pretérito perfeito composto" is not the present perfect). A Gemini script stays an idea for skills added later.
+- [x] A rule card for each of the 50 learning skills (the 49 fill-the-gap skills plus `capitalization`; not `writing_general`, `listening` or `speaking`): what it is, when to use it, 2 examples, the comparison with Portuguese, and the typical mistake, in English and European Portuguese. Claude writes them in batches of about 10 skills; I review each batch before the next. A Portuguese tense name is never said to equal an English one when the meaning differs ("pretérito perfeito composto" is not the present perfect). A Gemini script stays an idea for skills added later.
 - [x] The help ladder, one step at a time: (1) I type; (2) hint; (3) "What rule is this?" (skill name + the start of the card); (4) show the answer, which I then type. The highest step used is saved with the attempt (`help_level` 1 to 4, database version 4). A step the exercise cannot offer is skipped (no hint → from 1 to 3).
 - [x] Options removed (2026-11-22, after my test in the browser): with only the expected answer and the trap, I almost always guessed the answer, so the step taught nothing. The trap is still used for code grading.
-- [ ] Rule cards: batches of 10 go first to `docs/review/rule_cards_batch_N.md`; only after my OK do they go into `tutor/rule_cards.py`.
+- [x] Rule cards: batches of 10 go first to `docs/review/rule_cards_batch_N.md`; only after my OK do they go into `tutor/rule_cards.py`.
 - [ ] Step 3 mastery: an answer I saw (help_level 4) does not count and goes to Review like a wrong one. Rows saved before 2026-11-22 have no help_level: read them as 1 (no help).
 
 **Part 3d: "Try again" mode (2026-11-22)**

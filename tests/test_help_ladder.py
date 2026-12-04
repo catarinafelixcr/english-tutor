@@ -294,3 +294,77 @@ def test_both_rows_of_a_capitalization_slip_on_try_3_get_the_try_number(database
 
     assert list(saved_attempts["try_number"]) == [3, 3]
     assert list(saved_attempts["first_submission_id"]) == ["first-try", "first-try"]
+
+
+# ---------- batches 2 to 5, reviewed 2026-12-04 ----------
+
+def test_every_learning_skill_has_a_card():
+    for skill in rule_cards.skills.get_learning_skills():
+        assert skill["id"] in rule_cards.RULE_CARDS, skill["id"]
+
+
+def test_my_review_changes_of_batches_2_to_5_are_in_the_cards():
+    cards = rule_cards.RULE_CARDS
+
+    # 14: the transport tip.
+    assert "on for big transport where you can stand and walk" in cards["prepositions_place"]["en"]["when"]
+    assert "in para os pequenos, onde só vais sentado" in cards["prepositions_place"]["pt"]["when"]
+    # 15: a male manager shows that "her" comes from the owner.
+    assert "(A Ana ligou ao chefe dela.)" in cards["possessive_pronouns"]["pt"]["examples"][1]
+    # 16: short adjectives, and in / of after a superlative.
+    assert "one syllable, or two syllables ending in -y" in cards["comparatives_superlatives"]["en"]["when"]
+    assert "of + a period of time (of the week, of my life)" in cards["comparatives_superlatives"]["en"]["when"]
+    assert "a place takes in" not in cards["comparatives_superlatives"]["en"]["when"]
+    # 24: not "formal in speech".
+    assert "not used much in everyday speech" in cards["future_forms"]["en"]["portuguese"]
+    assert "formal" not in cards["future_forms"]["en"]["portuguese"]
+    # 29: If I was you.
+    second_conditional_when = cards["conditional_second"]["en"]["when"]
+    assert "you will also hear If I was you; If I were you is always correct" in second_conditional_when
+    # 32: discutir has no preposition either; the real mistake comes from falar sobre.
+    prepositions_when = cards["dependent_prepositions"]["en"]["when"]
+    assert "discuss the plan, not discuss about the plan (think of falar sobre)" in prepositions_when
+    assert "discutir o plano" not in prepositions_when
+    # 44: mandar + verb.
+    assert "mandar + verb (mandei arranjar o carro)" in cards["have_something_done"]["en"]["portuguese"]
+    # 47: American English.
+    assert "have a shower (take a shower in American English)" in cards["common_collocations"]["en"]["when"]
+
+
+def test_the_review_file_converter_reads_a_card():
+    from scripts import rule_cards_from_review
+
+    review_text = """## 1. `to_be` — Verb to be (A2)
+
+**English**
+
+- **What it is:** The verb be links the subject
+  to a description.
+- **When to use it:** For your age. **Never have.**
+- **Examples:** I am 32. · We are tired.
+- **Compared with Portuguese:** Portuguese uses ter.
+- **Typical mistake:** I have 25 years. → I am 25 years old.
+
+**Português (pt-PT)**
+
+- **O que é:** O verbo be.
+- **Quando se usa:** Para a idade.
+- **Exemplos:** I am 32. (Tenho 32 anos.) · We are tired. (Estamos cansados.)
+- **Comparação com o português:** Usamos ter.
+- **Erro típico:** I have 25 years. → I am 25 years old.
+
+My review (2026-12-04): OK.
+"""
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as folder:
+        review_path = Path(folder) / "batch.md"
+        review_path.write_text(review_text, encoding="utf-8")
+        cards = rule_cards_from_review.parse_review_file(review_path)
+
+    assert cards["to_be"]["en"]["what"] == "The verb be links the subject to a description."
+    assert cards["to_be"]["en"]["when"] == "For your age. Never have."
+    assert cards["to_be"]["en"]["examples"] == ["I am 32.", "We are tired."]
+    assert cards["to_be"]["pt"]["examples"] == ["I am 32. (Tenho 32 anos.)", "We are tired. (Estamos cansados.)"]
+    assert cards["to_be"]["pt"]["mistake"] == "I have 25 years. → I am 25 years old."
