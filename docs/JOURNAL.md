@@ -191,6 +191,12 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - My rules: a form bold only the first time in a section, at most 4 per section; only the part that IS the rule ("depend **on**", "**take** a photo"); some forms removed (present simple adverbs, the 5 frequency adverbs, OWNER, know, by, never will); Portuguese "do / a / as / no" bold when they are part of an English list or an English example; make_do WHAT gets "do".
 - Claude added: the same bold word shows once per section ("for, for" → "for").
 - Bold words in all cards: 1030 → 685. The card text is still untouched. Tests 1106 → 1113.
+- adverb_position: the adverb is bold only in its EXAMPLES ("I **always** go…"), in both cards: in an example the bold word shows the position, which is the rule. Tests 1113 → 1114.
+
+**questions_negatives: the fixed bank written for review**
+
+- `docs/review/fixed_bank_questions_negatives.md`: 40 items (12 present questions, 10 past questions, 6 present negatives, 6 past negatives, 6 with be or a modal and no do), each with a time word or situation that leaves one tense, the whole gap as the answer, one trap from the card's mistakes, a hint, and one why pattern per kind of item. 6 doubts at the end.
+- Written with Claude's proposals for my two open questions (40 items with "no do"; "did you not go" not accepted), marked at the top so the review can change them. Not in the code yet.
 
 ---
 
