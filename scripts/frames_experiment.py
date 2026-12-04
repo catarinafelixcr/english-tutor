@@ -1,6 +1,13 @@
-"""Frames experiment (2026-12-04): 2 batches for each skill with code-built frames (tutor/frames.py).
+"""Frames experiment (2026-12-04): batches for the skills with code-built frames (tutor/frames.py).
 
     python -m scripts.frames_experiment
+    python -m scripts.frames_experiment --skills possessive_pronouns adjective_position --batches 3
+        --output eval/experiments/frames_v2_2026-12-04.csv --max-requests 25
+
+Since 2026-12-04 (session 2) every batch also goes through the blind solver (exercises.drop_ambiguous_items), so a
+batch is 2 requests; the items the solver drops are in the CSV too (status "dropped", with its reason).
+--max-requests counts the lines of logs/ai_log.jsonl (every request sent, retries included) and stops before a
+batch that could go over the cap (a batch can use up to 4 requests).
 
 Before the frames, these 3 skills had 14 bad sentences of 14. This script asks for BATCHES_PER_SKILL batches per
 skill, saves the good exercises in the REAL database (like Practice does), and writes every item to a CSV: the
@@ -11,6 +18,7 @@ It uses about 6 AI requests (more if an answer is invalid). A pause between requ
 BUSY_STOPS_IN_A_ROW busy answers in a row.
 """
 
+import argparse
 import json
 import sys
 import time
@@ -22,6 +30,10 @@ from tutor import db, exercises, frames, llm, skills
 
 OUTPUT_PATH = Path("eval/experiments/frames_2026-12-04.csv")
 BATCHES_PER_SKILL = 2
+AI_LOG_PATH = Path("logs/ai_log.jsonl")
+
+# The most requests one batch can use (llm.MAX_REQUESTS_PER_BUDGET: the create request and the solver share it).
+MAX_REQUESTS_PER_BATCH = 4
 PAUSE_SECONDS = 5
 BUSY_STOPS_IN_A_ROW = 3
 
@@ -90,15 +102,34 @@ def run_one_batch(skill_id, batch_number, result_rows):
         print("  dropped", dropped_item["item"].get("sentence", ""), "|", dropped_item["reason"])
 
 
-def main():
+def main(arguments):
+    parser = argparse.ArgumentParser(description="Batches for the skills with code-built frames.")
+    parser.add_argument("--skills", nargs="+", default=frames.FRAMED_SKILL_IDS)
+    parser.add_argument("--batches", type=int, default=BATCHES_PER_SKILL)
+    parser.add_argument("--output", type=Path, default=OUTPUT_PATH)
+    parser.add_argument("--max-requests", type=int, default=None)
+    options = parser.parse_args(arguments)
+
     db.init_db()
     result_rows = []
     busy_in_a_row = 0
+    log_lines_at_start = count_log_lines(AI_LOG_PATH)
+    stopped = False
 
-    for skill_id in frames.FRAMED_SKILL_IDS:
-        for batch_number in range(1, BATCHES_PER_SKILL + 1):
+    for skill_id in options.skills:
+        for batch_number in range(1, options.batches + 1):
             if busy_in_a_row >= BUSY_STOPS_IN_A_ROW:
                 print("Stopped: the AI was busy", busy_in_a_row, "times in a row.")
+                stopped = True
+
+            requests_used = count_log_lines(AI_LOG_PATH) - log_lines_at_start
+
+            if options.max_requests is not None and requests_used + MAX_REQUESTS_PER_BATCH > options.max_requests:
+                print("Stopped: the next batch could go over the cap (" + str(requests_used) + " used of "
+                      + str(options.max_requests) + ").")
+                stopped = True
+
+            if stopped:
                 break
 
             try:
@@ -111,14 +142,18 @@ def main():
                 print("  AI error (" + type(error).__name__ + "):", error)
 
             # Written after every batch, so a stop loses nothing.
-            OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-            pd.DataFrame(result_rows, columns=RESULT_COLUMNS).to_csv(OUTPUT_PATH, index=False, encoding="utf-8")
+            options.output.parent.mkdir(parents=True, exist_ok=True)
+            pd.DataFrame(result_rows, columns=RESULT_COLUMNS).to_csv(options.output, index=False, encoding="utf-8")
             time.sleep(PAUSE_SECONDS)
 
-    print("Results:", OUTPUT_PATH)
+        if stopped:
+            break
+
+    print("Requests used:", count_log_lines(AI_LOG_PATH) - log_lines_at_start)
+    print("Results:", options.output)
 
 
 if __name__ == "__main__":
     # PowerShell can give Python a cp1252 output, which has no "→": print() would crash (UnicodeEncodeError).
     sys.stdout.reconfigure(encoding="utf-8")
-    main()
+    main(sys.argv[1:])

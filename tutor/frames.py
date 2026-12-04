@@ -96,6 +96,8 @@ UNCOUNTABLE_NOUNS = [
     "water", "coffee", "tea", "milk", "juice", "wine", "bread", "rice", "pasta", "cheese", "meat", "fish", "fruit",
     "soup", "sugar", "chocolate", "food", "music", "information", "advice", "news", "weather", "traffic",
     "furniture", "luggage", "money", "work", "homework", "rain", "snow", "air", "light", "hair",
+    # Added after the experiment of 2026-12-04, where the code dropped them by mistake:
+    "data", "software", "feedback", "ink", "equipment", "art",
 ]
 
 ARTICLES_BEFORE_A_SINGULAR_NOUN = ["a", "an"]

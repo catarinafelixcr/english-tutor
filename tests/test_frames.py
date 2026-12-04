@@ -346,7 +346,7 @@ def test_a_much_many_sentence_must_be_the_kind_of_its_position(sentence, sentenc
         assert "questions and negatives only" in problem
 
 
-@pytest.mark.parametrize("noun", ["peppers", "books", "water", "luggage", "people", "children", "Advice"])
+@pytest.mark.parametrize("noun", ["peppers", "books", "water", "luggage", "people", "children", "Advice", "software"])
 def test_plural_and_uncountable_nouns_pass(noun):
     assert frames.is_plural_or_uncountable(noun) is True
 

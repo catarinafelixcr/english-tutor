@@ -5,6 +5,32 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-04 (session 2) - all 50 rule cards, the solver in Practice, new frames (Claude alone)
+
+I answered the 11 questions and finished the rule card review; Claude did Parts A to D alone (commit and push allowed this session). Full details, decisions and questions: `docs/review/2026-12-04-session-2.md`.
+
+**What was done**
+
+- **Part A** (`59251d4`): the blind solver runs in every new Practice batch; subject_pronouns has no trap; much_many asks only questions and negatives; the code chose 75 good examples (`tutor/good_examples.py`); 12 bad sentences reported; learning note 016 (measuring an AI filter like a classifier).
+- **Part B** (`7d5825b`): my changes to 8 cards, then batches 2–5 copied into `tutor/rule_cards.py` by a script (`scripts/rule_cards_from_review.py`, 0 differences). **All 50 learning skills have a card.** Part 3c is complete.
+- **Part C** (`aa07716`): possessive_pronouns uses body parts and things you wear (trap "the"); adjective_position needs a plural or uncountable noun.
+- **Part D**: 20 requests of 25. possessive_pronouns 11 bad of 15 (the random situation does not fit the action: "presenting results, my aunt brushed her teeth"); adjective_position 3 bad of 9 (specific plurals need "the"). Both stay paused. much_many 8 good of 8. 14 bad sentences reported.
+
+**Problems and how they were solved**
+
+- The script that writes the cards made one line 121 characters long: an escaped quote counts one more in the file. It now measures the written text.
+- Test data used a trap that was the right answer ("her" for a woman); the schema rightly refused it.
+- Found before any request: "my neighbours cut their finger" (one finger for two people). Plural owners now get only hands, teeth, hair, glasses or shoes.
+
+**Lessons**
+
+- The frames fixed the grammar of possessive_pronouns (the right possessive every time, "the" never fits), but not the meaning. The weak point moved: from the gap to the situation around it.
+- A hand-written list in code (uncountable nouns) drops good items when it misses a word: the experiment found 6.
+
+Tests 797 → 842. Questions for me: 5, in the session file.
+
+---
+
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)
 
 I gave Claude the session alone (auto mode, commit and push allowed, at most 50 Gemini requests). Full details, every decision with its alternatives, the strict review and all the questions: `docs/review/2026-12-04-session.md`.

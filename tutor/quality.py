@@ -31,10 +31,11 @@ SKILLS_CHECKED_AFTER_PAUSE = {}
 # 2026-12-04 frames experiment (eval/experiments/frames_2026-12-04.csv): subject_pronouns 2 bad of 10 → un-paused;
 # the other two are still bad, for the reasons below.
 MANUALLY_PAUSED_SKILLS = {
-    "possessive_pronouns": ("its code-built frames still give bad sentences (2026-12-04: 5 bad and 3 ambiguous of 10: "
-                            "strange meanings, and 'the' also fits)"),
-    "adjective_position": ("its code-built frames still give bad sentences (2026-12-04: 7 of 9 bad: the article "
-                           "before the gap is missing, 'buy new bag')"),
+    "possessive_pronouns": ("its code-built frames still give bad sentences (2026-12-04, second frames: 11 of 15 "
+                            "bad: the situation does not fit the action, 'presenting results, my aunt brushed her "
+                            "teeth')"),
+    "adjective_position": ("its code-built frames still give bad sentences (2026-12-04, plural nouns: 3 of 9 bad: "
+                           "specific things need 'the', 'look at dark clouds over the airport')"),
 }
 
 QUALITY_SQL = """
