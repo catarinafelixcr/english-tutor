@@ -126,7 +126,13 @@ SUBJECT_PERSON_COUNT = 2
 
 # ---------- much_many ----------
 
-MUCH_MANY_FRAME_TEMPLATE = "frame: {sentence_kind_text}"
+MUCH_MANY_FRAME_TEMPLATE = ("frame: {sentence_kind_text} | the clue in brackets is always (muito), never (muitos), "
+                            "(muitas) or (muita)")
+
+# My rule (2026-12-04): the clue is always "(muito)". "(muitos)" or "(muitas)" says plural, which gives "many" away.
+# The code writes "(muito)" itself if the AI wrote another form.
+MUCH_MANY_CLUE = "(muito)"
+OTHER_MUCH_MANY_CLUES_PATTERN = re.compile(r"\((muitos|muitas|muita)\)", re.IGNORECASE)
 
 MUCH_MANY_SENTENCE_KINDS = {
     "question": "a QUESTION that ends with a question mark (How much...? Do you have many...?)",
@@ -383,15 +389,21 @@ def is_a_negative_sentence(sentence):
     return False
 
 
+def make_clue_always_muito(sentence):
+    return OTHER_MUCH_MANY_CLUES_PATTERN.sub(MUCH_MANY_CLUE, sentence)
+
+
 def apply_much_many_frame(draft, frame):
-    # The sentence must be the kind of its position. The AI's answers, trap and why stay.
+    # The sentence must be the kind of its position. The AI's answers, trap and why stay; the clue becomes (muito).
     if frame["sentence_kind"] == "question" and not draft.sentence.strip().endswith("?"):
         return None, "the sentence is not a question (much_many: questions and negatives only)"
 
     if frame["sentence_kind"] == "negative" and not is_a_negative_sentence(draft.sentence):
         return None, "the sentence is not negative (much_many: questions and negatives only)"
 
-    return draft, ""
+    changed_draft = draft.model_copy(update={"sentence": make_clue_always_muito(draft.sentence)})
+
+    return changed_draft, ""
 
 
 def apply_frame(draft, frame):

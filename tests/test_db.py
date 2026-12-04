@@ -1220,3 +1220,27 @@ def test_init_db_adds_the_reports_table_to_an_existing_database_without_a_migrat
     assert count_rows(database_path, "problem_reports") == 1
     assert count_rows(database_path, "exercises") == 1
     assert list((database_path.parent / "backups").glob("*.db")) == []
+
+
+# ---------- changing the sentence of a stock exercise (2026-12-04, much_many clue) ----------
+
+def test_the_sentence_of_an_unanswered_exercise_can_change_but_not_of_an_answered_one(tmp_path):
+    database_path = tmp_path / "tutor.db"
+    db.init_db(database_path)
+    stock_exercise = Exercise(section="practice", exercise_type="gap", skill_id="much_many", level="A2",
+                              prompt_text="How ___ (muitos) friends came?", expected_answer="many")
+    stock_id = db.save_exercise(stock_exercise, database_path)
+    answered_id = db.save_exercise(stock_exercise, database_path)
+    submission_id = db.new_submission_id()
+    db.save_attempt(Attempt(submission_id=submission_id, exercise_id=answered_id, section="practice",
+                            skill_id="much_many", source="targeted", your_answer="many", verdict="correct",
+                            graded_by="code"), database_path)
+
+    db.set_exercise_prompt_text(stock_id, "How ___ (muito) friends came?", database_path)
+
+    assert db.get_exercise(stock_id, database_path).prompt_text == "How ___ (muito) friends came?"
+
+    with pytest.raises(ValueError, match="was answered"):
+        db.set_exercise_prompt_text(answered_id, "How ___ (muito) friends came?", database_path)
+
+    assert db.get_exercise(answered_id, database_path).prompt_text == "How ___ (muitos) friends came?"

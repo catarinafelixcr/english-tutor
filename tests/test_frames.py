@@ -355,3 +355,29 @@ def test_plural_and_uncountable_nouns_pass(noun):
 def test_singular_countable_nouns_do_not_pass(noun):
     assert frames.is_plural_or_uncountable(noun) is False
 
+
+
+# My rule (2026-12-04): the clue is always (muito); (muitos) / (muitas) would give "many" away.
+@pytest.mark.parametrize("sentence, sentence_with_muito", [
+    ("How ___ (muitos) friends are coming?", "How ___ (muito) friends are coming?"),
+    ("How ___ (muitas) hours do you work?", "How ___ (muito) hours do you work?"),
+    ("We do not have ___ (muita) butter left.", "We do not have ___ (muito) butter left."),
+    ("How ___ (Muitos) friends are coming?", "How ___ (muito) friends are coming?"),
+    ("How ___ (muito) salt do we need?", "How ___ (muito) salt do we need?"),
+])
+def test_the_much_many_clue_is_always_muito(sentence, sentence_with_muito):
+    assert frames.make_clue_always_muito(sentence) == sentence_with_muito
+
+
+def test_a_much_many_draft_gets_the_clue_muito():
+    draft = make_draft("How ___ (muitos) friends are coming to the party?", "many", "friends")
+
+    changed_draft, problem = frames.apply_frame(draft, {"skill_id": "much_many", "sentence_kind": "question"})
+
+    assert problem == ""
+    assert changed_draft.sentence == "How ___ (muito) friends are coming to the party?"
+
+
+def test_the_much_many_prompt_asks_for_muito():
+    for frame in frames.choose_frames("much_many", 5):
+        assert "always (muito)" in frame["prompt_line"]
