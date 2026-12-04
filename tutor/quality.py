@@ -22,6 +22,18 @@ MAXIMUM_BAD_RATE = 0.30
 # so the skill starts again from zero. Empty for now.
 SKILLS_CHECKED_AFTER_PAUSE = {}
 
+# Paused by hand, whatever the numbers say: skill_id → the reason shown on the page (2026-12-04). A new prompt version
+# starts a skill from zero, so without this list a changed prompt would un-pause a skill before anybody checked that
+# the change works. Take a skill out only after an experiment shows a bad rate under 30%.
+# Only refill_stock() reads it: exercises.create_gap_exercises() itself still works, for the experiments.
+FRAMES_NOT_TESTED_YET = "its new code-built frames (2026-12-03) are not tested yet; its old sentences were 14 of 14 bad"
+
+MANUALLY_PAUSED_SKILLS = {
+    "possessive_pronouns": FRAMES_NOT_TESTED_YET,
+    "adjective_position": FRAMES_NOT_TESTED_YET,
+    "subject_pronouns": FRAMES_NOT_TESTED_YET,
+}
+
 QUALITY_SQL = """
 SELECT exercises.id, exercises.skill_id, exercises.prompt_version, exercises.created_at,
        EXISTS (SELECT 1 FROM problem_reports
@@ -40,12 +52,15 @@ def read_exercise_quality(database_path):
         return pd.read_sql_query(QUALITY_SQL, connection)
 
 
-def keep_counted_exercises(quality_table, prompt_version, checked_dates):
-    # Only the current prompt version, and only exercises created on or after the "checked" day of their skill.
-    counted_table = quality_table[quality_table["prompt_version"] == prompt_version]
+def keep_counted_exercises(quality_table, version_for_skill, checked_dates):
+    # Only the current prompt version of each skill, and only exercises created on or after the "checked" day of
+    # their skill. version_for_skill: a function skill_id → the current version (frames give some skills their own).
     kept_rows = []
 
-    for row_index, exercise_row in counted_table.iterrows():
+    for row_index, exercise_row in quality_table.iterrows():
+        if exercise_row["prompt_version"] != version_for_skill(exercise_row["skill_id"]):
+            continue
+
         checked_date = checked_dates.get(exercise_row["skill_id"])
 
         # ISO dates compare as text: "2026-12-03T18:45:55+00:00" >= "2026-12-04" is False.
@@ -54,7 +69,7 @@ def keep_counted_exercises(quality_table, prompt_version, checked_dates):
 
         kept_rows.append(row_index)
 
-    return counted_table.loc[kept_rows]
+    return quality_table.loc[kept_rows]
 
 
 def is_paused(exercise_count, bad_count):
@@ -64,9 +79,9 @@ def is_paused(exercise_count, bad_count):
     return bad_count / exercise_count > MAXIMUM_BAD_RATE
 
 
-def compute_skill_quality(quality_table, prompt_version, checked_dates=SKILLS_CHECKED_AFTER_PAUSE):
+def compute_skill_quality(quality_table, version_for_skill, checked_dates=SKILLS_CHECKED_AFTER_PAUSE):
     # One row per skill with counted exercises: skill_id, exercises, bad, bad_rate, paused. Worst first.
-    counted_table = keep_counted_exercises(quality_table, prompt_version, checked_dates)
+    counted_table = keep_counted_exercises(quality_table, version_for_skill, checked_dates)
     skill_rows = []
 
     for skill_id, skill_exercises in counted_table.groupby("skill_id"):
@@ -82,15 +97,25 @@ def compute_skill_quality(quality_table, prompt_version, checked_dates=SKILLS_CH
 
 def find_paused_skill_ids(database_path=db.DEFAULT_DATABASE_PATH):
     quality_table = read_exercise_quality(database_path)
-    skill_table = compute_skill_quality(quality_table, prompts.get_gap_exercise_batch_prompt_version())
+    skill_table = compute_skill_quality(quality_table, prompts.get_gap_exercise_batch_prompt_version)
+    paused_skill_ids = list(skill_table.loc[skill_table["paused"], "skill_id"])
 
-    return list(skill_table.loc[skill_table["paused"], "skill_id"])
+    # The skills paused by hand, even when their numbers are good (or when they have no counted exercise yet).
+    for skill_id in MANUALLY_PAUSED_SKILLS:
+        if skill_id not in paused_skill_ids:
+            paused_skill_ids.append(skill_id)
+
+    return paused_skill_ids
 
 
 def describe_pause(skill_id, database_path=db.DEFAULT_DATABASE_PATH):
-    # The message for the page, with the numbers behind the pause.
+    # The message for the page, with the numbers behind the pause (or the reason, for a skill paused by hand).
+    if skill_id in MANUALLY_PAUSED_SKILLS:
+        return ("New sentences for " + skill_id + " are paused: " + MANUALLY_PAUSED_SKILLS[skill_id]
+                + ". Choose another skill.")
+
     quality_table = read_exercise_quality(database_path)
-    skill_table = compute_skill_quality(quality_table, prompts.get_gap_exercise_batch_prompt_version())
+    skill_table = compute_skill_quality(quality_table, prompts.get_gap_exercise_batch_prompt_version)
     skill_row = skill_table[skill_table["skill_id"] == skill_id].iloc[0]
 
     return ("New sentences for " + skill_id + " are paused: " + str(skill_row["bad"]) + " of its "

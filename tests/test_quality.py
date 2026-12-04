@@ -52,6 +52,14 @@ def test_pause_rule(exercise_count, bad_count, paused):
     assert quality.is_paused(exercise_count, bad_count) is paused
 
 
+def same_version(prompt_version):
+    # A version_for_skill function that gives the same version to every skill.
+    def version_for_skill(skill_id):
+        return prompt_version
+
+    return version_for_skill
+
+
 def make_quality_table(rows):
     return pd.DataFrame(rows, columns=["id", "skill_id", "prompt_version", "created_at", "is_bad"])
 
@@ -64,7 +72,7 @@ def test_only_the_current_prompt_version_counts():
 
     rows.append([100, "to_be", "new@222222", "2026-12-04T10:00:00+00:00", 0])
 
-    skill_table = quality.compute_skill_quality(make_quality_table(rows), "new@222222", {})
+    skill_table = quality.compute_skill_quality(make_quality_table(rows), same_version("new@222222"), {})
 
     assert list(skill_table["skill_id"]) == ["to_be"]
     assert skill_table.loc[0, "exercises"] == 1
@@ -77,8 +85,9 @@ def test_a_checked_date_starts_the_skill_from_zero():
     for number in range(8):
         rows.append([number, "to_be", "v@1", "2026-12-03T10:00:00+00:00", 1])
 
-    paused_before = quality.compute_skill_quality(make_quality_table(rows), "v@1", {})
-    paused_after = quality.compute_skill_quality(make_quality_table(rows), "v@1", {"to_be": "2026-12-04"})
+    paused_before = quality.compute_skill_quality(make_quality_table(rows), same_version("v@1"), {})
+    paused_after = quality.compute_skill_quality(make_quality_table(rows), same_version("v@1"),
+                                                {"to_be": "2026-12-04"})
 
     assert bool(paused_before.loc[0, "paused"]) is True
     assert len(paused_after) == 0
@@ -87,21 +96,39 @@ def test_a_checked_date_starts_the_skill_from_zero():
 def test_worst_skill_first():
     rows = [[1, "to_be", "v@1", "2026-12-03", 0], [2, "much_many", "v@1", "2026-12-03", 1]]
 
-    skill_table = quality.compute_skill_quality(make_quality_table(rows), "v@1", {})
+    skill_table = quality.compute_skill_quality(make_quality_table(rows), same_version("v@1"), {})
 
     assert list(skill_table["skill_id"]) == ["much_many", "to_be"]
 
 
+def test_a_framed_skill_counts_only_its_own_new_version():
+    # 2026-12-03: frames give possessive_pronouns a new version. Its 5 old bad exercises stop counting (a fresh
+    # start for the new prompt), while to_be keeps the common version.
+    rows = []
+
+    for number in range(5):
+        rows.append([number, "possessive_pronouns", prompts.get_gap_exercise_batch_prompt_version(), "2026-12-03", 1])
+
+    rows.append([10, "to_be", prompts.get_gap_exercise_batch_prompt_version(), "2026-12-03", 0])
+
+    skill_table = quality.compute_skill_quality(make_quality_table(rows), prompts.get_gap_exercise_batch_prompt_version,
+                                                {})
+
+    assert list(skill_table["skill_id"]) == ["to_be"]
+
+
 # ---------- with a real (temporary) database ----------
 
-def test_a_skill_with_3_bad_of_8_is_paused(database_path):
+def test_a_skill_with_3_bad_of_8_is_paused(database_path, monkeypatch):
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {})
     save_exercises(database_path, "to_be", 8, 3)
     save_exercises(database_path, "much_many", 8, 2)
 
     assert quality.find_paused_skill_ids(database_path) == ["to_be"]
 
 
-def test_bad_sentences_of_an_old_prompt_do_not_pause(database_path):
+def test_bad_sentences_of_an_old_prompt_do_not_pause(database_path, monkeypatch):
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {})
     save_exercises(database_path, "to_be", 8, 8, "gap_exercise_batch@oldold")
 
     assert quality.find_paused_skill_ids(database_path) == []
@@ -114,6 +141,37 @@ def test_the_pause_message_has_the_numbers(database_path):
 
     assert "to_be" in message
     assert "3 of its 8" in message
+
+
+# ---------- skills paused by hand (2026-12-04) ----------
+
+def test_the_3_framed_skills_are_paused_by_hand():
+    # They stay paused until the frames experiment shows a bad rate under 30%.
+    assert sorted(quality.MANUALLY_PAUSED_SKILLS) == ["adjective_position", "possessive_pronouns", "subject_pronouns"]
+
+
+def test_a_skill_paused_by_hand_stays_paused_with_no_exercise_at_all(database_path):
+    # The new prompt version of a framed skill counts no exercise yet: without the list it would be un-paused.
+    paused_skill_ids = quality.find_paused_skill_ids(database_path)
+
+    for skill_id in quality.MANUALLY_PAUSED_SKILLS:
+        assert skill_id in paused_skill_ids
+
+
+def test_a_skill_paused_by_hand_is_listed_once_and_shows_its_reason(database_path, monkeypatch):
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"to_be": "a reason"})
+    save_exercises(database_path, "to_be", 8, 3)
+
+    assert quality.find_paused_skill_ids(database_path) == ["to_be"]
+    assert quality.describe_pause("to_be", database_path) == ("New sentences for to_be are paused: a reason. "
+                                                              "Choose another skill.")
+
+
+def test_refill_of_a_skill_paused_by_hand_spends_no_request(database_path, monkeypatch):
+    monkeypatch.setattr(exercises, "create_gap_exercises", fail_if_called)
+
+    with pytest.raises(quality.SkillPausedError, match="not tested yet"):
+        exercises.refill_stock("possessive_pronouns", "A2", "travel", True, database_path)
 
 
 # ---------- the stock never asks the AI for a paused skill ----------

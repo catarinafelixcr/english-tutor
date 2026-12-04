@@ -7,7 +7,7 @@ the same template always has the same version, and changing one word gives a new
 
 import hashlib
 
-from tutor import skills
+from tutor import frames, skills
 
 # ---------- prompt versions ----------
 
@@ -201,13 +201,17 @@ def make_all_clue_rules_text():
     return "\n".join(clue_rules_texts)
 
 
-def make_situations_text(sub_topics, word_traps):
+def make_situations_text(sub_topics, word_traps, chosen_frames=()):
     # "1. a delayed flight\n2. checking in at a hotel\n..."
     # word_traps: one trap pair per sub-topic (same order), or an empty list when the skill has none.
+    # chosen_frames: one code-built frame per sub-topic (tutor/frames.py), or empty.
     situation_lines = []
 
     for position, sub_topic in enumerate(sub_topics):
         situation_line = str(position + 1) + ". " + sub_topic
+
+        if len(chosen_frames) > 0:
+            situation_line = situation_line + " | " + chosen_frames[position]["prompt_line"]
 
         if len(word_traps) > 0:
             word_trap = word_traps[position]
@@ -224,27 +228,38 @@ def make_situations_text(sub_topics, word_traps):
     return "\n".join(situation_lines)
 
 
-def build_gap_exercise_batch_prompt(level, topic, sub_topics, skill, sentences_to_avoid, word_traps):
+def build_gap_exercise_batch_prompt(level, topic, sub_topics, skill, sentences_to_avoid, word_traps,
+                                    chosen_frames=()):
     # One exercise per sub-topic. Returns the final prompt text and its version.
     # word_traps: one known trap pair per sub-topic (word_choice, false_friends), or an empty list.
+    # chosen_frames: one code-built frame per sub-topic (possessive_pronouns, adjective_position, subject_pronouns).
     if len(word_traps) > 0 and len(word_traps) != len(sub_topics):
         raise ValueError("word_traps needs one pair per sub-topic")
+
+    if len(chosen_frames) > 0 and len(chosen_frames) != len(sub_topics):
+        raise ValueError("chosen_frames needs one frame per sub-topic")
 
     prompt_text = GAP_EXERCISE_BATCH_TEMPLATE.format(
         exercise_count=len(sub_topics), level=level, topic=topic, skill_name=skill["name"],
         typical_mistake=skill["typical_mistake"], tag_when_line=make_tag_when_line(skill),
-        situations=make_situations_text(sub_topics, word_traps),
+        situations=make_situations_text(sub_topics, word_traps, chosen_frames),
         sentences_to_avoid=make_sentences_to_avoid_text(sentences_to_avoid), clue_rules=make_clue_rules_text(skill),
     )
 
-    return prompt_text, get_gap_exercise_batch_prompt_version()
+    return prompt_text, get_gap_exercise_batch_prompt_version(skill["id"])
 
 
-def get_gap_exercise_batch_prompt_version():
-    # The same for every skill (a hash of the templates, before any value is inserted). tutor/quality.py uses it
-    # to count only the exercises made with the CURRENT prompt.
-    return make_prompt_version(GAP_EXERCISE_BATCH_PROMPT_NAME, GAP_EXERCISE_BATCH_TEMPLATE + TAG_WHEN_LINE_TEMPLATE
-                               + make_all_clue_rules_text() + WORD_TRAP_LINE_TEMPLATE + ALSO_RIGHT_TEMPLATE)
+def get_gap_exercise_batch_prompt_version(skill_id=None):
+    # A hash of the templates, before any value is inserted: the same for every skill, except the skills with
+    # code-built frames (2026-12-03), whose frame templates are added. So a new frame gives a new version for its
+    # skill only. tutor/quality.py uses it to count only the exercises made with the CURRENT prompt of a skill.
+    all_templates = (GAP_EXERCISE_BATCH_TEMPLATE + TAG_WHEN_LINE_TEMPLATE + make_all_clue_rules_text()
+                     + WORD_TRAP_LINE_TEMPLATE + ALSO_RIGHT_TEMPLATE)
+
+    if skill_id in frames.FRAMED_SKILL_IDS:
+        all_templates = all_templates + frames.make_frame_templates_text(skill_id)
+
+    return make_prompt_version(GAP_EXERCISE_BATCH_PROMPT_NAME, all_templates)
 
 
 # ---------- fill the gap: grade one answer (Step 2, Part 2) ----------

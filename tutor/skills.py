@@ -224,7 +224,8 @@ GAP_CLUES = {
 
     # prepositions and pronouns
     "prepositions_time": "add_words", "prepositions_place": "add_words", "dependent_prepositions": "none",
-    "subject_pronouns": "base_word", "possessive_pronouns": "none", "relative_pronouns": "none",
+    # subject_pronouns: "none" since 2026-12-03 (was base_word: 4 of 4 bad); the gap is only the pronoun.
+    "subject_pronouns": "none", "possessive_pronouns": "none", "relative_pronouns": "none",
 
     # comparatives and conditionals
     "comparatives_superlatives": "base_word", "too_enough": "words",

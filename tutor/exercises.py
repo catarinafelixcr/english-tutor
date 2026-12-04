@@ -7,7 +7,7 @@ import json
 import random
 import re
 
-from tutor import db, llm, prompts, quality, skills
+from tutor import db, frames, llm, prompts, quality, skills
 from tutor.answers import answers_match
 from tutor.schemas import (
     Exercise,
@@ -294,9 +294,10 @@ def create_gap_exercises(skill_id, level, topic, database_path=db.DEFAULT_DATABA
     used_sentences = db.get_exercise_sentences(skill_id, database_path)
     recent_sentences = used_sentences[:SENTENCES_TO_AVOID_IN_PROMPT]
     word_traps = choose_word_traps(skill_id)
+    chosen_frames = frames.choose_frames(skill_id, BATCH_SIZE)
 
     prompt_text, prompt_version = prompts.build_gap_exercise_batch_prompt(level, topic, sub_topics, skill,
-                                                                          recent_sentences, word_traps)
+                                                                          recent_sentences, word_traps, chosen_frames)
     batch_schema = make_gap_exercise_batch_schema(used_sentences, skills.get_gap_clue(skill_id))
     batch, model_returned = llm.ask(prompt_text, prompt_version, batch_schema, "create", budget)
 
@@ -306,6 +307,10 @@ def create_gap_exercises(skill_id, level, topic, database_path=db.DEFAULT_DATABA
 
     if len(word_traps) > 0:
         valid_items = drop_items_without_their_word_trap(valid_items, word_traps, rejected_items)
+
+    # A code-built frame: the item must keep it; the code sets the trap, its why and the clue order.
+    if len(chosen_frames) > 0:
+        valid_items = frames.apply_frames(valid_items, chosen_frames, rejected_items)
 
     for extra_position in range(BATCH_SIZE, len(batch.exercises)):
         rejected_items.append({"position": extra_position, "reason": "more exercises than asked for",
