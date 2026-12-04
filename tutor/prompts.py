@@ -435,7 +435,7 @@ Sentences:
 BLIND_SOLVE_LINE_TEMPLATE = "{number}. {sentence}\n   Instruction: {instruction}"
 
 
-def build_blind_solve_prompt(sentences_and_instructions):
+def make_numbered_sentences_text(sentences_and_instructions):
     # sentences_and_instructions: a list of (sentence, instruction). Numbered from 1 in this order.
     sentence_lines = []
 
@@ -444,7 +444,41 @@ def build_blind_solve_prompt(sentences_and_instructions):
         sentence_lines.append(BLIND_SOLVE_LINE_TEMPLATE.format(number=position + 1, sentence=sentence,
                                                                instruction=instruction))
 
-    prompt_text = BLIND_SOLVE_TEMPLATE.format(numbered_sentences="\n".join(sentence_lines))
+    return "\n".join(sentence_lines)
+
+
+def build_blind_solve_prompt(sentences_and_instructions):
+    prompt_text = BLIND_SOLVE_TEMPLATE.format(
+        numbered_sentences=make_numbered_sentences_text(sentences_and_instructions))
     prompt_version = make_prompt_version(BLIND_SOLVE_PROMPT_NAME, BLIND_SOLVE_TEMPLATE + BLIND_SOLVE_LINE_TEMPLATE)
+
+    return prompt_text, prompt_version
+
+
+# ---------- the blind solver, variant "every natural answer" (2026-12-04) ----------
+
+BLIND_SOLVE_ALL_PROMPT_NAME = "blind_solve_all"
+
+# No "best answer": the solver must list every answer that fits, so a second natural answer is not hidden behind
+# the first one. Short on purpose, like BLIND_SOLVE_TEMPLATE.
+BLIND_SOLVE_ALL_TEMPLATE = """You are a careful native speaker of English. Look at the gap (___) in each sentence.
+
+Rules:
+- natural_answers: EVERY answer that a native speaker would find correct and natural in the gap, best first.
+- Follow the instruction after each sentence. A word in brackets is a clue.
+- Write only the words that go in the gap, never the whole sentence.
+- Do not list an answer that changes the meaning of the sentence or breaks the instruction.
+- Write each answer once (not again with a contraction or a capital letter).
+
+Sentences:
+{numbered_sentences}
+"""
+
+
+def build_blind_solve_all_prompt(sentences_and_instructions):
+    prompt_text = BLIND_SOLVE_ALL_TEMPLATE.format(
+        numbered_sentences=make_numbered_sentences_text(sentences_and_instructions))
+    prompt_version = make_prompt_version(BLIND_SOLVE_ALL_PROMPT_NAME,
+                                         BLIND_SOLVE_ALL_TEMPLATE + BLIND_SOLVE_LINE_TEMPLATE)
 
     return prompt_text, prompt_version

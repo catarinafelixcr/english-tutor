@@ -76,9 +76,9 @@ def make_batches(labelled_exercises):
     return batches
 
 
-def read_results(output_path):
+def read_results(output_path, result_columns=RESULT_COLUMNS):
     if not output_path.exists():
-        return pd.DataFrame(columns=RESULT_COLUMNS)
+        return pd.DataFrame(columns=result_columns)
 
     return pd.read_csv(output_path, keep_default_na=False)
 
@@ -96,9 +96,11 @@ def make_result_row(exercise_id, exercise, label, solved_answer, model_returned,
             "prompt_version": prompt_version}
 
 
-def solve_batches(batches, output_path, max_requests, pause_seconds):
-    # Returns the number of requests sent.
-    results = read_results(output_path)
+def solve_batches(batches, output_path, max_requests, pause_seconds, ask_function=blind_solve.ask_solver,
+                  make_row_function=make_result_row, result_columns=RESULT_COLUMNS):
+    # Returns the number of requests sent. ask_function, make_row_function and result_columns: the solver variant
+    # (scripts/blind_solve_all_experiment.py passes its own).
+    results = read_results(output_path, result_columns)
     solved_ids = set(results["exercise_id"].astype(int))
     requests_sent = 0
     busy_in_a_row = 0
@@ -124,7 +126,7 @@ def solve_batches(batches, output_path, max_requests, pause_seconds):
         budget = llm.make_normal_budget()
 
         try:
-            solved_answers, model_returned, prompt_version = blind_solve.ask_solver(exercise_list, budget)
+            solved_answers, model_returned, prompt_version = ask_function(exercise_list, budget)
         except (llm.AIDailyLimitError, llm.AIConfigurationError, llm.AIRequestRejectedError) as error:
             requests_sent = requests_sent + llm.MAX_REQUESTS_PER_BUDGET - budget.requests_left
             print("Stopped: " + str(error))
@@ -146,10 +148,10 @@ def solve_batches(batches, output_path, max_requests, pause_seconds):
 
         for labelled_exercise, solved_answer in zip(batch, solved_answers):
             exercise_id, exercise, label = labelled_exercise
-            new_rows.append(make_result_row(exercise_id, exercise, label, solved_answer, model_returned,
-                                            prompt_version))
+            new_rows.append(make_row_function(exercise_id, exercise, label, solved_answer, model_returned,
+                                              prompt_version))
 
-        results = pd.concat([results, pd.DataFrame(new_rows, columns=RESULT_COLUMNS)], ignore_index=True)
+        results = pd.concat([results, pd.DataFrame(new_rows, columns=result_columns)], ignore_index=True)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         results.to_csv(output_path, index=False)
         print("Solved " + str(batch_ids) + " (requests so far: " + str(requests_sent) + ")")

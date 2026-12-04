@@ -785,17 +785,21 @@ class BlindSolveBatch(BaseModel):
 
     @model_validator(mode="after")
     def one_answer_per_sentence(self):
-        # Exactly the numbers 1 to n, each once. Anything else = an invalid answer: llm.ask() retries once.
-        numbers = []
-
-        for solved_answer in self.answers:
-            numbers.append(solved_answer.number)
-
-        if sorted(numbers) != list(range(1, self.sentence_count + 1)):
-            raise ValueError("the answers must have the numbers 1 to " + str(self.sentence_count) + " once each, got "
-                             + str(numbers))
+        check_answer_numbers(self.answers, self.sentence_count)
 
         return self
+
+
+def check_answer_numbers(answers, sentence_count):
+    # Exactly the numbers 1 to n, each once. Anything else = an invalid answer: llm.ask() retries once.
+    numbers = []
+
+    for solved_answer in answers:
+        numbers.append(solved_answer.number)
+
+    if sorted(numbers) != list(range(1, sentence_count + 1)):
+        raise ValueError("the answers must have the numbers 1 to " + str(sentence_count) + " once each, got "
+                         + str(numbers))
 
 
 def make_blind_solve_schema(sentence_count):
@@ -806,3 +810,52 @@ def make_blind_solve_schema(sentence_count):
         sentence_count: ClassVar[int] = number_of_sentences
 
     return NumberedBlindSolveBatch
+
+
+# ---------- the blind solver, variant "every natural answer" (2026-12-04) ----------
+
+class BlindSolveAllAnswer(BaseModel):
+    """The solver's answer to ONE numbered sentence: EVERY answer that is natural in the gap, best first."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    number: int
+    natural_answers: list[str]
+
+    @field_validator("natural_answers")
+    @classmethod
+    def answers_must_not_be_empty(cls, natural_answers):
+        if len(natural_answers) == 0:
+            raise ValueError("a sentence has no natural answer")
+
+        for natural_answer in natural_answers:
+            if natural_answer.strip() == "":
+                raise ValueError("a natural answer is empty")
+
+        return natural_answers
+
+
+class BlindSolveAllBatch(BaseModel):
+    """The solver's natural answers to the numbered sentences of one batch."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sentence_count: ClassVar[int] = 0
+
+    answers: list[BlindSolveAllAnswer]
+
+    @model_validator(mode="after")
+    def one_answer_per_sentence(self):
+        check_answer_numbers(self.answers, self.sentence_count)
+
+        return self
+
+
+def make_blind_solve_all_schema(sentence_count):
+    # Different local name on purpose (see make_gap_exercise_batch_schema): no NameError in the class body.
+    number_of_sentences = sentence_count
+
+    class NumberedBlindSolveAllBatch(BlindSolveAllBatch):
+        sentence_count: ClassVar[int] = number_of_sentences
+
+    return NumberedBlindSolveAllBatch

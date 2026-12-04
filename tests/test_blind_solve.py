@@ -166,3 +166,108 @@ def test_the_classifier_gives_none_when_a_share_cannot_be_computed():
     assert summary["caught"] is None
     assert summary["precision"] is None
     assert summary["false_drops"] == 0
+
+
+# ---------- variant "every natural answer" (2026-12-04) ----------
+
+def test_the_all_schema_accepts_a_list_of_natural_answers_per_number():
+    schema = schemas.make_blind_solve_all_schema(2)
+
+    batch = schema(answers=[{"number": 2, "natural_answers": ["went", "walked"]},
+                            {"number": 1, "natural_answers": ["is"]}])
+
+    assert batch.answers[0].natural_answers == ["went", "walked"]
+
+
+@pytest.mark.parametrize("answers", [
+    [{"number": 1, "natural_answers": ["went"]}],                                              # one missing
+    [{"number": 1, "natural_answers": ["went"]}, {"number": 2, "natural_answers": []}],        # no answer
+    [{"number": 1, "natural_answers": ["went"]}, {"number": 2, "natural_answers": ["go", " "]}],   # an empty one
+    [{"number": 1, "natural_answers": ["went"]}, {"number": 2, "answer": "go"}],               # the old format
+])
+def test_the_all_schema_refuses_a_wrong_answer_list(answers):
+    schema = schemas.make_blind_solve_all_schema(2)
+
+    with pytest.raises(ValidationError):
+        schema(answers=answers)
+
+
+def test_the_all_prompt_has_the_sentences_but_no_answer_and_its_own_version():
+    exercise = make_exercise("Yesterday I ___ (go) to the bank.", "went", ["walked"], "goed")
+
+    prompt_text, prompt_version = prompts.build_blind_solve_all_prompt(blind_solve.make_solver_input([exercise]))
+
+    assert "1. Yesterday I ___ (go) to the bank." in prompt_text
+    assert "EVERY answer" in prompt_text
+
+    for secret in ["went", "walked", "goed", "a secret hint"]:
+        assert secret not in prompt_text
+
+    assert prompt_version.startswith("blind_solve_all@")
+
+
+def test_ask_solver_all_puts_the_answers_back_in_order(monkeypatch):
+    exercise_list = [make_exercise("I ___ (be) late.", "was"), make_exercise("We ___ (go) home.", "went")]
+
+    def fake_ask(prompt_text, prompt_version, schema, task, budget=None):
+        answers = [{"number": 2, "natural_answers": ["went"]}, {"number": 1, "natural_answers": ["was"]}]
+        return schema(answers=answers), "gemini-test"
+
+    monkeypatch.setattr(llm, "ask", fake_ask)
+
+    solved_answers, model_returned, prompt_version = blind_solve.ask_solver_all(exercise_list)
+
+    assert solved_answers[0].natural_answers == ["was"]
+    assert solved_answers[1].natural_answers == ["went"]
+
+
+def test_only_accepted_natural_answers_keep_the_exercise():
+    exercise = make_exercise("I ___ (be) at home.", "am", ["'m"])
+
+    judgement = blind_solve.judge_natural_answers(exercise, ["am", "'M"])
+
+    assert judgement == {"unaccepted_answers": [], "trap_listed": False, "expected_listed": True}
+
+
+def test_a_natural_answer_not_accepted_makes_the_exercise_ambiguous():
+    # 2026-12-03 #88: "When ___ (we / finish) this project?" expects "do we finish"; "will we finish" also fits.
+    exercise = make_exercise("When ___ (we / finish) this project?", "do we finish", skill_id="questions_negatives")
+
+    judgement = blind_solve.judge_natural_answers(exercise, ["will we finish", "do we finish"])
+
+    assert judgement["unaccepted_answers"] == ["will we finish"]
+    assert judgement["expected_listed"] is True
+
+
+def test_the_trap_as_a_natural_answer_is_unaccepted_and_marked():
+    exercise = make_exercise("I ___ (perder) the bus.", "missed", trap="lost", skill_id="word_choice")
+
+    judgement = blind_solve.judge_natural_answers(exercise, ["lost"])
+
+    assert judgement == {"unaccepted_answers": ["lost"], "trap_listed": True, "expected_listed": False}
+
+
+@pytest.mark.parametrize("natural_answer, expected_answer", [
+    ("there's", "there is"),           # 2026-12-04 #7, #10, #11
+    ("There is", "there's"),
+    ("don't they update", "do not they update"),
+    ("can't", "cannot"),
+    ("It’s", "it is"),                 # a curly apostrophe
+])
+def test_a_contraction_of_the_expected_answer_is_not_ambiguous(natural_answer, expected_answer):
+    exercise = make_exercise("Look, ___ a problem.", expected_answer, skill_id="there_is_are")
+
+    judgement = blind_solve.judge_natural_answers(exercise, [natural_answer])
+
+    assert judgement["unaccepted_answers"] == []
+    assert judgement["expected_listed"] is True
+
+
+def test_he_s_is_never_expanded():
+    # "he's" can be "he is" or "he has": not in the contraction table.
+    exercise = make_exercise("___ finished the report.", "he has", skill_id="present_perfect")
+
+    judgement = blind_solve.judge_natural_answers(exercise, ["he's"])
+
+    assert judgement["unaccepted_answers"] == ["he's"]
+

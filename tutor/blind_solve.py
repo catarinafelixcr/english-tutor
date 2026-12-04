@@ -6,10 +6,28 @@ more than one answer (ambiguous), or its answer is wrong. Such an exercise would
 Not used by the Practice page yet: first the experiment (scripts/blind_solve_experiment.py) measures it against my
 hand labels. What the solver sees: the sentence and the instruction line, like me before any help. Never the hint,
 the expected answer, the accepted answers or the trap.
+
+Two versions, measured on the same 119 labelled exercises:
+- first version (2026-12-03): ask_solver() + judge_solved_answer(): ONE best answer, drop when it is not accepted.
+- variant (2026-12-04, THE ONE TO USE): ask_solver_all() + judge_natural_answers(): EVERY natural answer, drop when
+  one of them is not accepted (contractions written in full first). On the normal skills it catches 9 of 13 bad
+  exercises (first version: 2 of 13) and drops 18% of the good ones (first version: 7%). Details:
+  docs/review/2026-12-04-session.md, Task 3. The first version stays so the 2026-12-03 experiment can be re-run.
 """
 
 from tutor import exercises, grading, llm, prompts, schemas
-from tutor.answers import answers_match
+from tutor.answers import answers_match, clean_answer
+
+# Variant "every natural answer" (2026-12-04): a natural answer that differs from an accepted one ONLY by a
+# contraction is the same answer ("there's" = "there is": 3 good exercises were dropped for this alone).
+# Only for the solver's judgement; the real grader (grading.py) does not change. "'s" and "'d" after a pronoun are
+# left out on purpose: "he's" can be "he is" or "he has".
+CONTRACTIONS = {
+    "there's": "there is", "it's": "it is", "i'm": "i am", "you're": "you are", "we're": "we are",
+    "they're": "they are", "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not",
+    "don't": "do not", "doesn't": "does not", "didn't": "did not", "haven't": "have not", "hasn't": "has not",
+    "won't": "will not", "can't": "cannot", "can not": "cannot",
+}
 
 
 def make_solver_input(exercise_list):
@@ -30,17 +48,33 @@ def ask_solver(exercise_list, budget=None):
 
     solved_batch, model_returned = llm.ask(prompt_text, prompt_version, schema, "solve", budget)
 
+    return put_in_number_order(solved_batch.answers), model_returned, prompt_version
+
+
+def put_in_number_order(solved_answers):
+    # The schema already checked the numbers are 1 to n, each once.
     answers_by_number = {}
 
-    for solved_answer in solved_batch.answers:
+    for solved_answer in solved_answers:
         answers_by_number[solved_answer.number] = solved_answer
 
     answers_in_order = []
 
-    for number in range(1, len(exercise_list) + 1):
+    for number in range(1, len(solved_answers) + 1):
         answers_in_order.append(answers_by_number[number])
 
-    return answers_in_order, model_returned, prompt_version
+    return answers_in_order
+
+
+def ask_solver_all(exercise_list, budget=None):
+    # Variant "every natural answer" (2026-12-04): the same as ask_solver(), but each answer is a list of every
+    # natural answer (best first), with no single best answer.
+    prompt_text, prompt_version = prompts.build_blind_solve_all_prompt(make_solver_input(exercise_list))
+    schema = schemas.make_blind_solve_all_schema(len(exercise_list))
+
+    solved_batch, model_returned = llm.ask(prompt_text, prompt_version, schema, "solve", budget)
+
+    return put_in_number_order(solved_batch.answers), model_returned, prompt_version
 
 
 def is_a_right_answer(answer, exercise):
@@ -83,6 +117,55 @@ def judge_solved_answer(exercise, solved_answer):
     return {"solved": is_a_right_answer(solved_answer.answer, exercise),
             "answer_is_trap": is_the_trap(solved_answer.answer, exercise),
             "extra_answers": extra_answers, "trap_also_right": trap_also_right}
+
+
+def expand_contractions(answer):
+    # "There's" → "there is". Lower case, cleaned like every answer.
+    expanded_words = []
+
+    for word in clean_answer(answer).lower().split():
+        expanded_words.append(CONTRACTIONS.get(word, word))
+
+    expanded_answer = " ".join(expanded_words)
+
+    return CONTRACTIONS.get(expanded_answer, expanded_answer)
+
+
+def is_a_right_answer_with_contractions(answer, exercise):
+    # A right answer, or the same as a right answer once the contractions are written in full.
+    if is_a_right_answer(answer, exercise):
+        return True
+
+    right_answers = [exercise.expected_answer] + list(exercise.accepted_answers)
+
+    for right_answer in right_answers:
+        if expand_contractions(answer) == expand_contractions(right_answer):
+            return True
+
+    return False
+
+
+def judge_natural_answers(exercise, natural_answers):
+    # What the list of natural answers says about the exercise (variant "every natural answer"):
+    #   unaccepted_answers: natural answers that are not the expected or an accepted one, the trap included.
+    #                       Not empty = ambiguous = drop (the rule of the variant)
+    #   trap_listed:        the trap is among them: the trap may be correct English
+    #   expected_listed:    at least one natural answer is the expected or an accepted one
+    unaccepted_answers = []
+    trap_listed = False
+    expected_listed = False
+
+    for natural_answer in natural_answers:
+        if is_a_right_answer_with_contractions(natural_answer, exercise):
+            expected_listed = True
+            continue
+
+        if is_the_trap(natural_answer, exercise):
+            trap_listed = True
+
+        unaccepted_answers.append(natural_answer)
+
+    return {"unaccepted_answers": unaccepted_answers, "trap_listed": trap_listed, "expected_listed": expected_listed}
 
 
 # ---------- the experiment: the solver as a classifier of bad exercises ----------
