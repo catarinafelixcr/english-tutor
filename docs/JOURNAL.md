@@ -5,6 +5,59 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)
+
+I gave Claude the session alone (auto mode, commit and push allowed, at most 50 Gemini requests). Full details, every decision with its alternatives, the strict review and all the questions: `docs/review/2026-12-04-session.md`.
+
+**What was done**
+
+1. **Yesterday's Task 4 finished and committed** (code-built frames for possessive_pronouns, adjective_position, subject_pronouns). The failing test was a test problem: its sentence started with the gap, and the test used the first word as the signal. New: `quality.MANUALLY_PAUSED_SKILLS`, a pause by hand. **Why:** the frames give these skills a new prompt version, and rule d counts only the current version, so without it they would have un-paused by themselves, before anybody checked the frames.
+2. **Frames experiment** (12 requests, 30 exercises, every one checked by hand, `eval/experiments/frames_2026-12-04.csv`):
+
+   | Skill | Before | Now | Decision |
+   | --- | --- | --- | --- |
+   | subject_pronouns | 4 of 4 bad | 2 of 10 bad | **un-paused** |
+   | possessive_pronouns | 5 of 5 bad | 5 bad + 3 ambiguous of 10 | stays paused |
+   | adjective_position | 5 of 5 bad | 7 of 9 bad | stays paused |
+
+   The frames fix the gap itself; the sentences around it still fail. adjective_position: the AI leaves out the article ("I want to buy new bag"). possessive_pronouns: strange meanings ("my father carries his wife"), and "the" also fits ("my mother washes the car"). The 17 bad sentences were reported, so they left the stock.
+3. **Blind solver, variant "every natural answer"** (30 requests, same 119 labelled exercises). On the normal skills it catches **9 of 13** bad exercises (first version: 2 of 13), and the bad rate goes from 12% to 5%. It costs more good exercises dropped (18% instead of 7%). Kept as THE solver, plus a fix found while reading its mistakes: "there's" = "there is" (contractions written in full before comparing). Not in Practice yet.
+4. **Good examples export:** `python -m scripts.export_reviews good_examples` → `eval/review_good_examples_2026-12-04.csv`, all 109 kept exercises, with what the solver found, and an empty `good_example` column for me.
+
+Gemini requests: 42 of 50. Tests 772 → 797. Commits `15db74c` → the closing docs commit, all pushed.
+
+**Lessons**
+
+- A prompt version that resets a quality counter needs a manual brake: "new version = fresh start" is right for a fixed prompt, but wrong for a prompt nobody has tested.
+- The solver can only see ambiguity. Sentences that are bad for other reasons (brackets already in order, strange meaning, a mistake elsewhere) need a person, or code checks like the frames.
+- Comparing two classifiers on MY labels showed some labels are probably wrong (present_simple sentences with no time word, where "showed" fits too). The labels are data too, and they can have errors.
+
+**Open items (next time)**
+
+1. Answer questions 1–7 in `docs/review/2026-12-04-session.md` (and the 5 of yesterday's session 2 file).
+2. Mark `good_example` in `eval/review_good_examples_2026-12-04.csv`.
+3. Fix the frames of adjective_position and possessive_pronouns, then a new experiment (they stay paused until then).
+4. Still open: gold verdicts (from zero), rule cards batches 2–5, my browser test of "try again" mode, subir.
+
+---
+
+## 2026-12-03 (second session) - quality per skill, make_do nouns, the blind solver (Claude alone)
+
+After the setup session I left Claude alone again (auto mode, commit and push allowed, at most 40 Gemini requests), to work on the quality of new exercises: in the new stock, 27 of 119 sentences were bad. Full details: `docs/review/2026-12-03-session-2.md`. I turned off the PC before the end, so Task 4 stayed half done (finished on 2026-12-04).
+
+**What was done**
+
+1. **Rule d, quality per skill** (`tutor/quality.py`): a skill stops creating new exercises when it has **at least 3 bad sentences AND a bad rate above 30%** (my second version of the rule; the first asked for 8 exercises, which kept 3 skills with 5 of 5 bad running). It counts only the current batch prompt version, so a fixed prompt starts from zero. A paused skill still serves its saved sentences; with an empty stock the Practice page shows a yellow box, with no "Try again" button. On my database it paused exactly the 3 skills that always failed.
+2. **make_do:** each pair has `sentence_words` (its nouns); a sentence without its pair's noun is dropped (a swapped sentence tests the wrong pair). A batch never has two pairs the code cannot tell apart (esperar → hope / expect).
+3. **The blind solver** (strategy a, `tutor/blind_solve.py`): Lite answers new exercises without seeing the answers. If its answer is not accepted, the sentence is probably ambiguous. Measured on the 119 labelled exercises (31 requests): it caught 41% of the bad ones and dropped 7% of the good ones, but most catches were the broken possessive and subject sentences.
+4. **Frames** (strategy c, half done): for the 3 broken skills, the code chooses the structure (owner + thing, the clue order, the "it" case), the AI only writes the sentence, and the code checks it and sets the trap.
+
+**Decisions:** bad = a `bad_sentence` report; exactly 30% is not paused (the rule says "above"); the pause is computed on every refill (under 1 ms); a missing make_do noun drops the exercise (my rule "when in doubt, drop"); the solver sees the instruction line, never the hint, answers or trap; a new AI task `solve` so the log shows these requests apart.
+
+Gemini requests: 31 of 40. Tests 696 → 747 committed (772 with the uncommitted Task 4). Commits `028ded3`, `ae53c19`, `27463ba`, `c5d70dc`.
+
+---
+
 ## 2026-12-03 - new computer: setup, Smart App Control, lost database
 
 **What happened**
