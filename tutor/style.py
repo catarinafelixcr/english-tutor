@@ -5,6 +5,9 @@ italic, one colour per level) is written in ONE place and cannot drift from page
 Streamlit Markdown text; the colours themselves are softened in .streamlit/config.toml.
 """
 
+import difflib
+import re
+
 # Characters that Markdown reads as formatting. Escaped in every text that comes from data (my answer, a sentence,
 # a card), so "*" or "[" in a sentence is shown as it is and never breaks a colour.
 MARKDOWN_SPECIAL_CHARACTERS = ["\\", "`", "*", "_", "$", "#", "|", "~", "[", "]", "<", ">"]
@@ -61,3 +64,85 @@ def level_badge(level):
 
 def status_words(status):
     return STATUS_WORDS[status]
+
+
+# ---------- a fill-the-gap sentence (Step 3b, part b) ----------
+
+# The gap and the clue in brackets right after it: "___ (work)", "___ (muito)". The clue is optional.
+GAP_AND_CLUE_PATTERN = re.compile(r"___(\s*\([^)]*\))?")
+
+# More changed words than this: the corrected sentence is too different from mine to mark word by word (the AI
+# rewrote it). The page then shows it plainly.
+MAXIMUM_CHANGED_WORDS = 6
+
+
+def split_gap_sentence(prompt_text):
+    # (text before the gap, the clue with its brackets or "", text after the clue). No gap: (prompt_text, "", "").
+    match = GAP_AND_CLUE_PATTERN.search(prompt_text)
+
+    if match is None:
+        return prompt_text, "", ""
+
+    clue = ""
+
+    if match.group(1) is not None:
+        clue = match.group(1).strip()
+
+    return prompt_text[:match.start()], clue, prompt_text[match.end():]
+
+
+def make_sentence_markdown(prompt_text, clue_is_portuguese):
+    # The sentence of the exercise. A Portuguese clue is grey italic, like all Portuguese.
+    before, clue, after = split_gap_sentence(prompt_text)
+
+    if clue == "":
+        return escape_markdown(prompt_text)
+
+    styled_clue = escape_markdown(clue)
+
+    if clue_is_portuguese:
+        styled_clue = portuguese(clue)
+
+    return escape_markdown(before) + escape_markdown("___") + " " + styled_clue + escape_markdown(after)
+
+
+def fill_the_gap(prompt_text, answer):
+    # The plain sentence with my answer in the gap; the clue goes away (the answer contains what it asked for).
+    before, clue, after = split_gap_sentence(prompt_text)
+
+    return before + answer + after
+
+
+def mark_answer(prompt_text, answer):
+    # A right answer: only the words I typed are green; the rest of the sentence is normal.
+    before, clue, after = split_gap_sentence(prompt_text)
+
+    return escape_markdown(before) + right_form(answer) + escape_markdown(after)
+
+
+def mark_changes(my_sentence, corrected_sentence):
+    # Word by word: the words I must change are red and struck through, the right words green and bold, the rest
+    # normal. None when nothing changed or too much changed (then the page shows the corrected sentence plainly).
+    my_words = my_sentence.split()
+    corrected_words = corrected_sentence.split()
+    matcher = difflib.SequenceMatcher(a=my_words, b=corrected_words, autojunk=False)
+    marked_parts = []
+    changed_word_count = 0
+
+    for operation, my_start, my_end, corrected_start, corrected_end in matcher.get_opcodes():
+        if operation == "equal":
+            marked_parts.append(escape_markdown(" ".join(my_words[my_start:my_end])))
+            continue
+
+        if my_end > my_start:
+            marked_parts.append(wrong_form(" ".join(my_words[my_start:my_end])))
+            changed_word_count = changed_word_count + my_end - my_start
+
+        if corrected_end > corrected_start:
+            marked_parts.append(right_form(" ".join(corrected_words[corrected_start:corrected_end])))
+            changed_word_count = changed_word_count + corrected_end - corrected_start
+
+    if changed_word_count == 0 or changed_word_count > MAXIMUM_CHANGED_WORDS:
+        return None
+
+    return " ".join(marked_parts)

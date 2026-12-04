@@ -95,14 +95,20 @@ def test_weak_skills_come_first_in_their_category():
 
 
 @pytest.mark.parametrize("status, score, answers, text", [
-    ("new", None, 0, "New · not practised yet"),
-    ("new", 1.0, 3, "New · 3 answers so far"),
-    ("weak", 0.4, 10, "Weak · 40% in your last 10 answers"),
-    ("learning", 0.7, 6, "Learning · 70% in your last 6 answers"),
-    ("strong", 0.95, 14, "Strong · 95% in your last 10 answers"),
+    ("new", None, 0, "not practised yet"),
+    ("new", 1.0, 1, "1 answer so far"),
+    ("new", 1.0, 3, "3 answers so far"),
+    ("weak", 0.4, 10, "needs work · 4 of 10 right"),
+    ("learning", 0.75, 6, "learning · 4.5 of 6 right"),
+    ("strong", 0.95, 14, "strong · 9.5 of 10 right"),
 ])
 def test_describe_status(status, score, answers, text):
     assert lessons.describe_status(status, score, answers) == text
+
+
+def test_describe_status_long():
+    assert lessons.describe_status_long("weak", 0.4, 10) == "needs work · 4 of your last 10 answers were right"
+    assert lessons.describe_status_long("new", 1.0, 3) == "3 answers so far"
 
 
 # ---------- my last mistakes ----------
@@ -150,7 +156,7 @@ def test_a_detected_mistake_is_a_mistake_of_its_own_skill(database_path):
 # ---------- the lesson mode ----------
 
 def test_a_lesson_counts_5_sentences():
-    lesson = lessons.start_lesson("to_be")
+    lesson = lessons.start_lesson("to_be", "new")
 
     assert lessons.make_progress_text(lesson) == "Lesson: sentence 1 of 5"
 
@@ -179,12 +185,22 @@ def test_only_fill_the_gap_skills_can_be_practised():
 
 
 def test_the_lesson_summary(database_path):
-    assert lessons.make_lesson_summary("to_be", database_path) == "Verb to be: New · not practised yet"
+    lesson = lessons.start_lesson("to_be", "new")
+
+    assert lessons.make_lesson_summary(lesson, database_path) == \
+        "Verb to be: not practised yet."
 
     for minutes_ago in [50, 40, 30, 20, 10]:
         save_answer(database_path, "to_be", "wrong", minutes_ago)
 
-    assert lessons.make_lesson_summary("to_be", database_path) == "Verb to be: Weak · 0% in your last 5 answers"
+    assert lessons.make_lesson_summary(lesson, database_path) == \
+        "Verb to be: not practised yet → needs work · 0 of your last 5 answers were right."
+
+    # No change during the lesson: the status alone.
+    same_status_lesson = lessons.start_lesson("to_be", "weak")
+
+    assert lessons.make_lesson_summary(same_status_lesson, database_path) == \
+        "Verb to be: needs work · 0 of your last 5 answers were right."
 
 
 # ---------- lesson events ----------

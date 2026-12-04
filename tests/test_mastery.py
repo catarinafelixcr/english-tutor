@@ -463,7 +463,7 @@ def test_new_to_weak_shows_the_box(tmp_path):
     fifth_submission = study_database.answer("wrong", NOW - timedelta(hours=1))
     study_message = study_database.check(fifth_submission, NOW)["study_message"]
 
-    assert study_message == "**Verb to be** is weak: 0% in your last 5 answers. Study it now?"
+    assert study_message == "**Verb to be** needs work: 0 of your last 5 answers were right."
 
 
 def test_the_box_is_never_shown_twice_on_the_same_day(tmp_path):

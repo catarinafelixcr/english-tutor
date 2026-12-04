@@ -464,7 +464,7 @@ One page per commit, each with its tests, in this order:
 - **Q3. Level colours.**
   - **Claude's choice (to review):** A2 blue, B1 violet, B2 yellow (dark, muted), C1 the primary ink blue. Only 8 named colours exist in Streamlit, and red, green, grey and orange already have a meaning, so these are the four left. The badge shape and the letters make the level clear; the colour only helps to find it. No A1 today; if A1 skills come, its badge can be grey with the text "A1" (the badge shape keeps it apart from Portuguese grey italic).
 - **Q4. The font.** Georgia (a book font) for the whole app, or the normal sans-serif font?
-  - **Catarina tries it in the browser** (how: in the journal of 2026-12-04 and in `.streamlit/config.toml`).
+  - **Answer (Catarina, after trying it):** no Georgia. The normal font stays; the line stays off in `.streamlit/config.toml`.
 - **Q5. Exercise types not built yet.**
   - **Claude's choice (to review):** show only the types that exist. A button that does nothing teaches me to ignore buttons. The row stays in its place, so the page does not move when Fix the error comes.
 - **Q6. Status words.**

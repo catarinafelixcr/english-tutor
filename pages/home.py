@@ -14,8 +14,8 @@ def open_lesson(skill_id):
     st.switch_page("pages/learn.py")
 
 
-def start_five_sentences(skill_id):
-    st.session_state.practice_lesson = lessons.start_lesson(skill_id)
+def start_five_sentences(skill_id, status):
+    st.session_state.practice_lesson = lessons.start_lesson(skill_id, status)
     st.switch_page("pages/practice.py")
 
 
@@ -72,7 +72,7 @@ def draw_warnings(stats):
 
         with button_column:
             if st.button("Practise 5 sentences", key="home_warning_" + skill_id, icon=":material/edit:"):
-                start_five_sentences(skill_id)
+                start_five_sentences(skill_id, mastery.get_skill_status(stats, skill_id))
 
 
 def draw_goal_setting(goal):

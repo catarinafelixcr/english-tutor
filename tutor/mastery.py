@@ -29,7 +29,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from tutor import db, fixed_bank, help_ladder, skills
+from tutor import db, fixed_bank, help_ladder, skills, style
 
 SCORE_WINDOW = 10
 MINIMUM_ANSWERS = 5
@@ -262,20 +262,69 @@ def make_seen_line(days_since_seen):
     return seen_text + ": this answer does not count for your score."
 
 
+# ---------- the words on the screen (Step 3b, docs/DESIGN.md sections 2 and 8) ----------
+
+def make_points_text(points):
+    # 4.0 → "4", 4.5 → "4.5" (a partial answer, or a right answer after a hint, counts as half).
+    rounded_points = round(points * 2) / 2
+
+    if rounded_points == int(rounded_points):
+        return str(int(rounded_points))
+
+    return str(rounded_points)
+
+
+def count_answers_in_score(answers):
+    return min(answers, SCORE_WINDOW)
+
+
+def make_score_line(score, answers):
+    # "4 of your last 10 answers were right": easier to picture than "40%".
+    answers_in_score = count_answers_in_score(answers)
+
+    return (make_points_text(score * answers_in_score) + " of your last " + str(answers_in_score)
+            + " answers were right")
+
+
+def make_short_score_line(score, answers):
+    # "4 of 10 right", for lists.
+    answers_in_score = count_answers_in_score(answers)
+
+    return make_points_text(score * answers_in_score) + " of " + str(answers_in_score) + " right"
+
+
+def get_skill_status(stats, skill_id):
+    # The status of one skill in a skill_stats() table; a skill with no counted answer is "new".
+    skill_rows = stats[stats["skill_id"] == skill_id]
+
+    if len(skill_rows) == 0:
+        return "new"
+
+    return skill_rows.iloc[0]["status"]
+
+
+def make_status_change_line(skill_id, status_before, status_after):
+    # "Verb to be: needs work → learning", or "" when the status did not change.
+    if status_before == status_after:
+        return ""
+
+    return (skills.get_skill(skill_id)["name"] + ": " + style.status_words(status_before) + " → "
+            + style.status_words(status_after))
+
+
 def make_study_message(stats_row):
     skill_name = skills.get_skill(stats_row["skill_id"])["name"]
-    answers_in_score = min(stats_row["answers"], SCORE_WINDOW)
-    score_percent = round(stats_row["score"] * 100)
 
-    return ("**" + skill_name + "** is weak: " + str(score_percent) + "% in your last " + str(answers_in_score)
-            + " answers. Study it now?")
+    return "**" + skill_name + "** needs work: " + make_score_line(stats_row["score"], stats_row["answers"]) + "."
 
 
 def check_after_answer(first_submission_id, skill_id, database_path=db.DEFAULT_DATABASE_PATH, now=None):
-    # After one finished exercise: {"study_message": "" or the box text, "seen_line": "" or the caption}.
+    # After one finished exercise: {"study_message": "" or the box text, "seen_line": "" or the caption,
+    # "status_change": "" or "Verb to be: needs work → learning"}.
     # The box: the tested skill is weak after this answer, and the box was not shown for it today (my rule,
     # 2026-12-04: new → weak shows it too, and a skill that stays weak gets one reminder per day). Calling this
     # records the box as shown.
+    # The status before = the same calculation without the rows of this exercise (all its tries).
     if now is None:
         now = datetime.now(timezone.utc)
 
@@ -283,6 +332,11 @@ def check_after_answer(first_submission_id, skill_id, database_path=db.DEFAULT_D
     reports = db.get_problem_reports(database_path)
     bank_exercise_ids = db.get_exercise_ids_by_model(fixed_bank.BANK_MODEL, database_path)
     stats = skill_stats(keep_counted_answers(attempts, reports, bank_exercise_ids), attempts, now)
+
+    attempts_before = attempts[attempts["first_submission_id"] != first_submission_id]
+    stats_before = skill_stats(keep_counted_answers(attempts_before, reports, bank_exercise_ids), attempts_before, now)
+    status_change = make_status_change_line(skill_id, get_skill_status(stats_before, skill_id),
+                                            get_skill_status(stats, skill_id))
 
     seen_line = make_seen_line(find_early_bank_repeat(attempts, bank_exercise_ids, first_submission_id))
     study_message = ""
@@ -294,4 +348,4 @@ def check_after_answer(first_submission_id, skill_id, database_path=db.DEFAULT_D
             study_message = make_study_message(skill_rows.iloc[0])
             db.save_notice_shown(skill_id, STUDY_NOTICE_KIND, today, database_path)
 
-    return {"study_message": study_message, "seen_line": seen_line}
+    return {"study_message": study_message, "seen_line": seen_line, "status_change": status_change}

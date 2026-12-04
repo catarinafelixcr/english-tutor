@@ -138,6 +138,14 @@ Tests 797 → 842. Questions for me: 5, in the session file.
   - I checked in Streamlit's own code that `:yellow-badge[...]` and `:primary-badge[...]` exist in this version.
 - Tests 1025 → 1040.
 
+**Step 3b part b built: Practice (Claude alone, my long-work order: parts b, c, d, e, then experiment B)**
+
+- Font: I tried Georgia and did not like it; the normal font stays.
+- Practice now follows DESIGN.md: no coloured result boxes; one calm verdict line; the sentence once, with only the changed words marked (my word red and struck through, the right word green and bold), found word by word with `difflib` (standard library); "You wrote "…". Why." and "Rule: …"; a plain status line when a status changes ("Verb to be: not practised yet → needs work"); the choices (type → level → skill → topic, and the "Try again mode" switch) in one closed box titled with what is chosen; a thin bar "Today 12 / 15" instead of the session counter; Portuguese clues in grey italic; skip and reports in a closed box at the bottom.
+- New: `tutor/practice_view.py` (the texts of the page, tested without a browser); in `tutor/style.py` the sentence helpers; in `mastery.py` the score in words ("4 of your last 10 answers were right") and the status change (the status before = the same calculation without the rows of this exercise); a lesson remembers the status at its start, so its end can say "needs work → learning".
+- Every smaller choice is in `docs/review/2026-12-04-session-2.md` (for example: the help ladder stays one button, because one step at a time is my rule).
+- Tests 1040 → 1068.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

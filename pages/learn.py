@@ -132,8 +132,8 @@ def draw_recent_mistakes(skill_id):
             st.markdown(mistake_line)
 
 
-def start_practice(skill_id):
-    st.session_state.practice_lesson = lessons.start_lesson(skill_id)
+def start_practice(skill_id, status):
+    st.session_state.practice_lesson = lessons.start_lesson(skill_id, status)
     st.switch_page("pages/practice.py")
 
 
@@ -172,7 +172,7 @@ def draw_lesson(skill_id):
 
     if st.button("Practise " + str(lessons.LESSON_SENTENCE_COUNT) + " sentences", type="primary",
                  icon=":material/edit:", key="learn_practise"):
-        start_practice(skill_id)
+        start_practice(skill_id, status)
 
 
 # ---------- the page ----------

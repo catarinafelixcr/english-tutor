@@ -200,7 +200,7 @@ def test_home_shows_my_weak_skill_with_study_now(home_database):
     for markdown_element in page.markdown:
         markdown_texts.append(markdown_element.value)
 
-    assert "**Verb to be** · Weak · 0% in your last 5 answers" in markdown_texts
+    assert "**Verb to be** · needs work · 0 of 5 right" in markdown_texts
     assert page.button(key="home_study_now").label == "Study now"
 
 

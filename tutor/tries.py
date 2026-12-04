@@ -19,7 +19,7 @@ MAX_TRIES = 3
 RIGHT_STATES = ["correct", "almost"]
 
 # Between tries: a short message, with no explanation, no hint and no answer.
-TRY_AGAIN_MESSAGES = {"wrong": "Not right yet. Try again.", "partial": "Partly right. Try again."}
+TRY_AGAIN_MESSAGES = {"wrong": "Not quite. Try again.", "partial": "Partly right. Try again."}
 
 
 def exercise_is_finished(try_again_mode, result_state, try_number, help_level):

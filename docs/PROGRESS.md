@@ -63,7 +63,7 @@ Done when: you answer verb to be wrong 6 times on purpose, the app tells you to 
 
 - [x] Design guide written: `docs/DESIGN.md` (waiting for my review, my browser-test notes and my answers to its 7 questions)
 - [x] The base (theme, shared style helpers, a test with no emojis and no exclamation marks): part a, 2026-12-04
-- [ ] Practice
+- [x] Practice (part b, 2026-12-04)
 - [ ] Learn
 - [ ] Home and the menu
 

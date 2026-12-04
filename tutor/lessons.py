@@ -7,15 +7,13 @@ from tutor/rule_cards.py, the mistakes from the attempts table, and the 5 senten
 
 import pandas as pd
 
-from tutor import db, mastery, skills
+from tutor import db, mastery, skills, style
 
 LESSON_SENTENCE_COUNT = 5
 RECENT_MISTAKE_COUNT = 5
 
 # The order of the statuses in the skill list: what needs work first.
 STATUS_ORDER = ["weak", "learning", "new", "strong"]
-
-STATUS_LABELS = {"weak": "Weak", "learning": "Learning", "new": "New", "strong": "Strong"}
 
 CATEGORY_NAMES = {
     "verbs": "Verbs", "modals": "Modals", "articles": "Articles", "nouns_and_quantifiers": "Nouns and quantifiers",
@@ -82,18 +80,41 @@ def build_skill_overview(stats):
 
 
 def describe_status(status, score, answers):
-    # "Weak · 40% in your last 10 answers", "New · 3 answers so far", "New · not practised yet".
-    status_label = STATUS_LABELS[status]
-
+    # For lists (docs/DESIGN.md, Q6): "needs work · 4 of 10 right", "3 answers so far", "not practised yet".
     if answers == 0:
-        return status_label + " · not practised yet"
+        return style.status_words("new")
 
     if status == "new":
-        return status_label + " · " + str(answers) + " answers so far"
+        if answers == 1:
+            return "1 answer so far"
 
-    answers_in_score = min(answers, mastery.SCORE_WINDOW)
+        return str(answers) + " answers so far"
 
-    return status_label + " · " + str(round(score * 100)) + "% in your last " + str(answers_in_score) + " answers"
+    return style.status_words(status) + " · " + mastery.make_short_score_line(score, answers)
+
+
+def describe_status_long(status, score, answers):
+    # Under a lesson title: "needs work · 4 of your last 10 answers were right".
+    if answers == 0 or status == "new":
+        return describe_status(status, score, answers)
+
+    return style.status_words(status) + " · " + mastery.make_score_line(score, answers)
+
+
+def read_skill_status(skill_id, stats):
+    # (status, score or None, answers) of one skill in a skill_stats() table.
+    skill_rows = stats[stats["skill_id"] == skill_id]
+
+    if len(skill_rows) == 0:
+        return "new", None, 0
+
+    skill_row = skill_rows.iloc[0]
+    score = None
+
+    if skill_row["answers"] > 0:
+        score = skill_row["score"]
+
+    return skill_row["status"], score, skill_row["answers"]
 
 
 # ---------- my last mistakes on a skill ----------
@@ -134,9 +155,10 @@ def get_recent_mistakes(skill_id, database_path=db.DEFAULT_DATABASE_PATH, count=
 
 # ---------- the lesson mode in Practice ----------
 
-def start_lesson(skill_id):
-    # The page memory of one lesson: the skill, and how many of its 5 sentences are finished.
-    return {"skill_id": skill_id, "finished": 0, "filters_applied": False}
+def start_lesson(skill_id, status_before):
+    # The page memory of one lesson: the skill, its status when the lesson started (for "needs work → learning" at
+    # the end), and how many of its 5 sentences are finished.
+    return {"skill_id": skill_id, "status_before": status_before, "finished": 0, "filters_applied": False}
 
 
 def count_finished_sentence(lesson):
@@ -155,22 +177,23 @@ def make_progress_text(lesson):
     return "Lesson: sentence " + str(sentence_number) + " of " + str(LESSON_SENTENCE_COUNT)
 
 
-def make_lesson_summary(skill_id, database_path=db.DEFAULT_DATABASE_PATH):
-    # At the end of the 5 sentences: the skill's status and score now.
-    stats = mastery.load_skill_stats(database_path)
-    skill_rows = stats[stats["skill_id"] == skill_id]
-    skill_name = skills.get_skill(skill_id)["name"]
+def make_lesson_summary(lesson, database_path=db.DEFAULT_DATABASE_PATH):
+    # At the end of the 5 sentences, one plain line: "Verb to be: needs work → learning · 7 of your last 10 answers
+    # were right." With no change: "Verb to be: learning · 7 of ...".
+    skill_id = lesson["skill_id"]
+    status, score, answers = read_skill_status(skill_id, mastery.load_skill_stats(database_path))
+    status_line = mastery.make_status_change_line(skill_id, lesson["status_before"], status)
 
-    if len(skill_rows) == 0:
-        return skill_name + ": " + describe_status("new", None, 0)
+    if status_line == "":
+        status_line = skills.get_skill(skill_id)["name"] + ": " + style.status_words(status)
 
-    skill_row = skill_rows.iloc[0]
-    score = None
+    if answers == 0:
+        return status_line + "."
 
-    if skill_row["answers"] > 0:
-        score = skill_row["score"]
+    if status == "new":
+        return status_line + " · " + describe_status(status, score, answers) + "."
 
-    return skill_name + ": " + describe_status(skill_row["status"], score, skill_row["answers"])
+    return status_line + " · " + mastery.make_score_line(score, answers) + "."
 
 
 def choose_practice_level(current_level, skill_id):

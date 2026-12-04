@@ -42,8 +42,8 @@ def test_the_hint_and_the_rule_do_not_end_the_tries(help_level):
 
 # ---------- the messages ----------
 
-def test_a_wrong_try_says_not_right_yet():
-    assert tries.make_try_again_message("wrong") == "Not right yet. Try again."
+def test_a_wrong_try_says_not_quite():
+    assert tries.make_try_again_message("wrong") == "Not quite. Try again."
 
 
 def test_a_partial_try_says_partly_right():

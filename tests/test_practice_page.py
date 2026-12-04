@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from tutor import db, exercises, fixed_bank, grading, lessons, llm, quality, rule_cards, skills
+from tutor import daily, db, exercises, fixed_bank, grading, lessons, llm, quality, rule_cards, skills
 from tutor.schemas import Attempt, Exercise
 
 PAGE_PATH = str(db.PROJECT_FOLDER / "pages" / "practice.py")
@@ -100,6 +100,19 @@ def get_caption_text(page):
     return " | ".join(caption_texts)
 
 
+def get_page_text(page):
+    # Every text line of the page (Markdown and captions): the result has no coloured box since Step 3b.
+    page_texts = []
+
+    for markdown_element in page.markdown:
+        page_texts.append(markdown_element.value)
+
+    for caption in page.caption:
+        page_texts.append(caption.value)
+
+    return " | ".join(page_texts)
+
+
 def count_attempts(database_path):
     return len(db.get_attempts(database_path=database_path))
 
@@ -113,7 +126,8 @@ def test_the_page_opens_with_a_sentence_from_the_stock_and_no_ai_call(database_p
 
     assert len(page.exception) == 0
     assert page.session_state["practice_exercise"].prompt_text in STOCK_SENTENCES
-    assert page.selectbox(key="practice_level").value == "A2"
+    assert page.segmented_control(key="practice_level").value == "A2"
+    assert page.segmented_control(key="practice_exercise_type").value == "gap"
     assert fake_ask.request_count == 0
 
 
@@ -142,8 +156,9 @@ def test_the_level_selector_comes_first_and_a2_shows_only_a2_skills(database_pat
 
     skill_labels = page.selectbox(key="practice_skill_id").options
 
-    assert selectbox_keys == ["practice_level", "practice_skill_id", "practice_topic"]
-    assert page.selectbox(key="practice_level").options == ["A2", "B1", "B2", "C1"]
+    # The order (DESIGN.md): the exercise type, the level (two button rows), then the skill and the topic.
+    assert selectbox_keys == ["practice_skill_id", "practice_topic"]
+    assert page.segmented_control(key="practice_level").options == ["A2", "B1", "B2", "C1"]
     assert skill_labels[0] == "Any skill"
     # A2 skills, all of the chosen level: no "(A2)" in any label, and no B1 skill.
     assert "Verbs · " + skills.get_skill("to_be")["name"] in skill_labels
@@ -157,7 +172,7 @@ def test_at_b1_the_b1_skills_come_first_and_the_a2_skills_show_their_level(datab
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
-    page.selectbox(key="practice_level").set_value("B1").run()
+    page.segmented_control(key="practice_level").set_value("B1").run()
     skill_labels = page.selectbox(key="practice_skill_id").options
     present_perfect_label = "Verbs · " + skills.get_skill("present_perfect")["name"]
     to_be_label = "Verbs · " + skills.get_skill("to_be")["name"] + " (A2)"
@@ -172,14 +187,14 @@ def test_a_skill_above_the_new_level_goes_back_to_any_skill(database_path, monke
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
-    page.selectbox(key="practice_level").set_value("B1").run()
+    page.segmented_control(key="practice_level").set_value("B1").run()
     page.selectbox(key="practice_skill_id").set_value("present_perfect").run()
 
     assert len(page.exception) == 0
-    assert "busy" in page.error[0].value
+    assert "busy" in get_page_text(page)
     assert page.button(key="practice_try_again_load") is not None
 
-    page.selectbox(key="practice_level").set_value("A2").run()
+    page.segmented_control(key="practice_level").set_value("A2").run()
 
     assert page.selectbox(key="practice_skill_id").value is None
     assert len(page.exception) == 0
@@ -191,7 +206,7 @@ def test_an_a2_skill_stays_chosen_when_the_level_goes_up(database_path, monkeypa
     page = open_page()
 
     page.selectbox(key="practice_skill_id").set_value("to_be").run()
-    page.selectbox(key="practice_level").set_value("B1").run()
+    page.segmented_control(key="practice_level").set_value("B1").run()
 
     assert page.selectbox(key="practice_skill_id").value == "to_be"
     assert len(page.exception) == 0
@@ -213,7 +228,7 @@ def test_the_instruction_line_is_above_the_answer_box(database_path, monkeypatch
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
-    assert exercises.GENERAL_BRACKET_INSTRUCTION in get_markdown_text(page)
+    assert exercises.GENERAL_BRACKET_INSTRUCTION in get_page_text(page)
 
 
 def test_the_instruction_line_is_gone_after_the_answer(database_path, monkeypatch):
@@ -222,7 +237,7 @@ def test_the_instruction_line_is_gone_after_the_answer(database_path, monkeypatc
 
     answer(page, "am")
 
-    assert exercises.GENERAL_BRACKET_INSTRUCTION not in get_markdown_text(page)
+    assert exercises.GENERAL_BRACKET_INSTRUCTION not in get_page_text(page)
 
 
 # ---------- answering ----------
@@ -236,14 +251,14 @@ def test_an_exact_answer_is_green_and_saved_once(database_path, monkeypatch):
 
     saved_attempts = db.get_attempts(database_path=database_path)
 
-    assert page.success[0].value.startswith("**Correct.**")
+    assert ":material/check: **Correct.**" in get_page_text(page)
     assert fake_ask.request_count == 0
     assert len(saved_attempts) == 1
     assert saved_attempts.loc[0, "skill_id"] == "to_be"
     assert saved_attempts.loc[0, "submission_id"] == page.session_state["practice_submission_id"]
     assert not saved_attempts.loc[0, "hint_used"]
     assert saved_attempts.loc[0, "seconds_taken"] >= 0
-    assert "1 answer · 1 correct" in get_caption_text(page)
+    assert daily.get_today_numbers(database_path)["answers_today"] == 1
 
 
 def test_the_hint_is_shown_and_saved_with_the_answer(database_path, monkeypatch):
@@ -252,7 +267,7 @@ def test_the_hint_is_shown_and_saved_with_the_answer(database_path, monkeypatch)
 
     page.button(key="practice_more_help").click().run()
 
-    assert "How do you feel?" in page.info[0].value
+    assert "How do you feel?" in get_page_text(page)
 
     answer(page, "am")
     saved_attempt = db.get_attempts(database_path=database_path).loc[0]
@@ -306,7 +321,7 @@ def test_a_skill_with_no_card_shows_its_name_and_not_written_yet(database_path, 
     assert "**Verb to be**" in get_markdown_text(page)
     assert "The rule card for this skill is not written yet." in get_caption_text(page)
     # The hint stays on the screen at step 3.
-    assert "How do you feel?" in page.info[0].value
+    assert "How do you feel?" in get_page_text(page)
 
 
 def test_a_reviewed_card_shows_its_start_at_step_3(database_path, monkeypatch):
@@ -353,8 +368,8 @@ def test_a_typed_confirmed_trap_is_still_graded_by_code(database_path, monkeypat
 
     answer(page, "is")
 
-    assert page.error[0].value.startswith("**Not quite.**")
-    assert "With I, be is am." in page.error[0].value
+    assert ":material/close: **Not quite.**" in get_page_text(page)
+    assert "With I, be is am." in get_page_text(page)
     assert fake_ask.request_count == 0
 
 
@@ -366,12 +381,12 @@ def test_step_4_shows_the_answer_and_i_type_it(database_path, monkeypatch):
     click_more_help(page)
     click_more_help(page)
 
-    assert "The answer is **am**" in page.warning[0].value
+    assert "The answer is **am**. Type it to finish." in get_page_text(page)
 
     answer(page, "am")
     saved_attempt = db.get_attempts(database_path=database_path).loc[0]
 
-    assert page.success[0].value.startswith("**Correct.**")
+    assert "**Correct.**" in get_page_text(page)
     assert "Help used: show the answer" in get_caption_text(page)
     assert saved_attempt["help_level"] == 4
     assert fake_ask.request_count == 0
@@ -411,7 +426,7 @@ def test_an_empty_answer_is_not_checked(database_path, monkeypatch):
 
     answer(page, "   ")
 
-    assert page.warning[0].value == "Type an answer first."
+    assert "Type an answer first." in get_caption_text(page)
     assert count_attempts(database_path) == 0
 
 
@@ -421,13 +436,14 @@ def test_a_wrong_answer_graded_by_the_ai_shows_the_three_parts(database_path, mo
 
     answer(page, "is")
 
-    result_text = page.error[0].value
+    result_text = get_page_text(page)
     saved_attempts = db.get_attempts(database_path=database_path)
 
-    assert result_text.startswith("**Not quite.**")
-    assert "You wrote: **I is**" in result_text
-    assert "Why: With I, the verb be is am." in result_text
+    assert "**Not quite.**" in result_text
+    assert "You wrote \"I is\". With I, the verb be is am." in result_text
     assert "Rule: I am, you are, he is." in result_text
+    # No coloured box: red is only for the wrong form (DESIGN.md, section 4).
+    assert len(page.error) == 0
     assert len(saved_attempts) == 1
     assert saved_attempts.loc[0, "verdict"] == "wrong"
     assert saved_attempts.loc[0, "graded_by"] == "ai"
@@ -439,12 +455,13 @@ def test_an_ai_error_while_grading_saves_nothing_and_check_works_again(database_
 
     answer(page, "is")
 
-    assert "not saved" in page.error[0].value
+    assert "not saved" in get_page_text(page)
+    assert "The checker is busy." in get_page_text(page)
     assert count_attempts(database_path) == 0
 
     answer(page, "is")
 
-    assert page.error[0].value.startswith("**Not quite.**")
+    assert "**Not quite.**" in get_page_text(page)
     assert count_attempts(database_path) == 1
     assert fake_ask.request_count == 2
 
@@ -485,8 +502,8 @@ def test_skip_a_bad_sentence_saves_a_report_and_takes_it_out_of_the_stock(databa
     assert bad_exercise_id not in stock_exercise_ids
     assert page.session_state["practice_exercise_id"] != bad_exercise_id
     assert count_attempts(database_path) == 0
-    assert "0 answers" in get_caption_text(page)
     assert "will not come back" in get_caption_text(page)
+
 
 def test_a_bad_sentence_report_is_saved_once_with_my_answer(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
@@ -532,12 +549,13 @@ def test_a_wrong_first_try_shows_only_try_again(database_path, monkeypatch):
 
     page_text = get_markdown_text(page) + " | " + get_caption_text(page)
 
-    assert page.error[0].value == "Not right yet. Try again. (Try 2 of 3)"
+    assert "**Not quite. Try again.**" in get_markdown_text(page)
+    assert "Try 2 of 3 · Before: :red[~~is~~]" in get_caption_text(page)
     # No explanation, no rule, no answer.
     assert "With I, the verb be is am." not in page_text
     assert "I am, you are" not in page_text
-    assert "Correct sentence" not in page_text
-    assert "Already tried: ~~is~~" in get_caption_text(page)
+    assert "Right sentence" not in page_text
+    assert ":green[" not in page_text
     # The box is empty again, and the try is saved.
     assert page.text_input[0].value == ""
     assert count_attempts(database_path) == 1
@@ -549,7 +567,7 @@ def test_a_partial_try_says_partly_right(database_path, monkeypatch):
 
     answer(page, "being")
 
-    assert page.error[0].value == "Partly right. Try again. (Try 2 of 3)"
+    assert "**Partly right. Try again.**" in get_markdown_text(page)
 
 
 def test_a_right_second_try_shows_the_result_and_both_tries_are_saved(database_path, monkeypatch):
@@ -561,15 +579,15 @@ def test_a_right_second_try_shows_the_result_and_both_tries_are_saved(database_p
 
     saved_attempts = db.get_attempts(database_path=database_path)
 
-    assert page.success[0].value.startswith("**Correct.**")
+    assert "**Correct.**" in get_page_text(page)
     assert "Your tries: is → am" in get_caption_text(page)
     assert list(saved_attempts["try_number"]) == [1, 2]
     assert saved_attempts.loc[1, "first_submission_id"] == saved_attempts.loc[0, "submission_id"]
     assert saved_attempts.loc[0, "submission_id"] != saved_attempts.loc[1, "submission_id"]
     # The right try is an exact match: only the first try needed the AI.
     assert fake_ask.request_count == 1
-    # Right at the second try does not count as correct in the session counter (only the first try counts).
-    assert "1 answer · 0 correct" in get_caption_text(page)
+    # One exercise finished today, whatever the number of tries.
+    assert daily.get_today_numbers(database_path)["answers_today"] == 1
 
 
 def make_wrong_grade(your_answer):
@@ -589,11 +607,10 @@ def test_after_three_wrong_tries_the_full_explanation_is_shown(database_path, mo
     answer(page, "are")
     answer(page, "be")
 
-    result_text = page.error[0].value
+    result_text = get_page_text(page)
 
-    assert result_text.startswith("**Not quite.**")
-    assert "Why: With I, the verb be is am." in result_text
-    assert "You wrote: **I be**" in result_text
+    assert "**Not quite.**" in result_text
+    assert "You wrote \"I be\". With I, the verb be is am." in result_text
     assert "Your tries: is → are → be" in get_caption_text(page)
     assert count_attempts(database_path) == 3
     # One request per wrong try: 2 more than with the mode off.
@@ -607,7 +624,7 @@ def test_the_same_answer_twice_is_not_sent_again(database_path, monkeypatch):
     answer(page, "is")
     answer(page, "Is.")
 
-    assert "You already tried this" in page.warning[0].value
+    assert "You already tried this answer." in get_caption_text(page)
     assert count_attempts(database_path) == 1
     assert fake_ask.request_count == 1
     assert page.session_state["practice_try_number"] == 2
@@ -637,7 +654,7 @@ def test_showing_the_answer_ends_the_tries(database_path, monkeypatch):
     # I saw the answer, but typed a wrong one: the exercise is finished anyway, with the full explanation.
     answer(page, "are")
 
-    assert page.error[0].value.startswith("**Not quite.**")
+    assert "**Not quite.**" in get_page_text(page)
     assert page.button(key="practice_next") is not None
     assert count_attempts(database_path) == 2
 
@@ -682,7 +699,7 @@ def test_the_next_sentence_starts_again_at_try_1(database_path, monkeypatch):
 
     assert page.session_state["practice_try_number"] == 1
     assert page.session_state["practice_earlier_tries"] == []
-    assert len(page.error) == 0
+    assert "Try again." not in get_page_text(page)
 
 
 # ---------- the fixed bank (2026-12-04) ----------
@@ -698,8 +715,7 @@ def test_a_bank_skill_shows_a_bank_sentence_and_never_the_pause_message(database
     assert len(page.exception) == 0
     assert page.session_state["practice_exercise"].prompt_text == fixed_bank.POSSESSIVE_BANK[0]["sentence"]
 
-    for warning in page.warning:
-        assert "paused" not in warning.value
+    assert "paused" not in get_page_text(page)
 
     assert fake_ask.request_count == 0
 
@@ -770,15 +786,12 @@ def test_the_fifth_wrong_answer_shows_the_study_box(database_path, monkeypatch):
 
     answer(page, "is")
 
-    markdown_texts = []
+    page_text = get_page_text(page)
 
-    for markdown_element in page.markdown:
-        markdown_texts.append(markdown_element.value)
-
-    markdown_text = " ".join(markdown_texts)
-
-    assert "**Verb to be** is weak: 0% in your last 5 answers. Study it now?" in markdown_text
-    assert page.button(key="practice_study_now").label == "Study it now"
+    assert "**Verb to be** needs work: 0 of your last 5 answers were right." in page_text
+    # The plain line of the status change (DESIGN.md, section 8).
+    assert "Verb to be: not practised yet → needs work" in page_text
+    assert page.button(key="practice_study_now").label == "Open the lesson"
 
 
 def test_a_bank_item_seen_2_days_ago_shows_the_seen_line(database_path, monkeypatch):
@@ -803,11 +816,11 @@ def test_a_bank_item_seen_2_days_ago_shows_the_seen_line(database_path, monkeypa
 def test_a_lesson_gives_5_sentences_of_its_skill_then_the_summary(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     page = AppTest.from_file(PAGE_PATH, default_timeout=15)
-    page.session_state["practice_lesson"] = lessons.start_lesson("to_be")
+    page.session_state["practice_lesson"] = lessons.start_lesson("to_be", "new")
     page.run()
 
     assert page.selectbox(key="practice_skill_id").value == "to_be"
-    assert page.info[0].value == "Lesson: sentence 1 of 5"
+    assert page.expander(key="practice_choices").label == "Lesson: Verb to be · sentence 1 of 5"
 
     for sentence_number in range(5):
         answer(page, "am")
@@ -816,13 +829,10 @@ def test_a_lesson_gives_5_sentences_of_its_skill_then_the_summary(database_path,
             page.button(key="practice_next").click()
             page.run()
 
-    markdown_texts = []
+    page_text = get_page_text(page)
 
-    for markdown_element in page.markdown:
-        markdown_texts.append(markdown_element.value)
-
-    assert "Lesson finished." in " ".join(markdown_texts)
-    assert "Verb to be: Learning · 100% in your last 5 answers" in " ".join(markdown_texts)
+    assert "**End of the lesson.** Verb to be: not practised yet → learning · 5 of your last 5 answers were right." \
+        in page_text
     assert page.button(key="practice_back_to_learn").label == "Back to Learn"
 
     # "Next" after the 5th sentence ends the lesson mode.
@@ -835,7 +845,7 @@ def test_a_lesson_gives_5_sentences_of_its_skill_then_the_summary(database_path,
 def test_choosing_another_skill_ends_the_lesson(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     page = AppTest.from_file(PAGE_PATH, default_timeout=15)
-    page.session_state["practice_lesson"] = lessons.start_lesson("to_be")
+    page.session_state["practice_lesson"] = lessons.start_lesson("to_be", "new")
     page.run()
 
     page.selectbox(key="practice_skill_id").set_value(None).run()
