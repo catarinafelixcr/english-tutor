@@ -155,3 +155,10 @@ def test_the_status_change_line():
     assert mastery.make_status_change_line("to_be", "weak", "learning") == "Verb to be: needs work → learning"
     assert mastery.make_status_change_line("to_be", "new", "weak") == "Verb to be: not practised yet → needs work"
     assert mastery.make_status_change_line("to_be", "learning", "learning") == ""
+
+
+def test_the_quote_is_not_repeated_when_gemini_already_wrote_it():
+    result = make_result("wrong", "is", "I am tired.", mistake_text="I is",
+                         why_wrong="You wrote \"I is\", but with I the verb be is am.")
+
+    assert practice_view.make_explanation_lines(result) == ['You wrote "I is", but with I the verb be is am.']

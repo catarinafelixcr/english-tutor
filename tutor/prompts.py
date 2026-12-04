@@ -329,7 +329,8 @@ Fields:
 
 Write why_wrong, rule, note and memory_tip in {explanation_language}. Never translate mistake_text, correction or
 corrected_sentence: they stay exactly in English.
-Tone: kind and encouraging, but the verdict stays strict. Never call a wrong answer correct to be kind.
+Tone: calm and short, like a good grammar book, and still kind. No exclamation marks. No praise words (great,
+well done, good job, excellent, nice try). The verdict stays strict: never call a wrong answer correct to be kind.
 """
 
 # One line per skill with a tag_when, except the tested skill. Part of the version hash too.

@@ -159,6 +159,13 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - The menu: "AI today: 65 / 480" with no robot icon (my wording kept: the DESIGN mockup had changed it, and Claude kept mine), orange near the limit; the backup warning in orange with no icon.
 - Tests 1082 → 1086.
 
+**Step 3b part e: Gemini's tone (my answer to Q1)**
+
+- The grader prompt now asks for a calm and short tone, like a good grammar book, still kind: no exclamation marks, no praise words (great, well done, good job, excellent, nice try). The verdict stays strict.
+- **New prompt version: `gap_grade@162efc`** (before: `gap_grade@5192a2`). Grades saved from now on carry the new version, so the gold file (Part 4) can compare the two.
+- The page no longer repeats "You wrote …" when Gemini's why already starts with it.
+- Tests 1086 → 1088.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

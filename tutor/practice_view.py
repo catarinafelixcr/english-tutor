@@ -45,13 +45,23 @@ def make_change_line(result, prompt_text):
     return "Right sentence: " + style.escape_markdown(result.corrected_sentence)
 
 
+def make_why_line(result):
+    # The quote of my words, then why (my Step 2 rule: first what I wrote). The grader is asked to start why_wrong
+    # with "You wrote ...", so the page adds the quote only when Gemini did not.
+    why_text = style.escape_markdown(result.why_wrong)
+
+    if result.why_wrong.strip().lower().startswith("you wrote"):
+        return why_text
+
+    return "You wrote \"" + style.escape_markdown(result.mistake_text) + "\". " + why_text
+
+
 def make_explanation_lines(result):
     # The why and the rule, then the small extra lines. Each item is one Markdown paragraph.
     explanation_lines = []
 
     if result.state in ["partial", "wrong"]:
-        explanation_lines.append("You wrote \"" + style.escape_markdown(result.mistake_text) + "\". "
-                                 + style.escape_markdown(result.why_wrong))
+        explanation_lines.append(make_why_line(result))
 
         # A trap answer (graded in code) has the rule inside its why, so its rule line is empty.
         if result.rule != "":

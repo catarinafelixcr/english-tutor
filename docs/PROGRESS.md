@@ -66,6 +66,7 @@ Done when: you answer verb to be wrong 6 times on purpose, the app tells you to 
 - [x] Practice (part b, 2026-12-04)
 - [x] Learn (part c, 2026-12-04)
 - [x] Home and the menu (part d, 2026-12-04)
+- [x] Gemini's tone: calm and short, no exclamation marks, no praise words (part e, 2026-12-04, prompt `gap_grade@162efc`)
 
 Done when: no emoji, no exclamation mark, no colour used for anything other than its one meaning, and in Practice the sentence is the first thing I see.
 

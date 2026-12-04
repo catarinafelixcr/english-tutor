@@ -433,3 +433,12 @@ def test_the_grade_prompt_has_no_place_left_empty():
 
     assert "{" not in prompt_text
     assert "}" not in prompt_text
+
+
+def test_the_grader_tone_is_calm_with_no_praise_and_no_exclamation_marks():
+    # Step 3b part e (2026-12-04, my answer to DESIGN.md Q1): calm and short, still kind, strict verdict.
+    assert "calm and short" in prompts.GAP_GRADE_TEMPLATE
+    assert "No exclamation marks." in prompts.GAP_GRADE_TEMPLATE
+    assert "No praise words" in prompts.GAP_GRADE_TEMPLATE
+    assert "still kind" in prompts.GAP_GRADE_TEMPLATE
+    assert "encouraging" not in prompts.GAP_GRADE_TEMPLATE

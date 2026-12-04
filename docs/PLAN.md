@@ -368,7 +368,7 @@ The app works, but it is not intuitive and it does not help memory enough. It mu
 - [x] Practice: type, then level, then skill; the sentence and the answer box first, the rest closed; wrong and right forms with typography; the status-change line. (Part b, 2026-12-04.)
 - [x] Learn: statuses as words, the card like a book page, my mistakes in the same style as the results. (Part c, 2026-12-04; the bold key words of Q7 wait for my review.)
 - [x] Home and the menu: the thin daily bar, the quiet AI counter. (Part d, 2026-12-04.)
-- [ ] The grader prompt tone (only with my OK, question Q1 of DESIGN.md).
+- [x] The grader prompt tone (only with my OK, question Q1 of DESIGN.md). (Part e, 2026-12-04: `gap_grade@5192a2` → `gap_grade@162efc`.)
 
 **Done when:** I find no emoji, no exclamation mark, and no colour used for anything other than its one meaning, and in Practice the sentence is the first thing I see.
 
