@@ -373,7 +373,7 @@ The app works, but it is not intuitive and it does not help memory enough. It mu
 - [ ] DESIGN.md reviewed by me, with my browser-test notes and answers to its questions. (2026-12-04: Q1 and Q2 answered by me, Q3, Q5, Q6, Q7 Claude's choices for my review, Q4 the font to try.)
 - [x] The base: the theme (`.streamlit/config.toml`), the shared style helpers, and a test with no emojis and no exclamation marks in the app texts. (Part a, 2026-12-04: `tutor/style.py`, `tests/test_style.py`; the TEST DATABASE banner is orange.)
 - [x] Practice: type, then level, then skill; the sentence and the answer box first, the rest closed; wrong and right forms with typography; the status-change line. (Part b, 2026-12-04.)
-- [x] Learn: statuses as words, the card like a book page, my mistakes in the same style as the results. (Part c, 2026-12-04; the bold key words of Q7 wait for my review.)
+- [x] Learn: statuses as words, the card like a book page, my mistakes in the same style as the results. (Part c, 2026-12-04. Q7, the bold key words: built 2026-12-04 in `tutor/card_bold.py`, the card text unchanged; my check list is `docs/review/card_bold_words.md`.)
 - [x] Home and the menu: the thin daily bar, the quiet AI counter. (Part d, 2026-12-04.)
 - [x] The grader prompt tone (only with my OK, question Q1 of DESIGN.md). (Part e, 2026-12-04: `gap_grade@5192a2` → `gap_grade@162efc`.)
 

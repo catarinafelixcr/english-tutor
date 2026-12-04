@@ -470,7 +470,7 @@ One page per commit, each with its tests, in this order:
 - **Q6. Status words.**
   - **Claude's choice (to review):** yes, on the screen: "needs work / learning / strong / not practised yet" (and "3 answers so far" before a score). "Weak" sounds like a judgement of me; "needs work" says what to do. The database, the code and the tests keep `weak / learning / strong / new`.
 - **Q7. Bold key words in the rule cards.**
-  - **Claude's choice (to review):** yes, by hand, in batches of 10 cards in `docs/review/`, like the cards themselves. Only the bold changes, never a word, and a test checks that each card's text without the `**` is the same as the reviewed one. It belongs to part c (Learn). **Not built yet (2026-12-04):** it changes reviewed text, so batch 1 waits for her OK.
+  - **Claude's choice (to review):** yes, by hand, in batches of 10 cards in `docs/review/`, like the cards themselves. Only the bold changes, never a word, and a test checks that each card's text without the `**` is the same as the reviewed one. It belongs to part c (Learn). **Answer (Catarina, 2026-12-04):** yes, only bold, no word changes, and every bold word listed for her check. **Built:** the card text is not edited at all; the key forms are listed per skill in `tutor/card_bold.py` and bolded when the card is drawn (WHAT IT IS, WHEN, EXAMPLES). Her check list: `docs/review/card_bold_words.md`.
 
 Your notes from the browser test go here:
 

@@ -5,7 +5,7 @@ sections, so a card looks the same everywhere. The card text itself is the revie
 nothing here changes a word.
 """
 
-from tutor import help_ladder, style
+from tutor import card_bold, help_ladder, style
 
 # Small headings over each part of the card, in the card's language.
 CARD_HEADINGS = {
@@ -46,8 +46,9 @@ def make_mistake_lines(mistake_text):
     return mistake_lines
 
 
-def make_card_sections(card_text, explanation_language):
+def make_card_sections(card_text, explanation_language, skill_id):
     # [(heading, [Markdown lines])] in the order of the card. The card's language gives the headings.
+    # The key forms of the skill are bold in WHAT IT IS, WHEN and EXAMPLES (tutor/card_bold.py, Q7).
     language_key = help_ladder.CARD_LANGUAGE_KEYS.get(explanation_language, "en")
     headings = CARD_HEADINGS[language_key]
     card_sections = []
@@ -57,13 +58,18 @@ def make_card_sections(card_text, explanation_language):
             example_lines = []
 
             for example in card_text["examples"]:
-                example_lines.append(style.escape_markdown(example))
+                example_lines.append(card_bold.make_bold_markdown(example, skill_id, language_key))
 
             card_sections.append((headings[card_part], example_lines))
             continue
 
         if card_part == "mistake":
             card_sections.append((headings[card_part], make_mistake_lines(card_text["mistake"])))
+            continue
+
+        if card_part in card_bold.BOLD_PARTS:
+            card_sections.append((headings[card_part],
+                                  [card_bold.make_bold_markdown(card_text[card_part], skill_id, language_key)]))
             continue
 
         card_sections.append((headings[card_part], [style.escape_markdown(card_text[card_part])]))

@@ -97,7 +97,7 @@ def draw_card(skill_id, explanation_language):
     with st.container(border=True):
         st.markdown(":material/menu_book: **The rule** · reviewed")
 
-        for heading, section_lines in card_view.make_card_sections(card_text, explanation_language):
+        for heading, section_lines in card_view.make_card_sections(card_text, explanation_language, skill_id):
             st.caption(heading)
 
             for section_line in section_lines:

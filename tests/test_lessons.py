@@ -258,7 +258,7 @@ def test_a_lesson_shows_the_card_my_mistakes_and_saves_one_event(database_path):
     assert len(page.exception) == 0
     assert page.header[0].value == "Verb to be"
     assert ":blue-badge[A2] needs work" not in markdown_text
-    assert rule_cards.RULE_CARDS["to_be"]["en"]["what"][:30] in markdown_text.replace("\\", "")
+    assert rule_cards.RULE_CARDS["to_be"]["en"]["what"][:30] in markdown_text.replace("\\", "").replace("**", "")
     # The sentence of this fake mistake does not contain "I is": the wrong part → the right part.
     assert ":red[~~I is~~] → :green[**I am**]" in markdown_text
     assert page.button(key="learn_practise").label == "Practise 5 sentences"
@@ -269,7 +269,9 @@ def test_a_lesson_shows_the_card_my_mistakes_and_saves_one_event(database_path):
 def test_the_card_follows_the_chosen_language(database_path):
     page = open_learn_page("to_be", "Portuguese")
 
-    assert rule_cards.RULE_CARDS["to_be"]["pt"]["what"][:30] in get_all_markdown(page).replace("\\", "")
+    page_text = get_all_markdown(page).replace("\\", "").replace("**", "")
+
+    assert rule_cards.RULE_CARDS["to_be"]["pt"]["what"][:30] in page_text
 
 
 def test_capitalization_has_no_practise_button(database_path):
@@ -354,8 +356,8 @@ def test_a_mistake_that_changes_too_much_is_wrong_then_right():
 
 def test_every_real_card_has_five_sections_in_order():
     for skill_id, card in rule_cards.RULE_CARDS.items():
-        english_sections = card_view.make_card_sections(card["en"], "English")
-        portuguese_sections = card_view.make_card_sections(card["pt"], "Portuguese")
+        english_sections = card_view.make_card_sections(card["en"], "English", skill_id)
+        portuguese_sections = card_view.make_card_sections(card["pt"], "Portuguese", skill_id)
 
         english_headings = []
 

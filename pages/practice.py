@@ -501,7 +501,7 @@ def draw_rule_card(skill_id):
             st.caption(help_ladder.NO_CARD_TEXT)
             return
 
-        card_sections = card_view.make_card_sections(card_text, get_card_language())
+        card_sections = card_view.make_card_sections(card_text, get_card_language(), skill_id)
         draw_card_sections(card_sections[:2])
 
         with st.expander("See the whole card"):
@@ -518,7 +518,7 @@ def draw_result_rule_cards(result, tested_skill_id):
 
         with st.expander(help_ladder.RESULT_CARD_TITLE + skill_name, icon=":material/menu_book:"):
             st.caption(help_ladder.RESULT_CARD_NOTE)
-            draw_card_sections(card_view.make_card_sections(card_text, get_card_language()))
+            draw_card_sections(card_view.make_card_sections(card_text, get_card_language(), skill_id))
 
 
 # ---------- the result ----------

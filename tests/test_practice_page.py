@@ -331,7 +331,7 @@ def test_a_reviewed_card_shows_its_start_at_step_3(database_path, monkeypatch):
 
     click_more_help(page)
     click_more_help(page)
-    markdown_text = get_markdown_text(page)
+    markdown_text = get_markdown_text(page).replace("**", "")
 
     assert "Be links the subject to a description." in markdown_text
     assert "For age and feelings: I am 32." in markdown_text
@@ -345,7 +345,8 @@ def test_the_real_to_be_card_shows_at_step_3(database_path, monkeypatch):
     click_more_help(page)
     click_more_help(page)
 
-    assert "The verb be (am, is, are) links the subject to a description" in get_markdown_text(page)
+    # The card has bold key words (Q7): the text without the ** is the reviewed one.
+    assert "The verb be (am, is, are) links the subject to a description" in get_markdown_text(page).replace("**", "")
     assert "not written yet" not in get_caption_text(page)
 
 
