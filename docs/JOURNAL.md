@@ -177,6 +177,15 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 
 **The end of this long session:** `docs/review/2026-12-04-look-and-feel.md` has, per page, what changed and a short checklist for my browser test, the experiment B results, and 7 open questions. The browser test: `python -m scripts.run_test_app`, then http://localhost:8502.
 
+**After my answers (same day): blind checks, questions_negatives option (a), Q7**
+
+- **New rule: every hand check in an experiment is blind** (PLAN.md "Rules for every experiment", CLAUDE.md rule 11). Tool: `scripts/blind_check.py` (`prepare` shuffles the saved sentences of all arms and hides the arm; `reveal` refuses until every sentence has a label). Why: in experiment B, Claude saw the arm of each sentence before judging it.
+- **questions_negatives, option (a), the time-word rule:** 10 requests of 12, on a copy of the database. The plain batch got "busy", so only the time-word arm made sentences. Blind check: 3 good of 5 saved (40% bad: "What do we discuss usually..." puts usually in the wrong place); the other batch had 5 half answers ("does" for "does your neighbour water"), all dropped by the code. **Still over 30%**, so the plan for (b), a fixed bank of 40 items, is in the session file and waits for my OK (2 questions).
+- New shared loop for prompt experiments: `scripts/arm_experiment.py` (arms alternate, a database copy, a request limit, it prints only counts).
+- **Q7 built:** bold key words in the cards with NO change to the reviewed text: the key forms are in `tutor/card_bold.py`, and the bold is added when the card is drawn. A test proves that every card without the `**` is the reviewed text. My check list: `docs/review/card_bold_words.md`.
+- Learning note 019: swapping a function for one experiment.
+- Tests 1091 → 1106.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

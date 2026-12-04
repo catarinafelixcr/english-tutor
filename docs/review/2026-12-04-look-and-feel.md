@@ -89,8 +89,8 @@ Details, the table and my reason for each sentence: `docs/review/2026-12-04-sess
 
 1. **Q3, Q5, Q6:** my choices are built (level colours, only the existing exercise types, the status words). OK after the browser test?
 2. **Portuguese in grey italic:** only the Portuguese words the code can find (the clues) are grey italic. A whole card in Portuguese is in normal text, because a long grey italic text is hard to read. OK?
-3. **Q7, bold key words in the cards: not done.** It changes reviewed text, so you review it first. Shall I write batch 1 (10 cards, only `**` added) in `docs/review/`?
+3. **Q7, bold key words: built after your OK** (the card text unchanged). Check the list in `docs/review/card_bold_words.md`, and in Learn open a card: the key forms are bold in WHAT IT IS, WHEN and EXAMPLES.
 4. **The menu counter:** I kept your "AI today: 65 / 480" (the DESIGN mockup had changed it). OK?
-5. **questions_negatives:** option (a) a tense-signal rule + 10 requests, or (b) a fixed bank?
+5. **questions_negatives:** option (a) was tried (40% bad, over your line). The plan for (b), a fixed bank, waits for your OK: see the end of `docs/review/2026-12-04-session-2.md` (2 questions).
 6. **The experiment copy** `data/experiment_b.db` is not in git (data/ is ignored). Delete it, or keep it for a while?
 7. **Your notes from the browser test** go at the end of `docs/DESIGN.md` ("Your notes from the browser test go here").
