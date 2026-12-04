@@ -22,6 +22,9 @@ copy .env.example .env          # then write your own API key in .env
 streamlit run app.py
 ```
 
+## goals
+
+works with claude code and learn about him + in final have a plataform to learn english on a free way :)
 
 ## License
 
