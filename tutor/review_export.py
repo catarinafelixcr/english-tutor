@@ -138,6 +138,65 @@ def make_good_examples_table(database_path=db.DEFAULT_DATABASE_PATH, solver_find
     return pd.DataFrame(example_rows, columns=GOOD_EXAMPLES_COLUMNS)
 
 
+# ---------- good examples chosen by the code (strategy b, 2026-12-04: I cannot judge English yet) ----------
+
+# The exercises Claude checked by hand, sentence by sentence: the stock of 2026-12-03 (#1-#119, docs/review/
+# 2026-12-03-session.md) and the frames experiment of 2026-12-04 (#125-#153, eval/experiments/frames_2026-12-04.csv).
+HAND_CHECKED_EXERCISE_IDS = list(range(1, 120)) + list(range(125, 154))
+
+
+def choose_good_examples(examples_table, hand_checked_exercise_ids=HAND_CHECKED_EXERCISE_IDS):
+    # From make_good_examples_table() (kept exercises only), the rows that are good examples: checked by hand AND
+    # the blind solver found no other natural answer (an empty solver_also_natural; "(not checked)" does not pass).
+    chosen_rows = []
+
+    for row_index, example_row in examples_table.iterrows():
+        if example_row["exercise_id"] not in hand_checked_exercise_ids:
+            continue
+
+        if example_row["solver_also_natural"] != "":
+            continue
+
+        chosen_rows.append(row_index)
+
+    return examples_table.loc[chosen_rows]
+
+
+GOOD_EXAMPLES_MODULE_HEADER = '''"""Good example sentences per skill (strategy b). WRITTEN BY A SCRIPT: never edit it.
+
+    python -m scripts.choose_good_examples
+
+Chosen by the code, never by me (2026-12-04: I cannot judge English yet): kept exercises (no bad_sentence report),
+checked by hand by Claude, and with no other natural answer for the blind solver (variant "every natural answer").
+Not used by the batch prompt yet: that is a later experiment, because it changes the prompt of every skill.
+"""
+
+GOOD_EXAMPLES = {
+'''
+
+
+def make_good_examples_module_text(chosen_table):
+    # The text of tutor/good_examples.py: skill_id → a list of {exercise_id, sentence, expected_answer}.
+    module_lines = [GOOD_EXAMPLES_MODULE_HEADER.rstrip("\n")]
+
+    for skill_id, skill_rows in chosen_table.groupby("skill_id"):
+        module_lines.append("    " + json.dumps(skill_id) + ": [")
+
+        for row_index, example_row in skill_rows.iterrows():
+            module_lines.append("        {\"exercise_id\": " + str(int(example_row["exercise_id"])) + ",")
+            # json.dumps writes a valid Python string in double quotes (ensure_ascii=False keeps "→" and "ã").
+            module_lines.append("         \"sentence\": " + json.dumps(example_row["sentence"], ensure_ascii=False)
+                                + ",")
+            module_lines.append("         \"expected_answer\": "
+                                + json.dumps(example_row["expected_answer"], ensure_ascii=False) + "},")
+
+        module_lines.append("    ],")
+
+    module_lines.append("}")
+
+    return "\n".join(module_lines) + "\n"
+
+
 def write_new_csv(table, csv_path):
     # Never overwrites: a review I started must not be lost.
     csv_path = Path(csv_path)

@@ -22,6 +22,8 @@ MAXIMUM_BAD_RATE = 0.30
 # so the skill starts again from zero. Empty for now.
 SKILLS_CHECKED_AFTER_PAUSE = {}
 
+# My rule (2026-12-04): a prompt change resets the counts of rule d, but a skill paused by hand stays paused until
+# its experiment passes (a bad rate under 30%, checked by hand); only then is it removed from this list.
 # Paused by hand, whatever the numbers say: skill_id → the reason shown on the page (2026-12-04). A new prompt version
 # starts a skill from zero, so without this list a changed prompt would un-pause a skill before anybody checked that
 # the change works. Take a skill out only after an experiment shows a bad rate under 30%.

@@ -10,6 +10,8 @@ the sentence keeps the frame, and sets what it knows better than the AI (the tra
   order ("(weights / heavy)"). On 2026-12-03 the AI wrote them in the right order 5 times of 5: nothing to do.
 - subject_pronouns: no words in brackets (my decision, 2026-12-03); the gap is only the pronoun. The code chooses
   the case: the weather, the time, "it is + adjective + to", or a person named in the first part of the sentence.
+- much_many (2026-12-04, my decision): only questions and negatives, where much / many are natural (as the rule card
+  says). In a positive sentence "a lot of" is also right, so the exercise did not test the skill (#53-#55).
 """
 
 import random
@@ -17,7 +19,7 @@ import re
 
 from tutor.schemas import contains_whole_words, normalize_answer
 
-FRAMED_SKILL_IDS = ["possessive_pronouns", "adjective_position", "subject_pronouns"]
+FRAMED_SKILL_IDS = ["possessive_pronouns", "adjective_position", "subject_pronouns", "much_many"]
 
 # ---------- possessive_pronouns ----------
 
@@ -83,6 +85,20 @@ SUBJECT_PRONOUNS = {"man": "he", "woman": "she", "people": "they"}
 # Of the 5 positions of a batch, how many are about a person (the others: the 3 "it" cases).
 SUBJECT_PERSON_COUNT = 2
 
+# ---------- much_many ----------
+
+MUCH_MANY_FRAME_TEMPLATE = "frame: {sentence_kind_text}"
+
+MUCH_MANY_SENTENCE_KINDS = {
+    "question": "a QUESTION that ends with a question mark (How much...? Do you have many...?)",
+    "negative": "a NEGATIVE sentence with not or n't (We don't have much time.)",
+}
+
+# The kind of each of the 5 positions, shuffled for each batch: 3 questions and 2 negatives.
+MUCH_MANY_KINDS_OF_A_BATCH = ["question", "question", "question", "negative", "negative"]
+
+NEGATIVE_WORDS = ["not", "never", "cannot"]
+
 
 def make_frame_templates_text(skill_id):
     # For the prompt version: every template of the skill, so changing one word gives a new version.
@@ -94,6 +110,9 @@ def make_frame_templates_text(skill_id):
 
     if skill_id == "subject_pronouns":
         return SUBJECT_PERSON_TEMPLATE + SUBJECT_IT_TEMPLATE
+
+    if skill_id == "much_many":
+        return MUCH_MANY_FRAME_TEMPLATE + MUCH_MANY_SENTENCE_KINDS["question"] + MUCH_MANY_SENTENCE_KINDS["negative"]
 
     return ""
 
@@ -171,7 +190,22 @@ def choose_frames(skill_id, batch_size):
     if skill_id == "subject_pronouns":
         return choose_subject_frames(batch_size)
 
+    if skill_id == "much_many":
+        return choose_much_many_frames(batch_size)
+
     return []
+
+
+def choose_much_many_frames(batch_size):
+    sentence_kinds = list(MUCH_MANY_KINDS_OF_A_BATCH)
+    random.shuffle(sentence_kinds)
+    chosen_frames = []
+
+    for sentence_kind in sentence_kinds[:batch_size]:
+        prompt_line = MUCH_MANY_FRAME_TEMPLATE.format(sentence_kind_text=MUCH_MANY_SENTENCE_KINDS[sentence_kind])
+        chosen_frames.append({"skill_id": "much_many", "prompt_line": prompt_line, "sentence_kind": sentence_kind})
+
+    return chosen_frames
 
 
 # ---------- checking and completing one exercise ----------
@@ -241,10 +275,32 @@ def apply_subject_frame(draft, frame):
     if frame["owner"] != "" and not owner_comes_before_the_gap(draft.sentence, frame["owner"]):
         return None, "the person is not in the sentence before the gap: " + frame["owner"]
 
-    # The trap and its why stay the AI's: the typical mistake (no subject at all) cannot be written in a gap.
+    # No trap is saved for this skill (skills.NO_TRAP_SKILL_IDS, 2026-12-04): exercises.create_gap_exercises() drops it.
     changed_draft = draft.model_copy(update={"accepted_answers": []})
 
     return changed_draft, ""
+
+
+def is_a_negative_sentence(sentence):
+    if "n't" in sentence.lower().replace("’", "'"):
+        return True
+
+    for negative_word in NEGATIVE_WORDS:
+        if contains_whole_words(sentence, negative_word):
+            return True
+
+    return False
+
+
+def apply_much_many_frame(draft, frame):
+    # The sentence must be the kind of its position. The AI's answers, trap and why stay.
+    if frame["sentence_kind"] == "question" and not draft.sentence.strip().endswith("?"):
+        return None, "the sentence is not a question (much_many: questions and negatives only)"
+
+    if frame["sentence_kind"] == "negative" and not is_a_negative_sentence(draft.sentence):
+        return None, "the sentence is not negative (much_many: questions and negatives only)"
+
+    return draft, ""
 
 
 def apply_frame(draft, frame):
@@ -253,6 +309,9 @@ def apply_frame(draft, frame):
 
     if frame["skill_id"] == "adjective_position":
         return apply_adjective_frame(draft, frame)
+
+    if frame["skill_id"] == "much_many":
+        return apply_much_many_frame(draft, frame)
 
     return apply_subject_frame(draft, frame)
 

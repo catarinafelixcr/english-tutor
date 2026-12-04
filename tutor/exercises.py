@@ -7,7 +7,7 @@ import json
 import random
 import re
 
-from tutor import db, frames, llm, prompts, quality, skills
+from tutor import blind_solve, db, frames, llm, prompts, quality, skills
 from tutor.answers import answers_match
 from tutor.schemas import (
     Exercise,
@@ -312,6 +312,13 @@ def create_gap_exercises(skill_id, level, topic, database_path=db.DEFAULT_DATABA
     if len(chosen_frames) > 0:
         valid_items = frames.apply_frames(valid_items, chosen_frames, rejected_items)
 
+    # Last check, one more request: the blind solver drops the ambiguous items. If it fails, nothing is saved.
+    try:
+        valid_items = drop_ambiguous_items(valid_items, skill_id, level, rejected_items, budget)
+    except llm.AIError:
+        log_dropped_exercises(rejected_items, skill_id, prompt_version, model_returned)
+        raise
+
     for extra_position in range(BATCH_SIZE, len(batch.exercises)):
         rejected_items.append({"position": extra_position, "reason": "more exercises than asked for",
                                "item": batch.exercises[extra_position].model_dump()})
@@ -330,18 +337,70 @@ def create_gap_exercises(skill_id, level, topic, database_path=db.DEFAULT_DATABA
         if len(word_traps) > 0:
             word_trap = word_traps[position]
 
+        trap = gap_exercise.trap
         trap_why, trap_confirmed = choose_trap_why_and_confirmation(gap_exercise, word_trap)
+
+        # A skill with no trap (2026-12-04): the AI's trap is not saved, so the AI grader grades every answer.
+        if skill_id in skills.NO_TRAP_SKILL_IDS:
+            trap = None
+            trap_why = None
+            trap_confirmed = False
 
         exercise = Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level=level, topic=topic,
                             sub_topic=sub_topics[position], prompt_text=gap_exercise.sentence,
                             expected_answer=gap_exercise.expected_answer,
                             accepted_answers=gap_exercise.accepted_answers, hint=gap_exercise.hint,
-                            trap=gap_exercise.trap, trap_why=trap_why, trap_confirmed=trap_confirmed,
+                            trap=trap, trap_why=trap_why, trap_confirmed=trap_confirmed,
                             model=model_returned, prompt_version=prompt_version)
         exercise_id = db.save_exercise(exercise, database_path)
         saved_exercises.append((exercise, exercise_id))
 
     return saved_exercises
+
+
+def make_solver_exercise(draft, skill_id, level):
+    # An Exercise built from a draft, only for the blind solver (never saved): it needs the sentence and the clue
+    # type for the instruction line, and the answers and the trap for the judgement.
+    trap = draft.trap
+
+    if skill_id in skills.NO_TRAP_SKILL_IDS:
+        trap = None
+
+    return Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level=level,
+                    prompt_text=draft.sentence, expected_answer=draft.expected_answer,
+                    accepted_answers=draft.accepted_answers, hint=draft.hint, trap=trap)
+
+
+def drop_ambiguous_items(valid_items, skill_id, level, rejected_items, budget):
+    # The blind solver, variant "every natural answer" (my decision, 2026-12-04: requests are cheap, quality is what
+    # matters). ONE request for the items still valid. An item whose sentence allows a natural answer that the
+    # exercise does not accept (or the trap) is ambiguous: dropped and logged. No valid item = no request.
+    # Raises an llm.AIError if the solver fails: then the whole batch is NOT saved (my decision: never save an
+    # unchecked batch). The budget is shared with the create request of the same batch.
+    if len(valid_items) == 0:
+        return valid_items
+
+    solver_exercises = []
+
+    for position, draft in valid_items:
+        solver_exercises.append(make_solver_exercise(draft, skill_id, level))
+
+    solved_answers, model_returned, prompt_version = blind_solve.ask_solver_all(solver_exercises, budget)
+    kept_items = []
+
+    for item_number in range(len(valid_items)):
+        position, draft = valid_items[item_number]
+        natural_answers = solved_answers[item_number].natural_answers
+        judgement = blind_solve.judge_natural_answers(solver_exercises[item_number], natural_answers)
+
+        if len(judgement["unaccepted_answers"]) > 0:
+            reason = "the blind solver found another natural answer: " + " | ".join(judgement["unaccepted_answers"])
+            rejected_items.append({"position": position, "reason": reason, "item": draft.model_dump()})
+            continue
+
+        kept_items.append((position, draft))
+
+    return kept_items
 
 
 def drop_items_without_their_word_trap(valid_items, word_traps, rejected_items):
@@ -364,6 +423,9 @@ def drop_items_without_their_word_trap(valid_items, word_traps, rejected_items):
 
 # Below this many unanswered exercises, a new batch is created (PLAN.md, "Exercise stock").
 MINIMUM_STOCK = 3
+
+# An empty stock after a refill whose new items were all dropped by the checks. The page shows "Try again".
+NO_GOOD_SENTENCE_MESSAGE = "The AI wrote no good sentence this time (the checks dropped them all). Try again."
 
 # Shown on the page when the AI was busy but the stock still had an exercise. A notice, not an error.
 BUSY_STOCK_NOTICE = "The AI is busy right now, so you are practising with your saved sentences."
@@ -427,6 +489,11 @@ def get_next_gap_exercise(level, skill_id=None, topic=None, database_path=db.DEF
             notice = str(error)
 
         stock = db.get_unanswered_exercises("gap", level, skill_id, topic, database_path)
+
+    # The refill worked, but the checks dropped every new item (2026-12-04: more likely with the blind solver).
+    # Before, choose_from_stock() crashed on the empty list.
+    if len(stock) == 0:
+        raise llm.AIInvalidAnswerError(NO_GOOD_SENTENCE_MESSAGE)
 
     exercise_id, exercise = choose_from_stock(stock, skill_id)
 

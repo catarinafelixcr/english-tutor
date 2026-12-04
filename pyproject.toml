@@ -1,6 +1,7 @@
 # Settings for pytest: add the project folder to the import path, so tests can write "from tutor import skills".
 [tool.pytest.ini_options]
 pythonpath = ["."]
+markers = ["real_blind_solver: the test uses the real blind solver check (tests/conftest.py)"]
 
 
 # Settings for ruff, the tool that checks the code for problems.
@@ -19,3 +20,7 @@ select = ["E", "W", "F", "I", "N", "RET"]
 # RET504 wants "return {...}" instead of "settings = {...}" then "return settings".
 # I prefer a descriptive name before the return: it is clearer and easier to debug.
 ignore = ["RET504"]
+
+# tutor/good_examples.py is written by a script (scripts/choose_good_examples.py): one sentence per line, even a long one.
+[tool.ruff.lint.per-file-ignores]
+"tutor/good_examples.py" = ["E501"]

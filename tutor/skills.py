@@ -244,6 +244,12 @@ GAP_CLUES = {
 }
 
 
+# Skills whose new exercises are saved with NO trap (my decision, 2026-12-04). subject_pronouns: the real mistake is
+# leaving the subject out, which a gap cannot show; the AI's traps were nonsense ("finishes", "Is"). The AI still
+# writes a trap field (the batch schema needs one), but the code never saves it: the AI grader grades every answer.
+NO_TRAP_SKILL_IDS = ["subject_pronouns"]
+
+
 # ---------- known Portuguese → English traps (Step 2, Part 3b) ----------
 
 # For these skills, the code gives the prompt ONE pair per exercise, instead of asking the AI to find a trap.

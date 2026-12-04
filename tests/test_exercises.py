@@ -822,3 +822,118 @@ def return_the_to_be_skill(level, excluded_skill_ids=()):
 
 def return_the_travel_topic():
     return "travel"
+
+
+# ---------- the blind solver in every new batch (2026-12-04) ----------
+
+class FakeAskByTask:
+    """Replaces llm.ask() for a batch AND its blind solver request: one planned answer per task."""
+
+    def __init__(self, create_answer, solver_answers):
+        # solver_answers: one list of natural answers per item sent to the solver, in order. None = the solver fails.
+        self.create_answer = create_answer
+        self.solver_answers = solver_answers
+        self.tasks_received = []
+        self.budgets_received = []
+
+    def ask(self, prompt_text, prompt_version, schema, task, budget=None, settings=None):
+        self.tasks_received.append(task)
+        self.budgets_received.append(budget)
+
+        if task == "create":
+            return schema(**self.create_answer), "fake-test-model"
+
+        if self.solver_answers is None:
+            raise llm.AIUnavailableError("busy")
+
+        answers = []
+
+        for item_number in range(len(self.solver_answers)):
+            answers.append({"number": item_number + 1, "natural_answers": self.solver_answers[item_number]})
+
+        return schema(answers=answers), "fake-test-model"
+
+
+def make_to_be_items(count):
+    items = []
+
+    for number in range(count):
+        sentence = "I ___ tired after flight number " + str(number) + "."
+        items.append({"sentence": sentence, "signal": "tired", "expected_answer": "am", "accepted_answers": ["'m"],
+                      "trap": "have", "trap_why": TO_BE_TRAP_WHY, "hint": "how you feel"})
+
+    return items
+
+
+def install_solver_test(monkeypatch, tmp_path, solver_answers, item_count=3):
+    monkeypatch.setattr(exercises, "DROPPED_EXERCISES_LOG_PATH", tmp_path / "dropped.jsonl")
+    fake_ask = FakeAskByTask({"exercises": make_to_be_items(item_count)}, solver_answers)
+    monkeypatch.setattr(llm, "ask", fake_ask.ask)
+
+    return fake_ask
+
+
+@pytest.mark.real_blind_solver
+def test_the_solver_drops_an_ambiguous_item_and_keeps_the_others(database_path, monkeypatch, tmp_path):
+    fake_ask = install_solver_test(monkeypatch, tmp_path, [["am"], ["am", "was"], ["'m", "am"]])
+
+    saved_exercises = exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+
+    saved_sentences = []
+
+    for exercise, exercise_id in saved_exercises:
+        saved_sentences.append(exercise.prompt_text)
+
+    assert saved_sentences == ["I ___ tired after flight number 0.", "I ___ tired after flight number 2."]
+    assert fake_ask.tasks_received == ["create", "solve"]
+
+    with open(tmp_path / "dropped.jsonl", encoding="utf-8") as log_file:
+        log_line = json.loads(log_file.readline())
+
+    assert log_line["reason"] == "the blind solver found another natural answer: was"
+
+
+@pytest.mark.real_blind_solver
+def test_the_solver_listing_the_trap_drops_the_item(database_path, monkeypatch, tmp_path):
+    install_solver_test(monkeypatch, tmp_path, [["am", "have"]], 1)
+
+    assert exercises.create_gap_exercises("to_be", "A2", "travel", database_path) == []
+
+
+@pytest.mark.real_blind_solver
+def test_a_failed_solver_saves_nothing_and_raises(database_path, monkeypatch, tmp_path):
+    install_solver_test(monkeypatch, tmp_path, None)
+
+    with pytest.raises(llm.AIUnavailableError):
+        exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+
+    assert db.get_exercise_sentences("to_be", database_path) == []
+
+
+@pytest.mark.real_blind_solver
+def test_the_solver_shares_the_budget_of_the_batch(database_path, monkeypatch, tmp_path):
+    fake_ask = install_solver_test(monkeypatch, tmp_path, [["am"]], 1)
+    budget = llm.make_fail_fast_budget()
+
+    exercises.create_gap_exercises("to_be", "A2", "travel", database_path, budget)
+
+    assert fake_ask.budgets_received == [budget, budget]
+
+
+@pytest.mark.real_blind_solver
+def test_the_solver_never_sees_the_trap_of_a_skill_with_no_trap():
+    draft = SimpleNamespace(sentence="___ is raining.", expected_answer="It", accepted_answers=[], hint="weather",
+                            trap="Is")
+
+    solver_exercise = exercises.make_solver_exercise(draft, "subject_pronouns", "A2")
+
+    assert solver_exercise.trap is None
+
+
+@pytest.mark.real_blind_solver
+def test_an_empty_stock_whose_new_items_were_all_dropped_raises_a_clear_error(database_path, monkeypatch, tmp_path):
+    # Before 2026-12-04, choose_from_stock() crashed on the empty list (IndexError).
+    install_solver_test(monkeypatch, tmp_path, [["was"]], 1)
+
+    with pytest.raises(llm.AIInvalidAnswerError, match="no good sentence"):
+        exercises.get_next_gap_exercise("A2", "to_be", "travel", database_path)

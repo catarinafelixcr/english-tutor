@@ -249,3 +249,73 @@ def test_a_framed_batch_saves_the_good_items_with_the_code_trap(tmp_path, monkey
     assert first_exercise.trap_why == chosen_frames[0]["trap_why"]
     assert first_exercise.trap_confirmed is False
     assert first_exercise.prompt_version == prompts.get_gap_exercise_batch_prompt_version("possessive_pronouns")
+
+
+def test_a_subject_pronouns_batch_is_saved_with_no_trap(tmp_path, monkeypatch):
+    # 2026-12-04: the AI must still write a trap (the schema), but the code saves none for this skill.
+    from tutor import db
+
+    database_path = tmp_path / "tutor.db"
+    db.init_db(database_path)
+    monkeypatch.setattr(exercises, "DROPPED_EXERCISES_LOG_PATH", tmp_path / "dropped.jsonl")
+
+    chosen_frames = []
+    items = []
+
+    for number in range(5):
+        chosen_frames.append({"skill_id": "subject_pronouns", "prompt_line": "frame: weather", "owner": "",
+                              "answer": "it"})
+        items.append({"sentence": "___ is raining in town number " + str(number) + ".", "signal": "raining",
+                      "expected_answer": "It", "accepted_answers": [], "trap": "Is", "trap_why": "Gemini's why.",
+                      "hint": "the weather"})
+
+    monkeypatch.setattr(frames, "choose_frames", lambda skill_id, batch_size: chosen_frames)
+    monkeypatch.setattr(llm, "ask", FakeAsk({"exercises": items}).ask)
+
+    saved_exercises = exercises.create_gap_exercises("subject_pronouns", "A2", "travel", database_path)
+
+    assert len(saved_exercises) == 5
+
+    for exercise, exercise_id in saved_exercises:
+        assert exercise.trap is None
+        assert exercise.trap_why is None
+        assert db.get_exercise(exercise_id, database_path).trap is None
+
+
+# ---------- much_many: questions and negatives only (2026-12-04) ----------
+
+def test_much_many_gets_3_questions_and_2_negatives():
+    sentence_kinds = []
+
+    for frame in frames.choose_frames("much_many", 5):
+        sentence_kinds.append(frame["sentence_kind"])
+
+    assert sorted(sentence_kinds) == ["negative", "negative", "question", "question", "question"]
+
+
+@pytest.mark.parametrize("sentence, sentence_kind, kept", [
+    ("How ___ (muito) people came to the meeting?", "question", True),
+    ("Do you have ___ (muito) time today? ", "question", True),
+    ("We have ___ (muito) work today.", "question", False),          # #53-#55: a positive sentence
+    ("We don't have ___ (muito) time.", "negative", True),
+    ("We don’t have ___ (muito) time.", "negative", True),           # a curly apostrophe
+    ("There is not ___ (muito) milk left.", "negative", True),
+    ("I never drink ___ (muito) coffee.", "negative", True),
+    ("We have ___ (muito) work today.", "negative", False),
+    ("Is there ___ (muito) traffic?", "negative", False),            # a question in a negative position
+])
+def test_a_much_many_sentence_must_be_the_kind_of_its_position(sentence, sentence_kind, kept):
+    frame = {"skill_id": "much_many", "sentence_kind": sentence_kind}
+    # The signal: the noun right after the brackets ("people", "time"), never the word in brackets.
+    signal = sentence.split(")")[1].split()[0]
+    draft = make_draft(sentence, "much", signal)
+
+    changed_draft, problem = frames.apply_frame(draft, frame)
+
+    assert (changed_draft is not None) is kept
+
+    if kept:
+        assert changed_draft == draft
+    else:
+        assert "questions and negatives only" in problem
+

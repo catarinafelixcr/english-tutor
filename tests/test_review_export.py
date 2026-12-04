@@ -164,3 +164,53 @@ def test_good_examples_are_grouped_by_skill(database_path):
 
     assert list(examples_table["skill_id"]) == ["much_many", "to_be"]
 
+
+# ---------- good examples chosen by the code (2026-12-04) ----------
+
+def make_examples_table(rows):
+    # rows: (exercise_id, skill_id, sentence, expected_answer, solver_also_natural)
+    table_rows = []
+
+    for exercise_id, skill_id, sentence, expected_answer, solver_also_natural in rows:
+        table_rows.append({"exercise_id": exercise_id, "skill_id": skill_id, "sentence": sentence,
+                           "expected_answer": expected_answer, "solver_also_natural": solver_also_natural})
+
+    return pd.DataFrame(table_rows)
+
+
+def test_a_good_example_is_hand_checked_and_clean_for_the_solver():
+    examples_table = make_examples_table([
+        (1, "to_be", "I ___ tired.", "am", ""),                           # good
+        (2, "to_be", "She ___ late.", "is", "was"),                       # the solver found another answer
+        (3, "to_be", "We ___ here.", "are", review_export.NOT_CHECKED_BY_SOLVER),
+        (200, "to_be", "They ___ out.", "are", ""),                       # never checked by hand
+    ])
+
+    chosen_table = review_export.choose_good_examples(examples_table, [1, 2, 3])
+
+    assert list(chosen_table["exercise_id"]) == [1]
+
+
+def test_the_hand_checked_ids_are_the_two_checked_sets():
+    assert 1 in review_export.HAND_CHECKED_EXERCISE_IDS
+    assert 119 in review_export.HAND_CHECKED_EXERCISE_IDS
+    assert 120 not in review_export.HAND_CHECKED_EXERCISE_IDS
+    assert 153 in review_export.HAND_CHECKED_EXERCISE_IDS
+    assert 154 not in review_export.HAND_CHECKED_EXERCISE_IDS
+
+
+def test_the_good_examples_module_is_valid_python_grouped_by_skill():
+    examples_table = make_examples_table([
+        (5, "to_be", "It's ___ \"big\" day.", "a", ""),
+        (1, "much_many", "How ___ (muito) people?", "many", ""),
+    ])
+
+    module_text = review_export.make_good_examples_module_text(examples_table)
+    module_namespace = {}
+    exec(module_text, module_namespace)
+
+    assert module_namespace["GOOD_EXAMPLES"] == {
+        "much_many": [{"exercise_id": 1, "sentence": "How ___ (muito) people?", "expected_answer": "many"}],
+        "to_be": [{"exercise_id": 5, "sentence": "It's ___ \"big\" day.", "expected_answer": "a"}],
+    }
+
