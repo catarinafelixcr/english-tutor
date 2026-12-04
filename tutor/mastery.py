@@ -1,1 +1,164 @@
-"""Mastery score per skill (new, weak, learning, strong) and "you must study X" recommendations. (Step 3)"""
+"""Mastery score per skill (new, weak, learning, strong) and "you must study X" recommendations. (Step 3)
+
+Part 1 (2026-12-04): the score and the status of each skill. Plain pandas, no screen, no AI.
+
+Which answers count (PLAN.md, Step 3, and my decisions of 2026-12-04):
+- One answer = one submission: only its TARGETED row (the tested skill), and only the FIRST try (try_number = 1).
+- Left out: an answer I saw (help level 4); every answer on an exercise reported as a bad sentence; an answer
+  reported as a wrong grade (by submission id); a fixed-bank item seen again less than 7 days after the last time
+  (I might remember the sentence, not the rule; the first time always counts).
+- Old rows with no help level are read as level 1 (no help).
+
+Points: correct = 1; correct after the hint or the rule (help level 2 or 3) = 0.5; partial = 0.5; wrong = 0.
+
+The score of a skill is the average of the points of its last 10 counted answers, so old mistakes do not count
+forever. Status: new (under 5 counted answers), weak (under 60%), strong (over 85% AND at least 10 counted answers:
+5 right answers can be luck or easy sentences), learning (the rest; exactly 60% and exactly 85% are learning).
+
+Detected rows never change the score. A skill with 3 detected mistakes in the last 14 days gets a warning;
+naturalness rows never count. The rows stay in the attempts table: only this file leaves them out.
+"""
+
+from datetime import datetime, timedelta, timezone
+
+import pandas as pd
+
+from tutor import db, fixed_bank, help_ladder
+
+SCORE_WINDOW = 10
+MINIMUM_ANSWERS = 5
+MINIMUM_ANSWERS_FOR_STRONG = 10
+WEAK_BELOW = 0.60
+STRONG_ABOVE = 0.85
+
+BANK_REPEAT_MINIMUM_DAYS = 7
+WARNING_DAYS = 14
+WARNING_MISTAKES = 3
+
+STATS_COLUMNS = ["skill_id", "answers", "score", "status", "last_answer", "warning"]
+
+
+# ---------- one answer ----------
+
+def count_points(verdict, help_level):
+    if verdict == "wrong":
+        return 0.0
+
+    if verdict == "partial":
+        return 0.5
+
+    # Right, but after the hint or the rule: half, like partial (my decision, 2026-12-04).
+    if help_level in [help_ladder.HINT, help_ladder.RULE]:
+        return 0.5
+
+    return 1.0
+
+
+# ---------- which answers count ----------
+
+def find_reported_ids(reports):
+    # The exercises reported as a bad sentence, and the submissions reported as a wrong grade.
+    bad_sentence_reports = reports[reports["kind"] == "bad_sentence"]
+    wrong_grade_reports = reports[reports["kind"] == "wrong_grade"]
+
+    return set(bad_sentence_reports["exercise_id"]), set(wrong_grade_reports["submission_id"])
+
+
+def find_early_bank_repeats(first_tries, bank_exercise_ids):
+    # The submissions of a bank item seen again less than 7 days after the time before (on any showing).
+    bank_tries = first_tries[first_tries["exercise_id"].isin(bank_exercise_ids)]
+    bank_tries = bank_tries.sort_values(["exercise_id", "created_at"])
+
+    # For each answer, the time of the answer before it on the same exercise (empty for the first time).
+    previous_seen_at = bank_tries.groupby("exercise_id")["created_at"].shift(1)
+    time_since_last_seen = bank_tries["created_at"] - previous_seen_at
+    seen_too_soon = time_since_last_seen < pd.Timedelta(days=BANK_REPEAT_MINIMUM_DAYS)
+
+    return set(bank_tries.loc[seen_too_soon, "submission_id"])
+
+
+def keep_counted_answers(attempts, reports, bank_exercise_ids):
+    # The answers that count for mastery, oldest first, with a "points" column.
+    first_tries = attempts[(attempts["source"] == "targeted") & (attempts["try_number"] == 1)].copy()
+    first_tries["help_level"] = first_tries["help_level"].fillna(help_ladder.NO_HELP).astype(int)
+
+    bad_exercise_ids, wrong_grade_submission_ids = find_reported_ids(reports)
+    early_repeat_submission_ids = find_early_bank_repeats(first_tries, bank_exercise_ids)
+
+    saw_the_answer = first_tries["help_level"] == help_ladder.SHOW_ANSWER
+    on_a_bad_sentence = first_tries["exercise_id"].isin(bad_exercise_ids)
+    reported_as_wrong_grade = first_tries["submission_id"].isin(wrong_grade_submission_ids)
+    early_bank_repeat = first_tries["submission_id"].isin(early_repeat_submission_ids)
+    left_out = saw_the_answer | on_a_bad_sentence | reported_as_wrong_grade | early_bank_repeat
+
+    counted_answers = first_tries[~left_out].sort_values(["created_at", "id"]).copy()
+    points = []
+
+    for verdict, help_level in zip(counted_answers["verdict"], counted_answers["help_level"]):
+        points.append(count_points(verdict, help_level))
+
+    counted_answers["points"] = points
+
+    return counted_answers
+
+
+# ---------- one skill ----------
+
+def get_status(answer_count, score):
+    if answer_count < MINIMUM_ANSWERS:
+        return "new"
+
+    if score < WEAK_BELOW:
+        return "weak"
+
+    if score > STRONG_ABOVE and answer_count >= MINIMUM_ANSWERS_FOR_STRONG:
+        return "strong"
+
+    return "learning"
+
+
+def find_warning_skill_ids(attempts, now):
+    # Skills with at least 3 detected mistakes (counted by submission) in the last 14 days. Never naturalness.
+    since = now - timedelta(days=WARNING_DAYS)
+    detected_mistakes = attempts[(attempts["source"] == "detected") & (attempts["verdict"] != "correct")
+                                 & (attempts["error_type"] != "naturalness") & (attempts["created_at"] >= since)]
+    mistake_counts = detected_mistakes.groupby("skill_id")["submission_id"].nunique()
+
+    return set(mistake_counts[mistake_counts >= WARNING_MISTAKES].index)
+
+
+def skill_stats(counted_answers, attempts, now):
+    # One row per skill with a counted answer or a warning: skill_id, answers, score (0 to 1, empty with no
+    # answer), status, last_answer, warning.
+    warning_skill_ids = find_warning_skill_ids(attempts, now)
+    skill_ids = sorted(set(counted_answers["skill_id"]) | warning_skill_ids)
+    stats_rows = []
+
+    for skill_id in skill_ids:
+        skill_answers = counted_answers[counted_answers["skill_id"] == skill_id]
+        answer_count = len(skill_answers)
+        score = None
+        last_answer = None
+
+        if answer_count > 0:
+            score = skill_answers["points"].tail(SCORE_WINDOW).mean()
+            last_answer = skill_answers["created_at"].max()
+
+        stats_rows.append({"skill_id": skill_id, "answers": answer_count, "score": score,
+                           "status": get_status(answer_count, score), "last_answer": last_answer,
+                           "warning": skill_id in warning_skill_ids})
+
+    return pd.DataFrame(stats_rows, columns=STATS_COLUMNS)
+
+
+def load_skill_stats(database_path=db.DEFAULT_DATABASE_PATH, now=None):
+    # The stats of every skill, from the database.
+    if now is None:
+        now = datetime.now(timezone.utc)
+
+    attempts = db.get_attempts(None, database_path)
+    reports = db.get_problem_reports(database_path)
+    bank_exercise_ids = db.get_exercise_ids_by_model(fixed_bank.BANK_MODEL, database_path)
+    counted_answers = keep_counted_answers(attempts, reports, bank_exercise_ids)
+
+    return skill_stats(counted_answers, attempts, now)

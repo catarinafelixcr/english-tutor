@@ -635,6 +635,19 @@ def get_exercises_by_model(skill_id, model, database_path=DEFAULT_DATABASE_PATH)
     return exercises_found
 
 
+def get_exercise_ids_by_model(model, database_path=DEFAULT_DATABASE_PATH):
+    # The ids of every exercise made by one "model", reported or not (mastery uses it for the fixed bank).
+    with connect(database_path) as connection:
+        id_rows = connection.execute("SELECT id FROM exercises WHERE model = ? ORDER BY id", (model,)).fetchall()
+
+    exercise_ids = []
+
+    for id_row in id_rows:
+        exercise_ids.append(id_row[0])
+
+    return exercise_ids
+
+
 def get_last_first_tries(exercise_ids, database_path=DEFAULT_DATABASE_PATH):
     # exercise id → the FIRST try of the LAST time I answered it: {"verdict", "help_level", "created_at"}.
     # Only the targeted row (the tested skill). Exercises never answered are not in the result.

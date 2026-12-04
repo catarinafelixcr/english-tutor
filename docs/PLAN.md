@@ -319,17 +319,18 @@ This step adds the part you asked for: the app tells you what to study and teach
 
 **Mastery (`tutor/mastery.py`, plain pandas, no AI)**
 
-- [ ] Write `skill_stats()`: for each skill, the number of attempts, accuracy over the last 10 attempts, and the date of the last attempt. Count a partial answer as half.
-- [ ] Give each skill a status: new (under 5 attempts), weak (under 60%), learning (60 to 85%), strong (over 85%).
-- [ ] Only targeted attempts count for the mastery score. Detected attempts are a warning signal.
-- [ ] Only the FIRST try counts for mastery (`try_number = 1`, Step 2 Part 3d). A wrong first try goes to Review (Step 7) even when a later try is right. Tries 2 and 3 are kept for a chart: how often I get it right on the second try.
-- [ ] To decide later (2026-12-04): does a REPEATED fixed-bank item (Step 2 Part 3e) count the same as a new exercise for mastery? The second time, I might remember the sentence, not the rule.
-- [ ] Reported attempts do not count (decided 2026-11-16): every attempt on an exercise reported as `bad_sentence` (by exercise id), and every attempt of an answer reported as `wrong_grade` (by submission id), is left out of the mastery score, whatever the verdict. The rows stay in the database; only `mastery.py` leaves them out (`problem_reports`, Step 2 Part 3).
+- [x] Write `skill_stats()`: for each skill, the number of attempts, accuracy over the last 10 attempts, and the date of the last attempt. Count a partial answer as half.
+- [x] Give each skill a status: new (under 5 attempts), weak (under 60%), learning (60 to 85%), strong (over 85%). Decided 2026-12-04: strong also needs at least 10 counted answers (5 right answers can be luck or easy sentences); exactly 60% and exactly 85% are learning. Built in `tutor/mastery.py` (Part 1).
+- [x] Only targeted attempts count for the mastery score. Detected attempts are a warning signal.
+- [x] Only the FIRST try counts for mastery (`try_number = 1`, Step 2 Part 3d). A wrong first try goes to Review (Step 7) even when a later try is right. Tries 2 and 3 are kept for a chart: how often I get it right on the second try.
+- [x] A REPEATED fixed-bank item (Step 2 Part 3e) counts for mastery only if I last saw it 7 or more days ago (decided 2026-12-04): sooner, I might remember the sentence, not the rule. The first time always counts.
+- [x] Help (decided 2026-12-04): a right answer after help level 2 or 3 (hint or rule) counts as half, like partial. Help level 4 (I saw the answer) does not count.
+- [x] Reported attempts do not count (decided 2026-11-16): every attempt on an exercise reported as `bad_sentence` (by exercise id), and every attempt of an answer reported as `wrong_grade` (by submission id), is left out of the mastery score, whatever the verdict. The rows stay in the database; only `mastery.py` leaves them out (`problem_reports`, Step 2 Part 3).
 - [ ] Write `recommend()`: return the 3 weakest skills. Start with the ones at or below your level, because basics like verb to be matter most. `writing_general`, `listening` and `speaking` are never recommended as grammar skills. `spelling` is a normal skill.
-- [ ] Detected mistakes become visible: if a skill gets 3 detected mistakes in 14 days, Home suggests 5 targeted sentences on it. Naturalness rows do not count for this rule.
-- [ ] Test: naturalness rows never change the mastery score and never create a warning.
-- [ ] Write tests with fake attempts to check the statuses.
-- [ ] Tests for reported attempts: a wrong attempt on a `bad_sentence` exercise does not lower the score; a correct one does not raise it; an answer reported as `wrong_grade` is left out (all its rows), but other answers on the same exercise still count; the reported rows are still in `attempts`.
+- [ ] Detected mistakes become visible: if a skill gets 3 detected mistakes in 14 days, Home suggests 5 targeted sentences on it. Naturalness rows do not count for this rule. (Part 1 computes the warning, `skill_stats()` column `warning`; Home shows it in Part 4.)
+- [x] Test: naturalness rows never change the mastery score and never create a warning.
+- [x] Write tests with fake attempts to check the statuses.
+- [x] Tests for reported attempts: a wrong attempt on a `bad_sentence` exercise does not lower the score; a correct one does not raise it; an answer reported as `wrong_grade` is left out (all its rows), but other answers on the same exercise still count; the reported rows are still in `attempts`.
 
 **"You must study X" message**
 
@@ -339,8 +340,8 @@ This step adds the part you asked for: the app tells you what to study and teach
 **Learn section**
 
 - [ ] Show all skills grouped by category, each with its status color. Weak ones first.
-- [ ] Write the lesson prompt. It receives the skill and your last 5 wrong answers on it, and returns: the rule in simple words, 3 examples, the typical mistake of Portuguese speakers, and a memory tip.
-- [ ] Save the lesson in `lessons`, so the app does not create it again every time.
+- [ ] The lesson (decided 2026-12-04): the reviewed rule card + my own last 5 mistakes on that skill (from the database) + 5 sentences, all by code, with NO AI lesson. The cards are reviewed; an AI lesson would not be.
+- [ ] Later: an optional "Explain it another way" button that asks the AI (it receives the card and my mistakes). Until then the `lessons` table stays unused.
 - [ ] Save one row in `lesson_events` each time I open a lesson.
 - [ ] Under the lesson, give 5 fill-the-gap sentences only on that skill. Use the code from Step 2.
 - [ ] At the end, show the score and the new status of the skill.
@@ -350,9 +351,9 @@ This step adds the part you asked for: the app tells you what to study and teach
 
 **Home page**
 
-- [ ] Show today's plan: reviews due (ready for Step 7), your weakest skill with a "Study now" button, and the daily goal (for example 15 answers).
+- [ ] Show today's plan: reviews due (ready for Step 7), your weakest skill with a "Study now" button, and the daily goal: 15 answers to start, changeable in the settings (decided 2026-12-04).
 - [ ] Show the streak: days in a row with the goal reached.
-- [ ] Show the AI usage of today in the menu: "AI today: 37 / 500 requests". Turn it orange near the limit.
+- [ ] Show the AI usage of today in the menu, with the REAL stop point (decided 2026-12-04): "AI today: 37 / 480", that is `AI_DAILY_LIMIT` minus `AI_DAILY_LIMIT_MARGIN`. Turn it orange near the limit.
 - [ ] Make Practice choose skills in a smart way: about 60% weak skills, 30% learning, 10% new or strong.
 
 **Done when:** you answer verb to be wrong 6 times on purpose, the app tells you to study it, the lesson uses your own mistakes, and Practice gives you more sentences about it.

@@ -57,8 +57,25 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 
 - **A1:** under the full result, a closed box "The rule (reviewed): {skill}" with the whole reviewed card, and the line "if the explanation above disagrees with it, the card is right" (+ how to report a wrong grade). Wrong or partial: the tested skill's card (+ the detected skill's if different). "Almost", or correct with a slip: only the detected skill's card. **Why:** Gemini writes the rule line of a grade, and nobody reviewed it; the cards were reviewed. No AI request.
 - Order decided: A1 now, experiment B (cards in the creation prompt) next, A2 (cards in the grader prompt) after Part 4. B uses only skills with at least 5 reviewed sentences in the current prompt version, and I see the 3 skills before any request.
-- **Step 2 finish line** (PLAN.md): A1 + my browser test of the bank, the cards and much_many. Part 4, the two exercise types and the experiments moved to a "later / in parallel" list. The 8 old "Create sentences" items were built long ago but never ticked: checked and ticked.
+- **Step 2 finish line** (PLAN.md): A1 + my browser test of the bank, the cards and much_many. Part 4, the two exercise types and the experiments moved to a "later / in parallel" list. The 8 old "Create sentences" items were built long ago but never ticked: checked against the code and the tests, then ticked:
+  1. The code chooses the skill, never the AI (one skill in the prompt, a random sub-topic, the last sentences to avoid).
+  2. The batch prompt in `prompts.py` (level, topic, sub-topic, one skill, sentences to avoid; 5 exercises; no `capitalization` in fill the gap).
+  3. Each exercise of a batch gets its own sub-topic; the hint is about the meaning, not the rule.
+  4. The code checks each exercise (one `___`, a real skill id, an answer) and drops the bad ones.
+  5. Each item of a batch is validated alone; invalid ones go to `logs/dropped_exercises.jsonl`; 0 valid = one retry.
+  6. The good ones are saved, and a sentence already saved for the skill is refused.
+  7. The `exercise_type` column (`gap`, `fix_error`, `word_order`).
+  8. The first migration (version 1 → 2) with the backup before it, and its test on a real version-1 database.
 - Claude's plan for Step 3 is in the session file (4 parts; a proposal: Learn uses the reviewed card + my own mistakes, with no AI lesson). To decide next session.
+- **My Step 3 decisions:** a repeated bank item counts for mastery only if I last saw it 7 or more days ago; Learn = the reviewed card + my own mistakes + 5 sentences, with no AI ("explain it another way" with AI goes to "later"); daily goal 15, changeable in the settings; a right answer after the hint or the rule (help level 2 or 3) counts as half, like partial, and help level 4 stays out; only the most recent counted answers of each skill make the score, so old mistakes do not count forever; Home shows the real stop point, "AI today: 37 / 480" (the limit minus the margin). Score window: the plan's last 10 answers (I first wrote 20; 10 already stops old mistakes from counting forever). "Strong" needs at least 10 counted answers (5 right answers can be luck or easy sentences).
+
+**Step 3, Part 1 built: `tutor/mastery.py`** (plain pandas, no AI)
+
+- Counts: one answer = the targeted row of the FIRST try. Left out: help level 4, a sentence reported as bad, an answer reported as a wrong grade, a bank item seen again within 7 days. Points: right 1, right after hint or rule 0.5, partial 0.5, wrong 0. Score = the last 10 counted answers. Status: new / weak / learning / strong. Warning: 3 detected mistakes in 14 days (never naturalness).
+- `skill_stats()` takes DataFrames (so the tests use fake attempts); `load_skill_stats()` reads the database. 33 tests, one per rule, plus the boundaries (exactly 60%, exactly 85%, strong with 9 and with 10 answers).
+- A detail I had to decide: the 7 days start from the LAST time I saw the item, even when that time did not count (day 0, day 3, day 9: day 9 is only 6 days after day 3, so it does not count). A test shows it.
+- My real data today: 5 skills with 1 to 4 counted answers each, so every skill is still "new".
+- Tests 895 → 928.
 - Tests 884 → 895.
 
 ---
