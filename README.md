@@ -19,8 +19,12 @@ python -m venv .venv
 .venv\Scripts\activate          # on Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 copy .env.example .env          # then write your own API key in .env
-streamlit run app.py
+python -m streamlit run app.py
 ```
+
+Always start Streamlit with `python -m streamlit`, never with `streamlit.exe`: Windows (Smart App Control) can block `.venv\Scripts\streamlit.exe` because it is not signed, while `python.exe` is.
+
+To try the app without touching your real data: `python -m scripts.run_test_app` (a checked copy of the database, on http://localhost:8502, with a "TEST DATABASE" banner).
 
 ## goals
 

@@ -42,7 +42,7 @@ Never finish a session without updating JOURNAL.md.
 
 ## Commands
 
-- Run the app: `streamlit run app.py`
+- Run the app: `python -m streamlit run app.py`. Always `python -m streamlit`, never `streamlit.exe`: Windows blocks `.venv\Scripts\streamlit.exe` (not signed). Scripts start it with `sys.executable -m streamlit`.
 - Browser test on a copy of my data: `python -m scripts.run_test_app` (http://localhost:8502, red "TEST DATABASE" banner; `--check` after the test). Never test on the real database.
 - Run tests: `pytest`
 - Check style: `ruff check .` (run `ruff check --fix .` after Claude creates a file: Claude's write tool leaves no final newline)

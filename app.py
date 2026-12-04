@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import streamlit as st
 
-from tutor import backup, daily, db, llm
+from tutor import backup, daily, db, llm, style
 
 st.set_page_config("English Tutor", ":material/school:")
 
@@ -25,10 +25,13 @@ prepare_database(str(db.DEFAULT_DATABASE_PATH))
 # A browser test runs on a copy (scripts/run_test_app.py). It must be impossible to miss: a banner on every page.
 using_test_database = db.is_test_database()
 
+# Orange = attention about the app itself (docs/DESIGN.md, section 4); red keeps only "the wrong form".
 if using_test_database:
-    st.error("**TEST DATABASE** (" + db.DEFAULT_DATABASE_PATH.name + "): these answers are not in your real data.",
-             icon=":material/science:")
-    st.sidebar.markdown(":red[**:material/science: TEST**]")
+    with st.container(border=True):
+        st.markdown(":orange[:material/science: **TEST DATABASE**] " + style.attention(
+            "(" + db.DEFAULT_DATABASE_PATH.name + "): these answers are not in your real data."))
+
+    st.sidebar.markdown(":orange[**:material/science: TEST**]")
 
 
 # Automatic backup of the database (tutor/backup.py). The day text is the cache key, so this runs at most once
@@ -65,7 +68,7 @@ review_page = st.Page("pages/review.py", title="Review", icon=":material/replay:
 progress_page = st.Page("pages/progress.py", title="Progress", icon=":material/monitoring:")
 
 
-# the menu is split into three groups!! each key of the dictionary is a group title
+# the menu is split into three groups: each key of the dictionary is a group title
 menu_sections = {
     "Today": [home_page],
     "Study": [learn_page, practice_page, writing_page, listening_page, translate_page, speaking_page],

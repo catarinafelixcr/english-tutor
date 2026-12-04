@@ -125,6 +125,19 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - Streamlit 1.68 already has all of it: `st.segmented_control`, badges in Markdown, and a theme file that can soften every named colour and set a book font. No new library.
 - 7 questions for me at the end of DESIGN.md (the Gemini tone, the red TEST banner, level colours, the font, types not built yet, status words, bold key words in the cards).
 
+**My answers, and Step 3b part a (the base) built**
+
+- **Windows blocked `.venv\Scripts\streamlit.exe`** (not signed, Smart App Control). From now on the app always starts with `python -m streamlit run app.py`; the test script already used `sys.executable -m streamlit`. Written in README.md and CLAUDE.md.
+- **Q1 (Gemini's tone):** yes, calm and short, no exclamation marks, no praise words, still kind. Built last (part e); the new prompt version will be written here.
+- **Q2:** the TEST DATABASE banner is orange, so red keeps one meaning. Consequence: orange now means "attention about the app itself" (the banner, no backup folder, the AI counter near the limit, which were already orange), so level B2 moved from orange to yellow and C1 to the primary ink blue.
+- **Q3, Q5, Q6, Q7:** Claude's recommendations written next to each question in DESIGN.md, for my review.
+- **Part a:**
+  - `.streamlit/config.toml`: warm paper background, ink text, an ink-blue primary colour, and every named colour softened. The font line is switched off until I try Georgia.
+  - `tutor/style.py`: the shared helpers (`wrong_form`, `right_form`, `key_word`, `portuguese`, `attention`, `level_badge`, `status_words`, `escape_markdown`). Every page will use them in parts b to d.
+  - `tests/test_style.py`: scans every text of `app.py`, `pages/` and `tutor/` for emojis and for a letter followed by "!". It found "Correct!" and "Almost!" (now "Correct." and "Almost.") and one English example for Gemini, "Listen to me!" (an order needs it: allowed by name).
+  - I checked in Streamlit's own code that `:yellow-badge[...]` and `:primary-badge[...]` exist in this version.
+- Tests 1025 → 1040.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

@@ -363,8 +363,8 @@ This step adds the part you asked for: the app tells you what to study and teach
 
 The app works, but it is not intuitive and it does not help memory enough. It must feel like a good grammar book (English Grammar in Use), not like an AI app. The design guide is `docs/DESIGN.md`: I review it, add my notes from the browser test, and then it is built page by page. Only what Streamlit already has, no new library.
 
-- [ ] DESIGN.md reviewed by me, with my browser-test notes and answers to its questions.
-- [ ] The base: the theme (`.streamlit/config.toml`), the shared style helpers, and a test with no emojis and no exclamation marks in the app texts.
+- [ ] DESIGN.md reviewed by me, with my browser-test notes and answers to its questions. (2026-12-04: Q1 and Q2 answered by me, Q3, Q5, Q6, Q7 Claude's choices for my review, Q4 the font to try.)
+- [x] The base: the theme (`.streamlit/config.toml`), the shared style helpers, and a test with no emojis and no exclamation marks in the app texts. (Part a, 2026-12-04: `tutor/style.py`, `tests/test_style.py`; the TEST DATABASE banner is orange.)
 - [ ] Practice: type, then level, then skill; the sentence and the answer box first, the rest closed; wrong and right forms with typography; the status-change line.
 - [ ] Learn: statuses as words, the card like a book page, my mistakes in the same style as the results.
 - [ ] Home and the menu: the thin daily bar, the quiet AI counter.

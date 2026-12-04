@@ -62,7 +62,7 @@ Done when: you answer verb to be wrong 6 times on purpose, the app tells you to 
 ## Step 3b - Look and feel (added 2026-12-04)
 
 - [x] Design guide written: `docs/DESIGN.md` (waiting for my review, my browser-test notes and my answers to its 7 questions)
-- [ ] The base (theme, shared style helpers, a test with no emojis and no exclamation marks)
+- [x] The base (theme, shared style helpers, a test with no emojis and no exclamation marks): part a, 2026-12-04
 - [ ] Practice
 - [ ] Learn
 - [ ] Home and the menu

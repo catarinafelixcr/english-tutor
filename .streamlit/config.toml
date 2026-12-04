@@ -1,0 +1,21 @@
+# The look of the app (Step 3b, part a, 2026-12-04). The rules are in docs/DESIGN.md, section 4.
+# Each colour has ONE meaning everywhere. Streamlit uses these values for :red[...], :blue-badge[...], and so on,
+# so the code names a colour and this file decides how soft it is.
+
+[theme]
+base = "light"
+backgroundColor = "#FBFAF7"   # warm paper, not pure white
+textColor = "#1F2328"         # ink
+primaryColor = "#2F4A6D"      # dark ink blue: the one main button of a screen, the bars, and level C1
+
+# The font (question Q4 of DESIGN.md). To try a book font: remove the "# " at the start of the next line, save,
+# and restart the app (Ctrl+C, then start it again). To go back: put the "# " back.
+# font = "Georgia, serif"
+
+redColor = "#B3261E"          # ONLY the wrong form I wrote
+greenColor = "#2E7D32"        # ONLY the right form
+grayColor = "#6B6F76"         # Portuguese text, and small secondary lines
+orangeColor = "#B06A2B"       # attention about the app itself (TEST DATABASE, backup, AI counter), never my English
+blueColor = "#4A6FA5"         # level A2
+violetColor = "#7A5C99"       # level B1
+yellowColor = "#9A7B1C"       # level B2

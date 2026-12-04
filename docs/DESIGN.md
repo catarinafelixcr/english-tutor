@@ -1,6 +1,6 @@
 # Design guide: Look and feel
 
-Written 2026-12-04, before "Step 3b – Look and feel". Status: **a proposal for Catarina's review**. Nothing here is built yet.
+Written 2026-12-04, before "Step 3b – Look and feel". Status: **Q1, Q2 answered by Catarina; Q3, Q5, Q6, Q7 answered with Claude's recommendation, for her review; Q4 (the font) to try in the browser**. Part a (the base) is built.
 
 The app works, but it is not intuitive and it does not help memory enough. This guide says how every screen should look and speak, so the pages can be rebuilt one by one with the same rules.
 
@@ -20,7 +20,7 @@ The mockups are plain text. These marks stand for styles:
 | `[+has+]` | the right form: green and bold | `:green[**has**]` |
 | `**has**` | a key word of a rule: bold, normal colour | `**has**` |
 | `_perder_` | Portuguese: grey italic | `:gray[*perder*]` |
-| `<A2>` | a small level badge, in the level's muted colour | `:blue-badge[A2]` |
+| `<A2>` | a small level badge, in the level's muted colour | `:blue-badge[A2]` (made by `style.level_badge()`) |
 | `[ Check ]` | a main button (only one per screen) | `st.button(..., type="primary")` |
 | `( Hint )` | a quiet button | `st.button(...)` |
 | `[+] Title` | a closed box: opens with a click | `st.expander("Title")` |
@@ -116,11 +116,11 @@ Each colour has **one** meaning, everywhere in the app.
 | red | the wrong form I wrote |
 | green | the right form |
 | grey (`gray`) | Portuguese text, and small secondary lines (captions) |
+| orange | attention: something about the app itself (the TEST DATABASE banner, no backup folder, the AI counter near the limit). Never about my English. |
 | blue | level A2 |
 | violet | level B1 |
-| orange | level B2 |
-| yellow (dark, muted) | level C1 |
-| the primary colour (a dark ink blue) | the ONE main button of a screen, and the bars |
+| yellow (dark, muted) | level B2 |
+| the primary colour (a dark ink blue) | level C1, the ONE main button of a screen, and the bars |
 
 **A1:** the app has no A1 skills (`VALID_LEVELS` starts at A2). If A1 skills come one day, A1 can take a muted teal (question Q3).
 
@@ -128,8 +128,7 @@ Each colour has **one** meaning, everywhere in the app.
 
 - **Result boxes.** `st.success` (a green box), `st.error` (a red box) and `st.warning` (a yellow box) colour the WHOLE message. That breaks the table: a red box would say "wrong" about a whole explanation. The verdict becomes one plain bold line, and the colour goes only on the forms (section 5).
 - **Skill statuses.** In Learn, weak is red, learning orange, new grey and strong green today. Red and green must mean only "wrong form" and "right form", and orange is now a level. So statuses lose their colour and become words with the score (section 7). The order of the list (weak first) already says what matters.
-- **Warnings** (the backup note in the menu, the AI counter near the limit). These become bold text with an icon, with no colour.
-- **The TEST DATABASE banner** is the one exception I propose: a red box, because missing it would put test answers in your real data. It is not a "form", and it is not on the real app (question Q2).
+- **Warnings about the app** (the TEST DATABASE banner, the backup note in the menu, the AI counter near the limit) are orange, and only they are orange (Q2: Catarina chose orange for the banner, so red keeps only one meaning).
 
 ### The theme (`.streamlit/config.toml`, a new settings file)
 
@@ -145,13 +144,14 @@ font = "Georgia, serif"       # a book font, already on Windows and Mac (no down
 redColor = "#B3261E"          # the wrong form: clear but not loud
 greenColor = "#2E7D32"        # the right form
 grayColor = "#6B6F76"         # Portuguese and captions
+orangeColor = "#B06A2B"       # attention: about the app, never about my English
 blueColor = "#4A6FA5"         # A2
 violetColor = "#7A5C99"       # B1
-orangeColor = "#B06A2B"       # B2
-yellowColor = "#9A8420"       # C1
+yellowColor = "#9A7B1C"       # B2
+# C1 uses the primary colour (the badge :primary-badge[C1])
 ```
 
-The exact colour values are a first proposal, to adjust in the browser. The font is question Q4: a serif font makes it feel like a book, but some people read a screen faster in a sans-serif font.
+The exact colour values are a first proposal, to adjust in the browser. The font is question Q4: a serif font makes it feel like a book, but some people read a screen faster in a sans-serif font. In the built file the font line is switched off (`# font = ...`) until Catarina tries it.
 
 ---
 
@@ -437,7 +437,7 @@ Small mistakes that come back
 [+] Settings
 ```
 
-The menu, at the bottom, in a grey caption: `AI requests today: 65 of 480`. It turns bold (not orange) near the limit.
+The menu, at the bottom, in a grey caption: `AI requests today: 65 of 480`. It turns orange near the limit (orange = attention about the app).
 
 ---
 
@@ -458,12 +458,19 @@ One page per commit, each with its tests, in this order:
 ## Questions for you
 
 - **Q1. Gemini's tone.** Do I change the grader prompt from "kind and encouraging" to "calm and short, no exclamation marks, no praise words"? It is your decision of 2026-11-16, and it gives a new prompt version.
+  - **Answer (Catarina, 2026-12-04):** yes: calm and short, no exclamation marks, no praise words, still kind. Built LAST (part e), and the new prompt version goes in the journal.
 - **Q2. The TEST DATABASE banner.** Can it stay red (the one exception to "red = wrong form")?
-- **Q3. Level colours.** A2 blue, B1 violet, B2 orange, C1 yellow (muted). Do you agree? (There is no A1 in the app today.)
-- **Q4. The font.** Georgia (a book font) for the whole app, or the normal sans-serif font? Easy to try in the browser: it is one line in the config file.
-- **Q5. Exercise types not built yet.** Show only "Fill the gap" until the others exist (my proposal), or show all three with "later"?
-- **Q6. Status words.** "needs work / learning / strong / not practised yet" on the screen, instead of "weak / learning / strong / new"? The database keeps the old words.
-- **Q7. Bold key words in the rule cards.** Can I add them by hand to the 50 reviewed cards, in batches for your review, like the cards themselves?
+  - **Answer (Catarina):** orange, not red, so red keeps one meaning. Orange is now "attention: about the app" (section 4), so B2 moved from orange to yellow and C1 to the primary colour.
+- **Q3. Level colours.**
+  - **Claude's choice (to review):** A2 blue, B1 violet, B2 yellow (dark, muted), C1 the primary ink blue. Only 8 named colours exist in Streamlit, and red, green, grey and orange already have a meaning, so these are the four left. The badge shape and the letters make the level clear; the colour only helps to find it. No A1 today; if A1 skills come, its badge can be grey with the text "A1" (the badge shape keeps it apart from Portuguese grey italic).
+- **Q4. The font.** Georgia (a book font) for the whole app, or the normal sans-serif font?
+  - **Catarina tries it in the browser** (how: in the journal of 2026-12-04 and in `.streamlit/config.toml`).
+- **Q5. Exercise types not built yet.**
+  - **Claude's choice (to review):** show only the types that exist. A button that does nothing teaches me to ignore buttons. The row stays in its place, so the page does not move when Fix the error comes.
+- **Q6. Status words.**
+  - **Claude's choice (to review):** yes, on the screen: "needs work / learning / strong / not practised yet" (and "3 answers so far" before a score). "Weak" sounds like a judgement of me; "needs work" says what to do. The database, the code and the tests keep `weak / learning / strong / new`.
+- **Q7. Bold key words in the rule cards.**
+  - **Claude's choice (to review):** yes, by hand, in batches of 10 cards in `docs/review/`, like the cards themselves. Only the bold changes, never a word, and a test checks that each card's text without the `**` is the same as the reviewed one. It belongs to part c (Learn).
 
 Your notes from the browser test go here:
 

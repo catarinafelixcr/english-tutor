@@ -236,7 +236,7 @@ def test_an_exact_answer_is_green_and_saved_once(database_path, monkeypatch):
 
     saved_attempts = db.get_attempts(database_path=database_path)
 
-    assert page.success[0].value.startswith("**Correct!**")
+    assert page.success[0].value.startswith("**Correct.**")
     assert fake_ask.request_count == 0
     assert len(saved_attempts) == 1
     assert saved_attempts.loc[0, "skill_id"] == "to_be"
@@ -353,7 +353,7 @@ def test_a_typed_confirmed_trap_is_still_graded_by_code(database_path, monkeypat
 
     answer(page, "is")
 
-    assert page.error[0].value.startswith("**Not quite**")
+    assert page.error[0].value.startswith("**Not quite.**")
     assert "With I, be is am." in page.error[0].value
     assert fake_ask.request_count == 0
 
@@ -371,7 +371,7 @@ def test_step_4_shows_the_answer_and_i_type_it(database_path, monkeypatch):
     answer(page, "am")
     saved_attempt = db.get_attempts(database_path=database_path).loc[0]
 
-    assert page.success[0].value.startswith("**Correct!**")
+    assert page.success[0].value.startswith("**Correct.**")
     assert "Help used: show the answer" in get_caption_text(page)
     assert saved_attempt["help_level"] == 4
     assert fake_ask.request_count == 0
@@ -424,7 +424,7 @@ def test_a_wrong_answer_graded_by_the_ai_shows_the_three_parts(database_path, mo
     result_text = page.error[0].value
     saved_attempts = db.get_attempts(database_path=database_path)
 
-    assert result_text.startswith("**Not quite**")
+    assert result_text.startswith("**Not quite.**")
     assert "You wrote: **I is**" in result_text
     assert "Why: With I, the verb be is am." in result_text
     assert "Rule: I am, you are, he is." in result_text
@@ -444,7 +444,7 @@ def test_an_ai_error_while_grading_saves_nothing_and_check_works_again(database_
 
     answer(page, "is")
 
-    assert page.error[0].value.startswith("**Not quite**")
+    assert page.error[0].value.startswith("**Not quite.**")
     assert count_attempts(database_path) == 1
     assert fake_ask.request_count == 2
 
@@ -561,7 +561,7 @@ def test_a_right_second_try_shows_the_result_and_both_tries_are_saved(database_p
 
     saved_attempts = db.get_attempts(database_path=database_path)
 
-    assert page.success[0].value.startswith("**Correct!**")
+    assert page.success[0].value.startswith("**Correct.**")
     assert "Your tries: is → am" in get_caption_text(page)
     assert list(saved_attempts["try_number"]) == [1, 2]
     assert saved_attempts.loc[1, "first_submission_id"] == saved_attempts.loc[0, "submission_id"]
@@ -591,7 +591,7 @@ def test_after_three_wrong_tries_the_full_explanation_is_shown(database_path, mo
 
     result_text = page.error[0].value
 
-    assert result_text.startswith("**Not quite**")
+    assert result_text.startswith("**Not quite.**")
     assert "Why: With I, the verb be is am." in result_text
     assert "You wrote: **I be**" in result_text
     assert "Your tries: is → are → be" in get_caption_text(page)
@@ -637,7 +637,7 @@ def test_showing_the_answer_ends_the_tries(database_path, monkeypatch):
     # I saw the answer, but typed a wrong one: the exercise is finished anyway, with the full explanation.
     answer(page, "are")
 
-    assert page.error[0].value.startswith("**Not quite**")
+    assert page.error[0].value.startswith("**Not quite.**")
     assert page.button(key="practice_next") is not None
     assert count_attempts(database_path) == 2
 

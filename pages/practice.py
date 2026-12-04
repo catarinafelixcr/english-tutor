@@ -19,7 +19,8 @@ from tutor.schemas import ProblemReport
 # The backslash must be first, so the backslashes we add are not escaped again.
 MARKDOWN_SPECIAL_CHARACTERS = ["\\", "`", "*", "_", "$", "#", "|", "~", "[", "]", "<", ">"]
 
-STATE_TITLES = {"correct": "Correct!", "almost": "Almost!", "partial": "Partly right", "wrong": "Not quite"}
+# Calm and short, like a good teacher (docs/DESIGN.md, section 2): no exclamation marks.
+STATE_TITLES = {"correct": "Correct.", "almost": "Almost.", "partial": "Partly right.", "wrong": "Not quite."}
 
 REPORT_KIND_LABELS = {"bad_sentence": "The sentence is bad (it will not come back)",
                       "wrong_grade": "The grade is wrong"}

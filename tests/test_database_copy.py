@@ -124,7 +124,17 @@ def test_the_test_database_shows_the_banner_and_makes_no_backup(tmp_path, monkey
     page.run()
 
     assert len(page.exception) == 0
-    assert page.error[0].value.startswith("**TEST DATABASE** (test_tutor.db)")
+    markdown_texts = []
+
+    for markdown_element in page.markdown:
+        markdown_texts.append(markdown_element.value)
+
+    # Orange, not red: red means only "the wrong form" (docs/DESIGN.md, Q2).
+    banner_text = markdown_texts[0]
+
+    assert banner_text.startswith(":orange[:material/science: **TEST DATABASE**] :orange[")
+    assert r"test\_tutor.db" in banner_text
+    assert len(page.error) == 0
 
 
 def test_the_real_database_has_no_banner(tmp_path, monkeypatch):
