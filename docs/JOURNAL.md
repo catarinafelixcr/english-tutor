@@ -117,6 +117,14 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - First real run: the copy passed the check; 15 rows, 0 with no skill tag.
 - Also: the line "Tests 884 → 895" was under the wrong heading; moved to the A1 item. Tests 1015 → 1025.
 
+**A new step before Writing: "Step 3b – Look and feel" (my request), and its design guide**
+
+- **Why:** the app works but is not intuitive and does not help memory enough, and it should not feel like an AI app. The model: a good grammar book (English Grammar in Use), not a chatbot.
+- `docs/DESIGN.md` (no code yet): no emojis; a calm voice with no exclamation marks; one meaning per colour (red = only the wrong form, green = only the right form, one muted colour per level); Portuguese always grey italic; the wrong form struck through in red and the right form in bold green, with only the changed word highlighted; Practice asks type → level → skill, with the sentence first and the rest closed; a thin daily bar; a plain "weak → learning" line when a status changes. Each idea has a text mockup.
+- What I found while checking the app: no emojis in the code today. The cheer comes from 2 titles ("Correct!", "Almost!"), from the coloured result boxes (`st.success`/`st.error` colour the whole message, which breaks "red = wrong form"), and from Gemini's texts (the grader prompt asks for "kind and encouraging").
+- Streamlit 1.68 already has all of it: `st.segmented_control`, badges in Markdown, and a theme file that can soften every named colour and set a book font. No new library.
+- 7 questions for me at the end of DESIGN.md (the Gemini tone, the red TEST banner, level colours, the font, types not built yet, status words, bold key words in the cards).
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

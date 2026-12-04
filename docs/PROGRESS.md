@@ -48,7 +48,26 @@ Done when: you can do 20 sentences without an app error, every attempt is in the
 
 ## Step 3 - Tutor brain, Learn and Home
 
-Not started. (Swapped with Writing on 2026-11-19; older JOURNAL entries call it Step 4.)
+(Swapped with Writing on 2026-11-19; older JOURNAL entries call it Step 4.) Started 2026-12-04.
+
+- [x] Part 1: mastery scores and statuses per skill (`tutor/mastery.py`)
+- [x] Part 2: recommend(), the "you must study X" box, the "seen" line
+- [x] Part 3: the Learn page (reviewed card + my last mistakes + 5 sentences, no AI)
+- [x] Part 4: Home (goal, streak, study first), the AI counter, the any-skill mix
+- [x] A test database for browser tests (`python -m scripts.run_test_app`)
+- [ ] My browser test (Step 2 and Step 3 together, on the test copy)
+
+Done when: you answer verb to be wrong 6 times on purpose, the app tells you to study it, the lesson uses your own mistakes, and Practice gives you more sentences about it.
+
+## Step 3b - Look and feel (added 2026-12-04)
+
+- [x] Design guide written: `docs/DESIGN.md` (waiting for my review, my browser-test notes and my answers to its 7 questions)
+- [ ] The base (theme, shared style helpers, a test with no emojis and no exclamation marks)
+- [ ] Practice
+- [ ] Learn
+- [ ] Home and the menu
+
+Done when: no emoji, no exclamation mark, no colour used for anything other than its one meaning, and in Practice the sentence is the first thing I see.
 
 ## Step 4 - Writing
 

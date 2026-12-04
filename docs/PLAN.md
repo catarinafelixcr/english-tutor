@@ -359,6 +359,19 @@ This step adds the part you asked for: the app tells you what to study and teach
 
 **Done when:** you answer verb to be wrong 6 times on purpose, the app tells you to study it, the lesson uses your own mistakes, and Practice gives you more sentences about it.
 
+## Step 3b – Look and feel (added 2026-12-04)
+
+The app works, but it is not intuitive and it does not help memory enough. It must feel like a good grammar book (English Grammar in Use), not like an AI app. The design guide is `docs/DESIGN.md`: I review it, add my notes from the browser test, and then it is built page by page. Only what Streamlit already has, no new library.
+
+- [ ] DESIGN.md reviewed by me, with my browser-test notes and answers to its questions.
+- [ ] The base: the theme (`.streamlit/config.toml`), the shared style helpers, and a test with no emojis and no exclamation marks in the app texts.
+- [ ] Practice: type, then level, then skill; the sentence and the answer box first, the rest closed; wrong and right forms with typography; the status-change line.
+- [ ] Learn: statuses as words, the card like a book page, my mistakes in the same style as the results.
+- [ ] Home and the menu: the thin daily bar, the quiet AI counter.
+- [ ] The grader prompt tone (only with my OK, question Q1 of DESIGN.md).
+
+**Done when:** I find no emoji, no exclamation mark, and no colour used for anything other than its one meaning, and in Practice the sentence is the first thing I see.
+
 ## Step 4 – Writing (check my sentence)
 
 Here you write freely and the AI finds every mistake, so one text can create several rows in the database. (Swapped with the Tutor brain on 2026-11-19. Older notes in docs/JOURNAL.md call this step "Step 3".)
