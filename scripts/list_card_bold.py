@@ -53,6 +53,10 @@ def main():
         lines.append("## " + skills.get_skill(skill_id)["name"] + " (`" + skill_id + "`)")
         lines.append("")
         lines.append("Key forms: " + " · ".join(card_bold.KEY_FORMS[skill_id]))
+
+        if skill_id in card_bold.EXAMPLE_ONLY_FORMS:
+            lines.append("")
+            lines.append("Only in EXAMPLES: " + " · ".join(card_bold.EXAMPLE_ONLY_FORMS[skill_id]))
         lines.append("")
 
         for language_key in ["en", "pt"]:

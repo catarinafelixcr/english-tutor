@@ -106,6 +106,12 @@ KEY_FORMS = {
     "inversion": ["Never have I", "Rarely do we", "Not only did she"],
 }
 
+# Forms bold ONLY in EXAMPLES (Catarina, 2026-12-04): in an example the bold adverb shows its position, which is
+# the rule; in WHAT IT IS and WHEN the rule is "before the main verb" / "after be".
+EXAMPLE_ONLY_FORMS = {
+    "adverb_position": ["always", "often"],
+}
+
 # A word character, or an apostrophe: "can" must not match inside "can't".
 WORD_CHARACTERS = r"[\w'’]"
 
@@ -141,9 +147,14 @@ def is_portuguese_lookalike(key_form):
     return parse_key_form(key_form)[0].lower() in PORTUGUESE_LOOKALIKES
 
 
-def get_key_forms(skill_id):
-    # The forms to look for, longest first (so "How many" wins over "many").
-    return sorted(KEY_FORMS.get(skill_id, []), key=lambda key_form: len(parse_key_form(key_form)[0]), reverse=True)
+def get_key_forms(skill_id, part):
+    # The forms to look for in this part, longest first (so "How many" wins over "many").
+    key_forms = list(KEY_FORMS.get(skill_id, []))
+
+    if part == "examples":
+        key_forms.extend(EXAMPLE_ONLY_FORMS.get(skill_id, []))
+
+    return sorted(key_forms, key=lambda key_form: len(parse_key_form(key_form)[0]), reverse=True)
 
 
 def find_english_end(text, part):
@@ -166,7 +177,7 @@ def find_matches(text, skill_id, language_key, part="what"):
     taken = [False] * len(text)
     matches = []
 
-    for key_form in get_key_forms(skill_id):
+    for key_form in get_key_forms(skill_id, part):
         match_text, bold_ranges = parse_key_form(key_form)
         pattern = re.compile("(?<!" + WORD_CHARACTERS + ")" + re.escape(match_text) + "(?!" + WORD_CHARACTERS + ")",
                              re.IGNORECASE)

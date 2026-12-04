@@ -239,14 +239,16 @@ Key forms: before the noun · red car · new laptop
 
 Key forms: before the main verb · after be
 
+Only in EXAMPLES: always · often
+
 - English
   - WHAT IT IS: before the main verb, after be
   - WHEN: Before the main verb, After be
-  - EXAMPLES: (none)
+  - EXAMPLES: always, often
 - Portuguese
   - WHAT IT IS: (none)
   - WHEN: (none)
-  - EXAMPLES: (none)
+  - EXAMPLES: always, often
 
 ## Spelling (`spelling`)
 

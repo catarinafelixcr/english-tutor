@@ -45,7 +45,7 @@ def test_every_key_form_matches_somewhere_in_its_cards():
                 for match in card_bold.find_matches(text, skill_id, language_key, part):
                     matched_forms.add(match["form"])
 
-        for key_form in key_forms:
+        for key_form in key_forms + card_bold.EXAMPLE_ONLY_FORMS.get(skill_id, []):
             assert card_bold.parse_key_form(key_form)[0].lower() in matched_forms, (skill_id, key_form)
 
 
@@ -123,3 +123,16 @@ def test_rule_4_do_is_bold_inside_the_english_sentence_of_a_portuguese_example()
     examples = rule_cards.RULE_CARDS["questions_negatives"]["pt"]["examples"]
 
     assert card_bold.list_section_bold_words(examples, "questions_negatives", "pt", "examples") == ["don't", "do"]
+
+
+def test_adverb_position_bolds_the_adverb_only_in_the_examples():
+    for language_key in ["en", "pt"]:
+        examples = rule_cards.RULE_CARDS["adverb_position"][language_key]["examples"]
+        bold_words = card_bold.list_section_bold_words(examples, "adverb_position", language_key, "examples")
+
+        assert bold_words == ["always", "often"]
+
+    english_what = rule_cards.RULE_CARDS["adverb_position"]["en"]["what"]
+    bold_words = card_bold.list_section_bold_words([english_what], "adverb_position", "en", "what")
+
+    assert bold_words == ["before the main verb", "after be"]
