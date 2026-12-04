@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from tutor import db, exercises, fixed_bank, grading, llm, quality, rule_cards, skills
+from tutor import db, exercises, fixed_bank, grading, lessons, llm, quality, rule_cards, skills
 from tutor.schemas import Attempt, Exercise
 
 PAGE_PATH = str(db.PROJECT_FOLDER / "pages" / "practice.py")
@@ -796,3 +796,48 @@ def test_a_bank_item_seen_2_days_ago_shows_the_seen_line(database_path, monkeypa
     answer(page, page.session_state["practice_exercise"].expected_answer)
 
     assert "Seen 2 days ago: this answer does not count for your score." in get_caption_text(page)
+
+
+# ---------- Step 3, Part 3: the lesson mode ----------
+
+def test_a_lesson_gives_5_sentences_of_its_skill_then_the_summary(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = AppTest.from_file(PAGE_PATH, default_timeout=15)
+    page.session_state["practice_lesson"] = lessons.start_lesson("to_be")
+    page.run()
+
+    assert page.selectbox(key="practice_skill_id").value == "to_be"
+    assert page.info[0].value == "Lesson: sentence 1 of 5"
+
+    for sentence_number in range(5):
+        answer(page, "am")
+
+        if sentence_number < 4:
+            page.button(key="practice_next").click()
+            page.run()
+
+    markdown_texts = []
+
+    for markdown_element in page.markdown:
+        markdown_texts.append(markdown_element.value)
+
+    assert "Lesson finished." in " ".join(markdown_texts)
+    assert "Verb to be: Learning · 100% in your last 5 answers" in " ".join(markdown_texts)
+    assert page.button(key="practice_back_to_learn").label == "Back to Learn"
+
+    # "Next" after the 5th sentence ends the lesson mode.
+    page.button(key="practice_next").click()
+    page.run()
+
+    assert page.session_state["practice_lesson"] is None
+
+
+def test_choosing_another_skill_ends_the_lesson(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = AppTest.from_file(PAGE_PATH, default_timeout=15)
+    page.session_state["practice_lesson"] = lessons.start_lesson("to_be")
+    page.run()
+
+    page.selectbox(key="practice_skill_id").set_value(None).run()
+
+    assert page.session_state["practice_lesson"] is None

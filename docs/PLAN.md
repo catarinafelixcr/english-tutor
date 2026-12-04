@@ -340,15 +340,15 @@ This step adds the part you asked for: the app tells you what to study and teach
 
 **Learn section**
 
-- [ ] Show all skills grouped by category, each with its status color. Weak ones first.
-- [ ] The lesson (decided 2026-12-04): the reviewed rule card + my own last 5 mistakes on that skill (from the database) + 5 sentences, all by code, with NO AI lesson. The cards are reviewed; an AI lesson would not be.
+- [x] Show all skills grouped by category, each with its status color. Weak ones first. (Part 3, 2026-12-04: "Study first" = recommend(), then each category in a box; the status is a coloured word with the score.)
+- [x] The lesson (decided 2026-12-04): the reviewed rule card + my own last 5 mistakes on that skill (from the database) + 5 sentences, all by code, with NO AI lesson. The cards are reviewed; an AI lesson would not be. Built in Part 3 (`tutor/lessons.py`, `pages/learn.py`).
 - [ ] Later: an optional "Explain it another way" button that asks the AI (it receives the card and my mistakes). Until then the `lessons` table stays unused.
-- [ ] Save one row in `lesson_events` each time I open a lesson.
-- [ ] Under the lesson, give 5 fill-the-gap sentences only on that skill. Use the code from Step 2.
-- [ ] At the end, show the score and the new status of the skill.
+- [x] Save one row in `lesson_events` each time I open a lesson.
+- [x] Under the lesson, give 5 fill-the-gap sentences only on that skill. Use the code from Step 2. (Part 3: they run on the Practice page in a lesson mode, "Lesson: sentence 2 of 5", with the same tries, help and grading.)
+- [x] At the end, show the score and the new status of the skill.
 - [ ] Match each sentence to its rule (2026-11-19): a few sentences and a few rules; I connect each sentence to the rule it uses.
 - [ ] Sort sentences into two columns (2026-11-19), for skills that look alike (present perfect / past simple, make / do, will / going to): each sentence goes in the column of the form it needs.
-- [ ] Add a selector for the explanation language (Portuguese or English).
+- [x] Add a selector for the explanation language (Portuguese or English). (Part 3: on Learn; for now only the reviewed cards follow it, in Learn and in Practice; the grader's explanation stays English.)
 
 **Home page**
 

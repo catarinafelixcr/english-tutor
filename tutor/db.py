@@ -646,6 +646,21 @@ def get_exercises_by_model(skill_id, model, database_path=DEFAULT_DATABASE_PATH)
     return exercises_found
 
 
+def save_lesson_event(skill_id, database_path=DEFAULT_DATABASE_PATH):
+    # One row each time I open a lesson in Learn (Step 3, Part 3). The Step 8 chart "before and after a lesson".
+    if not skills.is_valid_skill_id(skill_id):
+        raise ValueError("unknown skill id: " + str(skill_id))
+
+    with connect(database_path) as connection:
+        connection.execute("INSERT INTO lesson_events (skill_id, opened_at) VALUES (?, ?)",
+                           (skill_id, to_iso_text(utc_now())))
+
+
+def count_lesson_events(skill_id, database_path=DEFAULT_DATABASE_PATH):
+    with connect(database_path) as connection:
+        return connection.execute("SELECT COUNT(*) FROM lesson_events WHERE skill_id = ?", (skill_id,)).fetchone()[0]
+
+
 def notice_was_shown(skill_id, kind, day, database_path=DEFAULT_DATABASE_PATH):
     query = "SELECT 1 FROM notices_shown WHERE skill_id = ? AND kind = ? AND day = ?"
 

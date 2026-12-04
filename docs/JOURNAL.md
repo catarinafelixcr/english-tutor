@@ -84,6 +84,15 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - The "seen" line under a bank answer that does not count: "Seen 3 days ago: this answer does not count for your score."
 - Learn (for now) opens the chosen skill with its whole reviewed card.
 - Tests 928 → 949 (new → weak, the same day never twice, the next day again, the Lisbon day in winter and summer, 2 page tests).
+
+**Step 3, Part 3 built: the Learn page (no AI)**
+
+- The skill list: "Study first" (recommend()), then every learning skill by category, weak first, each with its status as a coloured word and its score.
+- A lesson: the reviewed card (in English or Portuguese, my choice on the page), "Your last mistakes" (up to 5, newest first, never a reported answer), and "Practise 5 sentences".
+- The 5 sentences run on the Practice page in a **lesson mode** ("Lesson: sentence 2 of 5", then "Lesson finished" with my score and status, and "Back to Learn"). Why there and not inside Learn: Practice already has the tries, the help ladder, the cards, the reports and the double-save protection; a copy would be a second, weaker version.
+- `lesson_events`: one row per lesson opened (not per rerun).
+- A Streamlit detail: a widget's value is forgotten on other pages, so the chosen language is copied to a plain key that Practice reads too.
+- Tests 949 → 972.
 - Tests 884 → 895.
 
 ---

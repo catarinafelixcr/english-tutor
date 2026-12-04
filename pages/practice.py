@@ -12,7 +12,7 @@ import time
 
 import streamlit as st
 
-from tutor import db, exercises, grading, help_ladder, llm, mastery, prompts, quality, skills, tries
+from tutor import db, exercises, grading, help_ladder, lessons, llm, mastery, prompts, quality, skills, tries
 from tutor.schemas import ProblemReport
 
 # Characters that Markdown reads as formatting: "___" would become a line or bold text, "$" a math formula.
@@ -30,6 +30,8 @@ ERRORS_WORTH_RETRYING = (llm.AIUnavailableError, llm.AIInvalidAnswerError)
 # The memory of this page, with the starting value of each key.
 STARTING_MEMORY = {
     "practice_filters": None,
+    # Step 3, Part 3: the lesson mode (5 sentences of one skill, opened from Learn), or None.
+    "practice_lesson": None,
     "practice_answer_count": 0,
     "practice_correct_count": 0,
     # A short message for the NEXT run (after st.rerun), shown once. Kept outside EXERCISE_MEMORY on purpose:
@@ -135,10 +137,25 @@ def make_session_counter_text():
 
 # ---------- the filters ----------
 
+def apply_lesson_filters():
+    # A lesson opened from Learn chooses its skill (and a level high enough for it) once, BEFORE the selectboxes
+    # are drawn (Streamlit refuses a change to a widget's value after the widget is on the page).
+    lesson = st.session_state.practice_lesson
+
+    if lesson is None or lesson["filters_applied"]:
+        return
+
+    st.session_state.practice_level = lessons.choose_practice_level(st.session_state.get("practice_level"),
+                                                                    lesson["skill_id"])
+    st.session_state.practice_skill_id = lesson["skill_id"]
+    lesson["filters_applied"] = True
+
+
 def draw_filters():
     # Returns (skill id or None, level, topic or None). Level before skill (Step 2, Part 3b): the skill list
     # shows the skills of the chosen level first, then the lower ones; higher skills are hidden.
     level_column, skill_column, topic_column = st.columns([1, 3, 2])
+    apply_lesson_filters()
 
     with level_column:
         level = st.selectbox("Level", skills.VALID_LEVELS, key="practice_level")
@@ -314,6 +331,11 @@ def start_the_next_try(result):
 
 def finish_the_exercise(result):
     st.session_state.practice_result = result
+    lesson = st.session_state.practice_lesson
+
+    if lesson is not None and st.session_state.practice_exercise.skill_id == lesson["skill_id"]:
+        lessons.count_finished_sentence(lesson)
+
     st.session_state.practice_after_answer = mastery.check_after_answer(
         st.session_state.practice_first_submission_id, st.session_state.practice_exercise.skill_id,
         db.DEFAULT_DATABASE_PATH)
@@ -431,6 +453,12 @@ def draw_help_step(help_step, exercise):
                + "**. Type it in the box above and press Check.", icon=":material/visibility:")
 
 
+def get_card_language():
+    # The language chosen on Learn (Step 3, Part 3). Only the reviewed cards follow it; the grader's explanation
+    # stays in prompts.DEFAULT_EXPLANATION_LANGUAGE for now.
+    return st.session_state.get("chosen_explanation_language", prompts.DEFAULT_EXPLANATION_LANGUAGE)
+
+
 def draw_rest_of_card(card_text):
     for example in card_text["examples"]:
         st.markdown("- " + escape_markdown(example))
@@ -441,7 +469,7 @@ def draw_rest_of_card(card_text):
 
 def draw_rule_card(skill_id):
     # Step 3, "What rule is this?": the skill name and the start of its card; the rest is in a closed box.
-    skill_name, card_text = help_ladder.describe_rule(skill_id, prompts.DEFAULT_EXPLANATION_LANGUAGE)
+    skill_name, card_text = help_ladder.describe_rule(skill_id, get_card_language())
 
     with st.container(border=True):
         st.markdown(":material/menu_book: **" + escape_markdown(skill_name) + "**")
@@ -463,7 +491,7 @@ def draw_result_rule_cards(result, tested_skill_id):
     card_skill_ids = help_ladder.choose_result_card_skill_ids(result.state, tested_skill_id, result.detected_skill_id)
 
     for skill_id in card_skill_ids:
-        skill_name, card_text = help_ladder.describe_rule(skill_id, prompts.DEFAULT_EXPLANATION_LANGUAGE)
+        skill_name, card_text = help_ladder.describe_rule(skill_id, get_card_language())
 
         with st.expander(help_ladder.RESULT_CARD_TITLE + skill_name, icon=":material/menu_book:"):
             st.caption(help_ladder.RESULT_CARD_NOTE)
@@ -601,8 +629,40 @@ def draw_report_box():
 
 def draw_next_button():
     if st.button("Next sentence", type="primary", icon=":material/arrow_forward:", key="practice_next"):
+        # After the 5th sentence of a lesson, "Next" goes back to normal practice.
+        lesson = st.session_state.practice_lesson
+
+        if lesson is not None and lessons.lesson_is_complete(lesson):
+            st.session_state.practice_lesson = None
+
         forget_current_exercise()
         st.rerun()
+
+
+def draw_lesson_progress():
+    lesson = st.session_state.practice_lesson
+
+    if lesson is None:
+        return
+
+    st.info(lessons.make_progress_text(lesson), icon=":material/school:")
+
+
+def draw_lesson_summary():
+    # After the 5th sentence: the skill's score and status now, and the way back to the lesson.
+    lesson = st.session_state.practice_lesson
+
+    if lesson is None or not lessons.lesson_is_complete(lesson):
+        return
+
+    with st.container(border=True):
+        st.markdown(":material/flag: **Lesson finished.** " + lessons.make_lesson_summary(lesson["skill_id"],
+                                                                                         db.DEFAULT_DATABASE_PATH))
+
+        if st.button("Back to Learn", key="practice_back_to_learn", icon=":material/menu_book:"):
+            st.session_state.learn_skill_id = lesson["skill_id"]
+            st.session_state.practice_lesson = None
+            st.switch_page("pages/learn.py")
 
 
 # ---------- the page ----------
@@ -619,6 +679,12 @@ st.toggle("Try again mode", key="practice_try_again_mode",
 
 chosen_skill_id, chosen_level, chosen_topic = draw_filters()
 chosen_filters = (chosen_skill_id, chosen_level, chosen_topic)
+
+# Choosing another skill ends a lesson.
+if st.session_state.practice_lesson is not None and chosen_skill_id != st.session_state.practice_lesson["skill_id"]:
+    st.session_state.practice_lesson = None
+
+draw_lesson_progress()
 
 # A new filter = a new exercise. The old one, if unanswered, stays in the stock: nothing is lost.
 if st.session_state.practice_filters != chosen_filters:
@@ -637,6 +703,7 @@ draw_exercise(chosen_skill_id)
 
 if st.session_state.practice_result is not None:
     draw_result()
+    draw_lesson_summary()
     draw_report_box()
     draw_next_button()
 elif st.session_state.practice_already_saved:

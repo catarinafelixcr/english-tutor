@@ -1,0 +1,265 @@
+"""Tests for tutor/lessons.py and the Learn page (Step 3, Part 3)."""
+
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pandas as pd
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from tutor import db, lessons, mastery, rule_cards, skills
+from tutor.schemas import Attempt, Exercise, ProblemReport
+
+LEARN_PAGE_PATH = str(Path(__file__).parent.parent / "pages" / "learn.py")
+NOW = datetime.now(timezone.utc)
+
+
+@pytest.fixture
+def database_path(tmp_path, monkeypatch):
+    temporary_database_path = tmp_path / "test_tutor.db"
+    db.init_db(temporary_database_path)
+    monkeypatch.setattr(db, "DEFAULT_DATABASE_PATH", temporary_database_path)
+
+    return temporary_database_path
+
+
+def save_answer(database_path, skill_id, verdict, minutes_ago, your_answer="is", mistake_text=None, correction=None,
+                source="targeted", error_type=None, submission_id=None):
+    exercise = Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level="A2",
+                        prompt_text="Sentence " + str(minutes_ago) + " ___ here.", expected_answer="am")
+    exercise_id = db.save_exercise(exercise, database_path)
+
+    if submission_id is None:
+        submission_id = db.new_submission_id()
+
+    if error_type is None and verdict != "correct":
+        error_type = "grammar"
+
+    attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section="practice", skill_id=skill_id,
+                      source=source, your_answer=your_answer, verdict=verdict, error_type=error_type,
+                      mistake_text=mistake_text, correction=correction, try_number=1,
+                      first_submission_id=submission_id, graded_by="code",
+                      created_at=NOW - timedelta(minutes=minutes_ago))
+    db.save_attempt(attempt, database_path)
+
+    return exercise_id, submission_id
+
+
+def make_stats(stats_rows):
+    return pd.DataFrame(stats_rows, columns=mastery.STATS_COLUMNS)
+
+
+# ---------- the skill list ----------
+
+def test_the_overview_has_every_learning_skill_in_the_category_order():
+    overview = lessons.build_skill_overview(make_stats([]))
+    skill_ids = []
+    categories = []
+
+    for category, category_entries in overview:
+        categories.append(category)
+
+        for entry in category_entries:
+            skill_ids.append(entry["skill_id"])
+            assert entry["status"] == "new"
+            assert entry["answers"] == 0
+
+    learning_skill_ids = []
+
+    for skill in skills.get_learning_skills():
+        learning_skill_ids.append(skill["id"])
+
+    assert sorted(skill_ids) == sorted(learning_skill_ids)
+    assert "general" not in categories
+    categories_in_the_skills_order = []
+
+    for category in skills.CATEGORIES:
+        if category in categories:
+            categories_in_the_skills_order.append(category)
+
+    assert categories == categories_in_the_skills_order
+
+
+def test_weak_skills_come_first_in_their_category():
+    stats = make_stats([
+        {"skill_id": "present_simple", "answers": 10, "score": 0.9, "status": "strong", "last_answer": NOW,
+         "warning": False},
+        {"skill_id": "past_simple", "answers": 10, "score": 0.3, "status": "weak", "last_answer": NOW,
+         "warning": False},
+    ])
+    overview = dict(lessons.build_skill_overview(stats))
+    verb_entries = overview["verbs"]
+
+    assert verb_entries[0]["skill_id"] == "past_simple"
+    assert verb_entries[-1]["skill_id"] == "present_simple"
+
+
+@pytest.mark.parametrize("status, score, answers, text", [
+    ("new", None, 0, "New · not practised yet"),
+    ("new", 1.0, 3, "New · 3 answers so far"),
+    ("weak", 0.4, 10, "Weak · 40% in your last 10 answers"),
+    ("learning", 0.7, 6, "Learning · 70% in your last 6 answers"),
+    ("strong", 0.95, 14, "Strong · 95% in your last 10 answers"),
+])
+def test_describe_status(status, score, answers, text):
+    assert lessons.describe_status(status, score, answers) == text
+
+
+# ---------- my last mistakes ----------
+
+def test_the_last_mistakes_newest_first_at_most_5(database_path):
+    for minutes_ago in [70, 60, 50, 40, 30, 20]:
+        save_answer(database_path, "to_be", "wrong", minutes_ago, mistake_text="I is " + str(minutes_ago),
+                    correction="I am")
+
+    save_answer(database_path, "to_be", "correct", 5, your_answer="am")
+    recent_mistakes = lessons.get_recent_mistakes("to_be", database_path)
+
+    assert len(recent_mistakes) == 5
+    assert recent_mistakes[0]["mistake_text"] == "I is 20"
+    assert recent_mistakes[0]["correction"] == "I am"
+    assert recent_mistakes[0]["sentence"] == "Sentence 20 ___ here."
+
+
+def test_the_last_mistakes_leave_out_reported_answers_and_naturalness(database_path):
+    bad_exercise_id, bad_submission = save_answer(database_path, "to_be", "wrong", 40)
+    wrong_grade_exercise_id, wrong_grade_submission = save_answer(database_path, "to_be", "wrong", 30)
+    save_answer(database_path, "to_be", "correct", 20, source="detected", error_type="naturalness")
+    save_answer(database_path, "to_be", "partial", 10, your_answer="be", mistake_text=None)
+    db.save_problem_report(ProblemReport(exercise_id=bad_exercise_id, submission_id="skip", kind="bad_sentence"),
+                           database_path)
+    db.save_problem_report(ProblemReport(exercise_id=wrong_grade_exercise_id, submission_id=wrong_grade_submission,
+                                         kind="wrong_grade"), database_path)
+
+    recent_mistakes = lessons.get_recent_mistakes("to_be", database_path)
+
+    assert len(recent_mistakes) == 1
+    # No mistake_text saved: my answer is shown instead; no correction: an empty text.
+    assert recent_mistakes[0]["mistake_text"] == "be"
+    assert recent_mistakes[0]["correction"] == ""
+
+
+def test_a_detected_mistake_is_a_mistake_of_its_own_skill(database_path):
+    save_answer(database_path, "spelling", "wrong", 10, source="detected", error_type="spelling",
+                mistake_text="finised", correction="finished")
+
+    assert lessons.get_recent_mistakes("spelling", database_path)[0]["mistake_text"] == "finised"
+    assert lessons.get_recent_mistakes("to_be", database_path) == []
+
+
+# ---------- the lesson mode ----------
+
+def test_a_lesson_counts_5_sentences():
+    lesson = lessons.start_lesson("to_be")
+
+    assert lessons.make_progress_text(lesson) == "Lesson: sentence 1 of 5"
+
+    for sentence_number in range(4):
+        lessons.count_finished_sentence(lesson)
+
+    assert lessons.make_progress_text(lesson) == "Lesson: sentence 5 of 5"
+    assert not lessons.lesson_is_complete(lesson)
+
+    lessons.count_finished_sentence(lesson)
+
+    assert lessons.lesson_is_complete(lesson)
+    assert lessons.make_progress_text(lesson) == "Lesson: sentence 5 of 5"
+
+
+@pytest.mark.parametrize("current_level, skill_id, level", [
+    (None, "to_be", "A2"), ("B1", "to_be", "B1"), ("A2", "present_perfect", "B1"),
+])
+def test_the_practice_level_is_high_enough_for_the_skill(current_level, skill_id, level):
+    assert lessons.choose_practice_level(current_level, skill_id) == level
+
+
+def test_only_fill_the_gap_skills_can_be_practised():
+    assert lessons.can_practise("to_be")
+    assert not lessons.can_practise("capitalization")
+
+
+def test_the_lesson_summary(database_path):
+    assert lessons.make_lesson_summary("to_be", database_path) == "Verb to be: New · not practised yet"
+
+    for minutes_ago in [50, 40, 30, 20, 10]:
+        save_answer(database_path, "to_be", "wrong", minutes_ago)
+
+    assert lessons.make_lesson_summary("to_be", database_path) == "Verb to be: Weak · 0% in your last 5 answers"
+
+
+# ---------- lesson events ----------
+
+def test_a_lesson_event_needs_a_real_skill(database_path):
+    db.save_lesson_event("to_be", database_path)
+
+    assert db.count_lesson_events("to_be", database_path) == 1
+
+    with pytest.raises(ValueError):
+        db.save_lesson_event("not_a_skill", database_path)
+
+
+# ---------- the Learn page ----------
+
+def open_learn_page(skill_id=None, language=None):
+    page = AppTest.from_file(LEARN_PAGE_PATH, default_timeout=15)
+
+    if skill_id is not None:
+        page.session_state["learn_skill_id"] = skill_id
+
+    if language is not None:
+        page.session_state["chosen_explanation_language"] = language
+
+    page.run()
+
+    return page
+
+
+def get_all_markdown(page):
+    markdown_texts = []
+
+    for markdown_element in page.markdown:
+        markdown_texts.append(markdown_element.value)
+
+    return " ".join(markdown_texts)
+
+
+def test_the_learn_page_lists_the_skills_by_category(database_path):
+    page = open_learn_page()
+
+    assert len(page.exception) == 0
+    assert page.subheader[0].value == "Study first"
+    assert len(page.expander) == len(lessons.build_skill_overview(make_stats([])))
+
+
+def test_a_lesson_shows_the_card_my_mistakes_and_saves_one_event(database_path):
+    save_answer(database_path, "to_be", "wrong", 10, mistake_text="I is", correction="I am")
+    page = open_learn_page("to_be")
+    page.run()
+
+    markdown_text = get_all_markdown(page)
+
+    assert len(page.exception) == 0
+    assert page.header[0].value == "Verb to be (A2)"
+    assert rule_cards.RULE_CARDS["to_be"]["en"]["what"][:30] in markdown_text.replace("\\", "")
+    assert "You wrote: **I is** → **I am**" in markdown_text
+    assert page.button(key="learn_practise").label == "Practise 5 sentences"
+    # Two runs of the same lesson: one event.
+    assert db.count_lesson_events("to_be", database_path) == 1
+
+
+def test_the_card_follows_the_chosen_language(database_path):
+    page = open_learn_page("to_be", "Portuguese")
+
+    assert rule_cards.RULE_CARDS["to_be"]["pt"]["what"][:30] in get_all_markdown(page).replace("\\", "")
+
+
+def test_capitalization_has_no_practise_button(database_path):
+    page = open_learn_page("capitalization")
+
+    assert len(page.exception) == 0
+    button_keys = []
+
+    for button in page.button:
+        button_keys.append(button.key)
+
+    assert "learn_practise" not in button_keys
