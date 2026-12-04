@@ -67,6 +67,9 @@ Done when: you answer verb to be wrong 6 times on purpose, the app tells you to 
 - [x] Learn (part c, 2026-12-04)
 - [x] Home and the menu (part d, 2026-12-04)
 - [x] Gemini's tone: calm and short, no exclamation marks, no praise words (part e, 2026-12-04, prompt `gap_grade@162efc`)
+- [x] Q7, bold key words in the cards, with no word of the card text changed (2026-12-04; second version after my review: first time only, at most 4 per section; my check list `docs/review/card_bold_words.md`)
+- [ ] My browser test with the checklist in `docs/review/2026-12-04-look-and-feel.md`, and my notes in DESIGN.md
+- [ ] Q3, Q5, Q6 decided after the browser test
 
 Done when: no emoji, no exclamation mark, no colour used for anything other than its one meaning, and in Practice the sentence is the first thing I see.
 
@@ -107,3 +110,11 @@ Write here anything you learned, problems you found, and decisions you made.
 - 2026-12-03 (session 2, Claude alone): rule d (a skill with at least 3 bad sentences and a bad rate above 30% stops creating new ones), make_do noun check, the blind solver measured on the 119 labelled exercises. Details: `docs/review/2026-12-03-session-2.md`.
 - 2026-12-04 (Claude alone): frames committed; experiment → subject_pronouns un-paused (2 of 10 bad), possessive_pronouns and adjective_position stay paused by hand (`quality.MANUALLY_PAUSED_SKILLS`); blind solver variant "every natural answer" kept (9 of 13 bad caught on the normal skills), not in Practice yet; `eval/review_good_examples_2026-12-04.csv` to mark. 797 tests. Details: `docs/review/2026-12-04-session.md`.
 - 2026-12-04 (session 2): all 50 rule cards in the code; the blind solver in every Practice batch; second frames experiment failed for possessive_pronouns (11 of 15 bad) and adjective_position (3 of 9 bad), so these 2 skills now use a fixed bank of 30 reviewed exercises each, with no Gemini (my review of the 60 items done the same day); much_many clue always "(muito)"; A1 (the reviewed card under the result); a new Step 2 finish line (A1 + my browser test). Step 3 Part 1: `tutor/mastery.py` (scores and statuses, no AI); Part 2: recommend(), the study box, the "seen" line; Part 3: the Learn page (card + my mistakes + 5 sentences, no AI); Part 4: Home, the AI counter, the any-skill mix. 1015 tests. Waiting for my browser test (the Step 3 "Done when"). Details: `docs/review/2026-12-04-session-2.md`.
+- 2026-12-04 (session 2, end): Step 3b parts a to e built; experiment B (the card in the creation prompt: no difference); every experiment hand check is now blind (`scripts/blind_check.py`); questions_negatives option (a) still 40% bad, so a fixed bank of 40 items is written for my review (not in the code); Q7 bold key words. 1114 tests.
+
+**Next session**
+
+1. My browser test: the checklist in `docs/review/2026-12-04-look-and-feel.md` (`python -m scripts.run_test_app`, http://localhost:8502), then my notes at the end of `docs/DESIGN.md`.
+2. My review of the questions_negatives bank (`docs/review/fixed_bank_questions_negatives.md`) and its doubts (6 + question 7: which of items 34 / 35 to replace). The bank stays out of the code until then.
+3. Part 4, the gold file (the 3 questions in `docs/review/2026-12-04-session-2.md`).
+4. Q3, Q5, Q6 of DESIGN.md (level colours, exercise types, status words), after the browser test.

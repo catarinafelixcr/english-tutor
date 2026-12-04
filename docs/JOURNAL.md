@@ -197,6 +197,15 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 
 - `docs/review/fixed_bank_questions_negatives.md`: 40 items (12 present questions, 10 past questions, 6 present negatives, 6 past negatives, 6 with be or a modal and no do), each with a time word or situation that leaves one tense, the whole gap as the answer, one trap from the card's mistakes, a hint, and one why pattern per kind of item. 6 doubts at the end.
 - Written with Claude's proposals for my two open questions (40 items with "no do"; "did you not go" not accepted), marked at the top so the review can change them. Not in the code yet.
+- My answers (end of the day): 40 items with the 6 "no do" items; **"did you not go" is accepted**, with the note "Correct, but formal. People usually say: didn't you go." (never grade correct English as wrong; no bank question is negative today, so it is a rule for later items). My fixes: item 38 accepts "Could you help"; the negative traps are the mistake after do / does / did ("doesn't drinks", "didn't saw"), so items 24, 26 and 28 now have he / she. My note "items 34 and 35 are the same sentence" did not match the file (two different sentences, and no close pair): nothing replaced, a question in the file.
+- The bank stays out of the code until my full review next session.
+
+**Next session**
+
+1. My browser test: the checklist in `docs/review/2026-12-04-look-and-feel.md` (`python -m scripts.run_test_app`, http://localhost:8502), then my notes at the end of `docs/DESIGN.md`.
+2. My review of the questions_negatives bank (`docs/review/fixed_bank_questions_negatives.md`) and its doubts (6 + question 7: which of items 34 / 35 to replace). The bank stays out of the code until then.
+3. Part 4, the gold file (the 3 questions in `docs/review/2026-12-04-session-2.md`).
+4. Q3, Q5, Q6 of DESIGN.md (level colours, exercise types, status words), after the browser test.
 
 ---
 

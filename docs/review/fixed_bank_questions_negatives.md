@@ -7,14 +7,20 @@ checks the English, then your OK), the items go into `tutor/fixed_bank.py`, `que
 **Why a bank:** Gemini's sentences for this skill were 5 bad of 5 in your reports. Experiment B (the rule card) gave
 6 good of 15, and option (a) (the time-word rule) gave 3 good of 10: open tenses, misplaced adverbs, half answers.
 
-**Two choices to confirm in the review** (my proposals, used below):
+**Your answers to the two questions (2026-12-04):**
 
-1. **40 items, with 6 "no do" items** (be and modals: "Are you…", "Can you help…"). The card of this skill says "With
-   be and with modals there is no do", and "Do you are…" / "You are…?" are real Portuguese-speaker mistakes. The
-   other choice: 30 items, only do / does / did.
-2. **"did you not go" / "do you not like" are NOT accepted.** They are correct but rare and formal, and the skill
-   teaches the short, normal form. (Negatives DO accept the full forms "does not drink", "did not see": they are
-   normal in writing.) If you prefer, they become accepted answers.
+1. **40 items, with the 6 "no do" items: kept.**
+2. **The formal full negative question is ACCEPTED as correct** ("did you not go", "do you not like"), with the
+   note: "Correct, but formal. People usually say: didn't you go." Your rule: never grade correct English as wrong.
+   Today every question in the bank is positive ("did you go"), so no item needs it yet; it is a rule for every
+   negative question added later. Negatives also accept the full forms ("does not drink", "did not see").
+
+**Your bank fixes (2026-12-04), done:** item 38 also accepts "Could you help"; the negative traps are now the
+mistake after do / does / did ("doesn't drinks", "didn't saw"), so the present negatives all have he / she / it
+(items 24, 26 and 28 changed their subject: with I / we / they there is no wrong -s to add). **Not done:** "items 34
+and 35 are the same sentence": in this file they are different (34 "My brother ___ (not / call) me on my birthday
+last year.", 35 "___ (you / be) tired after work every day?"), and no two items are close (Claude checked the word
+overlap of every pair). Which item did you mean? Question 7 at the end.
 
 **The rules Claude followed for every item**
 
@@ -26,7 +32,8 @@ checks the English, then your OK), the items go into `tutor/fixed_bank.py`, `que
 - No adverb in a wrong place: the only adverb ("usually", items 4 and 12) is inside the clue, so its position is
   part of the answer.
 - The trap is the Portuguese-speaker mistake on the card, and it belongs to THIS skill: a question with no do and no
-  inversion ("you went"), or a negative with "no" ("no drinks"). Never "did you went" (that is past_simple).
+  inversion ("you went"), or a negative with the wrong verb form after don't / doesn't / didn't ("doesn't drinks",
+  "didn't saw": the base-verb rule is part of this card).
 - The hint is about the situation, never the rule, and never with do, does, did or the answer words.
 - Level A2 for all. Traps confirmed from the start (graded by code, no AI).
 
@@ -38,10 +45,11 @@ checks the English, then your OK), the items go into `tutor/fixed_bank.py`, `que
 - **Q-past** (items 13-22): "In Portuguese a question has the same words as a normal sentence; only the voice
   changes. So "{trap}" feels right. In English, a past question needs did before the subject, and the verb goes
   back to its base form: {answer}."
-- **N-present** (items 23-28): "Portuguese puts não before the verb, so "{trap}" feels right. In English, a
-  negative needs don't or doesn't + the base verb: {answer}."
-- **N-past** (items 29-34): "Portuguese puts não before the verb, so "{trap}" feels right. In English, a past
-  negative needs didn't + the base verb (not the past form): {answer}."
+- **N-present** (items 23-28): "In Portuguese the verb keeps its form after não (ela não bebe), so "{trap}" feels
+  right. In English, doesn't already shows he / she / it, so the verb goes back to its base form, with no -s:
+  {answer}."
+- **N-past** (items 29-34): "In Portuguese the verb keeps its past form after não (não vi), so "{trap}" feels
+  right. In English, didn't already shows the past, so the verb goes back to its base form: {answer}."
 - **No do** (items 35-40): "With be and with modals (can, should…), English needs no do: the verb itself goes
   before the subject. "{trap}" keeps the order of a normal sentence. The question is: {answer}."
 
@@ -81,16 +89,16 @@ checks the English, then your OK), the items go into `tutor/fixed_bank.py`, `que
 
 ## Part 3 - negatives in the present simple (6 items)
 
-Accepted too: the full form (does not drink, do not like…).
+Accepted too: the full form (does not drink, does not like…). All 6 have he / she / it, so the trap can show the wrong -s.
 
 | # | Sentence | Answer | Trap | Hint |
 | --- | --- | --- | --- | --- |
-| 23 | My sister ___ (not / drink) coffee after six o'clock: she can't sleep. | doesn't drink | no drinks | A problem with sleep |
-| 24 | I ___ (not / like) cold weather, so I love the summer in Portugal. | don't like | no like | A favourite season |
-| 25 | Our office ___ (not / open) on Saturdays. | doesn't open | no opens | The weekend at work |
-| 26 | My parents ___ (not / watch) TV during dinner. It is a family rule. | don't watch | no watch | A rule at the table |
-| 27 | He ___ (not / work) on Fridays, so he is at home today. | doesn't work | no works | A free day every week |
-| 28 | We ___ (not / have) a car because we live in the city centre. | don't have | no have | Life without driving |
+| 23 | My sister ___ (not / drink) coffee after six o'clock: she can't sleep. | doesn't drink | doesn't drinks | A problem with sleep |
+| 24 | My boss ___ (not / like) cold weather, so he loves the summer in Portugal. | doesn't like | doesn't likes | A favourite season |
+| 25 | Our office ___ (not / open) on Saturdays. | doesn't open | doesn't opens | The weekend at work |
+| 26 | My father ___ (not / watch) TV during dinner. It is a family rule. | doesn't watch | doesn't watches | A rule at the table |
+| 27 | He ___ (not / work) on Fridays, so he is at home today. | doesn't work | doesn't works | A free day every week |
+| 28 | My sister ___ (not / have) a car because she lives in the city centre. | doesn't have | doesn't has | Life without driving |
 
 ## Part 4 - negatives in the past simple (6 items)
 
@@ -98,12 +106,12 @@ Accepted too: the full form (did not see…).
 
 | # | Sentence | Answer | Trap | Hint |
 | --- | --- | --- | --- | --- |
-| 29 | I ___ (not / see) the film last night because I was tired. | didn't see | no saw | An evening on the sofa |
-| 30 | She ___ (not / come) to the meeting yesterday. | didn't come | no came | An empty chair at work |
-| 31 | We ___ (not / go) out last weekend: it rained all the time. | didn't go | no went | Bad weather on Saturday and Sunday |
-| 32 | The client ___ (not / answer) my email last week. | didn't answer | no answered | Waiting for a reply |
-| 33 | They ___ (not / finish) the report on Friday, so they worked on Saturday. | didn't finish | no finished | Extra work at the weekend |
-| 34 | My brother ___ (not / call) me on my birthday last year. | didn't call | no called | A forgotten special day |
+| 29 | I ___ (not / see) the film last night because I was tired. | didn't see | didn't saw | An evening on the sofa |
+| 30 | She ___ (not / come) to the meeting yesterday. | didn't come | didn't came | An empty chair at work |
+| 31 | We ___ (not / go) out last weekend: it rained all the time. | didn't go | didn't went | Bad weather on Saturday and Sunday |
+| 32 | The client ___ (not / answer) my email last week. | didn't answer | didn't answered | Waiting for a reply |
+| 33 | They ___ (not / finish) the report on Friday, so they worked on Saturday. | didn't finish | didn't finished | Extra work at the weekend |
+| 34 | My brother ___ (not / call) me on my birthday last year. | didn't call | didn't called | A forgotten special day |
 
 ## Part 5 - questions with be or a modal: no do (6 items)
 
@@ -112,7 +120,7 @@ Accepted too: the full form (did not see…).
 | 35 | ___ (you / be) tired after work every day? | Are you | You are | Your energy at the end of the day |
 | 36 | Where ___ (he / be) from? | is he | he is | A new colleague from another country |
 | 37 | What ___ (she / be / ask) about the report at the moment? | is she asking | she is asking | A question in the middle of a meeting |
-| 38 | ___ (you / can / help) me with this form, please? | Can you help | You can help | Asking a favour with some paperwork |
+| 38 | ___ (you / can / help) me with this form, please? | Can you help (also: Could you help) | You can help | Asking a favour with some paperwork |
 | 39 | ___ (we / should / book) the hotel today or wait? | Should we book | We should book | Deciding when to reserve a room |
 | 40 | Why ___ (the trains / be) so slow these days? | are the trains | the trains are | A problem with public transport |
 
@@ -130,9 +138,8 @@ Accepted too: the full form (did not see…).
    "Do you are" would go to the AI grader.
 4. **Item 37** uses "at the moment", the only time word I avoided elsewhere. Here the clue gives "be", so only
    "is she asking" fits ("was she asking" does not go with "at the moment").
-5. **Item 38** "Could you help" is also natural. The clue says "can", so "Could you help" is not the expected
-   answer; should it be accepted? My proposal: no (the clue asks for can), but the AI grader would see it, not
-   the code.
-6. **Items 23-34**: the traps "no drinks", "no saw" mix two mistakes (no instead of don't, and the -s or past form).
-   The card's mistake is "I no like coffee", with the base verb. For he / she and the past I used the form a
-   Portuguese speaker would write ("ela não bebe" → "she no drinks"). Alternatively "no drink" / "no see".
+5. **Item 38** "Could you help": accepted (your answer, 2026-12-04).
+6. **Items 23-34**, the negative traps: changed to the mistake after don't / doesn't / didn't ("doesn't drinks",
+   "didn't saw"), your answer of 2026-12-04.
+7. **Items 34 and 35** (your note "the same sentence"): they are different in this file, and no pair of items is
+   close. Which item should be replaced?
