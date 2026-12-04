@@ -186,6 +186,12 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - Learning note 019: swapping a function for one experiment.
 - Tests 1091 → 1106.
 
+**Q7 bold list, second version (after my review)**
+
+- My rules: a form bold only the first time in a section, at most 4 per section; only the part that IS the rule ("depend **on**", "**take** a photo"); some forms removed (present simple adverbs, the 5 frequency adverbs, OWNER, know, by, never will); Portuguese "do / a / as / no" bold when they are part of an English list or an English example; make_do WHAT gets "do".
+- Claude added: the same bold word shows once per section ("for, for" → "for").
+- Bold words in all cards: 1030 → 685. The card text is still untouched. Tests 1106 → 1113.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

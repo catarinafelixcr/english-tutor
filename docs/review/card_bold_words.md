@@ -5,7 +5,9 @@ the key forms of each skill are listed in `tutor/card_bold.py`, and the app adds
 in WHAT IT IS, WHEN and EXAMPLES. PORTUGUESE and TYPICAL MISTAKE have no bold (the mistake already has the red and
 green marks). A test proves that each card without the bold is exactly the reviewed text.
 
-In a Portuguese card, the forms that are also Portuguese words (a, do, as, no) are never bold.
+Your rules (2026-12-04, after the first list): a form is bold only the first time in a section, and at most 4 bold
+forms per section; only the part that IS the rule is bold (in the key forms, [brackets] show it: "depend [on]");
+in a Portuguese card, a, do, as and no are bold only next to another English form ("do, does ou did").
 
 What to check: is each bold word a key word of the rule? A word that should not be bold, or a missing one: write it
 next to the card, and I change the list (never the card).
@@ -18,11 +20,11 @@ Key forms: am · is · are
 
 - English
   - WHAT IT IS: am, is, are
-  - WHEN: am, am, am, is, is
+  - WHEN: am, is
   - EXAMPLES: am, are
 - Portuguese
   - WHAT IT IS: am, is, are
-  - WHEN: am, am, am
+  - WHEN: am
   - EXAMPLES: am, are
 
 ## There is / there are (`there_is_are`)
@@ -31,32 +33,32 @@ Key forms: there is · there are · there was · there were
 
 - English
   - WHAT IT IS: There is, there are
-  - WHEN: There is, there is, there is, There are, there are, there was, there were
+  - WHEN: There is, There are, there was, there were
   - EXAMPLES: There is, There are
 - Portuguese
   - WHAT IT IS: There is, there are
-  - WHEN: There is, there is, there is, There are, there are, there was, there were
+  - WHEN: There is, There are, there was, there were
   - EXAMPLES: There is, There are
 
 ## Present simple (he/she/it + s) (`present_simple`)
 
-Key forms: -s · -es · works · goes · finishes · checks · always · usually · often · every day
+Key forms: -s · -es · works · goes · finishes · checks
 
 - English
-  - WHAT IT IS: always
-  - WHEN: always, usually, often, every day, -s, -es, works, goes, finishes
-  - EXAMPLES: works, usually, checks
+  - WHAT IT IS: (none)
+  - WHEN: -s, -es, works, goes
+  - EXAMPLES: works, checks
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: always, usually, often, every day, -s, -es, works, goes, finishes
-  - EXAMPLES: works, usually, checks
+  - WHEN: -s, -es, works, goes
+  - EXAMPLES: works, checks
 
 ## Present continuous (`present_continuous`)
 
 Key forms: am / is / are + verb-ing · now · at the moment · am meeting · am working · are testing
 
 - English
-  - WHAT IT IS: am / is / are + verb-ing, now, now
+  - WHAT IT IS: am / is / are + verb-ing, now
   - WHEN: now, at the moment, am meeting
   - EXAMPLES: am working, now, are testing
 - Portuguese
@@ -69,12 +71,12 @@ Key forms: am / is / are + verb-ing · now · at the moment · am meeting · am 
 Key forms: -ed · did · went · worked · finished · yesterday · last week · last Friday
 
 - English
-  - WHAT IT IS: finished, finished
-  - WHEN: yesterday, last week, -ed, worked, went, did, Did
+  - WHAT IT IS: finished
+  - WHEN: yesterday, last week, -ed, worked
   - EXAMPLES: Yesterday, went, finished, last Friday
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: yesterday, last week, -ed, worked, went, did, Did
+  - WHEN: yesterday, last week, -ed, worked
   - EXAMPLES: Yesterday, went, finished, last Friday
 
 ## A / an (jobs and single things) (`articles_a_an`)
@@ -96,11 +98,11 @@ Key forms: at · on · in
 
 - English
   - WHAT IT IS: In, on, at
-  - WHEN: at, at, at, on, on, on, in, in, in, in
+  - WHEN: at, on, in
   - EXAMPLES: on, at, in
 - Portuguese
   - WHAT IT IS: In, on, at
-  - WHEN: at, at, at, on, on, on, in, in, in, in
+  - WHEN: at, on, in
   - EXAMPLES: on, at, in
 
 ## Subject pronouns (no missing subject) (`subject_pronouns`)
@@ -109,12 +111,12 @@ Key forms: it
 
 - English
   - WHAT IT IS: it
-  - WHEN: it, It, It, it
-  - EXAMPLES: It, it
+  - WHEN: it
+  - EXAMPLES: It
 - Portuguese
   - WHAT IT IS: it
-  - WHEN: it, It, It, it
-  - EXAMPLES: It, it
+  - WHEN: it
+  - EXAMPLES: It
 
 ## Much / many / a lot of (`much_many`)
 
@@ -122,11 +124,11 @@ Key forms: much · many · a lot of · How many · How much
 
 - English
   - WHAT IT IS: Much, many, A lot of
-  - WHEN: many, many, many, much, much, much, How many, How much, a lot of, a lot of
+  - WHEN: many, much, How many, How much
   - EXAMPLES: How many, much
 - Portuguese
   - WHAT IT IS: Much, many, A lot of
-  - WHEN: many, many, many, much, much, much, How many, How much, a lot of, a lot of
+  - WHEN: many, much, How many, How much
   - EXAMPLES: How many, much
 
 ## Questions and negatives (word order, do / does / did) (`questions_negatives`)
@@ -134,25 +136,25 @@ Key forms: much · many · a lot of · How many · How much
 Key forms: do / does / did · do · does · did · don't · doesn't · didn't
 
 - English
-  - WHAT IT IS: do, do, does, did
-  - WHEN: don't, doesn't, didn't, do / does / did, do, do
+  - WHAT IT IS: do, does, did
+  - WHEN: don't, doesn't, didn't, do / does / did
   - EXAMPLES: don't, do
 - Portuguese
-  - WHAT IT IS: does, did
+  - WHAT IT IS: do, does, did
   - WHEN: don't, doesn't, didn't, do / does / did
-  - EXAMPLES: don't
+  - EXAMPLES: don't, do
 
 ## Irregular verb forms (`irregular_verbs`)
 
 Key forms: past form · past participle · went · gone · wrote · written
 
 - English
-  - WHAT IT IS: past form, past participle, went, gone, wrote, written
-  - WHEN: past form, wrote, past participle, written, written
+  - WHAT IT IS: past form, past participle, went, gone
+  - WHEN: past form, wrote, past participle, written
   - EXAMPLES: wrote, gone
 - Portuguese
   - WHAT IT IS: went, gone, wrote, written
-  - WHEN: wrote, written, written
+  - WHEN: wrote, written
   - EXAMPLES: wrote, gone
 
 ## Modal + base verb (can, could, should, must) (`modals_base_verb`)
@@ -173,12 +175,12 @@ Key forms: base verb · no to · can speak · should rest · must go
 Key forms: no plural · no a / an · information · advice · news · a piece of
 
 - English
-  - WHAT IT IS: no plural, no a / an, information, advice, news
-  - WHEN: information, a piece of, a piece of, advice, advice, News, news
+  - WHAT IT IS: no plural, no a / an, information, advice
+  - WHEN: information, a piece of, advice, News
   - EXAMPLES: information, advice
 - Portuguese
   - WHAT IT IS: information, advice, news
-  - WHEN: information, a piece of, a piece of, advice, advice, News, news
+  - WHEN: information, a piece of, advice, News
   - EXAMPLES: information, advice
 
 ## Prepositions of place (in / on / at) (`prepositions_place`)
@@ -187,24 +189,24 @@ Key forms: at · on · in
 
 - English
   - WHAT IT IS: In, on, at
-  - WHEN: in, in, in, on, on, on, on, at, at, at, at, at, on, on, on, on, in, in, in
+  - WHEN: in, on, at
   - EXAMPLES: at, on
 - Portuguese
   - WHAT IT IS: In, on, at
-  - WHEN: in, in, in, on, on, on, on, at, at, at, at, at, on, on, on, on, in, in, in
+  - WHEN: in, on, at
   - EXAMPLES: at, on
 
 ## Possessives (his / her / their) (`possessive_pronouns`)
 
-Key forms: OWNER · his · her · its · their
+Key forms: his · her · its · their
 
 - English
-  - WHAT IT IS: His, her, its, their, OWNER
-  - WHEN: his, his, her, her, its, its, their, their
+  - WHAT IT IS: His, her, its, their
+  - WHEN: his, her, its, their
   - EXAMPLES: his, her
 - Portuguese
   - WHAT IT IS: His, her, its, their
-  - WHEN: his, his, her, her, its, its, their, their
+  - WHEN: his, her, its, their
   - EXAMPLES: his, her
 
 ## Comparatives and superlatives (`comparatives_superlatives`)
@@ -213,11 +215,11 @@ Key forms: -er / the -est · more / the most · than · easier · the most impor
 
 - English
   - WHAT IT IS: easier
-  - WHEN: -er / the -est, easier, more / the most, better, the best, worse, the worst, than
+  - WHEN: -er / the -est, easier, more / the most, better
   - EXAMPLES: easier, than, the most important
 - Portuguese
   - WHAT IT IS: easier
-  - WHEN: -er / the -est, easier, more / the most, better, the best, worse, the worst, than
+  - WHEN: -er / the -est, easier, more / the most, better
   - EXAMPLES: easier, than, the most important
 
 ## Adjective before the noun (`adjective_position`)
@@ -235,28 +237,28 @@ Key forms: before the noun · red car · new laptop
 
 ## Position of adverbs (always, often, never) (`adverb_position`)
 
-Key forms: before the main verb · after be · always · usually · often · sometimes · never
+Key forms: before the main verb · after be
 
 - English
-  - WHAT IT IS: always, usually, often, sometimes, never, before the main verb, after be
-  - WHEN: Before the main verb, always, never, After be, always, never, Sometimes
-  - EXAMPLES: always, often
+  - WHAT IT IS: before the main verb, after be
+  - WHEN: Before the main verb, After be
+  - EXAMPLES: (none)
 - Portuguese
-  - WHAT IT IS: always, usually, often, sometimes, never
-  - WHEN: always, never, always, never, Sometimes
-  - EXAMPLES: always, often
+  - WHAT IT IS: (none)
+  - WHEN: (none)
+  - EXAMPLES: (none)
 
 ## Spelling (`spelling`)
 
-Key forms: -ed · -ing · -ies · finished · writing · studies · stopped · running · beginning · know · Wednesday · which
+Key forms: -ed · -ing · -ies · finished · writing · studies · stopped · running · beginning · Wednesday · which
 
 - English
-  - WHAT IT IS: know
-  - WHEN: -ed, finished, -ing, writing, -ies, studies, stopped, running, beginning, know, Wednesday, which
+  - WHAT IT IS: (none)
+  - WHEN: -ed, finished, -ing, writing
   - EXAMPLES: finished, writing
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: -ed, finished, -ing, writing, -ies, studies, stopped, running, beginning, know, Wednesday, which
+  - WHEN: -ed, finished, -ing, writing
   - EXAMPLES: finished, writing
 
 ## Capital letters (`capitalization`)
@@ -265,11 +267,11 @@ Key forms: I · Monday · May · English · Portuguese
 
 - English
   - WHAT IT IS: (none)
-  - WHEN: I, Monday, May, English, Portuguese
+  - WHEN: I, Monday, May, English
   - EXAMPLES: Monday, I, English, Portuguese
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: I, Monday, May, English, Portuguese
+  - WHEN: I, Monday, May, English
   - EXAMPLES: Monday, I, English, Portuguese
 
 ## Past continuous (`past_continuous`)
@@ -278,11 +280,11 @@ Key forms: was / were + verb-ing · while · was writing · were still waiting �
 
 - English
   - WHAT IT IS: was / were + verb-ing
-  - WHEN: was cooking, was driving, while, while
+  - WHEN: was cooking, was driving, while
   - EXAMPLES: was writing, were still waiting
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: was cooking, was driving, while, while
+  - WHEN: was cooking, was driving, while
   - EXAMPLES: was writing, were still waiting
 
 ## Present perfect vs past simple (`present_perfect`)
@@ -304,38 +306,38 @@ Key forms: for three years · for two hours · for two months · since 2020 · s
 
 - English
   - WHAT IT IS: (none)
-  - WHEN: for three years, for two hours, since 2020, since Monday, How long, have been working
+  - WHEN: for three years, for two hours, since 2020, since Monday
   - EXAMPLES: have lived, since 2020, have been working, for two months
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: for three years, for two hours, since 2020, since Monday, How long, have been working
+  - WHEN: for three years, for two hours, since 2020, since Monday
   - EXAMPLES: have lived, since 2020, have been working, for two months
 
 ## Future: will / going to / present continuous (`future_forms`)
 
-Key forms: will · going to · Present continuous · Present simple · having dinner
+Key forms: will · going to · Present continuous · Present simple · We're having
 
 - English
   - WHAT IT IS: (none)
-  - WHEN: will, will, going to, going to, going to, Present continuous, Present simple
-  - EXAMPLES: going to, having dinner
+  - WHEN: will, going to, Present continuous, Present simple
+  - EXAMPLES: going to, We're having
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: will, will, going to, going to, going to, Present continuous, Present simple
-  - EXAMPLES: going to, having dinner
+  - WHEN: will, going to, Present continuous, Present simple
+  - EXAMPLES: going to, We're having
 
 ## Used to / be used to (`used_to`)
 
 Key forms: used to · be used to · get used to · didn't use to · use to
 
 - English
-  - WHAT IT IS: used to, be used to, get used to, used to
-  - WHEN: used to, used to, didn't use to, use to, be used to, get used to, used to, get used to
-  - EXAMPLES: used to, used to
+  - WHAT IT IS: used to, be used to, get used to
+  - WHEN: used to, didn't use to, use to, be used to
+  - EXAMPLES: used to
 - Portuguese
   - WHAT IT IS: used to, be used to, get used to
-  - WHEN: used to, used to, didn't use to, use to, be used to, get used to, used to, get used to
-  - EXAMPLES: used to, used to
+  - WHEN: used to, didn't use to, use to, be used to
+  - EXAMPLES: used to
 
 ## Gerund or infinitive (`gerund_infinitive`)
 
@@ -343,11 +345,11 @@ Key forms: -ing · to + base verb · to + verb · reading · to change
 
 - English
   - WHAT IT IS: -ing, to + base verb
-  - WHEN: -ing, to + verb, -ing
+  - WHEN: -ing, to + verb
   - EXAMPLES: reading, to change
 - Portuguese
   - WHAT IT IS: -ing
-  - WHEN: -ing, -ing
+  - WHEN: -ing
   - EXAMPLES: reading, to change
 
 ## Must / have to / don't have to (`modals_obligation`)
@@ -356,20 +358,20 @@ Key forms: must · have to · mustn't · don't have to · had to
 
 - English
   - WHAT IT IS: must, have to, mustn't, don't have to
-  - WHEN: have to, have to, must, must, must, must, had to, had to, mustn't, don't have to
+  - WHEN: have to, must, had to, mustn't
   - EXAMPLES: don't have to, mustn't
 - Portuguese
   - WHAT IT IS: must, have to, mustn't, don't have to
-  - WHEN: have to, have to, must, must, must, must, had to, had to, mustn't, don't have to
+  - WHEN: have to, must, had to, mustn't
   - EXAMPLES: don't have to, mustn't
 
 ## Zero and first conditional (`conditional_first`)
 
-Key forms: Zero conditional · First conditional · if + present · will + verb · never will · stops · will start
+Key forms: Zero conditional · First conditional · if + present · will + verb · stops · will start
 
 - English
-  - WHAT IT IS: Zero conditional, if + present, First conditional, if + present, will + verb
-  - WHEN: never will
+  - WHAT IT IS: Zero conditional, if + present, First conditional, will + verb
+  - WHEN: (none)
   - EXAMPLES: stops, will start
 - Portuguese
   - WHAT IT IS: Zero conditional, First conditional
@@ -382,25 +384,25 @@ Key forms: if + past simple · would + base verb · were · had more time · wou
 
 - English
   - WHAT IT IS: if + past simple, would + base verb
-  - WHEN: had more time, would learn, were, were, were
+  - WHEN: had more time, would learn, were
   - EXAMPLES: had more time, would learn, were, would talk
 - Portuguese
   - WHAT IT IS: if + past simple
-  - WHEN: had more time, would learn, were, were, were
+  - WHEN: had more time, would learn, were
   - EXAMPLES: had more time, would learn, were, would talk
 
 ## Passive voice (present and past) (`passive_voice`)
 
-Key forms: be + past participle · by · is updated · was written
+Key forms: be + past participle · is updated · was written
 
 - English
   - WHAT IT IS: be + past participle
-  - WHEN: by, by
-  - EXAMPLES: is updated, was written, by
+  - WHEN: (none)
+  - EXAMPLES: is updated, was written
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: by, by
-  - EXAMPLES: is updated, was written, by
+  - WHEN: (none)
+  - EXAMPLES: is updated, was written
 
 ## No article: general ideas, possessives, names (`articles_no_article`)
 
@@ -408,37 +410,37 @@ Key forms: no article · Life · my brother
 
 - English
   - WHAT IT IS: no article
-  - WHEN: Life, my brother, my brother, life
+  - WHEN: Life, my brother
   - EXAMPLES: Life, my brother
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: Life, my brother, my brother, life
+  - WHEN: Life, my brother
   - EXAMPLES: Life, my brother
 
 ## Verb or adjective + preposition (`dependent_prepositions`)
 
-Key forms: depends on · depend on · listen to · wait for · look for · agree with · think about · pay for · interested in · good at · afraid of · married to · different from
+Key forms: depends [on] · depend [on] · listen [to] · wait [for] · look [for] · agree [with] · think [about] · pay [for] · interested [in] · good [at] · afraid [of] · married [to] · different [from]
 
 - English
   - WHAT IT IS: (none)
-  - WHEN: depend on, listen to, wait for, look for, agree with, think about, pay for, interested in, good at, afraid of, married to, different from
-  - EXAMPLES: depends on, good at
+  - WHEN: on, to, for, with
+  - EXAMPLES: on, at
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: depend on, listen to, wait for, look for, agree with, think about, pay for, interested in, good at, afraid of, married to, different from
-  - EXAMPLES: depends on, good at
+  - WHEN: on, to, for, with
+  - EXAMPLES: on, at
 
 ## Relative pronouns (who / which / that / whose) (`relative_pronouns`)
 
 Key forms: who · which · that · whose
 
 - English
-  - WHAT IT IS: who, which, that, whose, which
-  - WHEN: who, which, that, which, whose, whose, who, which, that, which, that
+  - WHAT IT IS: who, which, that, whose
+  - WHEN: who, which, that, whose
   - EXAMPLES: who, that
 - Portuguese
   - WHAT IT IS: who, which, that, whose
-  - WHEN: who, which, that, whose, whose, who, which, that, which, that
+  - WHEN: who, which, that, whose
   - EXAMPLES: who, that
 
 ## Too / enough / as ... as (`too_enough`)
@@ -447,11 +449,11 @@ Key forms: too · enough · as ... as · not as ... as · too slow · big enough
 
 - English
   - WHAT IT IS: too, enough, as ... as
-  - WHEN: too, too, too, too, too, enough, enough, enough, enough, enough, not as ... as
+  - WHEN: too, enough, not as ... as
   - EXAMPLES: too slow, big enough
 - Portuguese
   - WHAT IT IS: too, enough, as ... as
-  - WHEN: too, too, too, too, too, enough, enough, enough, enough, enough, not as ... as
+  - WHEN: too, enough, not as ... as
   - EXAMPLES: too slow, big enough
 
 ## Common phrasal verbs (`phrasal_verbs_common`)
@@ -460,24 +462,24 @@ Key forms: fill in · found out · find out · give up · look after · turn on 
 
 - English
   - WHAT IT IS: (none)
-  - WHEN: find out, give up, look after, fill in, turn on, turn off, carry on, set up
+  - WHEN: find out, give up, look after, fill in
   - EXAMPLES: fill in, found out
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: find out, give up, look after, fill in, turn on, turn off, carry on, set up
+  - WHEN: find out, give up, look after, fill in
   - EXAMPLES: fill in, found out
 
 ## Make vs do (`make_do`)
 
-Key forms: make · made a mistake · do homework · do the dishes · do the shopping · do exercise · do your best · do someone a favour · do research · do me a favour
+Key forms: make · do · made a mistake · do homework · do the dishes · do the shopping · do exercise · do your best · do someone a favour · do research · do me a favour
 
 - English
-  - WHAT IT IS: make
-  - WHEN: make, make, make, make, make, make, make, make, make, do homework, do the dishes, do the shopping, do exercise, do your best, do someone a favour, do research, make
+  - WHAT IT IS: make, do
+  - WHEN: make, do, do homework, do the dishes
   - EXAMPLES: made a mistake, do me a favour
 - Portuguese
-  - WHAT IT IS: make
-  - WHEN: make, make, make, make, make, make, make, make, make, do homework, do the dishes, do the shopping, do exercise, do your best, do someone a favour, do research, make
+  - WHAT IT IS: make, do
+  - WHEN: make, do homework, do the dishes, do the shopping
   - EXAMPLES: made a mistake, do me a favour
 
 ## Word choice (`word_choice`)
@@ -486,11 +488,11 @@ Key forms: miss · missed · lose · remember · remind · lend · borrow · mee
 
 - English
   - WHAT IT IS: (none)
-  - WHEN: miss, lose, remember, remind, remember, lend, borrow, meet, know
+  - WHEN: miss, lose, remember, remind
   - EXAMPLES: missed, lend
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: miss, lose, remember, remind, lend, borrow, meet, know
+  - WHEN: miss, lose, remember, remind
   - EXAMPLES: missed, lend
 
 ## False friends (Portuguese / English) (`false_friends`)
@@ -499,11 +501,11 @@ Key forms: actually · pretend · assist · push · currently · attend · atten
 
 - English
   - WHAT IT IS: (none)
-  - WHEN: actually, currently, pretend, assist, attend, push
+  - WHEN: actually, currently, pretend, assist
   - EXAMPLES: Currently, attended
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: actually, currently, pretend, assist, attend, push
+  - WHEN: actually, currently, pretend, assist
   - EXAMPLES: Currently, attended
 
 ## Past perfect (`past_perfect`)
@@ -525,11 +527,11 @@ Key forms: tell · told · say · said · one step back
 
 - English
   - WHAT IT IS: said, say, tell
-  - WHEN: tell, told, say, say, said, said, one step back, said, said, said
+  - WHEN: tell, told, say, said
   - EXAMPLES: told, said
 - Portuguese
   - WHAT IT IS: say, tell
-  - WHEN: tell, told, say, say, said, said, said, said, said
+  - WHEN: tell, told, say, said
   - EXAMPLES: told, said
 
 ## Must / might / can't have (deduction) (`modals_deduction`)
@@ -538,11 +540,11 @@ Key forms: must be · might / may / could be · can't be · must have gone · mi
 
 - English
   - WHAT IT IS: can't
-  - WHEN: must be, might / may / could be, can't be, must have forgotten, might have missed, can't have been, can't
+  - WHEN: must be, might / may / could be, can't be, must have forgotten
   - EXAMPLES: must have gone, might be
 - Portuguese
   - WHAT IT IS: can't
-  - WHEN: must be, might / may / could be, can't be, must have forgotten, might have missed, can't have been, can't
+  - WHEN: must be, might / may / could be, can't be, must have forgotten
   - EXAMPLES: must have gone, might be
 
 ## Third conditional (`conditional_third`)
@@ -603,25 +605,25 @@ Key forms: turn it down · filled it in · turn it off · pick her up · fill it
 
 - English
   - WHAT IT IS: in the middle
-  - WHEN: turn it off, pick her up, fill it in, throw them away, put it on, give it back
+  - WHEN: turn it off, pick her up, fill it in, throw them away
   - EXAMPLES: turn it down, filled it in
 - Portuguese
   - WHAT IT IS: (none)
-  - WHEN: turn it off, pick her up, fill it in, throw them away, put it on, give it back
+  - WHEN: turn it off, pick her up, fill it in, throw them away
   - EXAMPLES: turn it down, filled it in
 
 ## Common collocations (`common_collocations`)
 
-Key forms: ask a question · take a photo · take a break · take a short break · pay attention · have a shower · catch a cold · heavy traffic · strong coffee · a high price · heavy rain
+Key forms: [ask] a question · [take] a photo · [take] a break · [take] a short break · [pay] attention · [have] a shower · [catch] a cold · [heavy] traffic · [strong] coffee · a [high] price · [heavy] rain
 
 - English
-  - WHAT IT IS: ask a question, take a photo, heavy rain
-  - WHEN: ask a question, take a photo, take a break, pay attention, have a shower, catch a cold, heavy traffic, strong coffee, a high price
-  - EXAMPLES: ask a question, take a short break
+  - WHAT IT IS: ask, take, heavy
+  - WHEN: ask, take, pay, have
+  - EXAMPLES: ask, take
 - Portuguese
-  - WHAT IT IS: ask a question, take a photo, heavy rain
-  - WHEN: ask a question, take a photo, take a break, pay attention, have a shower, catch a cold, heavy traffic, strong coffee, a high price
-  - EXAMPLES: ask a question, take a short break
+  - WHAT IT IS: ask, take, heavy
+  - WHEN: ask, take, pay, have
+  - EXAMPLES: ask, take
 
 ## Mixed conditionals (`mixed_conditionals`)
 

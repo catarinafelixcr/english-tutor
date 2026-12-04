@@ -21,7 +21,9 @@ the key forms of each skill are listed in `tutor/card_bold.py`, and the app adds
 in WHAT IT IS, WHEN and EXAMPLES. PORTUGUESE and TYPICAL MISTAKE have no bold (the mistake already has the red and
 green marks). A test proves that each card without the bold is exactly the reviewed text.
 
-In a Portuguese card, the forms that are also Portuguese words (a, do, as, no) are never bold.
+Your rules (2026-12-04, after the first list): a form is bold only the first time in a section, and at most 4 bold
+forms per section; only the part that IS the rule is bold (in the key forms, [brackets] show it: "depend [on]");
+in a Portuguese card, a, do, as and no are bold only next to another English form ("do, does ou did").
 
 What to check: is each bold word a key word of the rule? A word that should not be bold, or a missing one: write it
 next to the card, and I change the list (never the card).
@@ -36,10 +38,7 @@ def make_part_line(card_text, skill_id, language_key, part):
     if part != "examples":
         texts = [texts]
 
-    bold_words = []
-
-    for text in texts:
-        bold_words.extend(card_bold.list_bold_words(text, skill_id, language_key))
+    bold_words = card_bold.list_section_bold_words(texts, skill_id, language_key, part)
 
     if len(bold_words) == 0:
         return "  - " + PART_NAMES[part] + ": (none)"

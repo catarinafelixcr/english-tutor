@@ -55,11 +55,7 @@ def make_card_sections(card_text, explanation_language, skill_id):
 
     for card_part in CARD_PARTS:
         if card_part == "examples":
-            example_lines = []
-
-            for example in card_text["examples"]:
-                example_lines.append(card_bold.make_bold_markdown(example, skill_id, language_key))
-
+            example_lines = card_bold.make_section_markdown(card_text["examples"], skill_id, language_key, "examples")
             card_sections.append((headings[card_part], example_lines))
             continue
 
@@ -68,8 +64,8 @@ def make_card_sections(card_text, explanation_language, skill_id):
             continue
 
         if card_part in card_bold.BOLD_PARTS:
-            card_sections.append((headings[card_part],
-                                  [card_bold.make_bold_markdown(card_text[card_part], skill_id, language_key)]))
+            part_lines = card_bold.make_section_markdown([card_text[card_part]], skill_id, language_key, card_part)
+            card_sections.append((headings[card_part], part_lines))
             continue
 
         card_sections.append((headings[card_part], [style.escape_markdown(card_text[card_part])]))
