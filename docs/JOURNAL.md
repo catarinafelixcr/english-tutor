@@ -166,6 +166,17 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - The page no longer repeats "You wrote …" when Gemini's why already starts with it.
 - Tests 1086 → 1088.
 
+**Experiment B: the rule card in the creation prompt (20 requests of 25)**
+
+- **Why:** the creation prompt knows only the `typical_mistake` line; maybe the reviewed card would give better sentences.
+- **Skill choice by code (my rule: at least 5 reviewed sentences in the current prompt version, no bank skill):** only `questions_negatives` qualified (5 bad of 5). Claude did not lower the 5 (my rule), and ran 4 batches per arm on that one skill instead.
+- **How:** a new script, `scripts/cards_experiment.py`, adds the card only inside the script (the real prompt is not changed; the card batches have the version `gap_exercise_batch@23a676+card_b`), alternates card / plain, uses the blind solver, and saves in a COPY of the database (`data/experiment_b.db`).
+- **Result:** no difference. Each arm: 15 items, 6 dropped by the code, 9 saved, 3 bad in Claude's hand check (not blind), 6 good. The bad sentences have an open tense ("Why ___ (you / show) this chart?": are you showing / did you show), in both arms.
+- **Recommendation (my decision next time):** do not add the card to the creation prompt; for questions_negatives, first a prompt rule that fixes the tense with a time word (about 10 requests), then a fixed bank if that fails.
+- Results: `eval/experiments/cards_b_2026-12-04.csv`. Tests 1088 → 1091.
+
+**The end of this long session:** `docs/review/2026-12-04-look-and-feel.md` has, per page, what changed and a short checklist for my browser test, the experiment B results, and 7 open questions. The browser test: `python -m scripts.run_test_app`, then http://localhost:8502.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

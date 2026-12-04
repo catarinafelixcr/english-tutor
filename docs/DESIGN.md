@@ -1,6 +1,6 @@
 # Design guide: Look and feel
 
-Written 2026-12-04, before "Step 3b – Look and feel". Status: **Q1, Q2 answered by Catarina; Q3, Q5, Q6, Q7 answered with Claude's recommendation, for her review; Q4 (the font) to try in the browser**. Part a (the base) is built.
+Written 2026-12-04, before "Step 3b – Look and feel". Status: **Q1, Q2, Q4 answered by Catarina; Q3, Q5, Q6, Q7 answered with Claude's recommendation, for her review**. Parts a to e are built (2026-12-04); Q7 is not built (it waits for her review of the cards). What to check: `docs/review/2026-12-04-look-and-feel.md`.
 
 The app works, but it is not intuitive and it does not help memory enough. This guide says how every screen should look and speak, so the pages can be rebuilt one by one with the same rules.
 
@@ -470,7 +470,7 @@ One page per commit, each with its tests, in this order:
 - **Q6. Status words.**
   - **Claude's choice (to review):** yes, on the screen: "needs work / learning / strong / not practised yet" (and "3 answers so far" before a score). "Weak" sounds like a judgement of me; "needs work" says what to do. The database, the code and the tests keep `weak / learning / strong / new`.
 - **Q7. Bold key words in the rule cards.**
-  - **Claude's choice (to review):** yes, by hand, in batches of 10 cards in `docs/review/`, like the cards themselves. Only the bold changes, never a word, and a test checks that each card's text without the `**` is the same as the reviewed one. It belongs to part c (Learn).
+  - **Claude's choice (to review):** yes, by hand, in batches of 10 cards in `docs/review/`, like the cards themselves. Only the bold changes, never a word, and a test checks that each card's text without the `**` is the same as the reviewed one. It belongs to part c (Learn). **Not built yet (2026-12-04):** it changes reviewed text, so batch 1 waits for her OK.
 
 Your notes from the browser test go here:
 
