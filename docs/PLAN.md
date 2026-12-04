@@ -71,6 +71,13 @@ The dashboard screen comes late (Step 8), but saving the data starts in Step 1. 
 
 Use the app every day from Step 2. Each step ends with a "Done when" line: do not start the next step before it is true.
 
+**Rules for every experiment** (2026-12-04)
+
+- The hand check is blind: a script (`scripts/blind_check.py`) shuffles the sentences of all arms and hides the arm. I or Claude label them (good / bad, "when in doubt, bad"). Only then the script shows which arm made each one, and counts per arm. The experiment script never prints a sentence next to its arm.
+- An experiment runs on a copy of the database, never on my real one, so a sentence from an unreviewed prompt never reaches my stock.
+- An experiment has a request limit, and stops at it even when it is not finished.
+- An experiment never changes the real prompt: it reports what it found and what it recommends, and I decide.
+
 ## Step 0 – Setup
 
 You finish this step with an empty app running on your computer and the code on GitHub.
