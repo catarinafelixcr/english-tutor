@@ -43,6 +43,7 @@ Never finish a session without updating JOURNAL.md.
 ## Commands
 
 - Run the app: `streamlit run app.py`
+- Browser test on a copy of my data: `python -m scripts.run_test_app` (http://localhost:8502, red "TEST DATABASE" banner; `--check` after the test). Never test on the real database.
 - Run tests: `pytest`
 - Check style: `ruff check .` (run `ruff check --fix .` after Claude creates a file: Claude's write tool leaves no final newline)
 - Test the AI grader: `python eval/run_eval.py`

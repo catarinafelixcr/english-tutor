@@ -11,14 +11,24 @@ st.set_page_config("English Tutor", ":material/school:")
 
 # Streamlit runs this file again after every click. @st.cache_resource runs the function only ONCE per app start,
 # so the database is created (or upgraded) once, not on every click. init_db() is safe to run many times anyway.
+# The path is written explicitly and is the cache key: the test copy (scripts/run_test_app.py) is prepared on its own.
 @st.cache_resource
-def prepare_database():
-    db.init_db()
+def prepare_database(database_path_text):
+    db.init_db(database_path_text)
 
     return True
 
 
-prepare_database()
+prepare_database(str(db.DEFAULT_DATABASE_PATH))
+
+
+# A browser test runs on a copy (scripts/run_test_app.py). It must be impossible to miss: a banner on every page.
+using_test_database = db.is_test_database()
+
+if using_test_database:
+    st.error("**TEST DATABASE** (" + db.DEFAULT_DATABASE_PATH.name + "): these answers are not in your real data.",
+             icon=":material/science:")
+    st.sidebar.markdown(":red[**:material/science: TEST**]")
 
 
 # Automatic backup of the database (tutor/backup.py). The day text is the cache key, so this runs at most once
@@ -31,11 +41,14 @@ def make_daily_backup(day_text):
     return backup.run_automatic_backup(db.DEFAULT_DATABASE_PATH, backup_folder)
 
 
-today_text = backup.to_local_day(datetime.now(timezone.utc)).isoformat()
-backup_status, backup_message = make_daily_backup(today_text)
+# No backup of the test copy: the backup folder keeps only the last 10 copies, so test copies would push out the
+# real ones.
+if not using_test_database:
+    today_text = backup.to_local_day(datetime.now(timezone.utc)).isoformat()
+    backup_status, backup_message = make_daily_backup(today_text)
 
-if backup_status in ["not_set", "failed"]:
-    st.sidebar.caption(":orange[:material/warning: " + backup_message + "]")
+    if backup_status in ["not_set", "failed"]:
+        st.sidebar.caption(":orange[:material/warning: " + backup_message + "]")
 
 
 # one st.Page per section. "title" and "icon" must be written by name: st.Page does not accept them by position

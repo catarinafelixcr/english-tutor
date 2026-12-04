@@ -8,6 +8,7 @@ Rules:
 """
 
 import json
+import os
 import shutil
 import sqlite3
 import uuid
@@ -21,7 +22,36 @@ from tutor import skills
 from tutor.schemas import Attempt, Exercise, ProblemReport
 
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
-DEFAULT_DATABASE_PATH = PROJECT_FOLDER / "data" / "tutor.db"
+REAL_DATABASE_PATH = PROJECT_FOLDER / "data" / "tutor.db"
+TEST_DATABASE_PATH = PROJECT_FOLDER / "data" / "test_tutor.db"
+
+# The browser test (2026-12-04): scripts/run_test_app.py sets this variable ONLY for the app it starts, so a test
+# never writes in my real data. It is read from the environment of the running program, never from .env: a line
+# forgotten in .env would make me study on the test copy for days. Empty or missing = the real database.
+DATABASE_PATH_VARIABLE = "TUTOR_DATABASE_PATH"
+
+
+def read_database_path(environment=None):
+    if environment is None:
+        environment = os.environ
+
+    path_text = environment.get(DATABASE_PATH_VARIABLE, "").strip()
+
+    if path_text == "":
+        return REAL_DATABASE_PATH
+
+    return Path(path_text)
+
+
+DEFAULT_DATABASE_PATH = read_database_path()
+
+
+def is_test_database(database_path=None):
+    # True when the app does not use my real data/tutor.db (the "TEST DATABASE" banner).
+    if database_path is None:
+        database_path = DEFAULT_DATABASE_PATH
+
+    return Path(database_path).resolve() != REAL_DATABASE_PATH.resolve()
 
 # Change this number only together with a new entry in MIGRATIONS (below).
 SCHEMA_VERSION = 5

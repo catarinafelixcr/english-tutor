@@ -107,6 +107,16 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 
 **Learning notes:** 017 (`st.switch_page` and session_state shared between pages) and 018 (a weighted random choice, the any-skill mix).
 
+**A test database for browser tests (my request)**
+
+- **Why:** the Step 3 browser test answers verb to be wrong 6 times on purpose. On my real data, verb to be would then be "weak" for weeks.
+- **How:** `python -m scripts.run_test_app` copies `data/tutor.db` to `data/test_tutor.db` and starts the app on it (http://localhost:8502). The copy uses SQLite's `backup()` and the integrity check (my change: the real app may be open and writing at that moment, and a plain file copy could be half-written). It is written as `.partial` first; a bad copy never replaces the old one. `--keep` reuses the old copy; `--check` prints the answers per skill and the rows with no real skill tag (must be 0).
+- **A command, not a line in `.env`** (Claude's advice, my OK): a line forgotten in `.env` would make me study on the test copy for days. The variable `TUTOR_DATABASE_PATH` is set only for the app that the script starts.
+- **Safety:** a red "TEST DATABASE" banner on every page and "TEST" in the menu; no automatic backup of the test copy (the folder keeps only 10 copies, so test copies would push out the real ones). AI requests still use the real quota and the real log.
+- **A bug the new tests found:** `app.py` called `db.init_db()` with no path. A default argument is fixed when Python imports the file, so the page tests silently prepared the real database instead of their temporary one. Now the path is passed explicitly (and is the cache key).
+- First real run: the copy passed the check; 15 rows, 0 with no skill tag.
+- Also: the line "Tests 884 → 895" was under the wrong heading; moved to the A1 item. Tests 1015 → 1025.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)
