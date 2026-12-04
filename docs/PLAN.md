@@ -328,7 +328,7 @@ This step adds the part you asked for: the app tells you what to study and teach
 - [x] Help (decided 2026-12-04): a right answer after help level 2 or 3 (hint or rule) counts as half, like partial. Help level 4 (I saw the answer) does not count.
 - [x] Reported attempts do not count (decided 2026-11-16): every attempt on an exercise reported as `bad_sentence` (by exercise id), and every attempt of an answer reported as `wrong_grade` (by submission id), is left out of the mastery score, whatever the verdict. The rows stay in the database; only `mastery.py` leaves them out (`problem_reports`, Step 2 Part 3).
 - [x] Write `recommend()`: return the 3 weakest skills. Start with the ones at or below your level, because basics like verb to be matter most. `writing_general`, `listening` and `speaking` are never recommended as grammar skills. `spelling` is a normal skill.
-- [ ] Detected mistakes become visible: if a skill gets 3 detected mistakes in 14 days, Home suggests 5 targeted sentences on it. Naturalness rows do not count for this rule. (Part 1 computes the warning, `skill_stats()` column `warning`; Home shows it in Part 4.)
+- [x] Detected mistakes become visible: if a skill gets 3 detected mistakes in 14 days, Home suggests 5 targeted sentences on it. Naturalness rows do not count for this rule. (Part 1 computes the warning, `skill_stats()` column `warning`; Home shows it in Part 4.) Home shows it (Part 4): "Small mistakes that come back", with "Practise 5 sentences".
 - [x] Test: naturalness rows never change the mastery score and never create a warning.
 - [x] Write tests with fake attempts to check the statuses.
 - [x] Tests for reported attempts: a wrong attempt on a `bad_sentence` exercise does not lower the score; a correct one does not raise it; an answer reported as `wrong_grade` is left out (all its rows), but other answers on the same exercise still count; the reported rows are still in `attempts`.
@@ -352,10 +352,10 @@ This step adds the part you asked for: the app tells you what to study and teach
 
 **Home page**
 
-- [ ] Show today's plan: reviews due (ready for Step 7), your weakest skill with a "Study now" button, and the daily goal: 15 answers to start, changeable in the settings (decided 2026-12-04).
-- [ ] Show the streak: days in a row with the goal reached.
-- [ ] Show the AI usage of today in the menu, with the REAL stop point (decided 2026-12-04): "AI today: 37 / 480", that is `AI_DAILY_LIMIT` minus `AI_DAILY_LIMIT_MARGIN`. Turn it orange near the limit.
-- [ ] Make Practice choose skills in a smart way: about 60% weak skills, 30% learning, 10% new or strong.
+- [x] Show today's plan: reviews due (ready for Step 7), your weakest skill with a "Study now" button, and the daily goal: 15 answers to start, changeable in the settings (decided 2026-12-04). (Part 4, 2026-12-04: the goal is saved in a new `settings` table; Reviews due is a line until Step 7.)
+- [x] Show the streak: days in a row with the goal reached. (Part 4: today counts once the goal is reached; before that the streak up to yesterday is shown.)
+- [x] Show the AI usage of today in the menu, with the REAL stop point (decided 2026-12-04): "AI today: 37 / 480", that is `AI_DAILY_LIMIT` minus `AI_DAILY_LIMIT_MARGIN`. Turn it orange near the limit. (Part 4: orange from 90% of the stop point; hidden when .env has no limit.)
+- [x] Make Practice choose skills in a smart way: about 60% weak skills, 30% learning, 10% new or strong. (Part 4: "Any skill" chooses a group, then a skill with sentences ready; a busy AI falls back to the other saved sentences. It replaces the Part 3e bank choice.)
 
 **Done when:** you answer verb to be wrong 6 times on purpose, the app tells you to study it, the lesson uses your own mistakes, and Practice gives you more sentences about it.
 

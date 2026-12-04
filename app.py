@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import streamlit as st
 
-from tutor import backup, db
+from tutor import backup, daily, db, llm
 
 st.set_page_config("English Tutor", ":material/school:")
 
@@ -58,6 +58,18 @@ menu_sections = {
     "Study": [learn_page, practice_page, writing_page, listening_page, translate_page, speaking_page],
     "Track": [review_page, progress_page],
 }
+
+# The AI requests of today against the REAL stop point (the limit minus the margin), Step 3 Part 4. Hidden when .env
+# has no model or no limit. Orange near the stop point.
+ai_usage_text = daily.make_ai_usage_text(llm.describe_usage_today())
+
+if ai_usage_text is not None:
+    usage_text, near_the_limit = ai_usage_text
+
+    if near_the_limit:
+        st.sidebar.caption(":orange[:material/smart_toy: " + usage_text + "]")
+    else:
+        st.sidebar.caption(":material/smart_toy: " + usage_text)
 
 selected_page = st.navigation(menu_sections)
 selected_page.run()

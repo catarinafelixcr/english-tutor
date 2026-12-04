@@ -93,6 +93,16 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - `lesson_events`: one row per lesson opened (not per rerun).
 - A Streamlit detail: a widget's value is forgotten on other pages, so the chosen language is copied to a plain key that Practice reads too.
 - Tests 949 → 972.
+
+**Step 3, Part 4 built: Home, the AI counter, the any-skill mix**
+
+- **Home:** answers today / the daily goal (15, changeable in a Settings box), the streak, "Reviews due" (a line until Step 7), "Study first" with "Study now" (opens Learn), and "Small mistakes that come back" (3 detected mistakes in 14 days) with "Practise 5 sentences".
+- **The goal is saved in a new table `settings`** (key, value, time). A new table needs no migration. Step 10's Settings page can use it too.
+- **The streak:** Lisbon days in a row with the goal reached. Today counts only once reached; until then I see the streak up to yesterday (it is not broken before the day ends).
+- **The menu:** "AI today: 65 / 480" (the real number when I opened the app): the requests in the log today / `AI_DAILY_LIMIT − AI_DAILY_LIMIT_MARGIN`. Orange from 90%.
+- **The any-skill mix:** first a group (weak 60%, learning 30%, new or strong 10%; an empty group gives its share to the others), then a skill of the group at or below my level, never paused. A skill with sentences ready first, and a mix skill is refilled only when it has NO sentence, so the mix does not spend more requests than before. If the AI is busy, any other saved sentence comes instead of an error. This replaces the Part 3e rule "a bank skill as often as any other skill": the bank skills are now just skills of their group.
+- A problem found while building: if the mix chose a skill with no sentence and the AI was busy, Practice would show an error while other sentences were saved. Fixed with the fallback, and a test.
+- Tests 972 → 1015.
 - Tests 884 → 895.
 
 ---

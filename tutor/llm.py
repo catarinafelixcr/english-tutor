@@ -396,6 +396,22 @@ def count_requests_today(model, now=None):
     return request_count
 
 
+def describe_usage_today(settings=None, now=None):
+    # For the menu (Step 3, Part 4): {"used": 37, "stop_at": 480}, the REAL stop point (the limit minus the margin).
+    # None when .env has no model or no daily limit: the counter is then hidden, it never breaks the app.
+    if settings is None:
+        try:
+            settings = read_ai_settings()
+        except AIConfigurationError:
+            return None
+
+    if settings["daily_limit"] is None:
+        return None
+
+    return {"used": count_requests_today(settings["model"], now),
+            "stop_at": settings["daily_limit"] - settings["daily_limit_margin"]}
+
+
 def stop_if_daily_limit_reached(settings):
     requests_today = count_requests_today(settings["model"])
     usable_limit = settings["daily_limit"] - settings["daily_limit_margin"]

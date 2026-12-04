@@ -346,22 +346,3 @@ def test_old_gemini_sentences_of_a_bank_skill_leave_the_stock(database_path):
     db.save_exercise(old_exercise, database_path)
 
     assert exercises.get_usable_stock("A2", None, None, database_path) == []
-
-
-@pytest.mark.real_bank_choice
-def test_any_skill_chooses_a_bank_skill_as_often_as_another_skill(monkeypatch):
-    monkeypatch.setattr(exercises.random, "random", lambda: 0.0)
-    assert exercises.choose_bank_skill_for_any_skill("A2") in fixed_bank.FIXED_BANK_SKILL_IDS
-
-    monkeypatch.setattr(exercises.random, "random", lambda: 0.99)
-    assert exercises.choose_bank_skill_for_any_skill("A2") is None
-
-
-@pytest.mark.real_bank_choice
-def test_any_skill_can_give_a_bank_exercise(database_path, monkeypatch):
-    monkeypatch.setattr(llm, "ask", fail_if_the_ai_is_called)
-    monkeypatch.setattr(exercises.random, "random", lambda: 0.0)
-
-    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", None, None, database_path)
-
-    assert exercise.skill_id in fixed_bank.FIXED_BANK_SKILL_IDS

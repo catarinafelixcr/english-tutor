@@ -126,6 +126,14 @@ CREATE TABLE IF NOT EXISTS notices_shown (
     shown_at   TEXT NOT NULL,
     UNIQUE (skill_id, kind, day)
 );
+
+-- Step 3, Part 4 (2026-12-04). A NEW table: no migration. My choices as a learner (the daily goal now; Step 10's
+-- Settings page adds more). One row per key; the value is text.
+CREATE TABLE IF NOT EXISTS settings (
+    key         TEXT PRIMARY KEY,
+    value       TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
 """
 
 def confirm_list_traps(connection):
@@ -644,6 +652,25 @@ def get_exercises_by_model(skill_id, model, database_path=DEFAULT_DATABASE_PATH)
         exercises_found.append((exercise_row["id"], row_to_exercise(exercise_row)))
 
     return exercises_found
+
+
+def get_setting(key, default_value, database_path=DEFAULT_DATABASE_PATH):
+    with connect(database_path) as connection:
+        setting_row = connection.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+
+    if setting_row is None:
+        return default_value
+
+    return setting_row[0]
+
+
+def save_setting(key, value, database_path=DEFAULT_DATABASE_PATH):
+    # A second save of the same key replaces the value.
+    query = ("INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) "
+             "ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at")
+
+    with connect(database_path) as connection:
+        connection.execute(query, (key, str(value), to_iso_text(utc_now())))
 
 
 def save_lesson_event(skill_id, database_path=DEFAULT_DATABASE_PATH):

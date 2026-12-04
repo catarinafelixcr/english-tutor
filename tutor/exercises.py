@@ -7,7 +7,7 @@ import json
 import random
 import re
 
-from tutor import blind_solve, db, fixed_bank, frames, llm, prompts, quality, skills
+from tutor import blind_solve, db, fixed_bank, frames, llm, mastery, prompts, quality, skills
 from tutor.answers import answers_match
 from tutor.schemas import (
     Exercise,
@@ -466,25 +466,97 @@ def is_usable_stock_exercise(exercise):
     return exercise.skill_id not in fixed_bank.FIXED_BANK_SKILL_IDS
 
 
-def choose_bank_skill_for_any_skill(level):
-    # With "any skill": a fixed-bank skill as often as any other skill (2 of the N skills of this level), or None.
-    # Not by the size of the stock: the bank has 30 unanswered exercises per skill, the other skills about 3.
-    level_skill_count = 0
-    bank_skill_ids = []
+# The any-skill mix (my rule, Step 3 Part 4, 2026-12-04): about 60% weak skills, 30% learning, 10% new or strong.
+MIX_GROUP_WEIGHTS = [("weak", 0.6), ("learning", 0.3), ("other", 0.1)]
+
+
+def get_mix_group(status):
+    if status in ["weak", "learning"]:
+        return status
+
+    return "other"
+
+
+def choose_mix_group(skill_ids_by_group):
+    # A weighted random group among the groups that have skills; an empty group gives its share to the others.
+    available_groups = []
+    total_weight = 0.0
+
+    for group, weight in MIX_GROUP_WEIGHTS:
+        if len(skill_ids_by_group.get(group, [])) > 0:
+            available_groups.append((group, weight))
+            total_weight = total_weight + weight
+
+    if len(available_groups) == 0:
+        return None
+
+    random_point = random.random() * total_weight
+    cumulative_weight = 0.0
+
+    for group, weight in available_groups:
+        cumulative_weight = cumulative_weight + weight
+
+        if random_point < cumulative_weight:
+            return group
+
+    return available_groups[-1][0]
+
+
+def find_ready_skill_ids(level, topic, database_path):
+    # Skills with a sentence ready, so no AI request is needed: a skill with stock, or a bank skill (no topic only).
+    ready_skill_ids = []
+
+    for exercise_id, exercise in get_usable_stock(level, None, topic, database_path):
+        if exercise.skill_id not in ready_skill_ids:
+            ready_skill_ids.append(exercise.skill_id)
+
+    if topic is None:
+        for bank_skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
+            ready_skill_ids.append(bank_skill_id)
+
+    return ready_skill_ids
+
+
+def choose_skill_for_any_skill(level, topic, database_path):
+    # "Any skill" chooses like a tutor: first a group by the mix, then a skill of that group at or below my level,
+    # never a paused one. Inside the group, a skill with a sentence ready first, so the mix does not ask the AI more
+    # often than before. None = no skill at all (the old random choice from the whole stock).
+    paused_skill_ids = quality.find_paused_skill_ids(database_path)
+    stats = mastery.load_skill_stats(database_path)
+    status_by_skill_id = {}
+
+    for stats_row in stats.to_dict("records"):
+        status_by_skill_id[stats_row["skill_id"]] = stats_row["status"]
+
+    skill_ids_by_group = {}
 
     for skill in skills.get_fill_the_gap_skills_up_to_level(level):
-        level_skill_count = level_skill_count + 1
+        if skill["id"] in paused_skill_ids:
+            continue
 
-        if skill["id"] in fixed_bank.FIXED_BANK_SKILL_IDS:
-            bank_skill_ids.append(skill["id"])
+        # The bank has no topic.
+        if topic is not None and skill["id"] in fixed_bank.FIXED_BANK_SKILL_IDS:
+            continue
 
-    if len(bank_skill_ids) == 0:
+        group = get_mix_group(status_by_skill_id.get(skill["id"], "new"))
+        skill_ids_by_group.setdefault(group, []).append(skill["id"])
+
+    group = choose_mix_group(skill_ids_by_group)
+
+    if group is None:
         return None
 
-    if random.random() >= len(bank_skill_ids) / level_skill_count:
-        return None
+    ready_skill_ids = find_ready_skill_ids(level, topic, database_path)
+    ready_in_group = []
 
-    return random.choice(bank_skill_ids)
+    for skill_id in skill_ids_by_group[group]:
+        if skill_id in ready_skill_ids:
+            ready_in_group.append(skill_id)
+
+    if len(ready_in_group) > 0:
+        return random.choice(ready_in_group)
+
+    return random.choice(skill_ids_by_group[group])
 
 
 def get_usable_stock(level, skill_id, topic, database_path):
@@ -511,40 +583,59 @@ def get_next_gap_exercise(level, skill_id=None, topic=None, database_path=db.DEF
     # skill_id and topic are filters (None = any skill, any topic). Practice never depends on a live request
     # while the stock has exercises: only an EMPTY stock + an AI error raises the llm.AIError (the page shows
     # it with a "Try again" button).
+    # "Any skill" (skill_id None): the mix chooses the skill (choose_skill_for_any_skill). For a skill chosen by the
+    # mix, a refill happens only when its stock is EMPTY: the mix must not ask the AI more often than before.
     # A fixed-bank skill: the next exercise of its bank, with no AI request. The level and topic filters do not
-    # apply (the bank is A2, with no topic). With "any skill" and "any topic", a bank skill is sometimes chosen;
-    # with a topic chosen, never (the bank has no topic).
-    bank_skill_id = skill_id
+    # apply (the bank is A2, with no topic).
+    minimum_stock = MINIMUM_STOCK
+    chosen_by_the_mix = False
 
-    if skill_id is None and topic is None:
-        bank_skill_id = choose_bank_skill_for_any_skill(level)
+    if skill_id is None:
+        mix_skill_id = choose_skill_for_any_skill(level, topic, database_path)
 
-    if bank_skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
-        exercise_id, exercise = fixed_bank.choose_next_bank_exercise(bank_skill_id, database_path)
+        if mix_skill_id is not None:
+            skill_id = mix_skill_id
+            minimum_stock = 1
+            chosen_by_the_mix = True
+
+    if skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
+        exercise_id, exercise = fixed_bank.choose_next_bank_exercise(skill_id, database_path)
 
         return exercise_id, exercise, ""
 
     stock = get_usable_stock(level, skill_id, topic, database_path)
     notice = ""
+    refill_error = None
 
-    if len(stock) < MINIMUM_STOCK:
+    if len(stock) < minimum_stock:
         stock_is_empty = len(stock) == 0
 
         try:
             refill_stock(skill_id, level, topic, stock_is_empty, database_path)
-        except llm.AIError:
-            if stock_is_empty:
+        except llm.AIError as error:
+            if stock_is_empty and not chosen_by_the_mix:
                 raise
 
             notice = BUSY_STOCK_NOTICE
+            refill_error = error
         except quality.SkillPausedError as error:
             # The page shows the pause message; with saved sentences left, I practise them first.
-            if stock_is_empty:
+            if stock_is_empty and not chosen_by_the_mix:
                 raise
 
             notice = str(error)
+            refill_error = error
 
         stock = get_usable_stock(level, skill_id, topic, database_path)
+
+    # The mix chose a skill with no sentence and the AI could not make one: any other saved sentence is better than
+    # an error (Practice never depends on a live request while the stock has exercises).
+    if len(stock) == 0 and chosen_by_the_mix:
+        stock = get_usable_stock(level, None, topic, database_path)
+        skill_id = None
+
+        if len(stock) == 0 and refill_error is not None:
+            raise refill_error
 
     # The refill worked, but the checks dropped every new item (2026-12-04: more likely with the blind solver).
     # Before, choose_from_stock() crashed on the empty list.

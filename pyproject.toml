@@ -2,7 +2,7 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 markers = ["real_blind_solver: the test uses the real blind solver check (tests/conftest.py)",
-           "real_bank_choice: any skill may choose a fixed-bank skill (tests/conftest.py)"]
+           "real_any_skill_mix: any skill uses the real weak / learning / other mix (tests/conftest.py)"]
 
 
 # Settings for ruff, the tool that checks the code for problems.
