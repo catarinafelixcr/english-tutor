@@ -700,3 +700,39 @@ def test_a_bank_skill_shows_a_bank_sentence_and_never_the_pause_message(database
         assert "paused" not in warning.value
 
     assert fake_ask.request_count == 0
+
+
+# ---------- the reviewed card under the result (A1, 2026-12-04) ----------
+
+def find_card_expanders(page):
+    card_expanders = []
+
+    for expander in page.expander:
+        if expander.label.startswith("The rule (reviewed): "):
+            card_expanders.append(expander)
+
+    return card_expanders
+
+
+def test_a_wrong_answer_shows_the_reviewed_card_of_the_tested_skill(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [WRONG_GRADE])
+    page = open_page_with_one_try()
+
+    answer(page, "is")
+
+    card_expanders = find_card_expanders(page)
+    caption_text = get_caption_text(page)
+
+    assert len(card_expanders) == 1
+    assert card_expanders[0].label == "The rule (reviewed): " + skills.get_skill("to_be")["name"]
+    assert "If the explanation above disagrees with it, the card is right." in caption_text
+    assert "The grade is wrong" in caption_text
+
+
+def test_a_correct_answer_with_no_slip_shows_no_card(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page_with_one_try()
+
+    answer(page, "am")
+
+    assert find_card_expanders(page) == []

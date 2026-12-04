@@ -425,6 +425,14 @@ def draw_help_step(help_step, exercise):
                + "**. Type it in the box above and press Check.", icon=":material/visibility:")
 
 
+def draw_rest_of_card(card_text):
+    for example in card_text["examples"]:
+        st.markdown("- " + escape_markdown(example))
+
+    st.markdown(escape_markdown(card_text["portuguese"]))
+    st.markdown("**" + escape_markdown(card_text["mistake"]) + "**")
+
+
 def draw_rule_card(skill_id):
     # Step 3, "What rule is this?": the skill name and the start of its card; the rest is in a closed box.
     skill_name, card_text = help_ladder.describe_rule(skill_id, prompts.DEFAULT_EXPLANATION_LANGUAGE)
@@ -440,11 +448,22 @@ def draw_rule_card(skill_id):
         st.markdown(escape_markdown(card_text["when"]))
 
         with st.expander("See the whole card"):
-            for example in card_text["examples"]:
-                st.markdown("- " + escape_markdown(example))
+            draw_rest_of_card(card_text)
 
-            st.markdown(escape_markdown(card_text["portuguese"]))
-            st.markdown("**" + escape_markdown(card_text["mistake"]) + "**")
+
+def draw_result_rule_cards(result, tested_skill_id):
+    # A1 (2026-12-04): the reviewed card of the skill to learn, closed, under the full result. Gemini's line explains
+    # MY sentence; the card is the reference I can trust.
+    card_skill_ids = help_ladder.choose_result_card_skill_ids(result.state, tested_skill_id, result.detected_skill_id)
+
+    for skill_id in card_skill_ids:
+        skill_name, card_text = help_ladder.describe_rule(skill_id, prompts.DEFAULT_EXPLANATION_LANGUAGE)
+
+        with st.expander(help_ladder.RESULT_CARD_TITLE + skill_name, icon=":material/menu_book:"):
+            st.caption(help_ladder.RESULT_CARD_NOTE)
+            st.markdown(escape_markdown(card_text["what"]))
+            st.markdown(escape_markdown(card_text["when"]))
+            draw_rest_of_card(card_text)
 
 
 # ---------- the result ----------
@@ -506,6 +525,8 @@ def draw_result():
 
     if result.memory_tip != "":
         st.markdown("**Memory tip:** " + escape_markdown(result.memory_tip))
+
+    draw_result_rule_cards(result, st.session_state.practice_exercise.skill_id)
 
 
 def choose_reported_tries(report_kind):

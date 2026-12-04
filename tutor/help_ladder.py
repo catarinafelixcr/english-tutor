@@ -94,3 +94,34 @@ def describe_rule(skill_id, explanation_language, card_list=None):
     card_text = find_rule_card_text(skill_id, explanation_language, card_list)
 
     return skill_name, card_text
+
+
+# ---------- the reviewed cards under the result (A1, 2026-12-04) ----------
+
+RESULT_CARD_TITLE = "The rule (reviewed): "
+
+RESULT_CARD_NOTE = ("This card was reviewed. If the explanation above disagrees with it, the card is right. You can "
+                    "tell me with Report a problem → The grade is wrong.")
+
+
+def choose_result_card_skill_ids(result_state, tested_skill_id, detected_skill_id):
+    # Which reviewed cards go under the result (my decision, 2026-12-04):
+    # - wrong or partial: the tested skill, plus the detected skill when it is a different one;
+    # - almost, or correct with a slip (spelling, capitalization): only the detected skill (the tested one was right);
+    # - correct with no slip: none.
+    # Only skills that have a card (writing_general, listening and speaking have none).
+    candidate_skill_ids = []
+
+    if result_state in ["wrong", "partial"]:
+        candidate_skill_ids.append(tested_skill_id)
+
+    if detected_skill_id != "" and detected_skill_id not in candidate_skill_ids:
+        candidate_skill_ids.append(detected_skill_id)
+
+    card_skill_ids = []
+
+    for skill_id in candidate_skill_ids:
+        if skill_id in rule_cards.RULE_CARDS:
+            card_skill_ids.append(skill_id)
+
+    return card_skill_ids

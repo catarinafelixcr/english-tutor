@@ -53,6 +53,14 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - Tests 871 → 884.
 - My question for next time: the "rule" in a Gemini grade is written by Gemini, not taken from the reviewed rule cards, and the exercise prompt does not use the cards either. Claude's plan to use the cards is in the session file.
 
+**A1 built and a finish line for Step 2 (same day)**
+
+- **A1:** under the full result, a closed box "The rule (reviewed): {skill}" with the whole reviewed card, and the line "if the explanation above disagrees with it, the card is right" (+ how to report a wrong grade). Wrong or partial: the tested skill's card (+ the detected skill's if different). "Almost", or correct with a slip: only the detected skill's card. **Why:** Gemini writes the rule line of a grade, and nobody reviewed it; the cards were reviewed. No AI request.
+- Order decided: A1 now, experiment B (cards in the creation prompt) next, A2 (cards in the grader prompt) after Part 4. B uses only skills with at least 5 reviewed sentences in the current prompt version, and I see the 3 skills before any request.
+- **Step 2 finish line** (PLAN.md): A1 + my browser test of the bank, the cards and much_many. Part 4, the two exercise types and the experiments moved to a "later / in parallel" list. The 8 old "Create sentences" items were built long ago but never ticked: checked and ticked.
+- Claude's plan for Step 3 is in the session file (4 parts; a proposal: Learn uses the reviewed card + my own mistakes, with no AI lesson). To decide next session.
+- Tests 884 → 895.
+
 ---
 
 ## 2026-12-04 - frames tested, a better blind solver, good examples export (Claude alone)

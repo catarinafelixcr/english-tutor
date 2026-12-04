@@ -173,18 +173,18 @@ This step has no screen to show, but every later step depends on it.
 
 This is the first version you can really study with, and it copies the page I built for you in this chat.
 
-**Create sentences**
+**Create sentences** (the items below were built in Steps 1 and 2 but never ticked: checked against the code and the tests on 2026-12-04)
 
 - [x] Write the Pydantic schema `GapExercise`: sentence with `___`, expected answer, other accepted answers, skill id, hint, level. (Done in Step 1, Part 3 and 5.)
-- [ ] The CODE chooses the skill, never the AI: my choice in the skill selector, or the tutor's choice (Step 3). The prompt gets ONE skill (with its typical mistake and `tag_when`); the AI only writes the sentences. For variety, the code also sends a random sub-topic and the last few sentences on that skill, to avoid. (Found in the Step 1 experiments: when the AI chose, it always wrote "My brother usually ___ (wake) up".)
-- [ ] Write the prompt in `prompts.py`. It receives the level, the topic, the sub-topic, ONE skill and the sentences to avoid, and returns 5 exercises. Fill the gap never uses `capitalization` (the code check ignores capital letters, so it could never be wrong), and the skill selector does not show it for fill the gap. The caller passes only skills at or below the requested level. (The old "check each `exercise.level`" is obsolete since Step 1 Part 5: the AI does not return the level, the code adds it.)
-- [ ] Each exercise of a batch gets its own random sub-topic (5 different situations of the topic). The hint is about the MEANING of the sentence, never the grammar rule or the tense (the Step 1 hints named the rule).
+- [x] The CODE chooses the skill, never the AI: my choice in the skill selector, or the tutor's choice (Step 3). The prompt gets ONE skill (with its typical mistake and `tag_when`); the AI only writes the sentences. For variety, the code also sends a random sub-topic and the last few sentences on that skill, to avoid. (Found in the Step 1 experiments: when the AI chose, it always wrote "My brother usually ___ (wake) up".)
+- [x] Write the prompt in `prompts.py`. It receives the level, the topic, the sub-topic, ONE skill and the sentences to avoid, and returns 5 exercises. Fill the gap never uses `capitalization` (the code check ignores capital letters, so it could never be wrong), and the skill selector does not show it for fill the gap. The caller passes only skills at or below the requested level. (The old "check each `exercise.level`" is obsolete since Step 1 Part 5: the AI does not return the level, the code adds it.)
+- [x] Each exercise of a batch gets its own random sub-topic (5 different situations of the topic). The hint is about the MEANING of the sentence, never the grammar rule or the tense (the Step 1 hints named the rule).
 - [x] `signal` field (2026-11-16): the AI writes the exact words of the sentence that make the tested form the only natural answer. The code checks it is not empty, appears in the sentence (whole words), and is not the gap or the verb in brackets. No database column: the AI log keeps it.
-- [ ] Check each exercise in code: exactly one `___`, a skill id that exists, an answer that is not empty. Drop the bad ones.
-- [ ] Validate each exercise of a batch alone: the AI returns a list of raw items (same fields, no checks), then the code validates each item with the strict `GapExerciseDraft`. Drop and log the invalid ones (`logs/dropped_exercises.jsonl`), keep the rest. Two equal sentences in one batch: the second is dropped. 0 valid items = an invalid answer, so `llm.ask()` retries once. (With `list[GapExerciseDraft]`, one bad item would fail the whole batch.)
-- [ ] Save the good ones in `exercises` and avoid sentences you already saw.
-- [ ] New column `exercise_type` in `exercises`: `gap`, `fix_error` or `word_order` (empty for other sections). It is required for Practice exercises.
-- [ ] First migration (database version 1 → 2): adds `exercise_type` and sets the old Practice rows to `gap`. Before ANY migration runs, `init_db()` copies `data/tutor.db` to `data/backups/tutor_before_v2_<UTC time>.db`. No copy for a new database or one already up to date. A test upgrades a real version-1 database.
+- [x] Check each exercise in code: exactly one `___`, a skill id that exists, an answer that is not empty. Drop the bad ones.
+- [x] Validate each exercise of a batch alone: the AI returns a list of raw items (same fields, no checks), then the code validates each item with the strict `GapExerciseDraft`. Drop and log the invalid ones (`logs/dropped_exercises.jsonl`), keep the rest. Two equal sentences in one batch: the second is dropped. 0 valid items = an invalid answer, so `llm.ask()` retries once. (With `list[GapExerciseDraft]`, one bad item would fail the whole batch.)
+- [x] Save the good ones in `exercises` and avoid sentences you already saw.
+- [x] New column `exercise_type` in `exercises`: `gap`, `fix_error` or `word_order` (empty for other sections). It is required for Practice exercises.
+- [x] First migration (database version 1 → 2): adds `exercise_type` and sets the old Practice rows to `gap`. Before ANY migration runs, `init_db()` copies `data/tutor.db` to `data/backups/tutor_before_v2_<UTC time>.db`. No copy for a new database or one already up to date. A test upgrades a real version-1 database.
 - [x] Use saved exercises first: exercises that were created but never answered are shown before the app asks the AI for new ones.
 - [x] Exercise stock (2026-11-16, to build in Part 2, after a day with 8 × 503 "high demand" out of 12 requests): Practice never depends on a live request to show the next exercise. It keeps a stock of unused exercises in the database (`get_unanswered_exercises()`). When the stock for a skill is below 3, it creates a new batch. If the AI is busy, I keep practising from the stock and see a small notice, not an error. Only an EMPTY stock with a busy AI shows a message (with a "Try again" button). To decide in Part 2: a refill while the stock is not empty should not make me wait for the full retry budget (about 20 s).
 - [x] Add selectors for level and topic (daily life, data science and work, travel, meetings).
@@ -263,14 +263,18 @@ This is the first version you can really study with, and it copies the page I bu
 - [x] With "any skill", a bank skill is chosen as often as any other skill (not by the size of its stock).
 - [x] much_many: the clue is always "(muito)", never "(muitos)" / "(muitas)" / "(muita)": the plural gives "many" away. The prompt says it, and the code writes "(muito)" if the AI did not. The sentences in the stock were changed too (after a backup).
 
-**Two more exercise types (same page, same grading code)**
+**Part 3f: the reviewed rule card under the result (2026-12-04, "A1")**
+
+- [x] Under the full result, a closed box "The rule (reviewed): {skill}" with the whole card and the line "If the explanation above disagrees with it, the card is right" (+ how to report a wrong grade). Wrong or partial: the tested skill, plus the detected skill if it is a different one. Almost, or correct with a slip: only the detected skill. Correct with no slip: no card. Never between tries. No AI request.
+
+**Two more exercise types (same page, same grading code)** — later / in parallel (2026-12-04), not needed to finish Step 2
 
 - [ ] Fix the error (find the wrong word and fix it): the AI writes a sentence with one mistake, and you rewrite it correctly.
 - [ ] `capitalization` is available in Fix the error (for example "on monday i speak english"). For this skill only, the code check compares capital letters exactly.
 - [ ] Word order: the AI writes the correct sentence, the CODE shuffles its words (never in an accepted order), and you type the sentence. Word tiles (build the sentence by clicking the words) only as a help step (2026-11-19). To decide again before building them: the options step was removed on 2026-11-22 because it gave the answer away, and tiles may do the same.
 - [ ] Word order skills: the `word_order` category plus `too_enough`, `phrasal_verbs_separable` and `have_something_done`, in one helper `get_word_order_skill_ids()` with a test. When a sentence has two correct orders, both are saved (expected answer + accepted answers).
 
-**Test the grader**
+**Test the grader** ("Part 4") — later / in parallel (2026-12-04), not needed to finish Step 2. The verdicts will not come from me (I cannot judge English well enough yet): see Claude's proposal in `docs/review/2026-12-04-session-2.md` (a verdict by design, two blind judges, disagreements discussed in Portuguese), to be discussed before building.
 
 - [ ] Create `eval/gold_gap.csv` with 50 rows: sentence, expected answer, a learner answer, and the verdict you decide by hand. Include tricky cases: synonyms, spelling mistakes, a correct answer that is different from the expected one. Include 2–3 typo cases ("finised": grammar correct + spelling) and 2–3 wrong irregular forms ("writed": grammar wrong). Add 5 rows that check the explanation: it must contain my exact wrong words.
 - [ ] Gold file rules (2026-11-16): Claude writes the 50 rows with my verdict EMPTY. At least 10 rows use my real mistakes (JOURNAL.md and the `typical_mistake` examples). About 8 partial rows, with "has finish" and "have went" both in. Columns: sentence, expected answer, accepted answers, learner answer, `my_verdict`, `my_detected_skill`, `sure` (yes/no), `must_quote`, notes. I fill `my_verdict`, `my_detected_skill` and `sure`.
@@ -289,7 +293,25 @@ This is the first version you can really study with, and it copies the page I bu
 - [ ] Effort comparison, blind (can run over two days): 40 exercises made with `low` and 40 with the default, 8 batches each, the SAME skills and topics in both groups. Claude gives me one file with the 80 sentences mixed, without effort or batch. I mark each one good or weak. Claude reveals the groups only after I finish. Only a clear difference counts (small samples, random AI).
 - [ ] Review 20 generated exercises by hand and count how many really test the skill that was asked. The AI returns a `GapExerciseDraft` and the code adds `skill_id` and `level`, so this is the only check that the AI wrote about the right skill. Write the number in docs/JOURNAL.md.
 
-**Done when:** you can do 20 sentences without an error, every attempt is in the database with a skill tag, and the grader agrees with you on 45 of the 50 gold rows.
+**Done when (changed 2026-12-04):**
+
+1. A1 is built (Part 3f): done on 2026-12-04.
+2. My browser test passes:
+   - possessive_pronouns and adjective_position come from the bank: "the" (or the Portuguese order) is graded by code with the reviewed why, and "a" / "an" is accepted where the bank allows it;
+   - a wrong answer shows the closed "The rule (reviewed)" card; an "Almost" shows only the detected skill's card;
+   - a much_many sentence shows "(muito)";
+   - I practise 20 sentences with no app error, and every attempt is in the database with a skill tag.
+
+The old line ("the grader agrees with you on 45 of the 50 gold rows") moves to Part 4 below.
+
+**Later / in parallel (2026-12-04): not needed to finish Step 2, done when there is time, also during Step 3**
+
+- Part 4, test the grader (the whole "Test the grader" list above), with the new way to grade the gold file.
+- The two more exercise types (fix the error, word order).
+- Experiment B: the rule card in the creation prompt, on the 3 skills with the highest bad rate (at least 5 reviewed sentences in the current prompt version, no bank skill), numbers shown to me before any request.
+- Experiment A2: the rule card in the grader prompt, measured with the gold file (after Part 4).
+- The open items of Part 3b (one demo batch per clue type; Gemini proposing new word_choice pairs; Writing mistakes as trap candidates, in Step 4).
+- The ambiguous sentences item: the grader rule is in the prompt; its gold rows belong to Part 4.
 
 ## Step 3 – Tutor brain, Learn and Home
 

@@ -368,3 +368,23 @@ My review (2026-12-04): OK.
     assert cards["to_be"]["en"]["examples"] == ["I am 32.", "We are tired."]
     assert cards["to_be"]["pt"]["examples"] == ["I am 32. (Tenho 32 anos.)", "We are tired. (Estamos cansados.)"]
     assert cards["to_be"]["pt"]["mistake"] == "I have 25 years. → I am 25 years old."
+
+
+# ---------- the reviewed cards under the result (A1, 2026-12-04) ----------
+
+@pytest.mark.parametrize("result_state, tested_skill_id, detected_skill_id, card_skill_ids", [
+    ("wrong", "to_be", "", ["to_be"]),
+    ("partial", "present_perfect", "", ["present_perfect"]),
+    ("wrong", "past_simple", "spelling", ["past_simple", "spelling"]),
+    ("wrong", "past_simple", "past_simple", ["past_simple"]),          # the same skill: one card
+    ("almost", "past_simple", "irregular_verbs", ["irregular_verbs"]),  # the tested skill was right
+    ("correct", "present_perfect", "spelling", ["spelling"]),
+    ("correct", "prepositions_time", "capitalization", ["capitalization"]),
+    ("correct", "to_be", "", []),
+])
+def test_the_cards_under_the_result(result_state, tested_skill_id, detected_skill_id, card_skill_ids):
+    assert help_ladder.choose_result_card_skill_ids(result_state, tested_skill_id, detected_skill_id) == card_skill_ids
+
+
+def test_a_skill_with_no_card_is_never_shown_under_the_result():
+    assert help_ladder.choose_result_card_skill_ids("wrong", "writing_general", "") == []
