@@ -66,6 +66,7 @@ Tests 797 → 842. Questions for me: 5, in the session file.
   6. The good ones are saved, and a sentence already saved for the skill is refused.
   7. The `exercise_type` column (`gap`, `fix_error`, `word_order`).
   8. The first migration (version 1 → 2) with the backup before it, and its test on a real version-1 database.
+- Tests 884 → 895.
 - Claude's plan for Step 3 is in the session file (4 parts; a proposal: Learn uses the reviewed card + my own mistakes, with no AI lesson). To decide next session.
 - **My Step 3 decisions:** a repeated bank item counts for mastery only if I last saw it 7 or more days ago; Learn = the reviewed card + my own mistakes + 5 sentences, with no AI ("explain it another way" with AI goes to "later"); daily goal 15, changeable in the settings; a right answer after the hint or the rule (help level 2 or 3) counts as half, like partial, and help level 4 stays out; only the most recent counted answers of each skill make the score, so old mistakes do not count forever; Home shows the real stop point, "AI today: 37 / 480" (the limit minus the margin). Score window: the plan's last 10 answers (I first wrote 20; 10 already stops old mistakes from counting forever). "Strong" needs at least 10 counted answers (5 right answers can be luck or easy sentences).
 
@@ -103,7 +104,8 @@ Tests 797 → 842. Questions for me: 5, in the session file.
 - **The any-skill mix:** first a group (weak 60%, learning 30%, new or strong 10%; an empty group gives its share to the others), then a skill of the group at or below my level, never paused. A skill with sentences ready first, and a mix skill is refilled only when it has NO sentence, so the mix does not spend more requests than before. If the AI is busy, any other saved sentence comes instead of an error. This replaces the Part 3e rule "a bank skill as often as any other skill": the bank skills are now just skills of their group.
 - A problem found while building: if the mix chose a skill with no sentence and the AI was busy, Practice would show an error while other sentences were saved. Fixed with the fallback, and a test.
 - Tests 972 → 1015.
-- Tests 884 → 895.
+
+**Learning notes:** 017 (`st.switch_page` and session_state shared between pages) and 018 (a weighted random choice, the any-skill mix).
 
 ---
 

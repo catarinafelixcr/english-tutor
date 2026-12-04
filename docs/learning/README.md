@@ -29,6 +29,8 @@ Each note says what it is, why I needed it, and how I used it here.
 | 014 | [Linking the tries of one exercise (a self-referencing id)](014-linking-the-tries-of-one-exercise.md) | 2 | 2026-11-22 |
 | 015 | [Setting up on a new Windows PC (and Smart App Control)](015-new-computer-setup.md) | 2 | 2026-12-03 |
 | 016 | [Measuring an AI filter like a classifier (precision, recall, the trade-off)](016-measuring-an-ai-filter-like-a-classifier.md) | 2 | 2026-12-04 |
+| 017 | [Moving between pages with st.switch_page, and sharing session_state](017-switch-page-and-shared-session-state.md) | 3 | 2026-12-04 |
+| 018 | [A weighted random choice (the any-skill mix)](018-weighted-random-choice.md) | 3 | 2026-12-04 |
 
 ## Notes I expect to write
 
