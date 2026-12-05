@@ -684,6 +684,23 @@ def get_exercises_by_model(skill_id, model, database_path=DEFAULT_DATABASE_PATH)
     return exercises_found
 
 
+def get_prompt_versions_by_model(skill_id, model, database_path=DEFAULT_DATABASE_PATH):
+    # The prompt versions of every exercise of one skill made by one "model", REPORTED ONES INCLUDED. For the fixed
+    # bank: an item already saved (even reported as bad) must never be saved again, or a reported item comes back
+    # as a new row with no report (bug found on 2026-12-05).
+    query = "SELECT DISTINCT prompt_version FROM exercises WHERE skill_id = ? AND model = ?"
+
+    with connect(database_path) as connection:
+        version_rows = connection.execute(query, (skill_id, model)).fetchall()
+
+    prompt_versions = []
+
+    for version_row in version_rows:
+        prompt_versions.append(version_row[0])
+
+    return prompt_versions
+
+
 def get_setting(key, default_value, database_path=DEFAULT_DATABASE_PATH):
     with connect(database_path) as connection:
         setting_row = connection.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()

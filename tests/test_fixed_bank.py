@@ -314,6 +314,29 @@ def test_a_sentence_reported_as_bad_never_comes_back(database_path):
     assert next_exercise.prompt_text == fixed_bank.POSSESSIVE_BANK[1]["sentence"]
 
 
+# Bug found on 2026-12-05: the reported item was saved again as a new row (with no report) and came back at the end.
+def test_a_reported_bank_item_is_never_saved_again(database_path):
+    first_exercise_id, first_exercise = fixed_bank.choose_next_bank_exercise("possessive_pronouns", database_path)
+    report = ProblemReport(exercise_id=first_exercise_id, submission_id=db.new_submission_id(), kind="bad_sentence")
+    db.save_problem_report(report, database_path)
+
+    for call_number in range(3):
+        fixed_bank.choose_next_bank_exercise("possessive_pronouns", database_path)
+
+    sentences_in_the_order = []
+
+    for exercise_id, exercise in fixed_bank.get_bank_order("possessive_pronouns", database_path):
+        sentences_in_the_order.append(exercise.prompt_text)
+
+    with db.connect(database_path) as connection:
+        saved_copies = connection.execute("SELECT COUNT(*) FROM exercises WHERE prompt_text = ?",
+                                          (first_exercise.prompt_text,)).fetchone()[0]
+
+    assert first_exercise.prompt_text not in sentences_in_the_order
+    assert len(sentences_in_the_order) == len(fixed_bank.POSSESSIVE_BANK) - 1
+    assert saved_copies == 1
+
+
 # ---------- Practice ----------
 
 def fail_if_the_ai_is_called(*arguments, **keyword_arguments):

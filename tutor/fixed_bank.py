@@ -259,10 +259,9 @@ def get_current_versions(skill_id):
 def save_missing_bank_exercises(skill_id, database_path=db.DEFAULT_DATABASE_PATH):
     # Safe to run many times: an item whose version is already saved is not saved again. A changed item has a new
     # version, so it is saved as a new exercise (the old row stays, for its attempts, but is never shown again).
-    saved_versions = []
-
-    for exercise_id, exercise in db.get_exercises_by_model(skill_id, BANK_MODEL, database_path):
-        saved_versions.append(exercise.prompt_version)
+    # The saved versions include the items I reported as bad: otherwise a reported item is saved again as a new row
+    # with no report, and comes back (bug found on 2026-12-05).
+    saved_versions = db.get_prompt_versions_by_model(skill_id, BANK_MODEL, database_path)
 
     for exercise in get_bank_exercises(skill_id):
         if exercise.prompt_version not in saved_versions:
