@@ -1,18 +1,22 @@
-"""Compare the three graders of the gold file: me, Claude and Gemini (Step 2, Part 4).
+"""Test Gemini, the grader of the app, against the gold file (Step 2, Part 4).
+
+The gold verdict (gold_verdict) is the design label, kept only where both blind judges agree with it
+(tutor/judging.py, eval/run_judges.py). Gemini is compared with the gold verdict (the number for "Done when"), and,
+for information, with the design label and with each judge.
 
 Run it from the project folder:
-    python -m eval.run_eval --no-ai                 no AI request: compares me and Claude (and old Gemini results)
+    python -m eval.run_eval --no-ai                 no AI request: the comparison with the results already saved
     python -m eval.run_eval                          Gemini grades the rows of the split, then everything is compared
     python -m eval.run_eval --resume                 continue a stopped Gemini run (only the rows without a verdict)
     python -m eval.run_eval --split holdout          the holdout rows (ONCE, at the end, with the final prompt)
-    python -m eval.run_eval --make-split             draw the dev / holdout split ONCE, after all my verdicts
+    python -m eval.run_eval --make-split    draw the dev / holdout split ONCE, when the gold verdicts are final
 
 Gemini grades each row exactly like the Practice page: the code check first (an exact match is correct with no
 request), then the AI grader. Its verdicts go to a results file (eval/gemini_gap_verdicts.csv by default), saved
 after EVERY row, so a stopped run loses nothing: --resume continues it. A run without --resume never overwrites a
 results file: give a new one with --results.
 
-Each run with Gemini and my verdicts adds one line to eval/results.csv (date, eval set, model, prompt version,
+Each run with Gemini and the gold verdicts adds one line to eval/results.csv (date, eval set, model, prompt version,
 effort, split, rows, agreement, kappa). The file goes in git; the Step 8 chart reads it.
 About 50 rows = about 50 requests (fewer: exact matches need none; more: a retry can add one).
 """
@@ -30,7 +34,8 @@ from tutor.schemas import Exercise
 
 EVAL_FOLDER = Path(__file__).resolve().parent
 GOLD_PATH = EVAL_FOLDER / "gold_gap.csv"
-CLAUDE_PATH = EVAL_FOLDER / "gold_gap_claude.csv"
+JUDGE_A_PATH = EVAL_FOLDER / "judges" / "gap_judge_a.csv"
+JUDGE_B_PATH = EVAL_FOLDER / "judges" / "gap_judge_b.csv"
 DEFAULT_GEMINI_PATH = EVAL_FOLDER / "gemini_gap_verdicts.csv"
 RESULTS_PATH = EVAL_FOLDER / "results.csv"
 
@@ -39,8 +44,13 @@ GEMINI_COLUMNS = ["row_id", "gemini_verdict", "gemini_detected_skill", "gemini_m
 RESULTS_COLUMNS = ["date_utc", "eval_set", "model", "prompt_version", "effort", "split", "rows", "agreement",
                    "kappa", "agreement_2", "kappa_2"]
 
-GRADERS = [("me", "my_verdict", "my_detected_skill"), ("Claude", "claude_verdict", "claude_detected_skill"),
+GRADERS = [("gold", "gold_verdict", "gold_detected_skill"), ("design", "design_verdict", "design_detected_skill"),
+           ("judge A", "judge_a_verdict", "judge_a_detected_skill"),
+           ("judge B", "judge_b_verdict", "judge_b_detected_skill"),
            ("Gemini", "gemini_verdict", "gemini_detected_skill")]
+
+# Gemini is compared with each of the others; the judges with each other are in eval/run_judges.py.
+GEMINI_GRADER = GRADERS[-1]
 
 # Stop a Gemini run after this many rows in a row with a "busy" error.
 BUSY_ROWS_BEFORE_STOP = 3
@@ -60,10 +70,25 @@ def read_gemini_results(gemini_path):
     return read_csv_as_text(gemini_path)
 
 
-def build_eval_table(gold_table, claude_table, gemini_table):
-    # One row per gold row, with the three graders side by side. A missing grader = empty cells.
-    eval_table = gold_table.merge(claude_table[["row_id", "claude_verdict", "claude_detected_skill"]], on="row_id",
-                                  how="left")
+def read_judge_results(judge_path):
+    # A judge's file (row_id, judge_verdict, judge_detected_skill, ...), or an empty table before the judge ran.
+    if not Path(judge_path).exists():
+        return pd.DataFrame(columns=["row_id", "judge_verdict", "judge_detected_skill"])
+
+    return read_csv_as_text(judge_path)
+
+
+def add_judge_columns(eval_table, judge_table, verdict_column, skill_column):
+    judge_part = judge_table[["row_id", "judge_verdict", "judge_detected_skill"]].rename(
+        columns={"judge_verdict": verdict_column, "judge_detected_skill": skill_column})
+
+    return eval_table.merge(judge_part, on="row_id", how="left")
+
+
+def build_eval_table(gold_table, judge_a_table, judge_b_table, gemini_table):
+    # One row per gold row, with every grader side by side. A missing grader = empty cells.
+    eval_table = add_judge_columns(gold_table, judge_a_table, "judge_a_verdict", "judge_a_detected_skill")
+    eval_table = add_judge_columns(eval_table, judge_b_table, "judge_b_verdict", "judge_b_detected_skill")
     gemini_part = gemini_table[["row_id", "gemini_verdict", "gemini_detected_skill", "gemini_mistake_text"]]
     eval_table = eval_table.merge(gemini_part, on="row_id", how="left")
 
@@ -224,25 +249,22 @@ def print_report(eval_table, split_name):
         print("  ", grader_name + ":", graded_count, "rows graded")
 
     sure_table = evaluation.keep_sure_rows(eval_table)
+    gemini_name, gemini_column, gemini_skill_column = GEMINI_GRADER
 
-    for first_index in range(len(GRADERS)):
-        for second_index in range(first_index + 1, len(GRADERS)):
-            first_name, first_column, first_skill_column = GRADERS[first_index]
-            second_name, second_column, second_skill_column = GRADERS[second_index]
-            all_numbers = evaluation.compare_two_graders(eval_table, first_column, second_column)
-            sure_numbers = evaluation.compare_two_graders(sure_table, first_column, second_column)
-            skill_numbers = evaluation.compare_detected_skills(eval_table, first_skill_column, second_skill_column,
-                                                               first_column, second_column)
+    for other_name, other_column, other_skill_column in GRADERS[:-1]:
+        all_numbers = evaluation.compare_two_graders(eval_table, other_column, gemini_column)
+        sure_numbers = evaluation.compare_two_graders(sure_table, other_column, gemini_column)
+        skill_numbers = evaluation.compare_detected_skills(eval_table, other_skill_column, gemini_skill_column,
+                                                           other_column, gemini_column)
 
-            print()
-            print(first_name, "vs", second_name)
-            print("   all rows:   ", describe_pair(all_numbers))
-            print("   sure = yes: ", describe_pair(sure_numbers))
-            print("   detected skill:", evaluation.format_share(skill_numbers["agreement"]), "of",
-                  skill_numbers["rows"], "rows")
+        print()
+        print(other_name, "vs", gemini_name)
+        print("   all rows:   ", describe_pair(all_numbers))
+        print("   sure = yes: ", describe_pair(sure_numbers))
+        print("   detected skill:", evaluation.format_share(skill_numbers["agreement"]), "of",
+              skill_numbers["rows"], "rows")
 
-    print_details(eval_table, "my_verdict", "gemini_verdict", "me", "Gemini")
-    print_details(eval_table, "my_verdict", "claude_verdict", "me", "Claude")
+    print_details(eval_table, "gold_verdict", "gemini_verdict", "gold", "Gemini")
 
     passed_count, quote_row_count = check_quotes(eval_table)
 
@@ -272,8 +294,8 @@ def print_details(eval_table, first_column, second_column, first_name, second_na
 
 
 def make_results_line(eval_table, gemini_table, split_name):
-    # One line for eval/results.csv: Gemini against MY verdicts. None when there is nothing to compare.
-    numbers = evaluation.compare_two_graders(eval_table, "my_verdict", "gemini_verdict")
+    # One line for eval/results.csv: Gemini against the GOLD verdicts. None when there is nothing to compare.
+    numbers = evaluation.compare_two_graders(eval_table, "gold_verdict", "gemini_verdict")
 
     if numbers["rows"] == 0:
         return None
@@ -317,7 +339,7 @@ def make_split_in_gold_file(gold_path=GOLD_PATH):
 # ---------- main ----------
 
 def main():
-    parser = argparse.ArgumentParser(description="Compare me, Claude and Gemini on the gold file.")
+    parser = argparse.ArgumentParser(description="Test Gemini against the gold verdicts of the gold file.")
     parser.add_argument("--no-ai", action="store_true", help="no AI request: use the results already saved")
     parser.add_argument("--resume", action="store_true", help="continue a Gemini run (rows without a verdict)")
     parser.add_argument("--split", choices=["all", "dev", "holdout"], help="default: all before the split, then dev")
@@ -354,7 +376,8 @@ def main():
         if stop_reason:
             print("Stopped early:", stop_reason, "| run again with --resume to continue.")
 
-    eval_table = build_eval_table(gold_rows, read_csv_as_text(CLAUDE_PATH), gemini_table)
+    eval_table = build_eval_table(gold_rows, read_judge_results(JUDGE_A_PATH), read_judge_results(JUDGE_B_PATH),
+                                  gemini_table)
     print_report(eval_table, split_name)
 
     if arguments.no_ai:
@@ -363,7 +386,7 @@ def main():
     results_line = make_results_line(eval_table, gemini_table, split_name)
 
     if results_line is None:
-        print("Not added to results.csv: no row has both my verdict and Gemini's.")
+        print("Not added to results.csv: no row has both a gold verdict and Gemini's.")
         return
 
     append_results_line(results_line)

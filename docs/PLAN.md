@@ -283,6 +283,16 @@ This is the first version you can really study with, and it copies the page I bu
 
 **Test the grader** ("Part 4") — later / in parallel (2026-12-04), not needed to finish Step 2. The verdicts will not come from me (I cannot judge English well enough yet): see Claude's proposal in `docs/review/2026-12-04-session-2.md` (a verdict by design, two blind judges, disagreements discussed in Portuguese), to be discussed before building.
 
+**How the gold verdicts are made (my answers of 2026-12-05).** The items below that say "my verdict" now mean the gold verdict.
+
+- [x] The gold file has the design label (`design_verdict`, `design_detected_skill`, `design_reason`: Claude's verdict when it wrote the row, from the old `gold_gap_claude.csv`) and empty gold columns (`gold_verdict`, `gold_detected_skill`, `sure`).
+- [x] Judge A: Claude in a fresh context (one subagent), blind: it reads only `eval/judges/gap_judge_a_input.md` (the rules and the rows, no design label). Its instructions: `eval/judges/judge_a_instructions.md`.
+- [x] Judge B: a model of another family, Groq (`JUDGE_AI_*` in `.env`, my own key; never Gemini), through `llm.py` (task `judge`, the same log and budgets), one row per request, with a request cap. Same rules text as judge A (`prompts.JUDGE_GAP_RULES_TEMPLATE`).
+- [x] A row is kept only when the design label and both judges agree on the verdict AND the detected skill; then `gold_verdict` = that label and `sure` = yes. Every other row is replaced by a new, clearer row (nobody can check a disputed row). Code: `tutor/judging.py`; command line: `python -m eval.run_judges prepare | check-a | judge-b --max-requests N | compare | finalize`.
+- [ ] Run judge A and judge B (with my OK and the request count), compare, finalize.
+- [ ] Replace the disputed rows (same level and kind of answer), and judge only the new rows again (a second round).
+- [ ] Then the holdout split (`--make-split`), and Gemini on the dev rows.
+
 - [ ] Create `eval/gold_gap.csv` with 50 rows: sentence, expected answer, a learner answer, and the verdict you decide by hand. Include tricky cases: synonyms, spelling mistakes, a correct answer that is different from the expected one. Include 2–3 typo cases ("finised": grammar correct + spelling) and 2–3 wrong irregular forms ("writed": grammar wrong). Add 5 rows that check the explanation: it must contain my exact wrong words.
 - [ ] Gold file rules (2026-11-16): Claude writes the 50 rows with my verdict EMPTY. At least 10 rows use my real mistakes (JOURNAL.md and the `typical_mistake` examples). About 8 partial rows, with "has finish" and "have went" both in. Columns: sentence, expected answer, accepted answers, learner answer, `my_verdict`, `my_detected_skill`, `sure` (yes/no), `must_quote`, notes. I fill `my_verdict`, `my_detected_skill` and `sure`.
 - [ ] Claude writes its own verdicts in `eval/gold_gap_claude.csv` (same row ids, one short reason each), at the same time as the gold file. I do not open it until my verdicts are finished.

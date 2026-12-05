@@ -14,8 +14,8 @@ def make_gold_rows(row_count=3):
     for number in range(1, row_count + 1):
         rows.append({"row_id": f"g{number:02d}", "skill_id": "present_simple", "level": "A2",
                      "sentence": "She always ___ (ask) for a passport.", "expected_answer": "asks",
-                     "accepted_answers": "[]", "learner_answer": "ask", "my_verdict": "wrong",
-                     "my_detected_skill": "", "sure": "yes", "must_quote": "ask", "split": "", "notes": ""})
+                     "accepted_answers": "[]", "learner_answer": "ask", "gold_verdict": "wrong",
+                     "gold_detected_skill": "", "sure": "yes", "must_quote": "ask", "split": "", "notes": ""})
 
     return pd.DataFrame(rows)
 
@@ -176,17 +176,22 @@ def test_the_daily_limit_stops_the_run_and_keeps_the_rows_already_graded(tmp_pat
     assert list(run_eval.read_csv_as_text(gemini_path)["row_id"]) == ["g01"]
 
 
-def test_eval_table_joins_the_three_graders():
+def make_empty_judge_table():
+    return pd.DataFrame(columns=["row_id", "judge_verdict", "judge_detected_skill"])
+
+
+def test_eval_table_joins_the_judges_and_gemini():
     gold_rows = make_gold_rows(2)
-    claude_table = pd.DataFrame({"row_id": ["g01", "g02"], "claude_verdict": ["wrong", "correct"],
-                                 "claude_detected_skill": ["", ""], "reason": ["", ""]})
+    judge_a_table = pd.DataFrame({"row_id": ["g01", "g02"], "judge_verdict": ["wrong", "correct"],
+                                  "judge_detected_skill": ["none", "none"], "reason": ["", ""]})
     gemini_row = {"row_id": "g02", "gemini_verdict": "partial", "gemini_detected_skill": "",
                   "gemini_mistake_text": "ask"}
     gemini_table = pd.DataFrame([gemini_row], columns=run_eval.GEMINI_COLUMNS).astype(object).fillna("")
 
-    eval_table = run_eval.build_eval_table(gold_rows, claude_table, gemini_table)
+    eval_table = run_eval.build_eval_table(gold_rows, judge_a_table, make_empty_judge_table(), gemini_table)
 
-    assert list(eval_table["claude_verdict"]) == ["wrong", "correct"]
+    assert list(eval_table["judge_a_verdict"]) == ["wrong", "correct"]
+    assert list(eval_table["judge_b_verdict"]) == ["", ""]
     assert list(eval_table["gemini_verdict"]) == ["", "partial"]
 
 
@@ -200,15 +205,15 @@ def test_default_split_is_all_before_the_split_and_dev_after():
     assert run_eval.choose_default_split(gold_rows) == "dev"
 
 
-def test_results_line_compares_gemini_with_my_verdicts():
+def test_results_line_compares_gemini_with_the_gold_verdicts():
     gold_rows = make_gold_rows(2)
     gemini_table = pd.DataFrame([{"row_id": "g01", "gemini_verdict": "wrong", "graded_by": "ai", "model": "m",
                                   "prompt_version": "gap@1", "effort": "low"},
                                  {"row_id": "g02", "gemini_verdict": "correct", "graded_by": "ai", "model": "m",
                                   "prompt_version": "gap@1", "effort": "low"}],
                                 columns=run_eval.GEMINI_COLUMNS).astype(object).fillna("")
-    claude_table = pd.DataFrame(columns=["row_id", "claude_verdict", "claude_detected_skill"])
-    eval_table = run_eval.build_eval_table(gold_rows, claude_table, gemini_table)
+    eval_table = run_eval.build_eval_table(gold_rows, make_empty_judge_table(), make_empty_judge_table(),
+                                           gemini_table)
 
     results_line = run_eval.make_results_line(eval_table, gemini_table, "all")
 
@@ -218,12 +223,12 @@ def test_results_line_compares_gemini_with_my_verdicts():
     assert results_line["effort"] == "low"
 
 
-def test_no_results_line_without_my_verdicts():
+def test_no_results_line_without_gold_verdicts():
     gold_rows = make_gold_rows(2)
-    gold_rows["my_verdict"] = ""
+    gold_rows["gold_verdict"] = ""
     gemini_table = pd.DataFrame([{"row_id": "g01", "gemini_verdict": "wrong"}], columns=run_eval.GEMINI_COLUMNS)
-    claude_table = pd.DataFrame(columns=["row_id", "claude_verdict", "claude_detected_skill"])
-    eval_table = run_eval.build_eval_table(gold_rows, claude_table, gemini_table.astype(object).fillna(""))
+    eval_table = run_eval.build_eval_table(gold_rows, make_empty_judge_table(), make_empty_judge_table(),
+                                           gemini_table.astype(object).fillna(""))
 
     assert run_eval.make_results_line(eval_table, gemini_table.astype(object).fillna(""), "all") is None
 
@@ -256,7 +261,7 @@ def test_quote_check_counts_rows_where_gemini_quotes_my_words():
 
 def write_gold_file(gold_path, verdicts, splits):
     gold_rows = make_gold_rows(len(verdicts))
-    gold_rows["my_verdict"] = verdicts
+    gold_rows["gold_verdict"] = verdicts
     gold_rows["split"] = splits
     gold_rows.to_csv(gold_path, index=False)
 

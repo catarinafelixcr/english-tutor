@@ -753,6 +753,63 @@ def make_gap_grade_schema(tested_skill_id):
     return NewGapGrade
 
 
+# ---------- the judges of the gold file (Part 4, 2026-12-05) ----------
+
+# "No slip of another skill" in a judge's answer.
+NO_DETECTED_SKILL = "none"
+
+
+class JudgeGapVerdict(BaseModel):
+    """A judge's verdict on ONE gold row: the verdict, the skill of a slip of another skill (or "none"), a reason."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # The tested skill of the row. make_judge_gap_verdict_schema() fills it; the AI never sees it.
+    tested_skill_id: ClassVar[str] = ""
+
+    verdict: Literal["correct", "partial", "wrong"]
+    # make_judge_gap_verdict_schema() replaces this str with an enum of the allowed ids, for the AI.
+    detected_skill_id: str
+    reason: str = Field(min_length=1)
+
+    @field_validator("detected_skill_id")
+    @classmethod
+    def detected_skill_must_be_a_learning_skill_or_none(cls, skill_id):
+        # The enum already limits the AI, but the code checks in all cases (CLAUDE.md, rule 2).
+        if skill_id == NO_DETECTED_SKILL:
+            return skill_id
+
+        learning_skill_ids = []
+
+        for skill in skills.get_learning_skills():
+            learning_skill_ids.append(skill["id"])
+
+        if skill_id not in learning_skill_ids:
+            raise ValueError("detected_skill_id is not an active learning skill: " + skill_id)
+
+        return skill_id
+
+    @model_validator(mode="after")
+    def detected_skill_must_be_another_skill(self):
+        if self.detected_skill_id == self.tested_skill_id:
+            raise ValueError("detected_skill_id is the tested skill itself: " + self.tested_skill_id)
+
+        return self
+
+
+def make_judge_gap_verdict_schema(tested_skill_id):
+    # A copy of JudgeGapVerdict for ONE row: detected_skill_id becomes an enum (every other learning skill, or none).
+    # Different local names on purpose (see make_gap_exercise_draft_schema): no NameError in the class body.
+    allowed_skill_ids = Literal[tuple(get_detectable_skill_ids(tested_skill_id) + [NO_DETECTED_SKILL])]
+    skill_id_for_this_row = tested_skill_id
+
+    class NewJudgeGapVerdict(JudgeGapVerdict):
+        tested_skill_id: ClassVar[str] = skill_id_for_this_row
+        detected_skill_id: allowed_skill_ids
+
+    return NewJudgeGapVerdict
+
+
 # ---------- the blind solver (strategy a, 2026-12-03) ----------
 
 class BlindSolveAnswer(BaseModel):

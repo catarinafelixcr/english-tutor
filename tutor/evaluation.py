@@ -1,8 +1,9 @@
 """How much two graders agree on the gold file (Step 2, Part 4). Plain pandas: no AI, no database.
 
-The graders are columns of one table: my verdicts (my_verdict), Claude's (claude_verdict) and Gemini's
-(gemini_verdict). Each verdict is "correct", "partial" or "wrong"; an empty cell means "not graded yet", and that
-row is left out of every number that uses that grader.
+The graders are columns of one table: the gold verdict (gold_verdict: the design label, kept only where both blind
+judges agree with it, tutor/judging.py), the design label, the two judges and Gemini (gemini_verdict). Each verdict
+is "correct", "partial" or "wrong"; an empty cell means "not graded yet", and that row is left out of every number
+that uses that grader.
 
 Numbers (PLAN.md, "Test the grader"):
 - agreement: the share of rows where the two graders give the same verdict;
@@ -221,9 +222,9 @@ def choose_holdout_count_per_verdict(verdict_counts, holdout_row_count):
     return holdout_counts
 
 
-def make_holdout_split(table, verdict_column="my_verdict", holdout_row_count=HOLDOUT_ROW_COUNT,
+def make_holdout_split(table, verdict_column="gold_verdict", holdout_row_count=HOLDOUT_ROW_COUNT,
                        seed=HOLDOUT_SEED):
-    # Returns a Series ("dev" or "holdout") with the same index as the table. Draw it ONCE, after my verdicts are
+    # Returns a Series ("dev" or "holdout") with the same index as the table. Draw it ONCE, after the gold verdicts are
     # filled: every row needs a verdict, and each verdict type goes to both splits. The same table and seed always
     # give the same split. Writing it into the gold file is the caller's job (eval/run_eval.py --make-split).
     verdicts = table[verdict_column].map(clean_verdict)

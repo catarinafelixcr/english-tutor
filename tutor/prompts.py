@@ -456,6 +456,85 @@ def build_blind_solve_prompt(sentences_and_instructions):
     return prompt_text, prompt_version
 
 
+# ---------- the judges of the gold file (Part 4, 2026-12-05) ----------
+
+JUDGE_GAP_PROMPT_NAME = "judge_gap"
+
+# The SAME rules for both judges: judge A (a Claude subagent, all rows in one file) and judge B (another model family
+# through llm.py, one row per request). The rules are the verdict rules of PLAN.md, Step 2, "Check answers".
+# A judge never sees the design label (the verdict chosen when the row was written) or the other judge.
+JUDGE_GAP_RULES_TEMPLATE = """You are an expert English teacher and an independent judge. A learner (a Portuguese
+speaker from Portugal) answered a fill-the-gap exercise. Decide the verdict, carefully and honestly. Another judge
+grades the same answer without you: do not guess what anybody expects, judge the English.
+
+Verdict, about the TESTED skill only:
+- correct: the learner's answer is natural in this sentence and uses the tested skill correctly. This is also true
+  when it is different from the expected answer: if the sentence also allows another form or word (for example
+  another tense that fits), and the learner's form is natural, it is correct.
+- partial: the learner applied only half of the tested rule and did not try the other half. Example for the
+  present perfect: "has finish" (has, but no past participle).
+- wrong: the learner did not apply the tested rule, or the answer makes no sense in the sentence.
+
+A slip of ANOTHER skill does not change the verdict. Write that skill in detected_skill_id (at most one slip):
+- a word with wrong letters that is otherwise right ("finised"): spelling;
+- a missing capital letter ("monday"): capitalization;
+- a wrong form of an irregular verb ("writed", "have went"): irregular_verbs. When the exercise tests irregular
+  verbs itself, "writed" is simply wrong and there is no detected skill.
+- Example: "She has writed the report." in a present perfect exercise: the verdict is correct (has + a past form),
+  and detected_skill_id is irregular_verbs.
+- detected_skill_id is never the tested skill: a mistake on the tested skill is the verdict.
+- No slip of another skill: detected_skill_id is none.
+
+The skill ids you may use in detected_skill_id:
+{skill_list}
+
+reason: one short sentence that explains your verdict.
+"""
+
+JUDGE_GAP_ROW_TEMPLATE = """Exercise: {sentence}
+Expected answer: {expected_answer}
+Other accepted answers: {accepted_answers}
+The learner's answer: {learner_answer}
+The learner's full sentence: {sentence_with_answer}
+The exercise tests this skill: {skill_name} ({skill_id})
+"""
+
+
+def make_judge_skill_list_text():
+    # "- spelling: Spelling" for every learning skill: the only ids a judge may write.
+    skill_lines = []
+
+    for skill in skills.get_learning_skills():
+        skill_lines.append("- " + skill["id"] + ": " + skill["name"])
+
+    return "\n".join(skill_lines)
+
+
+def build_judge_gap_rules():
+    return JUDGE_GAP_RULES_TEMPLATE.format(skill_list=make_judge_skill_list_text())
+
+
+def build_judge_gap_row(row_values):
+    # row_values: a dict with sentence, expected_answer, accepted_answers (a list), learner_answer,
+    # sentence_with_answer and skill_id (the caller builds the full sentence with grading.py).
+    skill = skills.get_skill(row_values["skill_id"])
+
+    return JUDGE_GAP_ROW_TEMPLATE.format(
+        sentence=row_values["sentence"], expected_answer=row_values["expected_answer"],
+        accepted_answers=make_accepted_answers_text(row_values["accepted_answers"]),
+        learner_answer=row_values["learner_answer"], sentence_with_answer=row_values["sentence_with_answer"],
+        skill_name=skill["name"], skill_id=skill["id"],
+    )
+
+
+def build_judge_gap_prompt(row_values):
+    # One row for judge B: the rules, then the row. Returns the prompt text and its version.
+    prompt_text = build_judge_gap_rules() + "\n" + build_judge_gap_row(row_values)
+    prompt_version = make_prompt_version(JUDGE_GAP_PROMPT_NAME, JUDGE_GAP_RULES_TEMPLATE + JUDGE_GAP_ROW_TEMPLATE)
+
+    return prompt_text, prompt_version
+
+
 # ---------- the blind solver, variant "every natural answer" (2026-12-04) ----------
 
 BLIND_SOLVE_ALL_PROMPT_NAME = "blind_solve_all"
