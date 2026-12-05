@@ -5,6 +5,37 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-05 - code health, stock check, refill, Part 4 built (Claude alone)
+
+My work order: 4 tasks, each with its own commit and push. Full details, every smaller choice and what I must look at: `docs/review/2026-12-05-session.md`.
+
+**What was done**
+
+- **Code health** (`c0b2dc9`): 2 bugs fixed with a test. A reported bank item could be saved again and come back; the grader eval sent "en" as the explanation language, Practice sends "English". Everything else (doc mismatches, possible bugs, duplicates, dead code) is in `docs/review/code_health_2026-12-05.md` for me.
+- **Stock check** (`5f453d9`, no AI): 96 unanswered sentences read: 14 bad, 14 doubtful. Database not changed.
+- **Refill** (`44177ef`, `50b60f3`): a new script, `scripts/refill_stock.py` (the fewest sentences first, with a request cap). 78 of 80 requests, 81 new sentences. The blind solver dropped 80 items; 6 skills kept nothing. Claude's hand check of the 81: 13 bad, 10 doubtful.
+- **Part 4** (`e7292fe`, `b1f98dd`): two blind judges for the gold file. Judge A = a Claude subagent with a fresh context; judge B = Groq with its own `JUDGE_AI_*` settings. A row is kept only when the design label and both judges agree. `tutor/judging.py`, `python -m eval.run_judges`. **No judge request yet.**
+
+**Why this way**
+
+- I cannot judge English yet, so the gold verdicts come from three labels that can catch each other's mistakes, and a disputed row is replaced, never kept as a doubt.
+- The judge never borrows Gemini's settings: a judge of the same family would share Gemini's blind spots.
+
+**Problems and how they were solved**
+
+- The first refill stopped after 3 "busy" answers in a row (Gemini's per-minute limit); a second run used the rest of the cap.
+- A test for the request cap failed: the test was wrong, not the code (2 used + 4 possible = 6 is not over a cap of 6).
+- The log path was read once when the file loaded, so a test could not use a temporary log; now it is read at each call.
+
+**Lessons**
+
+- The blind solver is strict: for 6 skills it finds a second answer in every sentence. Those skills need a fixed bank or a frame, not more requests.
+- Bad sentences that the solver cannot see: a trap that is correct English, a sentence about another skill, an unnatural word pair. 5 of the 13 bad ones could be caught by cheap code checks.
+
+Tests 1114 → 1146.
+
+---
+
 ## 2026-12-04 (session 2) - all 50 rule cards, the solver in Practice, new frames (Claude alone)
 
 I answered the 11 questions and finished the rule card review; Claude did Parts A to D alone (commit and push allowed this session). Full details, decisions and questions: `docs/review/2026-12-04-session-2.md`.
