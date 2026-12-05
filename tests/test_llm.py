@@ -518,6 +518,7 @@ def set_fake_environment(monkeypatch, environment_values):
                          "AI_REASONING_EFFORT_CREATE", "AI_REASONING_EFFORT_GRADE", "AI_DAILY_LIMIT",
                          "AI_DAILY_LIMIT_MARGIN", "AI_TIMEOUT_SECONDS"]:
         monkeypatch.delenv(setting_name, raising=False)
+        monkeypatch.delenv("JUDGE_" + setting_name, raising=False)
 
     for setting_name, setting_value in environment_values.items():
         monkeypatch.setenv(setting_name, setting_value)
@@ -551,6 +552,33 @@ def test_read_ai_settings_needs_a_daily_limit(monkeypatch):
         llm.read_ai_settings()
 
 
+# Part 4 (2026-12-05): the judge of the gold file has its own settings, so it never uses the Gemini key.
+def test_the_judge_reads_only_its_own_settings(monkeypatch):
+    set_fake_environment(monkeypatch, {"AI_MODEL": "gemini-model", "AI_BASE_URL": "https://gemini.example",
+                                       "AI_API_KEY": "gemini-key", "AI_DAILY_LIMIT": "500",
+                                       "JUDGE_AI_PROVIDER": "groq", "JUDGE_AI_MODEL": "judge-model",
+                                       "JUDGE_AI_BASE_URL": "https://judge.example", "JUDGE_AI_API_KEY": "judge-key",
+                                       "JUDGE_AI_DAILY_LIMIT": "1000"})
+
+    settings = llm.read_ai_settings(llm.JUDGE_SETTINGS_PREFIX)
+
+    assert settings["provider"] == "groq"
+    assert settings["model"] == "judge-model"
+    assert settings["base_url"] == "https://judge.example"
+    assert settings["api_key"] == "judge-key"
+    assert settings["daily_limit"] == 1000
+
+
+def test_a_missing_judge_key_names_the_judge_setting(monkeypatch):
+    set_fake_environment(monkeypatch, {"AI_MODEL": "gemini-model", "AI_BASE_URL": "https://gemini.example",
+                                       "AI_API_KEY": "gemini-key", "AI_DAILY_LIMIT": "500",
+                                       "JUDGE_AI_MODEL": "judge-model", "JUDGE_AI_BASE_URL": "https://judge.example",
+                                       "JUDGE_AI_DAILY_LIMIT": "1000"})
+
+    with pytest.raises(llm.AIConfigurationError, match="JUDGE_AI_API_KEY"):
+        llm.read_ai_settings(llm.JUDGE_SETTINGS_PREFIX)
+
+
 # ---------- reasoning effort per task ----------
 
 REQUIRED_SETTINGS = {"AI_MODEL": "m", "AI_BASE_URL": "https://fake.example", "AI_API_KEY": FAKE_API_KEY,
@@ -564,7 +592,7 @@ def test_a_task_without_its_own_setting_uses_the_general_reasoning_effort(monkey
 
     settings = llm.read_ai_settings()
 
-    assert settings["reasoning_effort_by_task"] == {"create": "low", "grade": "low", "solve": "low"}
+    assert settings["reasoning_effort_by_task"] == {"create": "low", "grade": "low", "solve": "low", "judge": "low"}
 
 
 def test_an_empty_task_setting_means_the_model_default(monkeypatch):
@@ -577,7 +605,8 @@ def test_an_empty_task_setting_means_the_model_default(monkeypatch):
 
     settings = llm.read_ai_settings()
 
-    assert settings["reasoning_effort_by_task"] == {"create": "", "grade": "medium", "solve": "low"}
+    assert settings["reasoning_effort_by_task"] == {"create": "", "grade": "medium", "solve": "low",
+                                                    "judge": "low"}
 
 
 @pytest.mark.parametrize("task, expected_effort", [("create", ""), ("grade", "low")])

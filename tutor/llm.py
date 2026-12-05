@@ -53,7 +53,14 @@ DAILY_QUOTA_WORDS = ["perday", "per day", "quota_exceeded", "daily"]
 # The kinds of AI work. Each one reads AI_REASONING_EFFORT_<TASK> from .env (for example AI_REASONING_EFFORT_CREATE).
 # "solve" (2026-12-03): the blind solver of new exercises (tutor/blind_solve.py). Without AI_REASONING_EFFORT_SOLVE
 # in .env it uses AI_REASONING_EFFORT, like every task.
-TASKS = ["create", "grade", "solve"]
+# "judge" (2026-12-05): a judge of the gold file (Part 4). It uses its OWN settings (JUDGE_SETTINGS_PREFIX), so it
+# talks to another provider (Groq) through this same file, with the same log, retries and budgets.
+TASKS = ["create", "grade", "solve", "judge"]
+
+# The names of the settings in .env start with this: AI_MODEL, AI_API_KEY... The judge of the gold file (Part 4)
+# reads JUDGE_AI_MODEL, JUDGE_AI_API_KEY... instead, so it never uses the Gemini key or the Gemini daily counter.
+DEFAULT_SETTINGS_PREFIX = "AI_"
+JUDGE_SETTINGS_PREFIX = "JUDGE_AI_"
 
 
 # ---------- errors that pages can show ----------
@@ -92,45 +99,46 @@ class AnswerNotParsedError(Exception):
 
 # ---------- settings ----------
 
-def read_ai_settings():
+def read_ai_settings(prefix=DEFAULT_SETTINGS_PREFIX):
     # Reads .env. Never prints or logs the key.
+    # prefix: "AI_" for the app (Gemini); JUDGE_SETTINGS_PREFIX for the judge of the gold file (Groq, Part 4).
     load_dotenv()
 
     settings = {
-        "provider": os.getenv("AI_PROVIDER", "").strip(),
-        "model": os.getenv("AI_MODEL", "").strip(),
-        "base_url": os.getenv("AI_BASE_URL", "").strip(),
-        "api_key": os.getenv("AI_API_KEY", "").strip(),
-        "reasoning_effort": os.getenv("AI_REASONING_EFFORT", "").strip(),
+        "provider": os.getenv(prefix + "PROVIDER", "").strip(),
+        "model": os.getenv(prefix + "MODEL", "").strip(),
+        "base_url": os.getenv(prefix + "BASE_URL", "").strip(),
+        "api_key": os.getenv(prefix + "API_KEY", "").strip(),
+        "reasoning_effort": os.getenv(prefix + "REASONING_EFFORT", "").strip(),
     }
 
     missing_setting_names = []
 
     for setting_name in ["model", "base_url", "api_key"]:
         if settings[setting_name] == "":
-            missing_setting_names.append("AI_" + setting_name.upper())
+            missing_setting_names.append(prefix + setting_name.upper())
 
     if missing_setting_names:
         raise AIConfigurationError("These settings are empty: " + ", ".join(missing_setting_names)
                                    + ". Check your key and model in .env.")
 
-    settings["daily_limit"] = read_number_setting("AI_DAILY_LIMIT", None)
-    settings["daily_limit_margin"] = read_number_setting("AI_DAILY_LIMIT_MARGIN", DEFAULT_DAILY_LIMIT_MARGIN)
-    settings["timeout_seconds"] = read_number_setting("AI_TIMEOUT_SECONDS", DEFAULT_TIMEOUT_SECONDS)
+    settings["daily_limit"] = read_number_setting(prefix + "DAILY_LIMIT", None)
+    settings["daily_limit_margin"] = read_number_setting(prefix + "DAILY_LIMIT_MARGIN", DEFAULT_DAILY_LIMIT_MARGIN)
+    settings["timeout_seconds"] = read_number_setting(prefix + "TIMEOUT_SECONDS", DEFAULT_TIMEOUT_SECONDS)
 
     settings["reasoning_effort_by_task"] = {}
 
     for task_name in TASKS:
-        task_reasoning_effort = read_task_reasoning_effort(task_name, settings["reasoning_effort"])
+        task_reasoning_effort = read_task_reasoning_effort(task_name, settings["reasoning_effort"], prefix)
         settings["reasoning_effort_by_task"][task_name] = task_reasoning_effort
 
     return settings
 
 
-def read_task_reasoning_effort(task_name, general_reasoning_effort):
+def read_task_reasoning_effort(task_name, general_reasoning_effort, prefix=DEFAULT_SETTINGS_PREFIX):
     # AI_REASONING_EFFORT_CREATE missing from .env = use AI_REASONING_EFFORT.
     # AI_REASONING_EFFORT_CREATE= (present but empty) = the model's own default (the option is not sent).
-    setting_text = os.getenv("AI_REASONING_EFFORT_" + task_name.upper())
+    setting_text = os.getenv(prefix + "REASONING_EFFORT_" + task_name.upper())
 
     if setting_text is None:
         return general_reasoning_effort
