@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from tutor import evaluation, grading, llm
+from tutor import evaluation, grading, llm, prompts
 from tutor.schemas import Exercise
 
 EVAL_FOLDER = Path(__file__).resolve().parent
@@ -121,9 +121,11 @@ def grade_gold_row(gold_row, model_asked, effort):
         result_row["graded_by"] = "code"
         return result_row
 
+    # The same explanation language as the Practice page, so the gold file tests the exact Practice prompt.
     try:
         grade, model_returned, prompt_version = grading.ask_ai_for_grade(gold_row["row_id"], exercise,
-                                                                         learner_answer, "en")
+                                                                         learner_answer,
+                                                                         prompts.DEFAULT_EXPLANATION_LANGUAGE)
     except (llm.AIUnavailableError, llm.AIInvalidAnswerError, llm.AIRequestRejectedError) as error:
         result_row["error"] = type(error).__name__ + ": " + str(error)
         result_row["model"] = model_asked

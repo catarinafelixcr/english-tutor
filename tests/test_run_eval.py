@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from eval import run_eval
-from tutor import grading, llm
+from tutor import grading, llm, prompts
 from tutor.schemas import GapGrade
 
 
@@ -58,6 +58,23 @@ def test_a_wrong_answer_goes_to_the_ai(monkeypatch):
     assert result_row["model"] == "model-x"
     assert result_row["prompt_version"] == "gap@1"
     assert result_row["effort"] == "low"
+
+
+# Bug found on 2026-12-05: the eval sent "en", so Gemini was asked to "Write why_wrong ... in en.", a prompt
+# Practice never sends. The gold file must test the exact Practice prompt.
+def test_the_ai_gets_the_same_explanation_language_as_practice(monkeypatch):
+    languages_sent = []
+
+    def remember_the_language(exercise_id, exercise, your_answer, explanation_language):
+        languages_sent.append(explanation_language)
+
+        return make_wrong_grade(), "model-x", "gap@1"
+
+    monkeypatch.setattr(grading, "ask_ai_for_grade", remember_the_language)
+
+    run_eval.grade_gold_row(make_gold_rows(1).iloc[0], "fake-model", "low")
+
+    assert languages_sent == [prompts.DEFAULT_EXPLANATION_LANGUAGE]
 
 
 def test_a_busy_ai_is_an_error_on_the_row_not_a_crash(monkeypatch):
