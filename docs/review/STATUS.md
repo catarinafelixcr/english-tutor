@@ -22,7 +22,7 @@ Queue task 4. Done: the grader prompt (checklist b, `gap_grade@118f33`): holdout
 
 ## Gemini requests used by Claude today
 
-365 (Catarina's limit for today: 430).
+357 (Catarina's limit for today: 430).
 
 ## Open questions for Catarina
 
