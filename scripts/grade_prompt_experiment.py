@@ -55,6 +55,10 @@ def make_checklist_builder(variant):
         if INSERT_BEFORE not in prompt_text:
             raise ValueError("The real grader template changed: the checklist has no place to go.")
 
+        # Since 2026-12-07 the real prompt has checklist b (gap_grade@118f33): never add a second checklist.
+        if "Before you choose the verdict" in prompt_text:
+            raise ValueError("The real grader prompt already has a checklist: this experiment is finished.")
+
         prompt_text = prompt_text.replace(INSERT_BEFORE, VARIANTS[variant] + INSERT_BEFORE, 1)
 
         return prompt_text, prompt_version + "+checklist_" + variant

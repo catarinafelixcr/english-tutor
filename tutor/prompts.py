@@ -296,6 +296,15 @@ Verdict, about the tested skill only:
   present perfect: "has finish" (has, but no past participle).
 - wrong: the learner did not apply the tested rule, or the answer makes no sense in the sentence.
 
+Before you choose the verdict, answer these two questions in your head:
+1. Would a native speaker also say the learner's form in THIS sentence (another tense or form the words allow)?
+   If yes, the verdict is correct, with a short note that it is also right.
+2. Did the learner choose the right form for the tested skill, with only a slip in the letters of THAT SAME word
+   ("finised" for "finished", "cleanes" for "cleans") or a wrong irregular form of the right verb ("losed")? If yes,
+   the verdict is correct, and the slip goes in detected_mistake. A different real word ("think" for "thing",
+   "make" for "do") is NOT a slip: it is a wrong answer.
+A verdict "wrong" or "partial" with the error type spelling is never allowed: a spelling slip is correct + detected.
+
 Slips of ANOTHER skill go in detected_mistake (at most one; leave it empty when there is none):
 - A word with wrong letters that is otherwise right ("finised") is a spelling slip: skill_id spelling, error
   type spelling. The verdict is still about the tested skill.
