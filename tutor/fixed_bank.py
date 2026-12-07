@@ -350,6 +350,11 @@ def get_bank_order(skill_id, database_path=db.DEFAULT_DATABASE_PATH):
     return ordered_exercises
 
 
+def bank_has_items_left(skill_id, database_path=db.DEFAULT_DATABASE_PATH):
+    # False when I reported every item of the bank as bad: "any skill" must not choose it (code health P1).
+    return len(get_bank_order(skill_id, database_path)) > 0
+
+
 def choose_next_bank_exercise(skill_id, database_path=db.DEFAULT_DATABASE_PATH):
     # The next exercise of the bank, as (exercise id, Exercise). A sentence I reported as bad never comes back.
     ordered_exercises = get_bank_order(skill_id, database_path)

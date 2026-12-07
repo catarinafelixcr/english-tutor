@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from tutor import db, exercises, fixed_bank, llm, quality, skills
-from tutor.schemas import Attempt, Exercise
+from tutor.schemas import Attempt, Exercise, ProblemReport
 
 pytestmark = pytest.mark.real_any_skill_mix
 
@@ -100,6 +100,24 @@ def test_a_topic_never_gives_a_bank_skill(database_path, monkeypatch):
     for repetition in range(30):
         assert exercises.choose_skill_for_any_skill("A2", "travel", database_path) not in \
             fixed_bank.FIXED_BANK_SKILL_IDS
+
+
+def report_every_bank_item(database_path, skill_id):
+    for exercise_id, exercise in fixed_bank.get_bank_order(skill_id, database_path):
+        report = ProblemReport(exercise_id=exercise_id, submission_id=db.new_submission_id(), kind="bad_sentence")
+        db.save_problem_report(report, database_path)
+
+
+def test_a_bank_with_every_item_reported_is_never_chosen(database_path, monkeypatch):
+    # Code health P1 (2026-12-05): before the fix, "any skill" could choose this skill, and the page crashed with a
+    # ValueError ("the fixed bank ... has no exercise left").
+    report_every_bank_item(database_path, "possessive_pronouns")
+    monkeypatch.setattr(exercises.random, "random", lambda: 0.99)
+
+    for repetition in range(40):
+        assert exercises.choose_skill_for_any_skill("A2", None, database_path) != "possessive_pronouns"
+
+    assert "possessive_pronouns" not in exercises.find_ready_skill_ids("A2", None, database_path)
 
 
 def test_a_paused_skill_is_never_chosen(database_path, monkeypatch):

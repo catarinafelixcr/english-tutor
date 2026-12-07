@@ -512,7 +512,8 @@ def find_ready_skill_ids(level, topic, database_path):
 
     if topic is None:
         for bank_skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
-            ready_skill_ids.append(bank_skill_id)
+            if fixed_bank.bank_has_items_left(bank_skill_id, database_path):
+                ready_skill_ids.append(bank_skill_id)
 
     return ready_skill_ids
 
@@ -534,9 +535,10 @@ def choose_skill_for_any_skill(level, topic, database_path):
         if skill["id"] in paused_skill_ids:
             continue
 
-        # The bank has no topic.
-        if topic is not None and skill["id"] in fixed_bank.FIXED_BANK_SKILL_IDS:
-            continue
+        # The bank has no topic, and a bank with every item reported has nothing to show.
+        if skill["id"] in fixed_bank.FIXED_BANK_SKILL_IDS:
+            if topic is not None or not fixed_bank.bank_has_items_left(skill["id"], database_path):
+                continue
 
         group = get_mix_group(status_by_skill_id.get(skill["id"], "new"))
         skill_ids_by_group.setdefault(group, []).append(skill["id"])
