@@ -4,11 +4,12 @@
 
 ## Now
 
-Queue task 4 (the plan is in `docs/review/2026-12-07-session.md`). Item 4, the grader prompt on the dev rows:
-**checklist b gives 33 of 35 (94.3%, kappa 0.89), no wrong answer called correct** (real prompt: 30 of 35).
-Waiting for your decision (below). Details: `docs/review/gemini_dev_run_2026-12-07.md`.
+Queue task 4. Done: the grader prompt (checklist b, `gap_grade@118f33`): holdout once 13 of 15, **all 50 rows 46 of
+50 (92%)**. Next "continue", your decisions of 2026-12-07:
 
-Queue task 3 is done: 0 skills paused (13 this morning).
+1. Spelling (b): a fixed bank of words Portuguese speakers misspell (write it, one subagent reviews it, code).
+2. Sorting (b): a study activity on the Learn page, saved but never scored for mastery (plan in the session file,
+   then build; no table change: a new `source` value in the Attempt model, or no attempt at all, to decide in the plan).
 
 ## Done today (queue)
 
@@ -21,24 +22,11 @@ Queue task 3 is done: 0 skills paused (13 this morning).
 
 ## Gemini requests used by Claude today
 
-337 (Catarina's limit for today: 430).
+365 (Catarina's limit for today: 430).
 
 ## Open questions for Catarina
 
-0. **Grader prompt:** put checklist b into the real grader prompt? Then the holdout ONCE (about 15–20 requests).
-2. **The spelling skill:** its clue type is "portuguese", so its 5 exercises are translations ("(papel)" → paper,
-   "(tarde)" → late): they test vocabulary, not spelling. Options: (a) clue type "none" with a sentence where the
-   word is clear from the meaning and the trap is the misspelling ("recieve" for "receive"); (b) a fixed bank of words
-   Portuguese speakers misspell (address, receive, necessary, which, until...); (c) leave it (spelling is still
-   detected in every other exercise). Claude's view: (b), the same safe way as the other banks.
-1. **The "sort into two columns" and "match sentence to rule" exercises (Step 3, queue task 4).** Two columns are a
-   50% guess, like the options you removed on 2026-11-22 ("the step taught nothing"). Every answer must be saved
-   (rule 3). Choose one:
-   - (a) save them as attempts that do NOT count for mastery (a new `source` or section value; a Literal in the
-     `Attempt` model, not a table change), and use copies of sentences so the stock is not used up;
-   - (b) build them only as a study activity on the Learn page, saved but never scored;
-   - (c) skip them (PLAN.md would change).
-   Claude's view: (b).
+- None.
 
 ## Next, with no answer needed
 

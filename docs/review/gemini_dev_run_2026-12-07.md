@@ -130,3 +130,11 @@ the slip rules, put in for the run only (the real prompt is not changed). Dev ro
 of PLAN.md on the dev rows, with no lenient mistake. If yes, the next steps are: (1) the 15 holdout rows ONCE with
 the final prompt (about 15–20 requests), the number for "Done when"; (2) the 50-row number. Requests used: a 39,
 b 44.
+
+## Final (same day): checklist b in the real prompt, and the holdout ONCE
+
+Your decision: yes to checklist b. The real grader prompt is now `gap_grade@118f33`. The 15 holdout rows were graded
+once with it (`eval/gemini_gap_verdicts_holdout.csv`): **13 of 15 (86.7%, kappa 0.75)**, never a wrong answer called
+correct. Misses: g34 "must have forgot" (partial; gold: correct + irregular_verbs) and g38 "take a decision" (wrong;
+gold: correct, British English). **All 50 rows with the final prompt: 33 + 13 = 46 of 50 (92%).** The holdout is
+used now: it is never graded again for prompt work.

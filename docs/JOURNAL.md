@@ -5,6 +5,18 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-07 (part 7) - the grader passes: 46 of 50 (Claude alone, after my decisions)
+
+- My decisions: yes to checklist b; (b) for the sorting exercises (a study activity on Learn, never scored); (b) for
+  spelling (a fixed bank of words Portuguese speakers misspell).
+- The grader prompt is now `gap_grade@118f33` (checklist b). **Holdout, graded ONCE: 13 of 15 (86.7%, kappa 0.75).
+  Dev: 33 of 35 (94.3%, kappa 0.89). All 50 rows: 46 of 50 (92%)**, above the PLAN line of 45. No wrong answer was
+  ever called correct. The holdout is now used and is never graded again for prompt work.
+- The 2 holdout misses are the same patterns as before, strict, never lenient: a slip of another skill
+  ("must have forgot") and a form that is also right ("take a decision", British English).
+
+---
+
 ## 2026-12-07 (part 6) - all paused skills back, a better grader prompt to decide, 19 of 20 skill fit (Claude alone)
 
 - **Queue task 3 done: 0 paused skills** (13 in the morning). Back by their blind checks (under 30% bad): present_simple,
