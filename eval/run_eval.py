@@ -146,6 +146,11 @@ def grade_gold_row(gold_row, model_asked, effort):
     if code_result != grading.NO_MATCH:
         result_row["gemini_verdict"] = "correct"
         result_row["graded_by"] = "code"
+
+        # Like Practice: a small letter where a capital is needed is correct + a detected capitalization row.
+        if code_result == grading.CAPITALIZATION_SLIP:
+            result_row["gemini_detected_skill"] = "capitalization"
+
         return result_row
 
     # The same explanation language as the Practice page, so the gold file tests the exact Practice prompt.

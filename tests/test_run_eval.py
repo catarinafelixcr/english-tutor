@@ -20,6 +20,26 @@ def make_gold_rows(row_count=3):
     return pd.DataFrame(rows)
 
 
+def test_a_capitalization_slip_graded_by_code_records_its_detected_skill(no_settings, monkeypatch):
+    # 2026-12-07, gold row g11: "on monday" for "on Monday". Practice saves correct + a detected capitalization row
+    # with no AI request; before the fix the eval recorded no detected skill (a wrong detected-skill agreement).
+    def fail_if_the_ai_is_called(*arguments, **keyword_arguments):
+        raise AssertionError("the code grades this row")
+
+    monkeypatch.setattr(llm, "ask", fail_if_the_ai_is_called)
+    gold_row = make_gold_rows(1).iloc[0].copy()
+    gold_row["skill_id"] = "prepositions_time"
+    gold_row["sentence"] = "My English class is ___, after work."
+    gold_row["expected_answer"] = "on Monday"
+    gold_row["learner_answer"] = "on monday"
+
+    result_row = run_eval.grade_gold_row(gold_row, "model-x", "low")
+
+    assert result_row["graded_by"] == "code"
+    assert result_row["gemini_verdict"] == "correct"
+    assert result_row["gemini_detected_skill"] == "capitalization"
+
+
 def make_wrong_grade():
     return GapGrade(verdict="wrong", error_type="grammar", mistake_text="ask", why_wrong="She needs -s.",
                     rule="he / she / it + verb-s", correction="asks",
