@@ -18,7 +18,8 @@ import json
 from tutor import db, help_ladder, prompts
 from tutor.schemas import Exercise
 
-FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns"]
+FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
+                        "uncountable_nouns"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -356,6 +357,80 @@ SUBJECT_PRONOUNS_BANK = [
      "answer": "they", "hint": "A family visit"},
 ]
 
+# ---------- uncountable_nouns (reviewed by one subagent, 2026-12-07) ----------
+# The 30 items of docs/review/fixed_bank_uncountable_nouns.md. The trap is the plural a Portuguese speaker writes
+# (informações → "informations") or the plural verb ("the news are").
+
+UNCOUNTABLE_WHY_TEMPLATES = {
+    "noun": ("In Portuguese this word has a plural, so \"{trap}\" feels right. In English {answer} is uncountable: it "
+             "has no plural and no a / an (some {answer}, a lot of {answer})."),
+    "verb": ("The subject is uncountable, so it is singular in English, even when the Portuguese word is plural or "
+             "feels plural: {answer}, not {trap}."),
+}
+
+UNCOUNTABLE_BANK = [
+    {"sentence": "Can you give me some ___ (advice) about my CV?",
+     "answer": "advice", "trap": "advices", "kind": "noun", "hint": "Help before a job interview"},
+    {"sentence": "My teacher always gives me good ___ (advice) before an exam.",
+     "answer": "advice", "trap": "advices", "kind": "noun", "hint": "Help from someone who knows more"},
+    {"sentence": "I need more ___ (information) about the train times.",
+     "answer": "information", "trap": "informations", "kind": "noun", "hint": "Planning a trip"},
+    {"sentence": "The website has a lot of useful ___ (information) for tourists.",
+     "answer": "information", "trap": "informations", "kind": "noun", "hint": "Reading before a holiday"},
+    {"sentence": "We bought some new ___ (furniture) for the living room.",
+     "answer": "furniture", "trap": "furnitures", "kind": "noun", "hint": "Making a home more comfortable"},
+    {"sentence": "There is too much ___ (furniture) in this small office.",
+     "answer": "furniture", "trap": "furnitures", "kind": "noun", "hint": "A room with no space to walk"},
+    {"sentence": "How much ___ (luggage) can I take on the plane?",
+     "answer": "luggage", "trap": "luggages", "kind": "noun", "hint": "Rules at the airport"},
+    {"sentence": "She always travels with a lot of ___ (luggage).",
+     "answer": "luggage", "trap": "luggages", "kind": "noun", "hint": "Packing for a trip"},
+    {"sentence": "The children have a lot of ___ (homework) tonight.",
+     "answer": "homework", "trap": "homeworks", "kind": "noun", "hint": "Work for school after class"},
+    {"sentence": "Our team got some very good ___ (feedback) from the client.",
+     "answer": "feedback", "trap": "feedbacks", "kind": "noun", "hint": "Comments after a presentation"},
+    {"sentence": "Thank you for all your ___ (feedback) on my report.",
+     "answer": "feedback", "trap": "feedbacks", "kind": "noun", "hint": "Comments on a document"},
+    {"sentence": "We need some new ___ (software) for the data analysis.",
+     "answer": "software", "trap": "softwares", "kind": "noun", "hint": "Programs for the computer"},
+    {"sentence": "The gym has a lot of modern ___ (equipment).",
+     "answer": "equipment", "trap": "equipments", "kind": "noun", "hint": "Machines for exercise"},
+    {"sentence": "I listen to a lot of ___ (music) when I work.",
+     "answer": "music", "trap": "musics", "kind": "noun", "hint": "Sounds that help to concentrate"},
+    {"sentence": "She has a lot of ___ (knowledge) about statistics.",
+     "answer": "knowledge", "trap": "knowledges", "kind": "noun", "hint": "An expert in numbers"},
+    {"sentence": "The police found new ___ (evidence) against the thief.",
+     "answer": "evidence", "trap": "evidences", "kind": "noun", "hint": "A crime investigation"},
+    {"sentence": "You are making good ___ (progress) with your English.",
+     "answer": "progress", "trap": "progresses", "kind": "noun", "hint": "Getting better at a language"},
+    {"sentence": "There is a lot of ___ (traffic) in the city centre every morning.",
+     "answer": "traffic", "trap": "traffics", "kind": "noun", "hint": "Cars on the road at rush hour"},
+    {"sentence": "She is doing ___ (research) on climate change at the university.",
+     "answer": "research", "trap": "researches", "kind": "noun", "hint": "Work as a scientist"},
+    {"sentence": "I don't have much ___ (money) left at the end of the month.",
+     "answer": "money", "trap": "moneys", "kind": "noun", "hint": "A small salary"},
+    {"sentence": "Please be quiet: the news ___ (be) on TV right now.",
+     "answer": "is", "trap": "are", "kind": "verb", "hint": "Someone wants to hear the programme"},
+    {"sentence": "The information on this page ___ (be) wrong at the moment, so please don't use it.",
+     "answer": "is", "trap": "are", "kind": "verb", "hint": "A mistake on a website"},
+    {"sentence": "Sorry, your luggage ___ (be) too heavy, so you need to pay extra.",
+     "answer": "is", "trap": "are", "kind": "verb", "hint": "A problem at the check-in desk"},
+    {"sentence": "Come and see our new flat: the furniture ___ (be) very modern.",
+     "answer": "is", "trap": "are", "kind": "verb", "hint": "A home that looks new"},
+    {"sentence": "Read this book: the advice in it ___ (be) very useful for beginners.",
+     "answer": "is", "trap": "are", "kind": "verb", "hint": "A guide for people who are starting"},
+    {"sentence": "My hair ___ (be) too long, so I need a haircut.",
+     "answer": "is", "trap": "are", "kind": "verb", "hint": "A visit to the hairdresser soon"},
+    {"sentence": "Don't drive to work today: the traffic in Lisbon ___ (be) terrible right now.",
+     "answer": "is", "trap": "are", "kind": "verb", "hint": "Driving to work in the capital"},
+    {"sentence": "Be careful with these machines: the equipment in this hospital ___ (be) very expensive.",
+     "answer": "is", "trap": "are", "kind": "verb", "hint": "Machines that cost a lot"},
+    {"sentence": "Don't forget: this software ___ (need) an update every month.",
+     "answer": "needs", "trap": "need", "kind": "verb", "hint": "Keeping a program safe"},
+    {"sentence": "Please don't take anything: all the money in this box ___ (belong) to the school.",
+     "answer": "belongs", "trap": "belong", "kind": "verb", "hint": "Money collected for a good cause"},
+]
+
 def make_item_version(exercise_fields):
     # One version per ITEM (like a prompt version): an item whose text changes gets a new version, so its old saved
     # exercise is never shown again; the other items keep their version, their row and their answer history.
@@ -426,6 +501,11 @@ def get_bank_exercises(skill_id):
     if skill_id == "subject_pronouns":
         for item in SUBJECT_PRONOUNS_BANK:
             bank_exercises.append(make_bank_exercise(skill_id, item, None, None))
+
+    if skill_id == "uncountable_nouns":
+        for item in UNCOUNTABLE_BANK:
+            trap_why = UNCOUNTABLE_WHY_TEMPLATES[item["kind"]].format(trap=item["trap"], answer=item["answer"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises
 

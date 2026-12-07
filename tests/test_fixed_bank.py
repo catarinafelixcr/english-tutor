@@ -49,7 +49,8 @@ def make_date(day, hour):
 # ---------- the bank itself ----------
 
 # The size of each bank (my decisions: 30 for the first two, 40 for questions_negatives, 2026-12-04).
-BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40, "subject_pronouns": 30}
+BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40, "subject_pronouns": 30,
+              "uncountable_nouns": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():

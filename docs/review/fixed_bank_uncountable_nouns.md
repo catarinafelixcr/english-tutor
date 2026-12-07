@@ -11,7 +11,7 @@ is an adjective): meaning problems the solver cannot see. The nouns are a closed
 - Items 1–20: the noun in brackets stays uncountable (no -s). The trap is the plural a Portuguese speaker writes
   (informações → "informations", conselhos → "advices"). Only nouns that are uncountable in this meaning.
 - Items 21–30: the verb agrees with an uncountable noun (is / needs, never are / need). Each sentence has a present
-  signal (every, now, a general fact), so "was" does not fit.
+  clause or a present imperative, so "was" does not fit (fixed after the review).
 - Clue type "base_word": the word in brackets. The trap is confirmed from the start (graded by code).
 - The hint is about the situation and never contains the answer. Level A2.
 
@@ -37,17 +37,21 @@ is an adjective): meaning problems the solver cannot see. The nouns are a closed
 | 18 | There is a lot of ___ (traffic) in the city centre every morning. | traffic | traffics | Cars on the road at rush hour |
 | 19 | She is doing ___ (research) on climate change at the university. | research | researches | Work as a scientist |
 | 20 | I don't have much ___ (money) left at the end of the month. | money | moneys | A small salary |
-| 21 | The news ___ (be) on TV every evening at eight o'clock. | is | are | A programme at the same time each day |
-| 22 | The information on this page ___ (be) wrong, so please check it again. | is | are | A mistake on a website |
-| 23 | Your luggage ___ (be) too heavy for this flight. | is | are | A problem at the check-in desk |
-| 24 | The furniture in our new flat ___ (be) very modern. | is | are | A home that looks new |
-| 25 | The advice in this book ___ (be) very useful for beginners. | is | are | A guide for people who are starting |
+| 21 | Please be quiet: the news ___ (be) on TV right now. | is | are | Someone wants to hear the programme |
+| 22 | The information on this page ___ (be) wrong at the moment, so please don't use it. | is | are | A mistake on a website |
+| 23 | Sorry, your luggage ___ (be) too heavy, so you need to pay extra. | is | are | A problem at the check-in desk |
+| 24 | Come and see our new flat: the furniture ___ (be) very modern. | is | are | A home that looks new |
+| 25 | Read this book: the advice in it ___ (be) very useful for beginners. | is | are | A guide for people who are starting |
 | 26 | My hair ___ (be) too long, so I need a haircut. | is | are | A visit to the hairdresser soon |
-| 27 | The traffic in Lisbon ___ (be) terrible every morning. | is | are | Driving to work in the capital |
-| 28 | The equipment in this hospital ___ (be) very expensive. | is | are | Machines that cost a lot |
-| 29 | This software ___ (need) an update every month. | needs | need | Keeping a program safe |
-| 30 | All the money in this box ___ (belong) to the school. | belongs | belong | Money collected for a good cause |
+| 27 | Don't drive to work today: the traffic in Lisbon ___ (be) terrible right now. | is | are | Driving to work in the capital |
+| 28 | Be careful with these machines: the equipment in this hospital ___ (be) very expensive. | is | are | Machines that cost a lot |
+| 29 | Don't forget: this software ___ (need) an update every month. | needs | need | Keeping a program safe |
+| 30 | Please don't take anything: all the money in this box ___ (belong) to the school. | belongs | belong | Money collected for a good cause |
 
 ## Review
 
-(The subagent's findings and Claude's fixes go here.)
+One subagent (fresh context, 2026-12-07) checked the 30 items. Items 1–20: no problem ("researches" and "moneys"
+exist in formal or legal English, but not in these sentences). **Items 21–29 except 26: 9 problems, all fixed**:
+"was" / "needed" / "belonged" also fitted (a past habit with "every evening", or a report after the event). Each
+new item has a present clause or a present imperative ("Please be quiet: the news ___ (be) on TV right now"), so the
+past form clashes. The traps were already clearly wrong. Item 26 ("so I need a haircut") was fine.
