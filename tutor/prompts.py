@@ -266,7 +266,7 @@ def get_gap_exercise_batch_prompt_version(skill_id=None):
 
 GAP_GRADE_PROMPT_NAME = "gap_grade"
 
-# English until Step 3 adds the selector (Portuguese or English).
+# The grader always explains in English (your decision, Step 3): only the reviewed cards follow the language selector.
 DEFAULT_EXPLANATION_LANGUAGE = "English"
 
 # The AI is called ONLY when the code found no match, so the answer is never the expected or an accepted one.

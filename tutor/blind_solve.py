@@ -3,9 +3,9 @@
 Idea: if a careful solver gives an answer that is not the expected or an accepted one, the sentence probably allows
 more than one answer (ambiguous), or its answer is wrong. Such an exercise would be dropped.
 
-Not used by the Practice page yet: first the experiment (scripts/blind_solve_experiment.py) measures it against my
-hand labels. What the solver sees: the sentence and the instruction line, like me before any help. Never the hint,
-the expected answer, the accepted answers or the trap.
+Used on every new Practice batch since 2026-12-04 (session 2); the first experiment was
+scripts/blind_solve_experiment.py, measured against my hand labels. What the solver sees: the sentence and the
+instruction line, like me before any help. Never the hint, the expected answer, the accepted answers or the trap.
 
 Two versions, measured on the same 119 labelled exercises:
 - first version (2026-12-03): ask_solver() + judge_solved_answer(): ONE best answer, drop when it is not accepted.

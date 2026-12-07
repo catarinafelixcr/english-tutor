@@ -4,7 +4,7 @@
     python -m scripts.run_test_app --keep     start the app on the old test copy (no new copy)
     python -m scripts.run_test_app --check    after the test: the answers in the test copy, and rows with no skill
 
-The test app runs on http://localhost:8502 (the real one on 8501) and shows a red "TEST DATABASE" banner.
+The test app runs on http://localhost:8502 (the real one on 8501) and shows an orange "TEST DATABASE" banner.
 AI requests still use my real Gemini quota, so they are still counted in logs/ai_log.jsonl.
 """
 

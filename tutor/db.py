@@ -621,7 +621,7 @@ def row_to_exercise(exercise_row):
 
 
 def get_exercise(exercise_id, database_path=DEFAULT_DATABASE_PATH):
-    # One exercise as an Exercise model, or None if the id does not exist. For scripts (drop_trap.py).
+    # One exercise as an Exercise model, or None if the id does not exist. Used by scripts and by Learn.
     with connect(database_path) as connection:
         connection.row_factory = sqlite3.Row
         exercise_row = connection.execute("SELECT * FROM exercises WHERE id = ?", (exercise_id,)).fetchone()
