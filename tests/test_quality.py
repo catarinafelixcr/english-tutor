@@ -102,12 +102,13 @@ def test_worst_skill_first():
 
 
 def test_a_framed_skill_counts_only_its_own_new_version():
-    # 2026-12-03: frames give possessive_pronouns a new version. Its 5 old bad exercises stop counting (a fresh
-    # start for the new prompt), while to_be keeps the common version.
+    # 2026-12-03: frames give a skill a new version. Its 5 old bad exercises stop counting (a fresh start for the
+    # new prompt), while to_be keeps the common version. (subject_pronouns since 2026-12-07: possessive_pronouns has
+    # no frames any more, it uses the fixed bank.)
     rows = []
 
     for number in range(5):
-        rows.append([number, "possessive_pronouns", prompts.get_gap_exercise_batch_prompt_version(), "2026-12-03", 1])
+        rows.append([number, "subject_pronouns", prompts.get_gap_exercise_batch_prompt_version(), "2026-12-03", 1])
 
     rows.append([10, "to_be", prompts.get_gap_exercise_batch_prompt_version(), "2026-12-03", 0])
 
