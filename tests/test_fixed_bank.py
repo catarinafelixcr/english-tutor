@@ -48,21 +48,30 @@ def make_date(day, hour):
 
 # ---------- the bank itself ----------
 
-def test_each_skill_has_30_different_sentences():
+# The size of each bank (my decisions: 30 for the first two, 40 for questions_negatives, 2026-12-04).
+BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40}
+
+
+def test_each_skill_has_its_number_of_different_sentences():
+    assert sorted(BANK_SIZES) == sorted(fixed_bank.FIXED_BANK_SKILL_IDS)
+
     for skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
         sentences = []
 
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             sentences.append(exercise.prompt_text)
 
-        assert len(sentences) == 30
-        assert len(set(sentences)) == 30
+        assert len(sentences) == BANK_SIZES[skill_id]
+        assert len(set(sentences)) == BANK_SIZES[skill_id]
 
 
 def test_every_bank_exercise_is_a_good_gap_exercise():
     for exercise in every_bank_exercise():
         assert exercise.prompt_text.count("___") == 1, exercise.prompt_text
-        assert not exercise.prompt_text.startswith("___"), exercise.prompt_text
+
+        # A question can start with the gap ("___ (you / drink) coffee...?"): only questions_negatives does.
+        if exercise.skill_id != "questions_negatives":
+            assert not exercise.prompt_text.startswith("___"), exercise.prompt_text
         assert exercise.level == "A2"
         assert exercise.trap_confirmed is True
         assert exercise.model == fixed_bank.BANK_MODEL
@@ -72,7 +81,17 @@ def test_every_bank_exercise_is_a_good_gap_exercise():
 
 def test_no_hint_gives_the_answer_away():
     for exercise in every_bank_exercise():
+        # questions_negatives: the subject and the verb are in the clue already ("the shop / open"); the hint must
+        # not give the OTHER words of the answer (do / does / did, a form of the verb).
+        words_the_learner_sees = []
+
+        if exercise.skill_id == "questions_negatives":
+            words_the_learner_sees = exercise.prompt_text.lower().replace("(", " ").replace(")", " ").split()
+
         for answer_word in exercise.expected_answer.split(" "):
+            if answer_word.lower() in words_the_learner_sees:
+                continue
+
             assert not contains_whole_words(exercise.hint, answer_word), exercise.prompt_text
 
 
@@ -369,3 +388,49 @@ def test_old_gemini_sentences_of_a_bank_skill_leave_the_stock(database_path):
     db.save_exercise(old_exercise, database_path)
 
     assert exercises.get_usable_stock("A2", None, None, database_path) == []
+
+
+# ---------- questions_negatives (in the code 2026-12-07) ----------
+
+def test_the_questions_negatives_bank_has_the_40_reviewed_items():
+    bank_exercises = fixed_bank.get_bank_exercises("questions_negatives")
+    kinds = []
+
+    for item in fixed_bank.QUESTIONS_NEGATIVES_BANK:
+        kinds.append(item["kind"])
+
+    assert len(bank_exercises) == 40
+    assert kinds.count("question_present") == 12
+    assert kinds.count("question_past") == 10
+    assert kinds.count("negative_present") == 6
+    assert kinds.count("negative_past") == 6
+    assert kinds.count("no_do") == 6
+
+
+def test_every_negative_also_accepts_the_full_form():
+    # My rule (2026-12-04): "does not drink" and "did not see" are right too.
+    for item in fixed_bank.QUESTIONS_NEGATIVES_BANK:
+        if item["kind"] == "negative_present":
+            assert item["accepted"] == ["does not " + item["answer"].removeprefix("doesn't ")]
+
+        if item["kind"] == "negative_past":
+            assert item["accepted"] == ["did not " + item["answer"].removeprefix("didn't ")]
+
+
+def test_the_questions_negatives_trap_is_graded_by_code_with_its_why():
+    exercise = fixed_bank.get_bank_exercises("questions_negatives")[12]
+
+    assert exercise.prompt_text == "Where ___ (you / go) on holiday last summer?"
+    assert exercise.trap == "you went"
+    assert exercise.trap_confirmed is True
+    assert "a past question needs did before the subject" in exercise.trap_why
+    assert exercise.trap_why.endswith("did you go.")
+    assert exercise.model == fixed_bank.BANK_MODEL
+
+
+def test_no_hint_gives_the_answer_or_do_does_did():
+    for item in fixed_bank.QUESTIONS_NEGATIVES_BANK:
+        hint_words = item["hint"].lower().split()
+
+        for helper_word in ["do", "does", "did"]:
+            assert helper_word not in hint_words

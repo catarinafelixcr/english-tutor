@@ -97,6 +97,24 @@ docs/             plan, progress, journal and learning notes
 10. Skill ids are never renamed or deleted (old attempts point to them). To retire a skill, set `"active": False` in `tutor/skills.py`. `init_db()` must be safe to run many times: no duplicates, nothing deleted.
 11. Every hand check in an experiment is blind (2026-12-04): `python -m scripts.blind_check prepare` shuffles the sentences of all arms and hides the arm; Catarina or Claude labels them; only then `python -m scripts.blind_check reveal` shows which arm made each one. The experiment script itself never prints a sentence next to its arm. Experiments run on a copy of the database, with a request limit.
 
+## Working alone (since 2026-12-07)
+
+When I say "continue", Claude works alone on the queue below. This replaces "show a plan and wait for my OK" and "ask before each terminal command" (section "How to work with me") for the queue only.
+
+- Each "continue" = the next 1 or 2 tasks of the queue, then stop with a short summary (max 10 lines).
+- Save my Claude usage (my Pro plan is shared with my chats): small steps, do not reread big files that are not needed, no subagent except one to review a new bank.
+- Commit only when pytest's own exit code is 0 (never through a pipe). Push after each task.
+- At most 150 Gemini requests per day for Claude's work. Experiments follow rule 11 (a copy of the database, a cap, a blind check).
+- Stop and wait for me only for: a new library, a change to an existing table, deleting my data, anything with `.env` or keys, or a change to a decision written in docs/JOURNAL.md or docs/PLAN.md.
+- Every session still ends with JOURNAL.md, PROGRESS.md and the session file in `docs/review/`.
+
+The queue (tick or update it here when a task is done):
+
+1. [done 2026-12-07] The questions_negatives bank into the code (my review is done).
+2. Part 4: finish the 13 dev rows, then compare effort "low" with the default effort. Decision rule (Claude applies it alone): switch the grader to the default effort only if it agrees with gold on at least 2 more dev rows AND never calls a wrong answer correct. Never touch the holdout rows.
+3. Paused skills, groups 1 to 4 (`docs/review/paused_skills_2026-12-07.md`): experiments and fixes. A skill comes back alone when its blind check gives under 30% bad. A new bank: Claude writes it, one subagent reviews it, Claude fixes it, then it goes into the code.
+4. Then the next steps of docs/PLAN.md, in order (a plan in the session file, then build).
+
 ## Code style (my preferences)
 
 - Blank lines between logical blocks, functions and classes. Let the code breathe.

@@ -18,7 +18,7 @@ import json
 from tutor import db, help_ladder, prompts
 from tutor.schemas import Exercise
 
-FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position"]
+FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -178,6 +178,117 @@ ADJECTIVE_BANK = [
 
 # ---------- building the exercises ----------
 
+# ---------- questions_negatives (reviewed by me, 2026-12-04; in the code 2026-12-07) ----------
+# The 40 items of docs/review/fixed_bank_questions_negatives.md. "kind" chooses the why; "trap" is the Portuguese-
+# speaker mistake of the card. My rules: the negatives also accept the full form ("does not drink"); a formal full
+# negative question ("did you not go") is correct English too (no item has one yet).
+
+QUESTIONS_NEGATIVES_WHY_TEMPLATES = {
+    "question_present": ("In Portuguese a question has the same words as a normal sentence; only the voice changes. "
+                         "So \"{trap}\" feels right. In English, a question with no other helper verb needs do or "
+                         "does before the subject: {answer}."),
+    "question_past": ("In Portuguese a question has the same words as a normal sentence; only the voice changes. "
+                      "So \"{trap}\" feels right. In English, a past question needs did before the subject, and the "
+                      "verb goes back to its base form: {answer}."),
+    "negative_present": ("In Portuguese the verb keeps its form after não (ela não bebe), so \"{trap}\" feels "
+                         "right. In English, doesn't already shows he / she / it, so the verb goes back to its base "
+                         "form, with no -s: {answer}."),
+    "negative_past": ("In Portuguese the verb keeps its past form after não (não vi), so \"{trap}\" feels right. "
+                      "In English, didn't already shows the past, so the verb goes back to its base form: {answer}."),
+    "no_do": ("With be and with modals (can, should...), English needs no do: the verb itself goes before the "
+              "subject. \"{trap}\" keeps the order of a normal sentence. The question is: {answer}."),
+}
+
+QUESTIONS_NEGATIVES_BANK = [
+    {"sentence": "What time ___ (you / start) work every morning?", "answer": "do you start",
+     "trap": "you start", "kind": "question_present", "hint": "Your routine before the office"},
+    {"sentence": "How often ___ (your brother / go) to the gym?", "answer": "does your brother go",
+     "trap": "your brother goes", "kind": "question_present", "hint": "Exercise habits"},
+    {"sentence": "___ (you / drink) coffee every morning?", "answer": "Do you drink",
+     "trap": "You drink", "kind": "question_present", "hint": "A habit at breakfast"},
+    {"sentence": "What ___ (she / usually / eat) for lunch?", "answer": "does she usually eat",
+     "trap": "she usually eats", "kind": "question_present", "hint": "Her midday meal"},
+    {"sentence": "___ (the shop / open) on Sundays?", "answer": "Does the shop open",
+     "trap": "The shop opens", "kind": "question_present", "hint": "Planning to buy something at the weekend"},
+    {"sentence": "How many hours ___ (your team / work) every week?", "answer": "does your team work",
+     "trap": "your team works", "kind": "question_present", "hint": "The length of a normal working week"},
+    {"sentence": "Where ___ (your parents / spend) every summer?", "answer": "do your parents spend",
+     "trap": "your parents spend", "kind": "question_present", "hint": "Family holidays each year"},
+    {"sentence": "___ (your manager / check) the reports every Friday?", "answer": "Does your manager check",
+     "trap": "Your manager checks", "kind": "question_present", "hint": "A weekly task at the office"},
+    {"sentence": "Why ___ (you / take) the train to work every day?", "answer": "do you take",
+     "trap": "you take", "kind": "question_present", "hint": "Asking about a daily choice of transport"},
+    {"sentence": "How ___ (your children / get) to school every morning?", "answer": "do your children get",
+     "trap": "your children get", "kind": "question_present", "hint": "The way to school"},
+    {"sentence": "When ___ (the museum / close) on weekdays?", "answer": "does the museum close",
+     "trap": "the museum closes", "kind": "question_present", "hint": "Planning a visit after work"},
+    {"sentence": "Which bus ___ (you / usually / take) to the airport?", "answer": "do you usually take",
+     "trap": "you usually take", "kind": "question_present", "hint": "Travelling to catch a flight"},
+    {"sentence": "Where ___ (you / go) on holiday last summer?", "answer": "did you go",
+     "trap": "you went", "kind": "question_past", "hint": "A trip some months ago"},
+    {"sentence": "What time ___ (the meeting / start) yesterday?", "answer": "did the meeting start",
+     "trap": "the meeting started", "kind": "question_past", "hint": "A work event the day before"},
+    {"sentence": "___ (you / see) the email from the client yesterday?", "answer": "Did you see",
+     "trap": "You saw", "kind": "question_past", "hint": "A message that arrived the day before"},
+    {"sentence": "Why ___ (Ana / leave) the party so early last night?", "answer": "did Ana leave",
+     "trap": "Ana left", "kind": "question_past", "hint": "She went home before everyone else"},
+    {"sentence": "How much ___ (your new phone / cost) when you bought it?", "answer": "did your new phone cost",
+     "trap": "your new phone cost", "kind": "question_past", "hint": "The price in the shop"},
+    {"sentence": "Who ___ (you / meet) at the conference last week?", "answer": "did you meet",
+     "trap": "you met", "kind": "question_past", "hint": "New people at a work event"},
+    {"sentence": "___ (your team / finish) the project on time last month?", "answer": "Did your team finish",
+     "trap": "Your team finished", "kind": "question_past", "hint": "A deadline in the past"},
+    {"sentence": "What ___ (you / have) for dinner yesterday?", "answer": "did you have",
+     "trap": "you had", "kind": "question_past", "hint": "The last meal of the day before"},
+    {"sentence": "Where ___ (they / buy) their car two years ago?", "answer": "did they buy",
+     "trap": "they bought", "kind": "question_past", "hint": "A big purchase some time ago"},
+    {"sentence": "How long ___ (the flight / take) last Friday?", "answer": "did the flight take",
+     "trap": "the flight took", "kind": "question_past", "hint": "The hours in the air"},
+    {"sentence": "My sister ___ (not / drink) coffee after six o'clock: she can't sleep.", "answer": "doesn't drink",
+     "trap": "doesn't drinks", "kind": "negative_present",
+     "hint": "A problem with sleep", "accepted": ["does not drink"]},
+    {"sentence": "My boss ___ (not / like) cold weather, so he loves the summer in Portugal.", "answer": "doesn't like",
+     "trap": "doesn't likes", "kind": "negative_present", "hint": "A favourite season", "accepted": ["does not like"]},
+    {"sentence": "Our office ___ (not / open) on Saturdays.", "answer": "doesn't open",
+     "trap": "doesn't opens", "kind": "negative_present", "hint": "The weekend at work", "accepted": ["does not open"]},
+    {"sentence": "My father ___ (not / watch) TV during dinner. It is a family rule.", "answer": "doesn't watch",
+     "trap": "doesn't watches", "kind": "negative_present",
+     "hint": "A rule at the table", "accepted": ["does not watch"]},
+    {"sentence": "He ___ (not / work) on Fridays, so he is at home today.", "answer": "doesn't work",
+     "trap": "doesn't works", "kind": "negative_present",
+     "hint": "A free day every week", "accepted": ["does not work"]},
+    {"sentence": "My sister ___ (not / have) a car because she lives in the city centre.", "answer": "doesn't have",
+     "trap": "doesn't has", "kind": "negative_present", "hint": "Life without driving", "accepted": ["does not have"]},
+    {"sentence": "I ___ (not / see) the film last night because I was tired.", "answer": "didn't see",
+     "trap": "didn't saw", "kind": "negative_past", "hint": "An evening on the sofa", "accepted": ["did not see"]},
+    {"sentence": "She ___ (not / come) to the meeting yesterday.", "answer": "didn't come",
+     "trap": "didn't came", "kind": "negative_past", "hint": "An empty chair at work", "accepted": ["did not come"]},
+    {"sentence": "We ___ (not / go) out last weekend: it rained all the time.", "answer": "didn't go",
+     "trap": "didn't went", "kind": "negative_past",
+     "hint": "Bad weather on Saturday and Sunday", "accepted": ["did not go"]},
+    {"sentence": "The client ___ (not / answer) my email last week.", "answer": "didn't answer",
+     "trap": "didn't answered", "kind": "negative_past", "hint": "Waiting for a reply", "accepted": ["did not answer"]},
+    {"sentence": "They ___ (not / finish) the report on Friday, so they worked on Saturday.", "answer": "didn't finish",
+     "trap": "didn't finished", "kind": "negative_past",
+     "hint": "Extra work at the weekend", "accepted": ["did not finish"]},
+    {"sentence": "My brother ___ (not / call) me on my birthday last year.", "answer": "didn't call",
+     "trap": "didn't called", "kind": "negative_past", "hint": "A forgotten special day", "accepted": ["did not call"]},
+    {"sentence": "___ (you / be) tired after work every day?", "answer": "Are you",
+     "trap": "You are", "kind": "no_do", "hint": "Your energy at the end of the day"},
+    {"sentence": "Where ___ (he / be) from?", "answer": "is he",
+     "trap": "he is", "kind": "no_do", "hint": "A new colleague from another country"},
+    {"sentence": "What ___ (she / be / ask) about the report at the moment?", "answer": "is she asking",
+     "trap": "she is asking", "kind": "no_do", "hint": "A question in the middle of a meeting"},
+    {"sentence": "___ (you / can / help) me with this form, please?", "answer": "Can you help",
+     "trap": "You can help", "kind": "no_do",
+     "hint": "Asking a favour with some paperwork", "accepted": ["Could you help"]},
+    {"sentence": "___ (we / should / book) the hotel today or wait?", "answer": "Should we book",
+     "trap": "We should book", "kind": "no_do", "hint": "Deciding when to reserve a room"},
+    {"sentence": "Why ___ (the trains / be) so slow these days?", "answer": "are the trains",
+     "trap": "the trains are", "kind": "no_do", "hint": "A problem with public transport"},
+]
+
+
 def make_item_version(exercise_fields):
     # One version per ITEM (like a prompt version): an item whose text changes gets a new version, so its old saved
     # exercise is never shown again; the other items keep their version, their row and their answer history.
@@ -238,6 +349,12 @@ def get_bank_exercises(skill_id):
         for item in ADJECTIVE_BANK:
             trap = make_adjective_trap(item["answer"])
             bank_exercises.append(make_bank_exercise(skill_id, item, trap, make_adjective_why(item)))
+
+    if skill_id == "questions_negatives":
+        for item in QUESTIONS_NEGATIVES_BANK:
+            why_template = QUESTIONS_NEGATIVES_WHY_TEMPLATES[item["kind"]]
+            trap_why = why_template.format(trap=item["trap"], answer=item["answer"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises
 
