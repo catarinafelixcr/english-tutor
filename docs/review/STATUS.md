@@ -1,25 +1,28 @@
 # Where we are (updated by Claude after each task)
 
-**Last update:** 2026-12-07
+**Last update:** 2026-12-07 (evening)
 
 ## Now
 
-Queue task 3: the paused skills (`docs/review/paused_skills_2026-12-07.md`). Today only the parts with no Gemini
-request (the daily budget is almost used: 127 of 150).
+Queue task 3, the paused skills. The parts with no Gemini request are done. **9 skills are still paused**, and each
+needs an experiment with requests, so they wait for a new day of budget (127 of 150 used today):
 
-- [x] Code checks (`9101be9`): the "not" check (every skill), past_perfect before / after, the other modals accepted
-  in conditional_first / conditional_third, the irregular verb table. Built and tested; the experiments that measure
-  them come later (they need requests).
-- [x] subject_pronouns bank: 30 items, reviewed by one subagent (2 fixed), in the code (`bff5c06`). No trap (your
-  decision of 2026-12-04). Its frames removed (dead code).
-- [ ] uncountable_nouns bank: written (`e231c9c`), the subagent review is running.
-- [ ] future_forms bank (B1): to write.
-- [ ] With requests (tomorrow): group 1 baseline (24, cap 48), then the measured code checks of groups 2 and 3.
+| Order | Experiment | Skills | Requests (cap) |
+| --- | --- | --- | --- |
+| 1 | Baseline: the real prompt + the solver, no change (`scripts/baseline_experiment.py`) | present_simple, present_continuous, there_is_are, adverb_position | 24 (48) |
+| 2 | The new code checks, measured (already in Practice since `9101be9`) | conditional_first, conditional_third, past_perfect, irregular_verbs, modals_base_verb | 30 (60) |
 
-## Done today
+Each: blind check by Claude; under 30% bad → the skill's date goes into `quality.SKILLS_CHECKED_AFTER_PAUSE` and it
+comes back. Over 30%: step 2 of `docs/review/paused_skills_2026-12-07.md` (signal words; adverb clue rule).
 
-- Queue task 1: the questions_negatives bank in the code (`856f7a7`).
-- Queue task 2: Part 4, low against default effort: **low stays** (`cc346d6`).
+## Done today (queue)
+
+- Task 1: questions_negatives bank in the code (`856f7a7`).
+- Task 2: Part 4, low against default effort: **low stays** (`cc346d6`).
+- Task 3 (no-request parts):
+  - code checks in every new batch (`9101be9`);
+  - 3 new banks, each reviewed by one subagent and fixed: subject_pronouns (`bff5c06`, no trap), uncountable_nouns
+    (`5bc0556`), future_forms (`1b2c3ae`, B1). A bank skill is never paused: 13 → 9 paused skills.
 
 ## Gemini requests used by Claude today
 

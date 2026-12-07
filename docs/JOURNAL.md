@@ -5,6 +5,35 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-07 (part 5) - working alone: effort decision, code checks, 3 new banks (Claude alone)
+
+**What was done**
+
+- New rule from me: Claude does not wait for "continue"; it keeps going and saves the state in `docs/review/STATUS.md`.
+- **Part 4, queue task 2:** all 35 dev rows with low effort: 30 agree with gold. The default effort: 27 of 31 graded
+  (it cannot reach 32), so by my rule **the grader stays on low**. Both efforts miss the same 5 rows, always strict (a
+  right answer graded down): the prompt must change, not the effort. `.env` was never read or changed (the effort
+  was set for one run in the process environment).
+- **Queue task 3, no-request parts:** `tutor/skill_checks.py` in every new batch (a negative answer needs "not" in the
+  clue; past_perfect without before / after; conditionals accept the other modals; irregular verbs checked against a
+  table). Three new fixed banks, each reviewed by one subagent: subject_pronouns (2 fixed, no trap), uncountable_nouns
+  (9 fixed), future_forms (18 fixed, B1). Their dead frames removed. 9 skills are still paused: their experiments
+  need requests (tomorrow).
+
+**Problems and how they were solved**
+
+- Gemini was busy (503) for much of the day: busy rows used about a third of the requests.
+- The bank reviews found real mistakes: 4 future_forms traps were correct English ("We fly to Madeira on Friday",
+  a timetable), and 9 uncountable items allowed "was". A trap that is correct English would grade me wrong: the
+  review is worth its cost.
+- Two hints shared a word with the answer, and two sentences had "!": the existing tests caught both.
+
+**Lessons**
+
+- A trap must be wrong in EVERY reading, not only in the one the writer had in mind.
+
+---
+
 ## 2026-12-07 (part 4) - "Working alone" in CLAUDE.md, questions_negatives bank in the code (Claude alone)
 
 - CLAUDE.md has a "Working alone" section: on "continue", Claude does the next 1 or 2 tasks of the queue and stops with
