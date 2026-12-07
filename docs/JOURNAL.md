@@ -5,6 +5,21 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-07 (part 4) - "Working alone" in CLAUDE.md, questions_negatives bank in the code (Claude alone)
+
+- CLAUDE.md has a "Working alone" section: on "continue", Claude does the next 1 or 2 tasks of the queue and stops with
+  a short summary; at most 150 Gemini requests a day; commit only on pytest's own exit code 0.
+- Queue task 1 done: the 40 reviewed questions_negatives items are in `tutor/fixed_bank.py` (no Gemini for this skill;
+  traps graded by code with the reviewed whys; the negatives also accept "does not" / "did not"). Its old Gemini
+  sentences leave the stock, and a bank skill is never paused, so rule d now pauses 12 skills.
+- Two old bank tests were adapted, not loosened: the bank size is per skill (30, 30, 40), and only questions_negatives
+  may start with the gap (a question does). Effect: "do you drink" with a small d = correct + the capitalization
+  reminder, like every gap at the start of a sentence.
+- Note for queue task 2: switching the grader effort means changing `AI_REASONING_EFFORT_GRADE` in `.env`, and `.env`
+  is on the stop list. Claude will measure and decide with the rule, then ask me to change the line.
+
+---
+
 ## 2026-12-07 (part 3) - the holdout split, Gemini's first gold numbers, the paused skills grouped (Claude alone)
 
 **The holdout split is drawn ONCE and never again.** `python -m eval.run_eval --make-split`, seed **20261119**

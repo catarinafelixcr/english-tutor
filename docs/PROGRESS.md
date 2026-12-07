@@ -113,12 +113,10 @@ Write here anything you learned, problems you found, and decisions you made.
 - 2026-12-04 (session 2, end): Step 3b parts a to e built; experiment B (the card in the creation prompt: no difference); every experiment hand check is now blind (`scripts/blind_check.py`); questions_negatives option (a) still 40% bad, so a fixed bank of 40 items is written for my review (not in the code); Q7 bold key words. 1114 tests.
 - 2026-12-05 (Claude alone): code health review (2 bugs fixed), stock check (96 read: 14 bad, 14 doubtful), refill (78 requests, 81 new sentences: 13 bad, 10 doubtful), Part 4 built without any judge request. Database not changed except the refill. 1146 tests. Details: `docs/review/2026-12-05-session.md`.
 - 2026-12-07 (Claude alone): judge A ran (7 disagreements, `docs/review/gold_disagreements_2026-12-07.md`); F1–F11 fixed; learning note 020. Windows now blocks a pandas file: app, pytest and database scripts do not run; today's Python changes wait uncommitted. Details: `docs/review/2026-12-07-session.md`.
+- 2026-12-07 (part 4): CLAUDE.md "Working alone"; queue task 1 done: the questions_negatives bank (40 items) in the code. 1122 tests.
 - 2026-12-07 (part 3): holdout split drawn once; Gemini 20 of 22 dev rows (37 of 40 requests); the 13 paused skills grouped (`docs/review/paused_skills_2026-12-07.md`). 1118 tests.
 - 2026-12-07 (part 2): 50 gold verdicts; 51 sentences reported (13 skills now paused by rule d); P1–P3 fixed test-first, P4 not a bug; dead code and simple duplicates removed. 1116 tests.
 
 **Next session**
 
-1. The 13 paused skills: choose the experiments (`docs/review/paused_skills_2026-12-07.md`; my recommendation: group 1 baseline, 24 requests, and the questions_negatives bank review).
-2. Part 4: finish the 13 dev rows (about 13 requests, cap 20), then the effort comparison on the dev rows.
-3. My browser test (`docs/review/2026-12-04-look-and-feel.md`).
-4. Q3, Q5, Q6 of DESIGN.md, after the browser test.
+Say "continue": Claude follows the queue in CLAUDE.md ("Working alone"). Next: task 2 (finish the 13 dev rows, then the effort comparison).
