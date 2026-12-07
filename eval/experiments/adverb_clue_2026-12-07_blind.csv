@@ -1,0 +1,28 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,Tourists ___ ( ask / often ) me for directions near the central station.,often ask,[],People frequently want to know the way when they are outside the transport hub.,good,one natural answer
+2,My luggage ___ ( arrive / often ) late at the airport carousel.,often arrives,[],This is a frequent problem when you wait for your bags.,good,one natural answer
+3,My black bag ___ ( arrive / never ) on the belt with the other bags.,never arrives,[],Think about a missing item after your flight.,good,one natural answer
+4,This messy file ___ ( have / often ) bad numbers in the first column.,often has,[],Consider how common these errors are in untidy datasets.,bad,one file with often: odd meaning
+5,My friends ___ ( meet / often ) at the café on Saturdays.,often meet,[],You are talking about your usual weekend social plans.,good,one natural answer
+6,I ___ ( lift / never ) heavy weights without a gym partner nearby.,never lift,[],You are being careful with your safety while exercising.,good,one natural answer
+7,Our flight to London ___ ( be / often ) late on rainy days.,is often,[],Think about bad weather and waiting at the airport.,good,one natural answer
+8,The project manager ___ ( send / always ) the final report on Friday afternoons.,always sends,[],It happens every week without exception at the end of the work week.,good,one natural answer
+9,We ___ ( use / always ) this new software to check our daily numbers.,always use,[],Reflect on how regular your work routine is with the new tool.,good,one natural answer
+10,My morning train ___ ( be / never ) on time during the winter.,is never,[],The transport is always late in cold weather.,good,one natural answer
+11,We ___ ( buy / often ) fresh fruit at the big market on Saturdays.,often buy,[],Think about how regular your weekend shopping is.,good,one natural answer
+12,The ticket seller ___ ( find / never ) my reservation on the computer.,never finds,[],The staff member is unable to locate your booking.,bad,never finds my reservation: an odd habit
+13,The hotel receptionist ___ ( give / usually ) a city map to new guests.,usually gives,[],This is what people at the desk do for visitors who arrive.,good,one natural answer
+14,I ___ ( write / always ) a SQL query before I look at the raw data.,always write,[],You do this action every single time before checking the data.,good,one natural answer
+15,This machine learning model ___ ( give / never ) correct outputs when the input file is empty.,never gives,[],It is impossible for this model to produce a good result in that case.,good,one natural answer
+16,My colleague ___ ( explain / always ) the sales chart during our morning meeting.,always explains,[],Think about what happens in every single morning meeting.,good,one natural answer
+17,She ___ ( do / always ) ten minutes of stretching before running.,always does,[],Think about a habit you do every single time you work out.,good,one natural answer
+18,Our next-door neighbour ___ ( play / never ) loud music late at night.,never plays,[],Think about a quiet neighbour who respects your sleep.,good,one natural answer
+19,The marketing team ___ ( miss / never ) the Friday afternoon deadline.,never misses,[],Think about their strict habit regarding the end-of-week due date.,good,one natural answer
+20,We ___ ( visit / always ) the old art museum on Sunday mornings.,always visit,[],Think about what you do every Sunday morning.,good,one natural answer
+21,My brother ___ ( cook / usually ) simple pasta dishes on weeknights.,usually cooks,[],Think about what is normal for weekday dinners.,good,one natural answer
+22,The airport bus ___ ( leave / always ) from platform two.,always leaves,[],Think about transport that is late.,good,one natural answer
+23,The ticket officer ___ ( sell / always ) cheap seats for the morning train.,always sells,[],Think about what happens every morning at the station.,good,one natural answer
+24,Our data analyst ___ ( write / often ) short SQL queries to check user numbers.,often writes,[],Consider how regular this task is for the data analyst.,good,one natural answer
+25,My colleague ___ ( explain / often ) the sales chart during our Monday meetings.,often explains,[],"This happens on many Mondays, but not all of them.",good,one natural answer
+26,My team ___ ( clean / often ) the messy customer database on quiet mornings.,often cleans,[],You do this task on many calm days to keep the files in order.,good,one natural answer
+27,My teeth hurt because I ___ ( brush / never ) them before bed.,never brush,[],Think about why your teeth might hurt.,good,one natural answer

@@ -27,10 +27,12 @@ MAXIMUM_BAD_RATE = 0.30
 # conditional_first 1 bad of 5, conditional_third 1 of 6, irregular_verbs 0 of 5, modals_base_verb 0 of 5: back.
 # 2026-12-07: present_continuous with its new signal check: 1 bad of 5
 # (eval/experiments/checks_present_continuous_2026-12-07.csv), back.
+# 2026-12-07: adverb_position, the real prompt in two runs: 5 bad of 14, then 1 of 15 (6 of 29, 21%), back. The
+# clue rule arm (eval/experiments/adverb_clue_2026-12-07.csv) changed nothing: Gemini ignored it.
 SKILLS_CHECKED_AFTER_PAUSE = {"present_simple": "2026-12-07", "there_is_are": "2026-12-07",
                               "conditional_first": "2026-12-07", "conditional_third": "2026-12-07",
                               "irregular_verbs": "2026-12-07", "modals_base_verb": "2026-12-07",
-                              "present_continuous": "2026-12-07"}
+                              "present_continuous": "2026-12-07", "adverb_position": "2026-12-07"}
 
 # My rule (2026-12-04): a prompt change resets the counts of rule d, but a skill paused by hand stays paused until
 # its experiment passes (a bad rate under 30%, checked by hand); only then is it removed from this list.

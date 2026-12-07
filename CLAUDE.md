@@ -114,7 +114,7 @@ The queue (tick or update it here when a task is done):
 
 1. [done 2026-12-07] The questions_negatives bank into the code (my review is done).
 2. [done 2026-12-07: low stays, `docs/review/gemini_dev_run_2026-12-07.md`] Part 4: finish the 13 dev rows, then compare effort "low" with the default effort. Decision rule (Claude applies it alone): switch the grader to the default effort only if it agrees with gold on at least 2 more dev rows AND never calls a wrong answer correct. Never touch the holdout rows.
-3. Paused skills, groups 1 to 4 (`docs/review/paused_skills_2026-12-07.md`): experiments and fixes. A skill comes back alone when its blind check gives under 30% bad. A new bank: Claude writes it, one subagent reviews it, Claude fixes it, then it goes into the code.
+3. [done 2026-12-07: 0 paused; 5 banks, code checks, `docs/review/STATUS.md`] Paused skills, groups 1 to 4 (`docs/review/paused_skills_2026-12-07.md`): experiments and fixes. A skill comes back alone when its blind check gives under 30% bad. A new bank: Claude writes it, one subagent reviews it, Claude fixes it, then it goes into the code.
 4. Then the next steps of docs/PLAN.md, in order (a plan in the session file, then build).
 
 ## Code style (my preferences)

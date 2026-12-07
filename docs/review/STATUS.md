@@ -4,7 +4,7 @@
 
 ## Now
 
-Queue task 3, the paused skills: **2 still paused** (was 13 this morning): adverb_position, past_perfect.
+Queue task 3, the paused skills: **0 paused** (13 this morning). Task 3 is done.
 
 | Skill | Blind check 2026-12-07 | Result |
 | --- | --- | --- |
@@ -15,8 +15,8 @@ Queue task 3, the paused skills: **2 still paused** (was 13 this morning): adver
 | irregular_verbs | 0 of 5 | back |
 | modals_base_verb | 0 of 5 | back |
 | present_continuous | 4 of 8; with the new signal check 1 of 5 | back |
-| adverb_position | 5 of 14 | paused: next, the clue rule (the verb already in the right tense) |
-| past_perfect | 1 of 2, then 1 of 2 (8 of 10 dropped: before / after and the solver) | paused: next, a fixed bank |
+| adverb_position | 5 of 14, then 1 of 15 (6 of 29, 21%); the clue-rule arm 1 of 12, Gemini ignored the rule | back (no prompt change) |
+| past_perfect | 1 of 2, then 1 of 2 (8 of 10 dropped) | a fixed bank of 30 (4 fixed in review) |
 
 Files: `eval/experiments/baseline_group1*_2026-12-07.csv`, `eval/experiments/checks_group2_3*_2026-12-07.csv`.
 
@@ -31,7 +31,7 @@ Files: `eval/experiments/baseline_group1*_2026-12-07.csv`, `eval/experiments/che
 
 ## Gemini requests used by Claude today
 
-236 (Catarina's limit for today: 430).
+about 280 (Catarina's limit for today: 430).
 
 ## Open questions for Catarina
 
