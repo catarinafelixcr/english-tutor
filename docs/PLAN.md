@@ -594,7 +594,15 @@ Four things can make the app teach badly, and each has a fix in the plan.
 **Ideas for later**
 
 - [ ] Paste an article or an email, and the AI creates exercises from it.
-- [ ] Reading section: short texts with questions, and click a word to save it as vocabulary.
+- [ ] **A long text with several gaps** (my idea, 2026-12-07; after the queue in CLAUDE.md). A text of 5 to 8 sentences on one topic, with 5 to 8 gaps of the same skill or of related skills. I type each word. The word list (each word used once) is NOT shown at first: it is a help step, like the hint, and using it is saved as the help level of every gap answered after it.
+  - Mastery: each gap is one attempt of its skill (targeted, saved with `save_attempt()`), graded like a normal gap (code first, then the AI). A gap answered after the word list was shown counts as half (like help levels 2 and 3), because choosing from a list is easier than typing from memory (my rule of 2026-11-22: a 50% guess teaches nothing). A wrong gap goes to Review like a wrong sentence.
+  - Quality: the same pipeline as the gap sentences (the code chooses the skill, the AI writes, the code checks each gap, the blind solver answers each gap blind, a blind hand check in experiments). A text is dropped if one gap is ambiguous: one bad gap spoils the text.
+  - Dragging words needs a new library: when we get there, Claude proposes options (for example: click a word, then click a gap; or a select box per gap, only in the help step).
+- [ ] **Reading** (my idea, 2026-12-07, replaces "short texts with questions"; after the queue). A longer text at my level (150 to 300 words; topics from my life: work, data science, travel), then 3 to 5 questions. Click a word to save it as vocabulary (Review, Step 7).
+  - Questions: typed answers about the meaning (who, what, why), not multiple choice (a guess teaches little).
+  - Mastery: reading comprehension is not a grammar skill, so these answers are saved under a new general skill `reading` (like `listening`, category general) and never change a grammar skill's score. A grammar mistake in my typed answer is saved as a detected attempt of its skill, like in Writing, so it can warn me but never lowers the mastery score of a targeted skill.
+  - Quality of the texts: the code chooses the level, the topic and the length; the AI writes the text AND, for each question, the answer and the sentence of the text that proves it. The code checks that the proving sentence is really in the text. A second blind AI answers the questions from the text alone: a question it answers differently is ambiguous and dropped (like the blind solver). A level check: Claude (or a script) labels a sample of texts as too easy / right / too hard, blind, before the section opens.
+  - Quality of the grading: a gold file for reading (about 20 answers per level, right, partly right and wrong, with the same blind-judge method as the gap gold file), the grader measured with agreement and Cohen's kappa before I trust it.
 - [ ] Replace the box system with a model that predicts when you will forget each skill, trained on your own attempts.
 - [ ] Pronunciation practice for difficult sounds, with minimal pairs (ship and sheep).
 - [ ] Exam mode for IELTS or TOEFL writing tasks.
