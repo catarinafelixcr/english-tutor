@@ -18,7 +18,7 @@ import json
 from tutor import db, help_ladder, prompts
 from tutor.schemas import Exercise
 
-FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives"]
+FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -289,6 +289,73 @@ QUESTIONS_NEGATIVES_BANK = [
 ]
 
 
+# ---------- subject_pronouns (reviewed by one subagent, 2026-12-07) ----------
+# The 30 items of docs/review/fixed_bank_subject_pronouns.md. NO trap (skills.NO_TRAP_SKILL_IDS, my decision of
+# 2026-12-04): a wrong answer goes to the AI grader. The frames of this skill (tutor/frames.py) are no longer used.
+
+SUBJECT_PRONOUNS_BANK = [
+    {"sentence": "I bought a new laptop last week, and ___ is already very slow.",
+     "answer": "it", "hint": "A computer that disappoints"},
+    {"sentence": "We visited the castle on Saturday, but ___ was closed for repairs.",
+     "answer": "it", "hint": "A trip to an old building"},
+    {"sentence": "My sister lost her bag on the train, but ___ was found the next day.",
+     "answer": "it", "hint": "Something left on public transport"},
+    {"sentence": "Don't eat that soup now, because ___ is still very hot.",
+     "answer": "it", "hint": "A meal that needs to cool down"},
+    {"sentence": "I can't use my phone today because ___ has no battery.",
+     "answer": "it", "hint": "A device that needs charging"},
+    {"sentence": "We love this restaurant because ___ has a beautiful view of the river.",
+     "answer": "it", "hint": "A favourite place to eat"},
+    {"sentence": "Please don't sit on that chair, because ___ is broken.",
+     "answer": "it", "hint": "A piece of furniture with a problem"},
+    {"sentence": "I read your report yesterday, and ___ was very clear.",
+     "answer": "it", "hint": "Feedback on a document"},
+    {"sentence": "I took the bus this morning, but ___ was full, so I waited for the next one.",
+     "answer": "it", "hint": "A busy morning on public transport"},
+    {"sentence": "This old printer is slow, but ___ still prints very well.",
+     "answer": "it", "hint": "Office equipment that is many years old"},
+    {"sentence": "Take an umbrella with you, because ___ is raining outside.",
+     "answer": "it", "hint": "The weather now"},
+    {"sentence": "Let's go home now, because ___ is very late.",
+     "answer": "it", "hint": "The time at night"},
+    {"sentence": "I don't want to walk to the station, because ___ is too far from here.",
+     "answer": "it", "hint": "The distance to the trains"},
+    {"sentence": "Wear a warm coat today, because ___ is very cold outside.",
+     "answer": "it", "hint": "The weather in winter"},
+    {"sentence": "I like learning English, but ___ is not easy to remember all the irregular verbs.",
+     "answer": "it", "hint": "An opinion about studying"},
+    {"sentence": "My brother can't come to the party, because ___ has to work on Saturday.",
+     "answer": "he", "hint": "A family member with a busy weekend"},
+    {"sentence": "My mother called me at lunch, because ___ wanted to talk about the holidays.",
+     "answer": "she", "hint": "A phone call from home"},
+    {"sentence": "Our neighbours are very kind, and ___ always help us with the garden.",
+     "answer": "they", "hint": "People who live next door"},
+    {"sentence": "My aunt is on holiday this week, so ___ is not answering any calls.",
+     "answer": "she", "hint": "A relative who is away"},
+    {"sentence": "Ana and I work in the same office, and ___ have lunch together every day.",
+     "answer": "we", "hint": "Two colleagues and their routine"},
+    {"sentence": "You look tired today. Did ___ sleep well last night?",
+     "answer": "you", "hint": "A question to a friend in the morning"},
+    {"sentence": "I was hungry after the meeting, so ___ ate a sandwich.",
+     "answer": "I", "hint": "A late lunch"},
+    {"sentence": "Pedro is my best friend, and ___ lives near my house.",
+     "answer": "he", "hint": "A friendship"},
+    {"sentence": "The children were tired after school, so ___ went to bed early.",
+     "answer": "they", "hint": "The end of a long day"},
+    {"sentence": "My parents are retired, so ___ have a lot of free time now.",
+     "answer": "they", "hint": "Life after work"},
+    {"sentence": "My sister is a nurse, and ___ works at night three times a week.",
+     "answer": "she", "hint": "A job in a hospital"},
+    {"sentence": "My brother and I are twins, so ___ have the same birthday.",
+     "answer": "we", "hint": "Two people born on the same day"},
+    {"sentence": "Your English is very good. Where did ___ learn it?",
+     "answer": "you", "hint": "A compliment and a question"},
+    {"sentence": "I called my uncle this morning, but ___ was still asleep.",
+     "answer": "he", "hint": "An early phone call"},
+    {"sentence": "My cousins visited us in May, and ___ stayed for two weeks.",
+     "answer": "they", "hint": "A family visit"},
+]
+
 def make_item_version(exercise_fields):
     # One version per ITEM (like a prompt version): an item whose text changes gets a new version, so its old saved
     # exercise is never shown again; the other items keep their version, their row and their answer history.
@@ -333,7 +400,7 @@ def make_bank_exercise(skill_id, item, trap, trap_why):
 
     return Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level=BANK_LEVEL,
                     prompt_text=item["sentence"], expected_answer=item["answer"], accepted_answers=accepted_answers,
-                    hint=item["hint"], trap=trap, trap_why=trap_why, trap_confirmed=True, model=BANK_MODEL,
+                    hint=item["hint"], trap=trap, trap_why=trap_why, trap_confirmed=trap is not None, model=BANK_MODEL,
                     prompt_version=make_item_version(exercise_fields))
 
 
@@ -355,6 +422,10 @@ def get_bank_exercises(skill_id):
             why_template = QUESTIONS_NEGATIVES_WHY_TEMPLATES[item["kind"]]
             trap_why = why_template.format(trap=item["trap"], answer=item["answer"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "subject_pronouns":
+        for item in SUBJECT_PRONOUNS_BANK:
+            bank_exercises.append(make_bank_exercise(skill_id, item, None, None))
 
     return bank_exercises
 

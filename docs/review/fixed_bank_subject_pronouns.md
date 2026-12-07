@@ -44,13 +44,21 @@ very quiet": everything fits).
 | 22 | I was hungry after the meeting, so ___ ate a sandwich. | I | A late lunch |
 | 23 | Pedro is my best friend, and ___ lives near my house. | he | A friendship |
 | 24 | The children were tired after school, so ___ went to bed early. | they | The end of a long day |
-| 25 | My parents live in Porto, but ___ want to move to the coast. | they | Plans for a new home |
+| 25 | My parents are retired, so ___ have a lot of free time now. | they | Life after work |
 | 26 | My sister is a nurse, and ___ works at night three times a week. | she | A job in a hospital |
-| 27 | When my friends and I go to the beach, ___ always take a lot of food. | we | A group trip in the summer |
+| 27 | My brother and I are twins, so ___ have the same birthday. | we | Two people born on the same day |
 | 28 | Your English is very good. Where did ___ learn it? | you | A compliment and a question |
 | 29 | I called my uncle this morning, but ___ was still asleep. | he | An early phone call |
 | 30 | My cousins visited us in May, and ___ stayed for two weeks. | they | A family visit |
 
 ## Review
 
-(The subagent's findings and Claude's fixes go here.)
+One subagent (fresh context, 2026-12-07) checked the 30 items: exactly one natural answer, natural English, a hint
+with no pronoun, the right answer. **2 problems, both fixed** (the table above has the new items):
+
+- 25 "My parents live in Porto, but ___ want to move to the coast": "I" and "we" fit too ("but" sets up a
+  contrast). Now: "My parents are retired, so ___ have a lot of free time now." (they)
+- 27 "When my friends and I go to the beach, ___ always take a lot of food": "I" fits too. Now: "My brother and I
+  are twins, so ___ have the same birthday." (we)
+
+All other items: no problem.

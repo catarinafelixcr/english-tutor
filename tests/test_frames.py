@@ -1,5 +1,6 @@
-"""Tests for tutor/frames.py (strategy c): code-built frames for subject_pronouns and much_many. The frames of
-possessive_pronouns and adjective_position were removed on 2026-12-07 (dead code: these skills use the fixed bank)."""
+"""Tests for tutor/frames.py (strategy c): code-built frames, for much_many only since 2026-12-07. The frames of
+possessive_pronouns, adjective_position and subject_pronouns were removed (dead code: these skills use the fixed
+bank)."""
 
 import pytest
 from test_exercises import FakeAsk
@@ -36,50 +37,14 @@ def test_other_skills_get_no_frames():
     assert frames.choose_frames("to_be", 5) == []
 
 
-def test_subject_frames_have_the_3_it_cases_and_2_people():
-    chosen_frames = frames.choose_frames("subject_pronouns", 5)
-    answers = []
-
-    for frame in chosen_frames:
-        answers.append(frame["answer"])
-
-    assert answers.count("it") == 3
-    assert answers.count("he") + answers.count("she") + answers.count("they") == 2
-
-
 def test_subject_pronouns_has_no_brackets_now():
     assert skills.get_gap_clue("subject_pronouns") == "none"
-
-
-# ---------- subject_pronouns ----------
-
-def test_an_it_sentence_at_the_start_with_a_capital_is_kept():
-    frame = {"skill_id": "subject_pronouns", "owner": "", "answer": "it"}
-    draft = make_draft("___ is raining, so take an umbrella.", "It", "raining")
-
-    assert frames.apply_frame(draft, frame)[1] == ""
-
-
-def test_a_person_sentence_needs_the_person_before_the_gap():
-    frame = {"skill_id": "subject_pronouns", "owner": "my sister", "answer": "she"}
-    good_draft = make_draft("My sister stayed home because ___ was sick.", "she", "stayed home")
-    bad_draft = make_draft("Maria stayed home because ___ was sick.", "she", "stayed home")
-
-    assert frames.apply_frame(good_draft, frame)[1] == ""
-    assert "person is not in the sentence" in frames.apply_frame(bad_draft, frame)[1]
-
-
-def test_a_subject_sentence_with_another_pronoun_is_dropped():
-    frame = {"skill_id": "subject_pronouns", "owner": "", "answer": "it"}
-    draft = make_draft("Look at the graph: ___ is going up.", "this", "going up")
-
-    assert "not the pronoun of the frame" in frames.apply_frame(draft, frame)[1]
 
 
 # ---------- the prompt and its version ----------
 
 def test_the_frame_line_goes_into_its_situation():
-    chosen_frames = frames.choose_frames("subject_pronouns", 2)
+    chosen_frames = frames.choose_frames("much_many", 2)
 
     situations_text = prompts.make_situations_text(["at the airport", "at home"], [], chosen_frames)
 
@@ -106,17 +71,13 @@ def test_a_subject_pronouns_batch_is_saved_with_no_trap(tmp_path, monkeypatch):
     db.init_db(database_path)
     monkeypatch.setattr(exercises, "DROPPED_EXERCISES_LOG_PATH", tmp_path / "dropped.jsonl")
 
-    chosen_frames = []
     items = []
 
     for number in range(5):
-        chosen_frames.append({"skill_id": "subject_pronouns", "prompt_line": "frame: weather", "owner": "",
-                              "answer": "it"})
         items.append({"sentence": "___ is raining in town number " + str(number) + ".", "signal": "raining",
                       "expected_answer": "It", "accepted_answers": [], "trap": "Is", "trap_why": "Gemini's why.",
                       "hint": "the weather"})
 
-    monkeypatch.setattr(frames, "choose_frames", lambda skill_id, batch_size: chosen_frames)
     monkeypatch.setattr(llm, "ask", FakeAsk({"exercises": items}).ask)
 
     saved_exercises = exercises.create_gap_exercises("subject_pronouns", "A2", "travel", database_path)

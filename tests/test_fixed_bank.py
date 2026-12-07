@@ -49,7 +49,7 @@ def make_date(day, hour):
 # ---------- the bank itself ----------
 
 # The size of each bank (my decisions: 30 for the first two, 40 for questions_negatives, 2026-12-04).
-BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40}
+BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40, "subject_pronouns": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -73,8 +73,15 @@ def test_every_bank_exercise_is_a_good_gap_exercise():
         if exercise.skill_id != "questions_negatives":
             assert not exercise.prompt_text.startswith("___"), exercise.prompt_text
         assert exercise.level == "A2"
-        assert exercise.trap_confirmed is True
         assert exercise.model == fixed_bank.BANK_MODEL
+
+        # subject_pronouns has no trap (my decision of 2026-12-04): the AI grades every wrong answer.
+        if exercise.skill_id in skills.NO_TRAP_SKILL_IDS:
+            assert exercise.trap is None
+            assert exercise.trap_confirmed is False
+            continue
+
+        assert exercise.trap_confirmed is True
         assert not answers_match(exercise.trap, exercise.expected_answer), exercise.prompt_text
         assert exercise.expected_answer in exercise.trap_why, exercise.prompt_text
 
