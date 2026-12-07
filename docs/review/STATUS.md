@@ -4,14 +4,22 @@
 
 ## Now
 
-Queue task 3, the paused skills: **8 still paused** (conditional_first, conditional_third, past_perfect,
-irregular_verbs, modals_base_verb, present_continuous, there_is_are, adverb_position).
+Queue task 3, the paused skills: **3 still paused** (was 13 this morning): adverb_position, past_perfect,
+present_continuous.
 
-- 2026-12-07, baseline (the real prompt + the solver, 18 requests): **present_simple 2 bad of 10 → back**
-  (`quality.SKILLS_CHECKED_AFTER_PAUSE`); present_continuous 4 bad of 8 → stays paused (next: the signal-word check,
-  step 2 of group 1). File: `eval/experiments/baseline_group1_2026-12-07.csv`.
-- Next "continue" (new day of budget): the baseline for there_is_are and adverb_position (about 12 requests), then
-  the measured code checks of groups 2 and 3 (about 30), then present_continuous step 2.
+| Skill | Blind check 2026-12-07 | Result |
+| --- | --- | --- |
+| present_simple | 2 bad of 10 | back |
+| there_is_are | 0 of 5 | back |
+| conditional_first | 1 of 5 (my "can't be" accepted answer; fixed) | back |
+| conditional_third | 1 of 6 | back |
+| irregular_verbs | 0 of 5 | back |
+| modals_base_verb | 0 of 5 | back |
+| present_continuous | 4 of 8 | paused: next, the signal-word check |
+| adverb_position | 5 of 14 | paused: next, the clue rule (the verb already in the right tense) |
+| past_perfect | 1 of 2 | paused: too few sentences (Gemini busy); run again |
+
+Files: `eval/experiments/baseline_group1*_2026-12-07.csv`, `eval/experiments/checks_group2_3*_2026-12-07.csv`.
 
 ## Done today (queue)
 
@@ -24,7 +32,7 @@ irregular_verbs, modals_base_verb, present_continuous, there_is_are, adverb_posi
 
 ## Gemini requests used by Claude today
 
-145 of 150 (127 + 18 for the baseline).
+214 (Catarina's limit for today: 430).
 
 ## Open questions for Catarina
 

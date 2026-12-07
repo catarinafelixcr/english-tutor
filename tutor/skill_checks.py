@@ -52,7 +52,8 @@ IRREGULAR_VERBS = {
 OTHER_PAST_FORMS = {"be": ["were"]}
 
 FIRST_CONDITIONAL_OTHER_MODALS = ["can", "may", "might", "could"]
-FIRST_CONDITIONAL_OTHER_NEGATIVES = ["can't", "cannot", "may not", "might not"]
+# Not "can't" / "cannot": "the client can't be happy" is unnatural (blind check of 2026-12-07).
+FIRST_CONDITIONAL_OTHER_NEGATIVES = ["may not", "might not"]
 THIRD_CONDITIONAL_OTHER_MODALS = ["could have", "might have"]
 THIRD_CONDITIONAL_OTHER_NEGATIVES = ["couldn't have", "might not have"]
 

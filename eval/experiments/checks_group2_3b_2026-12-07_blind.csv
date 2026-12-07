@@ -1,0 +1,6 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,"Last Friday, the manager ___ (take) our final report for the project.",took,[],Think about getting the final document at the end of last week.,good,one natural answer
+2,"This morning, our new data tool ___ (break) while I loaded the files.",broke,[],Think about a tool stopping to work earlier today.,good,one natural answer
+3,"Yesterday, my new model ___ (make) a big error with the sales data.",made,[],Think about an action that happened yesterday in the past.,good,one natural answer
+4,"Last Monday, I ___ (show) the team a new chart about web traffic.",showed,[],Think about presenting a chart to your coworkers at the start of last week.,good,one natural answer
+5,"Ten minutes ago, I ___ (write) a new SQL query for the user table.",wrote,[],Think about creating database code shortly before now.,good,one natural answer

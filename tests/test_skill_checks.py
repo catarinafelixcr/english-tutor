@@ -116,3 +116,12 @@ def test_apply_skill_checks_keeps_the_good_items_and_logs_the_others():
     assert kept_items == [(0, good_draft)]
     assert rejected_items[0]["position"] == 1
     assert "before" in rejected_items[0]["reason"]
+
+
+def test_a_negative_first_conditional_accepts_only_may_not_and_might_not():
+    # Blind check of 2026-12-07: "the client can't be happy" is unnatural, so can't / cannot are not added.
+    draft = make_draft("If we miss the deadline, the client ___ (not / be) happy.", "won't be", None, "isn't")
+
+    checked_draft, problem = skill_checks.apply_skill_check(draft, "conditional_first")
+
+    assert checked_draft.accepted_answers == ["may not be", "might not be"]
