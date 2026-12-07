@@ -1,0 +1,3 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,"By the time the client complained about the delay, our developers ___ (fix) the critical bug.",had fixed,[],Think about which action happened first before the client complained.,good,one natural answer
+2,"By the moment everyone joined the morning call, the project manager ___ (share) the main updates.",had shared,[],Think about the updates being completed before the call started.,bad,By the moment is not English (By the time)
