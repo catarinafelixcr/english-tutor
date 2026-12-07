@@ -497,7 +497,7 @@ FUTURE_BANK = [
     {"sentence": "Look at those dark clouds: it ___ (rain) soon.",
      "answer": "is going to rain", "trap": "rains", "kind": "evidence", "hint": "The sky before a storm",
      "accepted": ["'s going to rain", "will rain", "'ll rain"]},
-    {"sentence": "Be careful: that glass is at the edge of the table: it ___ (fall).",
+    {"sentence": "Be careful. That glass is at the edge of the table: it ___ (fall).",
      "answer": "is going to fall", "trap": "falls", "kind": "evidence",
      "hint": "A small accident in the kitchen soon",
      "accepted": ["'s going to fall", "will fall", "'ll fall"]},

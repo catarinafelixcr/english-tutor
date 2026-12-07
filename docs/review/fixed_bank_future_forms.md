@@ -34,7 +34,7 @@ two Claude judges disagreed on gold row g26.
 | 15 | They have found a teacher because they ___ (learn) Spanish this year. | are going to learn | 're going to learn, are learning, 're learning | learn | plan | A new language |
 | 16 | I've written a list: I ___ (clean) the whole flat tomorrow. | am going to clean | 'm going to clean, am cleaning, 'm cleaning | clean | plan | A busy day at home |
 | 17 | Look at those dark clouds: it ___ (rain) soon. | is going to rain | 's going to rain, will rain, 'll rain | rains | evidence | The sky before a storm |
-| 18 | Be careful: that glass is at the edge of the table: it ___ (fall). | is going to fall | 's going to fall, will fall, 'll fall | falls | evidence | A small accident in the kitchen soon |
+| 18 | Be careful. That glass is at the edge of the table: it ___ (fall). | is going to fall | 's going to fall, will fall, 'll fall | falls | evidence | A small accident in the kitchen soon |
 | 19 | The bus is very late: we ___ (miss) the start of the film. | are going to miss | 're going to miss, will miss, 'll miss | miss | evidence | Running late for the cinema |
 | 20 | Look at the score: our team ___ (win) the match. | is going to win | 's going to win, will win, 'll win | wins | evidence | The last minutes of a game |
 | 21 | She is very pale and she feels sick: I think she ___ (faint). | is going to faint | 's going to faint, will faint, 'll faint | faints | evidence | Someone who does not feel well |
