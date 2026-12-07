@@ -1,0 +1,20 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,"Excuse me, ___ a map of this museum near the entrance?",is there,[],You want to find a paper guide to help you walk through the rooms.,good,one natural answer
+2,Our building project ___ ( finish / always ) past the final deadline.,always finishes,[],Think about a job that takes more time than expected.,bad,always finishes for one building project: the meaning does not fit
+3,"Welcome to the hotel, ___ a quiet room for you on the third floor.",there is,"[""there's""]",You are talking to the receptionist to get your room key.,good,one natural answer
+4,"When I cook pasta for dinner, I ___ ( add / never ) too much salt.",never add,[],You avoid putting too much salt in your food.,good,one natural answer
+5,"Excuse me, ___ a good restaurant on this street?",is there,[],You are walking outside and want to find a place to eat dinner.,good,one natural answer
+6,"When I show our monthly numbers to the buyer, I ___ ( bring / never ) printed copies.",never bring,[],Think about what you leave behind when talking to a client.,good,one natural answer
+7,"On Saturday afternoons, my family and I ___ ( visit / usually ) the local park.",usually visit,[],You go to this nice green place most weekends.,good,one natural answer
+8,"During our team call today, we ___ ( discuss / always ) the main tasks for the next two weeks.",always discuss,[],Think about what your team does at the start of every sprint meeting.,bad,today with always: the meaning does not fit
+9,"Hello, neighbor! I ___ ( water / always ) the flowers on my balcony every morning.",always water,[],You take care of the plants every single morning.,bad,an exclamation mark; always ... every morning
+10,"I go to the local shop on Sundays, and I ___ ( forget / always ) to buy milk.",always forget,[],You leave the shop without the milk on every weekend trip.,good,one natural answer
+11,My dentist tells me I ___ ( brush / often ) my teeth after eating sweet snacks.,often brush,[],You do this action many times to keep your teeth clean.,bad,odd meaning: my dentist tells me I often brush
+12,The local people ___ ( help / always ) tourists find the main station.,always help,[],Think about kind citizens showing you the way on the street.,good,one natural answer
+13,Our Monday morning catch-up ___ ( start / often ) ten minutes after the scheduled time.,often starts,[],Think about a meeting that does not begin on time.,good,one natural answer
+14,We ___ ( visit / often ) the old art gallery on our holidays.,often visit,[],Think about what you do many times when you go to a new city.,good,one natural answer
+15,The morning fast train ___ ( leave / usually ) from platform two.,usually leaves,[],Think about the regular schedule of your departure.,good,one natural answer
+16,"Look at the screen, ___ a long delay for our flight to Rome.",there is,"[""there's""]",You are waiting at the airport gate and seeing that your plane is late.,good,one natural answer
+17,"Before the review, I ___ ( ask / often ) my director for his honest opinion.",often ask,[],Think about wanting to know how your work looks to your boss.,good,one natural answer
+18,The hotel receptionist ___ ( find / never ) my room reservation on the computer.,never finds,[],Think about a bad start when you arrive at your hotel desk.,bad,"never finds my reservation: an odd habit (when in doubt, bad)"
+19,"Please help me, ___ a problem with my red suitcase.",there is,"[""there's""]",You are talking to the airline staff because your bag did not arrive.,good,one natural answer

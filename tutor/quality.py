@@ -22,7 +22,8 @@ MAXIMUM_BAD_RATE = 0.30
 # so the skill starts again from zero.
 # 2026-12-07: present_simple, baseline experiment (the real prompt + the solver): 2 bad of 10 in the blind check
 # (eval/experiments/baseline_group1_2026-12-07.csv), under 30%, so it comes back (my rule of 2026-12-07).
-SKILLS_CHECKED_AFTER_PAUSE = {"present_simple": "2026-12-07"}
+# 2026-12-07: there_is_are, the same baseline: 0 bad of 5 (eval/experiments/baseline_group1b_2026-12-07.csv), back.
+SKILLS_CHECKED_AFTER_PAUSE = {"present_simple": "2026-12-07", "there_is_are": "2026-12-07"}
 
 # My rule (2026-12-04): a prompt change resets the counts of rule d, but a skill paused by hand stays paused until
 # its experiment passes (a bad rate under 30%, checked by hand); only then is it removed from this list.
