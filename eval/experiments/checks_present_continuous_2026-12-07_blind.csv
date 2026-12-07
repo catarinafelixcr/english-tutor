@@ -1,0 +1,6 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,"Look at my screen, I ___ (explain) this chart to Mark at the moment.",am explaining,[],You are talking to your coworker right now about the visual data.,good,one natural answer
+2,"Quiet please, I ___ (write) a SQL query for the user table right now.",am writing,[],You are doing this task at this exact second.,good,one natural answer
+3,"Open your mouth please, the dentist ___ (clean) my teeth right now.",is cleaning,[],The dentist is doing this action to you at this exact second.,bad,Open your mouth ... the dentist is cleaning MY teeth: the meaning contradicts itself
+4,"Be quiet in the hallway, our neighbour ___ (sleep) right now.",is sleeping,[],The person next door is in bed resting at this very time.,good,one natural answer
+5,"Do not disturb me, I ___ (run) on the treadmill at the moment.",am running,[],You are doing cardio exercise on a machine right this second.,good,one natural answer
