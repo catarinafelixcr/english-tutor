@@ -291,8 +291,8 @@ This is the first version you can really study with, and it copies the page I bu
 - [x] Judge A: Claude in a fresh context (one subagent), blind: it reads only `eval/judges/gap_judge_a_input.md` (the rules and the rows, no design label). Its instructions: `eval/judges/judge_a_instructions.md`.
 - [x] Judge B: a model of another family, Groq (`JUDGE_AI_*` in `.env`, my own key; never Gemini), through `llm.py` (task `judge`, the same log and budgets), one row per request, with a request cap. Same rules text as judge A (`prompts.JUDGE_GAP_RULES_TEMPLATE`).
 - [x] A row is kept only when the design label and both judges agree on the verdict AND the detected skill; then `gold_verdict` = that label and `sure` = yes. Every other row is replaced by a new, clearer row (nobody can check a disputed row). Code: `tutor/judging.py`; command line: `python -m eval.run_judges prepare | check-a | judge-b --max-requests N | compare | finalize`.
-- [ ] Run judge A and judge B (with my OK and the request count), compare, finalize.
-- [ ] Replace the disputed rows (same level and kind of answer), and judge only the new rows again (a second round).
+- [x] Run judge A and judge B (with my OK and the request count), compare, finalize. (2026-12-07: no Groq account, so judge A only: 43 of 50 agreed with the design label, kappa 0.75. Judge B can run later.)
+- [x] Replace the disputed rows (same level and kind of answer), and judge only the new rows again (a second round). (2026-12-07: 7 rows replaced with the strict "partial" rule; all 7 agreed; 50 gold verdicts written. `docs/review/gold_disagreements_2026-12-07.md`.)
 - [ ] Then the holdout split (`--make-split`), and Gemini on the dev rows.
 
 - [ ] Create `eval/gold_gap.csv` with 50 rows: sentence, expected answer, a learner answer, and the verdict you decide by hand. Include tricky cases: synonyms, spelling mistakes, a correct answer that is different from the expected one. Include 2–3 typo cases ("finised": grammar correct + spelling) and 2–3 wrong irregular forms ("writed": grammar wrong). Add 5 rows that check the explanation: it must contain my exact wrong words.

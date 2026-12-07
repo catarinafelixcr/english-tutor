@@ -63,3 +63,27 @@ punished for an answer that may also be right. **They are replaced in every case
 
 After the replacement, the gold file still needs about 8 partial rows (PLAN.md): today 4 of the kept rows are partial
 (both labels agree), so the new rows should be mostly partial.
+
+## Round 2 (same day, after your answers)
+
+Your decisions: the strict "partial" rule (as in PLAN.md), and yes to a second judge A subagent.
+
+The 7 rows were replaced by g51 to g57: the same skill and level each, written with the strict rule (the old rows
+are kept in `eval/judges/replaced_rows_2026-12-07.csv`). A second judge A (a new subagent, fresh context, 0 API
+requests) saw only these 7 rows (`eval/judges/gap_judge_a_input_round2.md`).
+
+| New row | Replaces | Learner wrote | Design | Judge A |
+| --- | --- | --- | --- | --- |
+| g51 | g05 | "Have two banks on this street." | wrong | wrong |
+| g52 | g09 | "a hour" | wrong | wrong |
+| g53 | g23 | "has live" (since 2019) | partial | partial |
+| g54 | g26 | "am meet" (an arrangement) | partial | partial |
+| g55 | g36 | "would have help" | partial | partial |
+| g56 | g44 | "would have lived there now" | wrong | wrong |
+| g57 | g49 | "I wish I have more time" | wrong | wrong |
+
+**All 7 agree.** `python -m eval.run_judges finalize` wrote the gold verdicts: 50 rows kept, 0 to replace
+(30 wrong, 13 correct, 7 partial; 8 rows with a detected skill). Round 1 of judge A is kept in
+`eval/judges/gap_judge_a_round1.csv`; `gap_judge_a.csv` = its 43 kept rows + round 2.
+
+Remember: both labels come from Claude. Judge B (another family) can still check the file later.

@@ -1,0 +1,8 @@
+row_id,judge_verdict,judge_detected_skill,reason
+g51,wrong,none,"The learner used ""have"" instead of ""there are"", so the existence structure is not applied at all."
+g52,wrong,none,"""Hour"" starts with a vowel sound, so it needs ""an""; ""a hour"" is not correct."
+g53,partial,none,"The learner used ""has"" but not the past participle ""lived"", so only half of the present perfect is there."
+g54,partial,none,"The learner used ""am"" but not the -ing form ""meeting"", so only half of the present continuous for an arrangement is there."
+g55,partial,none,"The learner used ""would have"" but not the past participle ""helped"", so only half of the third conditional result is there."
+g56,wrong,none,"""Would have lived"" is a past result and clashes with ""now""; the mixed conditional needs a present result such as ""would be living""."
+g57,wrong,none,"After ""I wish"" about a present situation the verb must go back to the past (""had""); ""have"" does not apply the rule."
