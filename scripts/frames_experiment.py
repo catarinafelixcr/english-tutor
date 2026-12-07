@@ -1,7 +1,7 @@
 """Frames experiment (2026-12-04): batches for the skills with code-built frames (tutor/frames.py).
 
     python -m scripts.frames_experiment
-    python -m scripts.frames_experiment --skills possessive_pronouns adjective_position --batches 3
+    python -m scripts.frames_experiment --skills subject_pronouns much_many --batches 3
         --output eval/experiments/frames_v2_2026-12-04.csv --max-requests 25
 
 Since 2026-12-04 (session 2) every batch also goes through the blind solver (exercises.drop_ambiguous_items), so a

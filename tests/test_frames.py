@@ -1,5 +1,5 @@
-"""Tests for tutor/frames.py (strategy c): code-built frames for possessive_pronouns, adjective_position and
-subject_pronouns."""
+"""Tests for tutor/frames.py (strategy c): code-built frames for subject_pronouns and much_many. The frames of
+possessive_pronouns and adjective_position were removed on 2026-12-07 (dead code: these skills use the fixed bank)."""
 
 import pytest
 from test_exercises import FakeAsk
@@ -19,18 +19,6 @@ def make_draft(sentence, expected_answer, signal=None, trap="x", trap_why="Gemin
                             accepted_answers=accepted_answers, trap=trap, trap_why=trap_why, hint="a meaning hint")
 
 
-def find_action(thing):
-    for action in frames.POSSESSIVE_ACTIONS:
-        if action["thing"] == thing:
-            return action
-
-    raise AssertionError("no action with the thing " + thing)
-
-
-def make_possessive_frame(owner_text, kind, thing):
-    return frames.make_possessive_frame({"owner": owner_text, "kind": kind}, find_action(thing))
-
-
 # ---------- choosing frames ----------
 
 @pytest.mark.parametrize("skill_id", frames.FRAMED_SKILL_IDS)
@@ -48,52 +36,6 @@ def test_other_skills_get_no_frames():
     assert frames.choose_frames("to_be", 5) == []
 
 
-def test_a_possessive_batch_has_5_different_actions_and_the_trap_the():
-    # 2026-12-04: body parts and things you wear; the trap is the Portuguese article.
-    for attempt_number in range(50):
-        chosen_frames = frames.choose_frames("possessive_pronouns", 5)
-        things = []
-
-        for frame in chosen_frames:
-            things.append(frame["thing"])
-            assert frame["trap"] == "the"
-            assert frame["answer"] in ["his", "her", "their"]
-
-        assert len(set(things)) == 5
-
-
-def test_two_or_more_owners_never_get_one_arm_or_one_finger():
-    # "my neighbours cut their finger": one finger for two people.
-    for attempt_number in range(200):
-        for frame in frames.choose_frames("possessive_pronouns", 5):
-            if frame["answer"] == "their":
-                assert frame["thing"] in frames.THINGS_FOR_PEOPLE
-
-
-def test_no_wife_husband_car_or_keys_any_more():
-    things = []
-
-    for action in frames.POSSESSIVE_ACTIONS:
-        things.append(action["thing"])
-
-    for removed_thing in ["wife", "husband", "car", "keys", "phone", "bag"]:
-        assert removed_thing not in things
-
-
-def test_the_possessive_answer_follows_the_owner():
-    assert make_possessive_frame("my brother", "man", "arm")["answer"] == "his"
-    assert make_possessive_frame("my sister", "woman", "arm")["answer"] == "her"
-    assert make_possessive_frame("my parents", "people", "arm")["answer"] == "their"
-
-
-def test_the_possessive_why_names_the_owner_the_thing_and_the_portuguese():
-    frame = make_possessive_frame("my sister", "woman", "arm")
-
-    assert "my sister → her arm" in frame["trap_why"]
-    assert "(partiu o braço)" in frame["trap_why"]
-    assert "the feels right" in frame["trap_why"]
-
-
 def test_subject_frames_have_the_3_it_cases_and_2_people():
     chosen_frames = frames.choose_frames("subject_pronouns", 5)
     answers = []
@@ -107,90 +49,6 @@ def test_subject_frames_have_the_3_it_cases_and_2_people():
 
 def test_subject_pronouns_has_no_brackets_now():
     assert skills.get_gap_clue("subject_pronouns") == "none"
-
-
-# ---------- possessive_pronouns: checks ----------
-
-def test_a_good_possessive_sentence_gets_the_code_trap_and_why():
-    frame = make_possessive_frame("my brother", "man", "arm")
-    draft = make_draft("My brother broke ___ arm while skiing.", "his", "skiing", "her", "Gemini's why.", ["hiss"])
-
-    changed_draft, problem = frames.apply_frame(draft, frame)
-
-    assert problem == ""
-    assert changed_draft.trap == "the"
-    assert changed_draft.trap_why == frame["trap_why"]
-    assert changed_draft.accepted_answers == []
-
-
-def test_an_adjective_between_the_gap_and_the_thing_is_fine():
-    frame = make_possessive_frame("my sister", "woman", "leg")
-    draft = make_draft("My sister hurt ___ left leg at the gym.", "her", "gym")
-
-    assert frames.apply_frame(draft, frame)[1] == ""
-
-
-def test_a_two_word_action_is_found_before_the_gap():
-    frame = make_possessive_frame("my father", "man", "glasses")
-    draft = make_draft("My father took off ___ glasses to read the menu.", "his", "menu")
-
-    assert frames.apply_frame(draft, frame)[1] == ""
-
-
-# The signal is given: in "___ bag is ...", the first word is the gap, and a draft refuses the gap as its signal.
-@pytest.mark.parametrize("sentence, expected_answer, signal, reason", [
-    ("My brother broke ___ arm.", "her", "broke", "not the owner's possessive"),
-    ("The manager broke ___ arm before Friday.", "his", "Friday", "owner is not in the sentence"),
-    ("___ arm was broken by my brother.", "his", "broken", "owner is not in the sentence before the gap"),
-    ("My brother broke ___ leg and his arm.", "his", "leg", "thing is not right after the gap"),
-    ("My brother looked at ___ arm.", "his", "looked", "action is not before the gap"),
-])
-def test_a_possessive_sentence_that_breaks_the_frame_is_dropped(sentence, expected_answer, signal, reason):
-    frame = make_possessive_frame("my brother", "man", "arm")
-    draft = make_draft(sentence, expected_answer, signal)
-
-    changed_draft, problem = frames.apply_frame(draft, frame)
-
-    assert changed_draft is None
-    assert reason in problem
-
-
-# ---------- adjective_position: the code writes the brackets in the wrong order ----------
-
-def test_the_code_reverses_the_words_in_brackets_and_sets_the_trap():
-    # 2026-12-03 #91: the AI wrote "(heavy / weights)", already in the right order.
-    draft = make_draft("I lift ___ (heavy / weights) every morning.", "heavy weights", "every morning")
-
-    changed_draft, problem = frames.apply_frame(draft, {"skill_id": "adjective_position"})
-
-    assert problem == ""
-    assert changed_draft.sentence == "I lift ___ (weights / heavy) every morning."
-    assert changed_draft.trap == "weights heavy"
-    assert "heavy weights, not weights heavy" in changed_draft.trap_why
-
-
-def test_brackets_in_the_wrong_order_stay_wrong():
-    draft = make_draft("She has ___ (cars / red).", "red cars", "She has")
-
-    changed_draft, problem = frames.apply_frame(draft, {"skill_id": "adjective_position"})
-
-    assert changed_draft.sentence == "She has ___ (cars / red)."
-
-
-@pytest.mark.parametrize("sentence, expected_answer, reason", [
-    ("She has ___ (car / red).", "a red car", "not one adjective + one noun"),
-    ("She has ___ (cars / blue).", "red cars", "not the words of the answer"),
-    # 2026-12-04: "I want to buy new bag" (#135): a singular noun needs an article the AI left out.
-    ("She has ___ (car / red).", "red car", "not plural or uncountable"),
-    ("She has ___ (glass / big).", "big glass", "not plural or uncountable"),
-    ("She has a ___ (cars / red).", "red cars", "a / an before the gap"),
-])
-def test_an_adjective_sentence_that_breaks_the_frame_is_dropped(sentence, expected_answer, reason):
-    changed_draft, problem = frames.apply_frame(make_draft(sentence, expected_answer, "She has"),
-                                                {"skill_id": "adjective_position"})
-
-    assert changed_draft is None
-    assert reason in problem
 
 
 # ---------- subject_pronouns ----------
@@ -221,12 +79,12 @@ def test_a_subject_sentence_with_another_pronoun_is_dropped():
 # ---------- the prompt and its version ----------
 
 def test_the_frame_line_goes_into_its_situation():
-    chosen_frames = frames.choose_frames("possessive_pronouns", 2)
+    chosen_frames = frames.choose_frames("subject_pronouns", 2)
 
     situations_text = prompts.make_situations_text(["at the airport", "at home"], [], chosen_frames)
 
-    assert situations_text.startswith("1. at the airport | frame: the subject is my ")
-    assert "2. at home | frame: the subject is my " in situations_text
+    assert situations_text.startswith("1. at the airport | " + chosen_frames[0]["prompt_line"])
+    assert "2. at home | " + chosen_frames[1]["prompt_line"] in situations_text
 
 
 def test_framed_skills_get_their_own_prompt_version():
@@ -239,43 +97,6 @@ def test_framed_skills_get_their_own_prompt_version():
 
 
 # ---------- a whole batch with a fake AI ----------
-
-def test_a_framed_batch_saves_the_good_items_with_the_code_trap(tmp_path, monkeypatch):
-    from tutor import db
-
-    database_path = tmp_path / "tutor.db"
-    db.init_db(database_path)
-    monkeypatch.setattr(exercises, "DROPPED_EXERCISES_LOG_PATH", tmp_path / "dropped.jsonl")
-
-    chosen_frames = []
-    items = []
-
-    for owner_text, kind, thing in [("my brother", "man", "arm"), ("my sister", "woman", "coat"),
-                                    ("my father", "man", "hands"), ("my mother", "woman", "glasses"),
-                                    ("my uncle", "man", "teeth")]:
-        frame = make_possessive_frame(owner_text, kind, thing)
-        chosen_frames.append(frame)
-        sentence = owner_text.capitalize() + " will " + frame["verb_forms"][0] + " ___ " + thing + " at the station."
-        items.append({"sentence": sentence, "signal": "station", "expected_answer": frame["answer"],
-                      "accepted_answers": [], "trap": "a", "trap_why": "Gemini's why.", "hint": "a trip"})
-
-    # No owner before the gap: dropped by the frame check.
-    items[4]["sentence"] = "Somebody will brush ___ teeth at the station."
-    monkeypatch.setattr(frames, "choose_frames", lambda skill_id, batch_size: chosen_frames)
-    fake_ask = FakeAsk({"exercises": items})
-    monkeypatch.setattr(llm, "ask", fake_ask.ask)
-
-    saved_exercises = exercises.create_gap_exercises("possessive_pronouns", "A2", "travel", database_path)
-
-    assert len(saved_exercises) == 4
-    assert "frame: the subject is my brother (one man), who does the action: break" in fake_ask.prompts_received[0]
-
-    first_exercise = saved_exercises[0][0]
-    assert first_exercise.trap == "the"
-    assert first_exercise.trap_why == chosen_frames[0]["trap_why"]
-    assert first_exercise.trap_confirmed is False
-    assert first_exercise.prompt_version == prompts.get_gap_exercise_batch_prompt_version("possessive_pronouns")
-
 
 def test_a_subject_pronouns_batch_is_saved_with_no_trap(tmp_path, monkeypatch):
     # 2026-12-04: the AI must still write a trap (the schema), but the code saves none for this skill.
@@ -344,17 +165,6 @@ def test_a_much_many_sentence_must_be_the_kind_of_its_position(sentence, sentenc
         assert changed_draft == draft
     else:
         assert "questions and negatives only" in problem
-
-
-@pytest.mark.parametrize("noun", ["peppers", "books", "water", "luggage", "people", "children", "Advice", "software"])
-def test_plural_and_uncountable_nouns_pass(noun):
-    assert frames.is_plural_or_uncountable(noun) is True
-
-
-@pytest.mark.parametrize("noun", ["bag", "glass", "bus", "analysis", "house"])
-def test_singular_countable_nouns_do_not_pass(noun):
-    assert frames.is_plural_or_uncountable(noun) is False
-
 
 
 # My rule (2026-12-04): the clue is always (muito); (muitos) / (muitas) would give "many" away.

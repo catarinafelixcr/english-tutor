@@ -14,7 +14,7 @@ MARKDOWN_SPECIAL_CHARACTERS = ["\\", "`", "*", "_", "$", "#", "|", "~", "[", "]"
 
 # One colour per level (DESIGN.md Q3). Red, green, grey and orange already have a meaning, so these are the four
 # named colours left. A1 has no skills today; its badge would be grey.
-LEVEL_BADGE_COLORS = {"A1": "gray", "A2": "blue", "B1": "violet", "B2": "yellow", "C1": "primary"}
+LEVEL_BADGE_COLORS = {"A2": "blue", "B1": "violet", "B2": "yellow", "C1": "primary"}
 
 # The status words on the screen (DESIGN.md Q6). The database, the code and the tests keep weak / learning / strong /
 # new; only what I read changes.

@@ -241,12 +241,6 @@ def lesson_is_complete(lesson):
     return lesson["finished"] >= LESSON_SENTENCE_COUNT
 
 
-def make_progress_text(lesson):
-    sentence_number = min(lesson["finished"] + 1, LESSON_SENTENCE_COUNT)
-
-    return "Lesson: sentence " + str(sentence_number) + " of " + str(LESSON_SENTENCE_COUNT)
-
-
 def make_lesson_summary(lesson, database_path=db.DEFAULT_DATABASE_PATH):
     # At the end of the 5 sentences, one plain line: "Verb to be: needs work → learning · 7 of your last 10 answers
     # were right." With no change: "Verb to be: learning · 7 of ...".

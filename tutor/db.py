@@ -569,27 +569,6 @@ def get_attempts(skill_id=None, database_path=DEFAULT_DATABASE_PATH):
     return attempts_table
 
 
-def get_tries(first_submission_id, database_path=DEFAULT_DATABASE_PATH):
-    # Every try of one exercise on screen ("try again" mode), in order: a list of dicts with try_number,
-    # submission_id, your_answer and verdict. Only the targeted row of each try (the verdict of the tested skill).
-    query = """
-    SELECT try_number, submission_id, your_answer, verdict FROM attempts
-    WHERE first_submission_id = ? AND source = 'targeted'
-    ORDER BY try_number, id
-    """
-
-    with connect(database_path) as connection:
-        try_rows = connection.execute(query, (first_submission_id,)).fetchall()
-
-    tries = []
-
-    for try_number, submission_id, your_answer, verdict in try_rows:
-        tries.append({"try_number": try_number, "submission_id": submission_id, "your_answer": your_answer,
-                      "verdict": verdict})
-
-    return tries
-
-
 def get_exercise_sentences(skill_id, database_path=DEFAULT_DATABASE_PATH):
     # Every sentence already saved for one skill, newest first. Used to avoid the same sentence again.
     query = "SELECT prompt_text FROM exercises WHERE skill_id = ? ORDER BY created_at DESC, id DESC"

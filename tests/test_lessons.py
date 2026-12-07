@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from tutor import card_view, db, lessons, mastery, rule_cards, skills
+from tutor import card_view, db, lessons, mastery, practice_view, rule_cards, skills
 from tutor.schemas import Attempt, Exercise, ProblemReport
 
 LEARN_PAGE_PATH = str(Path(__file__).parent.parent / "pages" / "learn.py")
@@ -155,21 +155,27 @@ def test_a_detected_mistake_is_a_mistake_of_its_own_skill(database_path):
 
 # ---------- the lesson mode ----------
 
+def make_lesson_title(lesson):
+    return practice_view.make_choices_title("gap", "A2", lesson["skill_id"], None, lesson)
+
+
 def test_a_lesson_counts_5_sentences():
     lesson = lessons.start_lesson("to_be", "new")
 
-    assert lessons.make_progress_text(lesson) == "Lesson: sentence 1 of 5"
+    # The counter is in the page's title (practice_view.make_choices_title); lessons.make_progress_text() was a
+    # second copy, removed on 2026-12-07 (code health D4 / E1).
+    assert make_lesson_title(lesson).endswith("sentence 1 of 5")
 
     for sentence_number in range(4):
         lessons.count_finished_sentence(lesson)
 
-    assert lessons.make_progress_text(lesson) == "Lesson: sentence 5 of 5"
+    assert make_lesson_title(lesson).endswith("sentence 5 of 5")
     assert not lessons.lesson_is_complete(lesson)
 
     lessons.count_finished_sentence(lesson)
 
     assert lessons.lesson_is_complete(lesson)
-    assert lessons.make_progress_text(lesson) == "Lesson: sentence 5 of 5"
+    assert make_lesson_title(lesson).endswith("sentence 5 of 5")
 
 
 @pytest.mark.parametrize("current_level, skill_id, level", [

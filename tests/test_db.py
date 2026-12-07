@@ -508,10 +508,31 @@ def test_init_db_twice_after_the_version_5_migration_changes_nothing(version_4_d
     assert len(list_backups(version_4_database_path)) == 1
 
 
+def read_tries(first_submission_id, database_path):
+    # Every try of one exercise, in order (the targeted rows only). Moved here from db.py on 2026-12-07: the app
+    # never used it (dead code, code health E1), but these tests check the tries with it.
+    query = """
+    SELECT try_number, submission_id, your_answer, verdict FROM attempts
+    WHERE first_submission_id = ? AND source = 'targeted'
+    ORDER BY try_number, id
+    """
+
+    with db.connect(database_path) as connection:
+        try_rows = connection.execute(query, (first_submission_id,)).fetchall()
+
+    tries = []
+
+    for try_number, submission_id, your_answer, verdict in try_rows:
+        tries.append({"try_number": try_number, "submission_id": submission_id, "your_answer": your_answer,
+                      "verdict": verdict})
+
+    return tries
+
+
 def test_an_old_answer_can_be_read_back_as_its_own_tries(version_4_database_path):
     db.init_db(version_4_database_path)
 
-    tries = db.get_tries("answer-b", version_4_database_path)
+    tries = read_tries("answer-b", version_4_database_path)
 
     # Only the targeted row: the detected spelling row is not a try.
     assert tries == [{"try_number": 1, "submission_id": "answer-b", "your_answer": "amm", "verdict": "correct"}]
@@ -546,7 +567,7 @@ def test_three_tries_are_read_back_in_order(database_path):
     db.save_attempt(make_try(exercise_id, 2, first_try.submission_id, "is", "wrong"), database_path)
     db.save_attempt(make_try(exercise_id, 3, first_try.submission_id, "am", "correct"), database_path)
 
-    tries = db.get_tries(first_try.submission_id, database_path)
+    tries = read_tries(first_try.submission_id, database_path)
     answers = []
 
     for one_try in tries:
@@ -562,7 +583,7 @@ def test_the_tries_of_another_exercise_are_not_mixed_in(database_path):
     db.save_attempt(first_try, database_path)
     db.save_attempt(other_answer, database_path)
 
-    assert len(db.get_tries(first_try.submission_id, database_path)) == 1
+    assert len(read_tries(first_try.submission_id, database_path)) == 1
 
 
 def test_a_second_try_with_the_submission_id_of_try_1_is_refused(database_path):
