@@ -5,6 +5,37 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-07 (part 3) - the holdout split, Gemini's first gold numbers, the paused skills grouped (Claude alone)
+
+**The holdout split is drawn ONCE and never again.** `python -m eval.run_eval --make-split`, seed **20261119**
+(`evaluation.HOLDOUT_SEED`): 35 dev rows and 15 holdout rows, each verdict type in both (dev 9 correct, 5 partial,
+21 wrong; holdout 4, 2, 9). Holdout rows: g04, g06, g14, g17, g19, g24, g30, g31, g34, g35, g38, g39, g42, g50, g57.
+Prompt work uses only the dev rows; the holdout rows are graded once, at the end, with the final prompt. The script
+refuses to draw again (the split column is already full).
+
+**What was done**
+
+- `run_eval.py` got `--max-requests` (required for a Gemini run), like the other scripts.
+- Gemini (the grader of the app, `gap_grade@162efc`, effort low) on the dev rows, limit 40: **37 used, 22 of 35 rows
+  graded**. Gemini was busy (503) many times, and busy rows use requests too. The 12 B2 / C1 rows and g03 are not
+  graded yet.
+- On the 22 rows: **20 agree (90.9%, kappa 0.81)**; detected skill 20 of 22. Both verdict mistakes are strict (a
+  right answer called wrong); Gemini never called a wrong answer right. Pattern 1: a slip of another skill graded
+  wrong ("losed", "cleanes"); pattern 2: a tense the sentence allows graded wrong ("helped"). Both rules are already in
+  the prompt. Details: `docs/review/gemini_dev_run_2026-12-07.md`.
+- An eval bug fixed (test first): a capitalization slip graded by the code did not record its detected skill.
+- The 13 paused skills grouped by cause (open tense, another form right, clue and answer do not fit, closed set →
+  bank), with a fix and a request cost each: `docs/review/paused_skills_2026-12-07.md`. 10 of the 13 were paused only
+  by sentences made before the blind solver joined Practice.
+
+**Lessons**
+
+- A request cap must count the failed requests too: 503 answers used about a third of the cap.
+- Read the reason of an "invalid answer": g03 was not a broken request, Gemini graded a typo as wrong twice and the
+  schema refused it.
+
+---
+
 ## 2026-12-07 (part 2) - 50 gold verdicts, 51 sentences reported, code health done (Claude alone)
 
 Details: `docs/review/2026-12-07-session.md` (second part).
