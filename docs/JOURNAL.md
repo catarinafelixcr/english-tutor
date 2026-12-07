@@ -26,7 +26,7 @@ Details: `docs/review/2026-12-07-session.md` (second part).
 - A shell pipe hides the exit code of the first command: check the tool's own result before a commit.
 - "Remove the dead code" needs a search of every user first, scripts included.
 
-Tests 1149 → 1116 (the tests of the removed code went; the 5 new tests of P1, P2, P3, P4 and the two labels came).
+Tests 1149 → 1116: 3 new tests (P1, P2, P3), and the 36 tests of the removed code went.
 
 ---
 
