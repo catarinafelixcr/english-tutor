@@ -6,7 +6,7 @@ for information, with the design label and with each judge.
 
 Run it from the project folder:
     python -m eval.run_eval --no-ai                 no AI request: the comparison with the results already saved
-    python -m eval.run_eval                          Gemini grades the rows of the split, then everything is compared
+    python -m eval.run_eval --max-requests 40        Gemini grades the rows of the split, then everything is compared
     python -m eval.run_eval --resume                 continue a stopped Gemini run (only the rows without a verdict)
     python -m eval.run_eval --split holdout          the holdout rows (ONCE, at the end, with the final prompt)
     python -m eval.run_eval --make-split    draw the dev / holdout split ONCE, when the gold verdicts are final
@@ -19,6 +19,8 @@ results file: give a new one with --results.
 Each run with Gemini and the gold verdicts adds one line to eval/results.csv (date, eval set, model, prompt version,
 effort, split, rows, agreement, kappa). The file goes in git; the Step 8 chart reads it.
 About 50 rows = about 50 requests (fewer: exact matches need none; more: a retry can add one).
+A Gemini run needs --max-requests (added 2026-12-07): it counts the lines of logs/ai_log.jsonl (every request sent,
+retries included) and stops before a row that could go over the cap (one row can use llm.MAX_REQUESTS_PER_BUDGET).
 """
 
 import argparse
@@ -190,15 +192,31 @@ def save_gemini_result(gemini_table, result_row, gemini_path):
     return new_table
 
 
-def run_gemini(gold_rows, gemini_table, gemini_path, resume, grade_function=grade_gold_row):
+def count_log_lines():
+    # Read llm.LOG_PATH at each call (not as a default value), so a test can point it at a temporary log.
+    if not llm.LOG_PATH.exists():
+        return 0
+
+    with open(llm.LOG_PATH, encoding="utf-8") as log_file:
+        return len(log_file.readlines())
+
+
+def run_gemini(gold_rows, gemini_table, gemini_path, resume, grade_function=grade_gold_row, max_requests=None):
     # Grades the rows one by one. Returns (the new Gemini table, the reason it stopped early or "").
+    # max_requests None = no cap (tests only: main() always gives one).
     model_asked, effort = read_grade_effort()
     rows_to_grade = find_rows_to_grade(gold_rows, gemini_table, resume)
     busy_rows_in_a_row = 0
+    log_lines_at_start = count_log_lines()
 
     print("Gemini grades", len(rows_to_grade), "rows (model", model_asked + ", effort", repr(effort) + ")")
 
     for row_number, (row_index, gold_row) in enumerate(rows_to_grade.iterrows(), start=1):
+        requests_used = count_log_lines() - log_lines_at_start
+
+        if max_requests is not None and requests_used + llm.MAX_REQUESTS_PER_BUDGET > max_requests:
+            return gemini_table, "the request cap (" + str(requests_used) + " of " + str(max_requests) + " used)"
+
         try:
             result_row = grade_function(gold_row, model_asked, effort)
         except (llm.AIDailyLimitError, llm.AIConfigurationError) as error:
@@ -345,6 +363,7 @@ def main():
     parser.add_argument("--split", choices=["all", "dev", "holdout"], help="default: all before the split, then dev")
     parser.add_argument("--results", default=str(DEFAULT_GEMINI_PATH), help="the Gemini results file")
     parser.add_argument("--make-split", action="store_true", help="draw the dev / holdout split once, then stop")
+    parser.add_argument("--max-requests", type=int, help="a Gemini run: the most requests it may send (required)")
     arguments = parser.parse_args()
 
     if arguments.make_split:
@@ -366,12 +385,17 @@ def main():
     gemini_table = read_gemini_results(gemini_path)
 
     if not arguments.no_ai:
+        if arguments.max_requests is None:
+            print("A Gemini run needs --max-requests (the most requests it may send). Nothing was graded.")
+            return
+
         if gemini_path.exists() and not arguments.resume:
             print("The results file", gemini_path, "already exists. Use --resume to continue it, or --results with",
                   "a new file name. Nothing was graded.")
             return
 
-        gemini_table, stop_reason = run_gemini(gold_rows, gemini_table, gemini_path, arguments.resume)
+        gemini_table, stop_reason = run_gemini(gold_rows, gemini_table, gemini_path, arguments.resume,
+                                               grade_gold_row, arguments.max_requests)
 
         if stop_reason:
             print("Stopped early:", stop_reason, "| run again with --resume to continue.")

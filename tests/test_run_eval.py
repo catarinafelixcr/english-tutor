@@ -131,6 +131,27 @@ def test_every_row_is_saved_at_once(tmp_path, no_settings):
     assert list(saved_table.columns) == run_eval.GEMINI_COLUMNS
 
 
+def test_the_request_cap_stops_before_a_row_that_could_pass_it(tmp_path, no_settings, monkeypatch):
+    # Each fake row writes 2 log lines. Cap 6, one row can use up to 4: before row 3, 4 are used and 4 + 4 > 6.
+    log_path = tmp_path / "ai_log.jsonl"
+    monkeypatch.setattr(llm, "LOG_PATH", log_path)
+    gemini_path = tmp_path / "gemini.csv"
+    calls = []
+    fake_grade = make_fake_grade_function({}, calls)
+
+    def grade_and_log(gold_row, model_asked, effort):
+        with open(log_path, "a", encoding="utf-8") as log_file:
+            log_file.write("{}\n{}\n")
+
+        return fake_grade(gold_row, model_asked, effort)
+
+    gemini_table, stop_reason = run_eval.run_gemini(make_gold_rows(5), run_eval.read_gemini_results(gemini_path),
+                                                    gemini_path, False, grade_and_log, 6)
+
+    assert "request cap" in stop_reason
+    assert calls == ["g01", "g02"]
+
+
 def test_resume_grades_only_the_rows_without_a_verdict(tmp_path, no_settings):
     gemini_path = tmp_path / "gemini.csv"
     first_calls = []
