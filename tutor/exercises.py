@@ -7,7 +7,7 @@ import json
 import random
 import re
 
-from tutor import blind_solve, db, fixed_bank, frames, llm, mastery, prompts, quality, skills
+from tutor import blind_solve, db, fixed_bank, frames, llm, mastery, prompts, quality, skill_checks, skills
 from tutor.answers import answers_match
 from tutor.schemas import (
     Exercise,
@@ -311,6 +311,9 @@ def create_gap_exercises(skill_id, level, topic, database_path=db.DEFAULT_DATABA
     # A code-built frame: the item must keep it; the code sets the trap, its why and the clue order.
     if len(chosen_frames) > 0:
         valid_items = frames.apply_frames(valid_items, chosen_frames, rejected_items)
+
+    # Code checks per skill (2026-12-07): the "not" check for every skill, and the checks of some paused skills.
+    valid_items = skill_checks.apply_skill_checks(valid_items, skill_id, rejected_items)
 
     # Last check, one more request: the blind solver drops the ambiguous items. If it fails, nothing is saved.
     try:
