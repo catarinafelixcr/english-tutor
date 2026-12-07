@@ -177,3 +177,25 @@ def test_the_three_pairs_are_compared():
     assert pair_names == [("design", "judge A"), ("design", "judge B"), ("judge A", "judge B")]
     assert pair_numbers[0]["agreement_3"] == 1.0
     assert pair_numbers[1]["rows"] == 3
+
+
+# ---------- without judge B (2026-12-07: no Groq key) ----------
+
+def test_without_judge_b_the_design_label_and_judge_a_decide():
+    empty_judge_b = judging.make_empty_judge_table(judging.JUDGE_B_COLUMNS)
+    label_sources = judging.choose_label_sources(empty_judge_b)
+    judge_a = make_judge_table(["correct", "correct", "partial"], ["irregular_verbs", "spelling", "none"])
+    comparison = judging.build_comparison_table(make_gold_table(), judge_a, empty_judge_b)
+
+    assert label_sources == judging.DESIGN_AND_JUDGE_A
+    assert judging.find_rows_to_replace(comparison, label_sources) == ["g03"]
+
+    new_table = judging.apply_gold_verdicts(make_gold_table(), comparison, label_sources)
+
+    assert list(new_table["gold_verdict"]) == ["correct", "correct", ""]
+
+
+def test_judge_b_is_used_again_when_it_ran():
+    judge_b = make_judge_table(["correct", "correct", "wrong"], ["", "", ""])
+
+    assert judging.choose_label_sources(judge_b) == judging.LABEL_SOURCES

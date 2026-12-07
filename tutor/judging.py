@@ -7,9 +7,13 @@ You cannot judge English yet, so the gold verdicts come from three layers that c
 2. two blind judges, who never see the design label or each other:
    - judge A: Claude in a fresh context (a subagent that reads only the blind input file);
    - judge B: a model of another family (Groq), through llm.py with its own JUDGE_AI_* settings;
-3. a row is kept only when all three agree on the verdict AND on the detected skill. Every other row is replaced by
+3. a row is kept only when the labels agree on the verdict AND on the detected skill. Every other row is replaced by
    a new, clearer row (your answer, 2026-12-05: nobody can check the disputed rows). A gold row must never be a doubt,
    because it would punish Gemini for a choice that is also right.
+
+Change of 2026-12-07: you could not create a Groq account, so for now there is NO judge B. The labels are the design
+label and judge A, both from Claude: they may share blind spots. When eval/judges/gap_judge_b.csv exists, judge B
+is used again (choose_label_sources).
 
 No screen here. eval/run_judges.py is the command line.
 """
@@ -24,10 +28,18 @@ from tutor import evaluation, grading, llm, prompts, schemas
 JUDGE_COLUMNS = ["row_id", "judge_verdict", "judge_detected_skill", "reason"]
 JUDGE_B_COLUMNS = JUDGE_COLUMNS + ["model", "prompt_version", "time_utc", "error"]
 
-# The three graders of layer 1 and 2: (name, verdict column, detected skill column) in the comparison table.
-LABEL_SOURCES = [("design", "design_verdict", "design_detected_skill"),
-                 ("judge A", "judge_a_verdict", "judge_a_detected_skill"),
-                 ("judge B", "judge_b_verdict", "judge_b_detected_skill")]
+# The graders of layer 1 and 2: (name, verdict column, detected skill column) in the comparison table.
+DESIGN_AND_JUDGE_A = [("design", "design_verdict", "design_detected_skill"),
+                      ("judge A", "judge_a_verdict", "judge_a_detected_skill")]
+LABEL_SOURCES = DESIGN_AND_JUDGE_A + [("judge B", "judge_b_verdict", "judge_b_detected_skill")]
+
+
+def choose_label_sources(judge_b_table):
+    # Judge B counts only when it ran (2026-12-07: no Groq key yet, so usually the design label and judge A).
+    if len(judge_b_table) == 0:
+        return DESIGN_AND_JUDGE_A
+
+    return LABEL_SOURCES
 
 
 # ---------- one gold row ----------
@@ -136,12 +148,12 @@ def build_comparison_table(gold_table, judge_a_table, judge_b_table):
     return comparison.astype(object).fillna("")
 
 
-def all_three_agree(comparison_row):
-    # The same verdict AND the same detected skill for the design label and both judges.
+def all_labels_agree(comparison_row, label_sources=LABEL_SOURCES):
+    # The same verdict AND the same detected skill for every label source.
     verdicts = []
     detected_skills = []
 
-    for source_name, verdict_column, skill_column in LABEL_SOURCES:
+    for source_name, verdict_column, skill_column in label_sources:
         verdicts.append(evaluation.clean_verdict(comparison_row[verdict_column]))
         detected_skills.append(clean_detected_skill(comparison_row[skill_column]))
 
@@ -151,25 +163,25 @@ def all_three_agree(comparison_row):
     return len(set(verdicts)) == 1 and len(set(detected_skills)) == 1
 
 
-def find_rows_to_replace(comparison):
-    # The row ids where the three do not all agree (my rule: they are replaced, never kept as a doubt).
+def find_rows_to_replace(comparison, label_sources=LABEL_SOURCES):
+    # The row ids where the labels do not all agree (my rule: they are replaced, never kept as a doubt).
     rows_to_replace = []
 
     for row_index, comparison_row in comparison.iterrows():
-        if not all_three_agree(comparison_row):
+        if not all_labels_agree(comparison_row, label_sources):
             rows_to_replace.append(comparison_row["row_id"])
 
     return rows_to_replace
 
 
-def compare_label_sources(comparison):
-    # Each pair of the three: rows, agreement and kappa (3 verdicts and 2), and the detected skill agreement.
+def compare_label_sources(comparison, label_sources=LABEL_SOURCES):
+    # Each pair of label sources: rows, agreement and kappa (3 verdicts and 2), and the detected skill agreement.
     pair_numbers = []
 
-    for first_index in range(len(LABEL_SOURCES)):
-        for second_index in range(first_index + 1, len(LABEL_SOURCES)):
-            first_name, first_verdict, first_skill = LABEL_SOURCES[first_index]
-            second_name, second_verdict, second_skill = LABEL_SOURCES[second_index]
+    for first_index in range(len(label_sources)):
+        for second_index in range(first_index + 1, len(label_sources)):
+            first_name, first_verdict, first_skill = label_sources[first_index]
+            second_name, second_verdict, second_skill = label_sources[second_index]
             numbers = evaluation.compare_two_graders(comparison, first_verdict, second_verdict)
             skill_numbers = evaluation.compare_detected_skills(comparison, first_skill, second_skill, first_verdict,
                                                                second_verdict)
@@ -181,11 +193,11 @@ def compare_label_sources(comparison):
     return pair_numbers
 
 
-def apply_gold_verdicts(gold_table, comparison):
-    # For every row where all three agree: gold_verdict and gold_detected_skill = that label, sure = yes.
+def apply_gold_verdicts(gold_table, comparison, label_sources=LABEL_SOURCES):
+    # For every row where all labels agree: gold_verdict and gold_detected_skill = that label, sure = yes.
     # The other rows keep empty gold cells (they are replaced). Returns a NEW table.
     new_table = gold_table.copy()
-    rows_to_replace = find_rows_to_replace(comparison)
+    rows_to_replace = find_rows_to_replace(comparison, label_sources)
 
     for row_index, gold_row in new_table.iterrows():
         if gold_row["row_id"] in rows_to_replace:

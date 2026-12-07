@@ -6,8 +6,10 @@ Run it from the project folder, one step at a time:
     python -m eval.run_judges judge-b --max-requests 60   judge B (Groq, JUDGE_AI_* in .env): one request per row
     python -m eval.run_judges judge-b --max-requests 60 --resume    continue a stopped judge B run
     python -m eval.run_judges compare                     no request: agreement numbers and the rows to replace
-    python -m eval.run_judges finalize                    no request: writes gold_verdict where all three agree
+    python -m eval.run_judges finalize                    no request: writes gold_verdict where the labels agree
 
+Since 2026-12-07 there is no Groq key: compare and finalize use the design label and judge A only, and use judge B
+again as soon as eval/judges/gap_judge_b.csv exists.
 Judge A is Claude in a fresh context (a subagent): it reads ONLY eval/judges/gap_judge_a_input.md and
 eval/judges/judge_a_instructions.md, and writes eval/judges/gap_judge_a.csv. Neither judge sees the design label.
 Judge B is a model of another family (Groq), through tutor/llm.py with its own settings (JUDGE_AI_* in .env): the
@@ -192,18 +194,25 @@ def describe_pair(numbers):
             + evaluation.format_share(numbers["detected_skill_agreement"]))
 
 
-def make_comparison_report(comparison):
-    report_lines = ["# The judges of the gold file: comparison", "",
-                    "Written by `python -m eval.run_judges compare`. Do not edit by hand.", "", "## Agreement", ""]
+def make_comparison_report(comparison, label_sources):
+    source_names = []
 
-    for numbers in judging.compare_label_sources(comparison):
+    for source_name, verdict_column, skill_column in label_sources:
+        source_names.append(source_name)
+
+    report_lines = ["# The judges of the gold file: comparison", "",
+                    "Written by `python -m eval.run_judges compare`. Do not edit by hand.", "",
+                    "Labels compared: " + ", ".join(source_names) + ".", "", "## Agreement", ""]
+
+    for numbers in judging.compare_label_sources(comparison, label_sources):
         report_lines.append("- " + describe_pair(numbers))
 
-    rows_to_replace = judging.find_rows_to_replace(comparison)
+    rows_to_replace = judging.find_rows_to_replace(comparison, label_sources)
     report_lines = report_lines + ["", "## Rows to replace (" + str(len(rows_to_replace)) + ")", "",
-                                   "All three must agree on the verdict and the detected skill; every other row is "
-                                   "replaced (your rule, 2026-12-05).", "",
-                                   "| row | skill | design | judge A | judge B |", "| --- | --- | --- | --- | --- |"]
+                                   "Every label must agree on the verdict and the detected skill; every other row "
+                                   "is replaced (your rule, 2026-12-05).", "",
+                                   "| row | skill | " + " | ".join(source_names) + " |",
+                                   "| --- | --- |" + " --- |" * len(source_names)]
 
     for row_index, comparison_row in comparison.iterrows():
         if comparison_row["row_id"] not in rows_to_replace:
@@ -211,7 +220,7 @@ def make_comparison_report(comparison):
 
         cells = [comparison_row["row_id"], comparison_row["skill_id"]]
 
-        for source_name, verdict_column, skill_column in judging.LABEL_SOURCES:
+        for source_name, verdict_column, skill_column in label_sources:
             detected_skill = judging.clean_detected_skill(comparison_row[skill_column])
             cells.append((comparison_row[verdict_column] or "-") + " / " + detected_skill)
 
@@ -220,28 +229,34 @@ def make_comparison_report(comparison):
     return "\n".join(report_lines) + "\n"
 
 
-def load_comparison(gold_path=GOLD_PATH, judge_a_path=JUDGE_A_PATH, judge_b_path=JUDGE_B_PATH):
-    return judging.build_comparison_table(read_csv_as_text(gold_path), read_judge_table(judge_a_path),
-                                          read_judge_table(judge_b_path, judging.JUDGE_B_COLUMNS))
+def load_comparison(gold_path=GOLD_PATH):
+    # Returns the comparison table and the label sources to use (judge B only when it ran).
+    # The judge paths are read at each call (not as default values), so a test can change them.
+    judge_b_table = read_judge_table(JUDGE_B_PATH, judging.JUDGE_B_COLUMNS)
+    comparison = judging.build_comparison_table(read_csv_as_text(gold_path), read_judge_table(JUDGE_A_PATH),
+                                                judge_b_table)
+
+    return comparison, judging.choose_label_sources(judge_b_table)
 
 
 def compare(comparison_path=COMPARISON_PATH):
-    report_text = make_comparison_report(load_comparison())
+    comparison, label_sources = load_comparison()
+    report_text = make_comparison_report(comparison, label_sources)
     Path(comparison_path).write_text(report_text, encoding="utf-8")
     print(report_text)
 
 
 def finalize(gold_path=GOLD_PATH):
-    # Refused while a judge has not answered every row: a missing answer is not an agreement.
+    # Refused while a judge in use has not answered every row: a missing answer is not an agreement.
     gold_table = read_csv_as_text(gold_path)
-    comparison = load_comparison(gold_path)
+    comparison, label_sources = load_comparison(gold_path)
 
-    for verdict_column in ["judge_a_verdict", "judge_b_verdict"]:
+    for source_name, verdict_column, skill_column in label_sources:
         if (comparison[verdict_column] == "").any():
-            print("Not finalized:", verdict_column, "is missing on some rows.")
+            print("Not finalized:", source_name, "is missing on some rows.")
             return False
 
-    new_table = judging.apply_gold_verdicts(gold_table, comparison)
+    new_table = judging.apply_gold_verdicts(gold_table, comparison, label_sources)
     new_table.to_csv(gold_path, index=False)
     kept_count = int((new_table["gold_verdict"] != "").sum())
     print("Gold verdicts written:", kept_count, "rows kept,", len(new_table) - kept_count, "rows to replace.")

@@ -137,3 +137,19 @@ def test_prepare_writes_a_blind_input(tmp_path):
 
     assert "row_id: g03" in input_text
     assert "SECRET" not in input_text
+
+
+def test_finalize_works_with_judge_a_only(monkeypatch, tmp_path):
+    gold_path = write_gold_file(tmp_path)
+    judge_a_path = tmp_path / "a.csv"
+    pd.DataFrame({"row_id": ["g01", "g02", "g03"], "judge_verdict": ["correct", "wrong", "wrong"],
+                  "judge_detected_skill": ["irregular_verbs", "none", "none"],
+                  "reason": ["r", "r", "r"]}).to_csv(judge_a_path, index=False)
+    monkeypatch.setattr(run_judges, "JUDGE_A_PATH", judge_a_path)
+    monkeypatch.setattr(run_judges, "JUDGE_B_PATH", tmp_path / "no_b.csv")
+
+    assert run_judges.finalize(gold_path) is True
+
+    gold_table = run_judges.read_csv_as_text(gold_path)
+
+    assert list(gold_table["gold_verdict"]) == ["correct", "", "wrong"]
