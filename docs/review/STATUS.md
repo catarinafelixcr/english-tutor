@@ -30,4 +30,15 @@ comes back. Over 30%: step 2 of `docs/review/paused_skills_2026-12-07.md` (signa
 
 ## Open questions for Catarina
 
-- None.
+1. **The "sort into two columns" and "match sentence to rule" exercises (Step 3, queue task 4).** Two columns are a
+   50% guess, like the options you removed on 2026-11-22 ("the step taught nothing"). Every answer must be saved
+   (rule 3). Choose one:
+   - (a) save them as attempts that do NOT count for mastery (a new `source` or section value; a Literal in the
+     `Attempt` model, not a table change), and use copies of sentences so the stock is not used up;
+   - (b) build them only as a study activity on the Learn page, saved but never scored;
+   - (c) skip them (PLAN.md would change).
+   Claude's view: (b).
+
+## Next, with no answer needed
+
+- Next day: task 3 experiments (54 requests, cap 108), then Part 4 prompt work on the dev rows (about 35 per run).
