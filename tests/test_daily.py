@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from tests.test_llm import set_fake_environment
 from tutor import daily, db, llm, mastery
 from tutor.schemas import Attempt, Exercise
 
@@ -128,8 +129,12 @@ def test_the_ai_counter_uses_the_real_stop_point(monkeypatch):
     assert llm.describe_usage_today(settings) == {"used": 37, "stop_at": 480}
 
 
-def test_the_ai_counter_is_hidden_without_a_limit():
-    assert llm.describe_usage_today({"model": "gemini-test", "daily_limit": None, "daily_limit_margin": 20}) is None
+def test_the_ai_counter_is_hidden_without_a_limit(monkeypatch):
+    # The real path: a .env with no AI_DAILY_LIMIT line (code health P4: the old test used a hand-made dict that
+    # read_ai_settings() can never return).
+    set_fake_environment(monkeypatch, {"AI_MODEL": "m", "AI_BASE_URL": "https://fake.example", "AI_API_KEY": "fake"})
+
+    assert llm.describe_usage_today() is None
 
 
 def test_the_ai_counter_is_hidden_without_settings(monkeypatch):
