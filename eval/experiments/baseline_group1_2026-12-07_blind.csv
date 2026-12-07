@@ -1,0 +1,19 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,"Keep your voice down please, my neighbour ___ (sleep) in his flat currently.",is sleeping,[],The neighbour is resting right now.,bad,currently at the end is unnatural
+2,The new analytics intern sometimes ___ (use) a modern tool to make data dashboards.,uses,[],This software is opened occasionally for specific tasks.,good,one natural answer
+3,"When a colleague asks for help, she ___ (show) the revenue chart on her screen.",shows,[],This is her usual reaction to a request from a coworker.,good,one natural answer
+4,My father ___ (cook) soup on the stove currently.,is cooking,[],Think about preparing the evening meal in the kitchen right now.,bad,currently at the end is unnatural
+5,Our machine learning model ___ (produce) strange results when the input data is wrong.,produces,[],Think about what the algorithm does automatically.,good,one natural answer
+6,"Every morning, our data analyst ___ (write) a SQL query to check user logins.",writes,[],This person does this task as part of a daily morning routine.,good,one natural answer
+7,"Smell the nice food, dad ___ (bake) a fresh pizza in the kitchen now.",is baking,[],Dad is preparing the meal at this very moment.,bad,"Smell the nice food, dad ... is unnatural"
+8,The project manager often ___ (explain) the monthly sales chart to a colleague.,explains,[],This happens repeatedly as part of their working relationship.,good,one natural answer
+9,The data scientist always ___ (finish) the report because the deadline is next Friday.,finishes,[],This is a consistent action done to meet the upcoming time limit.,bad,always + a single deadline next Friday: the meaning does not fit
+10,"Be quiet please, I ___ (pack) my small bag for our weekend trip right now.",am packing,[],You are doing this activity at this exact moment.,good,one natural answer
+11,"Look at my heavy weights, I ___ (lift) them at the gym today.",am lifting,[],You are performing this physical exercise today.,bad,odd meaning; today also allows lifted / will lift
+12,The team lead ___ (test) a new software tool to improve our data pipeline.,tests,[],The manager is trying something different for the team.,bad,no time signal: is testing fits too (open tense)
+13,Open your mouth wide because the dentist ___ (check) your tooth at the moment.,is checking,[],This action is happening right now during the appointment.,good,one natural answer
+14,The doctor ___ (examine) my teeth right now.,is examining,[],Focus on what the dentist is doing inside your mouth at this exact second.,good,one natural answer
+15,"Before any analysis, the junior analyst ___ (remove) errors from the raw spreadsheet.",removes,[],This is the mandatory first step before working with the numbers.,good,one natural answer
+16,Our lead developer usually ___ (clean) a messy dataset before the team meeting.,cleans,[],This is a regular habit before every team meeting.,good,one natural answer
+17,She ___ (run) on the treadmill at this moment.,is running,[],Imagine exercising hard on a fitness machine inside the sports hall.,good,one natural answer
+18,"Every Monday afternoon, the data engineer ___ (create) a SQL query to extract user data.",creates,[],This task happens regularly at the start of the week.,good,one natural answer

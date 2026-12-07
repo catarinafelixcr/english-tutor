@@ -4,16 +4,14 @@
 
 ## Now
 
-Queue task 3, the paused skills. The parts with no Gemini request are done. **9 skills are still paused**, and each
-needs an experiment with requests, so they wait for a new day of budget (127 of 150 used today):
+Queue task 3, the paused skills: **8 still paused** (conditional_first, conditional_third, past_perfect,
+irregular_verbs, modals_base_verb, present_continuous, there_is_are, adverb_position).
 
-| Order | Experiment | Skills | Requests (cap) |
-| --- | --- | --- | --- |
-| 1 | Baseline: the real prompt + the solver, no change (`scripts/baseline_experiment.py`) | present_simple, present_continuous, there_is_are, adverb_position | 24 (48) |
-| 2 | The new code checks, measured (already in Practice since `9101be9`) | conditional_first, conditional_third, past_perfect, irregular_verbs, modals_base_verb | 30 (60) |
-
-Each: blind check by Claude; under 30% bad → the skill's date goes into `quality.SKILLS_CHECKED_AFTER_PAUSE` and it
-comes back. Over 30%: step 2 of `docs/review/paused_skills_2026-12-07.md` (signal words; adverb clue rule).
+- 2026-12-07, baseline (the real prompt + the solver, 18 requests): **present_simple 2 bad of 10 → back**
+  (`quality.SKILLS_CHECKED_AFTER_PAUSE`); present_continuous 4 bad of 8 → stays paused (next: the signal-word check,
+  step 2 of group 1). File: `eval/experiments/baseline_group1_2026-12-07.csv`.
+- Next "continue" (new day of budget): the baseline for there_is_are and adverb_position (about 12 requests), then
+  the measured code checks of groups 2 and 3 (about 30), then present_continuous step 2.
 
 ## Done today (queue)
 
@@ -26,7 +24,7 @@ comes back. Over 30%: step 2 of `docs/review/paused_skills_2026-12-07.md` (signa
 
 ## Gemini requests used by Claude today
 
-127 of 150.
+145 of 150 (127 + 18 for the baseline).
 
 ## Open questions for Catarina
 
