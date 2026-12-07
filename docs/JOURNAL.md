@@ -5,6 +5,25 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-07 (part 6) - all paused skills back, a better grader prompt to decide, 19 of 20 skill fit (Claude alone)
+
+- **Queue task 3 done: 0 paused skills** (13 in the morning). Back by their blind checks (under 30% bad): present_simple,
+  there_is_are, conditional_first, conditional_third, irregular_verbs, modals_base_verb, present_continuous (a new
+  "now" signal check), adverb_position (the real prompt, 6 of 29). past_perfect became a fixed bank (30 items, 4 fixed
+  in review). The adverb clue rule changed nothing (Gemini ignored it).
+- **Grader prompt experiment** (dev rows only, real prompt unchanged): checklist b gives 33 of 35 (94.3%, kappa 0.89)
+  against 30 of 35 for the real prompt, and never calls a wrong answer correct. Checklist a was stopped: it graded
+  "think" for "thing" as a spelling slip. **My decision is needed** before the holdout.
+- **Skill fit (PLAN Step 2):** 19 of 20 random stock sentences test the skill that was asked. The miss is systematic:
+  every `spelling` exercise is a translation ("(papel)" → paper). A question for me.
+- Gemini today: 337 requests (my limit for today: 430). Busy (503) answers again used many requests.
+
+**Lessons**
+
+- A grader instruction that makes Gemini kinder can make it too kind: a checklist must say what is NOT a slip.
+
+---
+
 ## 2026-12-07 (part 5) - working alone: effort decision, code checks, 3 new banks (Claude alone)
 
 **What was done**

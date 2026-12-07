@@ -26,6 +26,11 @@ Queue task 3 is done: 0 skills paused (13 this morning).
 ## Open questions for Catarina
 
 0. **Grader prompt:** put checklist b into the real grader prompt? Then the holdout ONCE (about 15–20 requests).
+2. **The spelling skill:** its clue type is "portuguese", so its 5 exercises are translations ("(papel)" → paper,
+   "(tarde)" → late): they test vocabulary, not spelling. Options: (a) clue type "none" with a sentence where the
+   word is clear from the meaning and the trap is the misspelling ("recieve" for "receive"); (b) a fixed bank of words
+   Portuguese speakers misspell (address, receive, necessary, which, until...); (c) leave it (spelling is still
+   detected in every other exercise). Claude's view: (b), the same safe way as the other banks.
 1. **The "sort into two columns" and "match sentence to rule" exercises (Step 3, queue task 4).** Two columns are a
    50% guess, like the options you removed on 2026-11-22 ("the step taught nothing"). Every answer must be saved
    (rule 3). Choose one:
