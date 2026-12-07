@@ -17,14 +17,6 @@ RECENT_MISTAKE_COUNT = 5
 # The order of the statuses in the skill list: what needs work first.
 STATUS_ORDER = ["weak", "learning", "new", "strong"]
 
-CATEGORY_NAMES = {
-    "verbs": "Verbs", "modals": "Modals", "articles": "Articles", "nouns_and_quantifiers": "Nouns and quantifiers",
-    "prepositions": "Prepositions", "pronouns": "Pronouns", "comparatives": "Comparatives",
-    "conditionals": "Conditionals", "passive_voice": "Passive voice", "word_order": "Word order",
-    "phrasal_verbs": "Phrasal verbs", "collocations": "Collocations", "vocabulary": "Vocabulary",
-    "spelling": "Spelling",
-}
-
 
 # ---------- the skill list ----------
 
@@ -147,7 +139,7 @@ def make_category_summary(category_entries):
 
 
 def make_category_title(category, category_entries):
-    return CATEGORY_NAMES.get(category, category) + " · " + make_category_summary(category_entries)
+    return skills.make_category_title(category) + " · " + make_category_summary(category_entries)
 
 
 # ---------- my last mistakes on a skill ----------

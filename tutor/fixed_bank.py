@@ -15,7 +15,7 @@ The exercise I answered last never comes straight back, when there is another on
 
 import json
 
-from tutor import db, prompts
+from tutor import db, help_ladder, prompts
 from tutor.schemas import Exercise
 
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position"]
@@ -23,9 +23,6 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position"]
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
 BANK_LEVEL = "A2"
-
-# help_level 4 = I saw the answer: it comes back like a wrong one (PLAN.md, Step 2, Part 3c).
-SAW_THE_ANSWER_HELP_LEVEL = 4
 
 POSSESSIVE_WHY_TEMPLATE = ("In English, body parts take a possessive: {owner} → {answer} {thing}. Portuguese uses "
                            "the article ({portuguese}), so \"the\" feels right, but English says {answer} {thing}.")
@@ -286,7 +283,7 @@ def was_wrong(last_first_try):
     if last_first_try["verdict"] != "correct":
         return True
 
-    return last_first_try["help_level"] == SAW_THE_ANSWER_HELP_LEVEL
+    return last_first_try["help_level"] == help_ladder.SHOW_ANSWER
 
 
 def get_answered_at(last_first_try):
