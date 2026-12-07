@@ -22,7 +22,7 @@ simple is right too, and second answers found by the solver), and 1 of the 2 kep
 | 2 | By the time I got to the station, the last train ___ (leave). | had left | 'd left, had already left | has left | by_the_time | Missing the transport home |
 | 3 | By the time the meeting began, the director ___ (read) all the reports. | had read | 'd read, had already read | has read | by_the_time | A well-prepared boss |
 | 4 | By the time the client called back, we ___ (fix) the bug. | had fixed | 'd fixed, had already fixed | have fixed | by_the_time | A problem solved in time |
-| 5 | By the time she finished university, she ___ (learn) four languages. | had learned | 'd learned, had already learned | has learned | by_the_time | A student with many skills |
+| 5 | By the time she finished university, she ___ (learn) four languages. | had learned | 'd learned, had already learned, had learnt, 'd learnt, had already learnt | has learned | by_the_time | A student with many skills |
 | 6 | By the time the police arrived, the thief ___ (escape). | had escaped | 'd escaped, had already escaped | has escaped | by_the_time | A crime with a quick exit |
 | 7 | By the time I woke up, my parents ___ (go) to work. | had gone | 'd gone, had already gone | have gone | by_the_time | An empty house in the morning |
 | 8 | By the time we reached the beach, the rain ___ (stop). | had stopped | 'd stopped, had already stopped | has stopped | by_the_time | Better weather at the coast |
@@ -43,12 +43,22 @@ simple is right too, and second answers found by the solver), and 1 of the 2 kep
 | 23 | When I opened the email, my colleague ___ (already / solve) the problem. | had already solved | 'd already solved | has already solved | already_when | A helpful teammate |
 | 24 | When my brother got home, we ___ (already / eat) all the cake. | had already eaten | 'd already eaten | have already eaten | already_when | Nothing left for him |
 | 25 | By the time the plane landed, I ___ (watch) three films. | had watched | 'd watched, had already watched | have watched | by_the_time | A long flight |
-| 26 | By the time the doctor saw me, I ___ (wait) for two hours. | had waited | 'd waited, had already waited | have waited | by_the_time | A slow day at the hospital |
-| 27 | By the time we sold the house, we ___ (live) there for twenty years. | had lived | 'd lived, had already lived | have lived | by_the_time | A family home for many years |
-| 28 | By the end of the day, the team ___ (answer) every email. | had answered | 'd answered, had already answered | has answered | by_the_time | A productive afternoon |
+| 26 | By the time the doctor saw me, the nurse ___ (take) my blood pressure twice. | had taken | 'd taken, had already taken | has taken | by_the_time | A long wait at the hospital |
+| 27 | By the time we sold the house, we ___ (paint) every room. | had painted | 'd painted, had already painted | have painted | by_the_time | A home ready for new owners |
+| 28 | By the time the office closed, the team ___ (answer) every email. | had answered | 'd answered, had already answered | has answered | by_the_time | A productive afternoon |
 | 29 | When the ambulance arrived, the man ___ (already / wake) up. | had already woken | 'd already woken | has already woken | already_when | Help that came a little late |
 | 30 | By the time I understood the joke, everybody else ___ (stop) laughing. | had stopped | 'd stopped, had already stopped | has stopped | by_the_time | Being slow to laugh |
 
 ## Review
 
-(The subagent's findings and Claude's fixes go here.)
+One subagent (fresh context, 2026-12-07) checked the 30 items. **4 problems, all fixed:**
+
+- 26 "By the time the doctor saw me, I ___ (wait) for two hours": with a duration, "had been waiting" is the most
+  natural form. Replaced by "the nurse ___ (take) my blood pressure twice" (had taken).
+- 27 "we ___ (live) there for twenty years": the same (had been living), and "had already lived" was unnatural.
+  Replaced by "By the time we sold the house, we ___ (paint) every room" (had painted).
+- 28 "By the end of the day, the team ___ (answer) every email": nothing placed it in the past, so "will have
+  answered" fitted too. Now "By the time the office closed, ...".
+- 5: "had learnt" (British, common in Europe) added to the accepted answers.
+
+All other items: no problem.

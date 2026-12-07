@@ -19,7 +19,7 @@ from tutor import db, help_ladder, prompts, skills
 from tutor.schemas import Exercise
 
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
-                        "uncountable_nouns", "future_forms"]
+                        "uncountable_nouns", "future_forms", "past_perfect"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -539,6 +539,112 @@ FUTURE_BANK = [
      "accepted": ["'re playing", "are going to play", "'re going to play"]},
 ]
 
+# ---------- past_perfect (B2, reviewed by one subagent, 2026-12-07) ----------
+# The 30 items of docs/review/fixed_bank_past_perfect.md. The trap is the present perfect inside a past story (always
+# wrong); a past simple answer is not a trap, the AI grader decides it.
+
+PAST_PERFECT_WHY = ("In English, an action finished before another past moment needs had + past participle: "
+                    "{answer}. \"{trap}\" (have / has) is for the present, so it does not fit a story in the past.")
+
+PAST_PERFECT_BANK = [
+    {"sentence": "By the time we arrived at the cinema, the film ___ (start).",
+     "answer": "had started", "trap": "has started", "kind": "by_the_time", "hint": "Late for a film",
+     "accepted": ["'d started", "had already started"]},
+    {"sentence": "By the time I got to the station, the last train ___ (leave).",
+     "answer": "had left", "trap": "has left", "kind": "by_the_time", "hint": "Missing the transport home",
+     "accepted": ["'d left", "had already left"]},
+    {"sentence": "By the time the meeting began, the director ___ (read) all the reports.",
+     "answer": "had read", "trap": "has read", "kind": "by_the_time", "hint": "A well-prepared boss",
+     "accepted": ["'d read", "had already read"]},
+    {"sentence": "By the time the client called back, we ___ (fix) the bug.",
+     "answer": "had fixed", "trap": "have fixed", "kind": "by_the_time", "hint": "A problem solved in time",
+     "accepted": ["'d fixed", "had already fixed"]},
+    {"sentence": "By the time she finished university, she ___ (learn) four languages.",
+     "answer": "had learned", "trap": "has learned", "kind": "by_the_time", "hint": "A student with many skills",
+     "accepted": ["'d learned", "had already learned", "had learnt", "'d learnt", "had already learnt"]},
+    {"sentence": "By the time the police arrived, the thief ___ (escape).",
+     "answer": "had escaped", "trap": "has escaped", "kind": "by_the_time", "hint": "A crime with a quick exit",
+     "accepted": ["'d escaped", "had already escaped"]},
+    {"sentence": "By the time I woke up, my parents ___ (go) to work.",
+     "answer": "had gone", "trap": "have gone", "kind": "by_the_time", "hint": "An empty house in the morning",
+     "accepted": ["'d gone", "had already gone"]},
+    {"sentence": "By the time we reached the beach, the rain ___ (stop).",
+     "answer": "had stopped", "trap": "has stopped", "kind": "by_the_time", "hint": "Better weather at the coast",
+     "accepted": ["'d stopped", "had already stopped"]},
+    {"sentence": "By the time the guests came, my mother ___ (cook) dinner for ten people.",
+     "answer": "had cooked", "trap": "has cooked", "kind": "by_the_time", "hint": "A big family meal ready",
+     "accepted": ["'d cooked", "had already cooked"]},
+    {"sentence": "By the time I found my keys, the taxi ___ (drive) away.",
+     "answer": "had driven", "trap": "has driven", "kind": "by_the_time", "hint": "A lost ride",
+     "accepted": ["'d driven", "had already driven"]},
+    {"sentence": "By the time the shop opened, a long queue ___ (form) outside.",
+     "answer": "had formed", "trap": "has formed", "kind": "by_the_time", "hint": "A sale that many people wanted",
+     "accepted": ["'d formed", "had already formed"]},
+    {"sentence": "By the time the report was ready, the manager ___ (leave) for the airport.",
+     "answer": "had left", "trap": "has left", "kind": "by_the_time", "hint": "A document that came too late",
+     "accepted": ["'d left", "had already left"]},
+    {"sentence": "She was nervous because she ___ (never / fly) before.",
+     "answer": "had never flown", "trap": "has never flown", "kind": "never_before", "hint": "A first trip by plane",
+     "accepted": ["'d never flown"]},
+    {"sentence": "I ___ (never / see) snow before I moved to Canada.",
+     "answer": "had never seen", "trap": "have never seen", "kind": "never_before",
+     "hint": "A new country with a cold winter",
+     "accepted": ["'d never seen"]},
+    {"sentence": "He didn't know the city because he ___ (never / be) there before.",
+     "answer": "had never been", "trap": "has never been", "kind": "never_before", "hint": "A visitor without a map",
+     "accepted": ["'d never been"]},
+    {"sentence": "We ___ (never / try) Indian food before that dinner.",
+     "answer": "had never tried", "trap": "have never tried", "kind": "never_before", "hint": "A new kind of meal",
+     "accepted": ["'d never tried"]},
+    {"sentence": "They were surprised because they ___ (never / meet) a famous actor before.",
+     "answer": "had never met", "trap": "have never met", "kind": "never_before", "hint": "A special guest at a party",
+     "accepted": ["'d never met"]},
+    {"sentence": "I felt lost on the first day because I ___ (never / work) in a big company before.",
+     "answer": "had never worked", "trap": "have never worked", "kind": "never_before",
+     "hint": "A new job in a large office",
+     "accepted": ["'d never worked"]},
+    {"sentence": "When I arrived at the party, most of my friends ___ (already / go) home.",
+     "answer": "had already gone", "trap": "have already gone", "kind": "already_when", "hint": "Arriving very late",
+     "accepted": ["'d already gone"]},
+    {"sentence": "When we got to the restaurant, they ___ (already / close) the kitchen.",
+     "answer": "had already closed", "trap": "have already closed", "kind": "already_when",
+     "hint": "A late dinner plan",
+     "accepted": ["'d already closed"]},
+    {"sentence": "When I called Ana, she ___ (already / hear) the news.",
+     "answer": "had already heard", "trap": "has already heard", "kind": "already_when",
+     "hint": "Information that travelled fast",
+     "accepted": ["'d already heard"]},
+    {"sentence": "When the teacher came in, the students ___ (already / finish) the test.",
+     "answer": "had already finished", "trap": "have already finished", "kind": "already_when", "hint": "A fast class",
+     "accepted": ["'d already finished"]},
+    {"sentence": "When I opened the email, my colleague ___ (already / solve) the problem.",
+     "answer": "had already solved", "trap": "has already solved", "kind": "already_when", "hint": "A helpful teammate",
+     "accepted": ["'d already solved"]},
+    {"sentence": "When my brother got home, we ___ (already / eat) all the cake.",
+     "answer": "had already eaten", "trap": "have already eaten", "kind": "already_when",
+     "hint": "Nothing left for him",
+     "accepted": ["'d already eaten"]},
+    {"sentence": "By the time the plane landed, I ___ (watch) three films.",
+     "answer": "had watched", "trap": "have watched", "kind": "by_the_time", "hint": "A long flight",
+     "accepted": ["'d watched", "had already watched"]},
+    {"sentence": "By the time the doctor saw me, the nurse ___ (take) my blood pressure twice.",
+     "answer": "had taken", "trap": "has taken", "kind": "by_the_time", "hint": "A long wait at the hospital",
+     "accepted": ["'d taken", "had already taken"]},
+    {"sentence": "By the time we sold the house, we ___ (paint) every room.",
+     "answer": "had painted", "trap": "have painted", "kind": "by_the_time", "hint": "A home ready for new owners",
+     "accepted": ["'d painted", "had already painted"]},
+    {"sentence": "By the time the office closed, the team ___ (answer) every email.",
+     "answer": "had answered", "trap": "has answered", "kind": "by_the_time", "hint": "A productive afternoon",
+     "accepted": ["'d answered", "had already answered"]},
+    {"sentence": "When the ambulance arrived, the man ___ (already / wake) up.",
+     "answer": "had already woken", "trap": "has already woken", "kind": "already_when",
+     "hint": "Help that came a little late",
+     "accepted": ["'d already woken"]},
+    {"sentence": "By the time I understood the joke, everybody else ___ (stop) laughing.",
+     "answer": "had stopped", "trap": "has stopped", "kind": "by_the_time", "hint": "Being slow to laugh",
+     "accepted": ["'d stopped", "had already stopped"]},
+]
+
 def make_item_version(exercise_fields):
     # One version per ITEM (like a prompt version): an item whose text changes gets a new version, so its old saved
     # exercise is never shown again; the other items keep their version, their row and their answer history.
@@ -621,6 +727,11 @@ def get_bank_exercises(skill_id):
     if skill_id == "future_forms":
         for item in FUTURE_BANK:
             trap_why = FUTURE_WHY_TEMPLATES[item["kind"]].format(trap=item["trap"], answer=item["answer"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "past_perfect":
+        for item in PAST_PERFECT_BANK:
+            trap_why = PAST_PERFECT_WHY.format(trap=item["trap"], answer=item["answer"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises
