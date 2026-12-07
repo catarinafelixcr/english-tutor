@@ -50,7 +50,7 @@ def make_date(day, hour):
 
 # The size of each bank (my decisions: 30 for the first two, 40 for questions_negatives, 2026-12-04).
 BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40, "subject_pronouns": 30,
-              "uncountable_nouns": 30}
+              "uncountable_nouns": 30, "future_forms": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -73,7 +73,7 @@ def test_every_bank_exercise_is_a_good_gap_exercise():
         # A question can start with the gap ("___ (you / drink) coffee...?"): only questions_negatives does.
         if exercise.skill_id != "questions_negatives":
             assert not exercise.prompt_text.startswith("___"), exercise.prompt_text
-        assert exercise.level == "A2"
+        assert exercise.level == skills.get_skill(exercise.skill_id)["level"]
         assert exercise.model == fixed_bank.BANK_MODEL
 
         # subject_pronouns has no trap (my decision of 2026-12-04): the AI grades every wrong answer.
@@ -373,7 +373,7 @@ def fail_if_the_ai_is_called(*arguments, **keyword_arguments):
 def test_practice_takes_a_bank_skill_from_the_bank_with_no_ai(database_path, monkeypatch):
     monkeypatch.setattr(llm, "ask", fail_if_the_ai_is_called)
 
-    # The level and topic I chose do not matter: the bank is A2, with no topic.
+    # The level and topic I chose do not matter: a bank has its own level and no topic.
     exercise_id, exercise, notice = exercises.get_next_gap_exercise("B1", "possessive_pronouns", "travel",
                                                                     database_path)
 

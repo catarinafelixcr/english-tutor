@@ -15,15 +15,14 @@ The exercise I answered last never comes straight back, when there is another on
 
 import json
 
-from tutor import db, help_ladder, prompts
+from tutor import db, help_ladder, prompts, skills
 from tutor.schemas import Exercise
 
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
-                        "uncountable_nouns"]
+                        "uncountable_nouns", "future_forms"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
-BANK_LEVEL = "A2"
 
 POSSESSIVE_WHY_TEMPLATE = ("In English, body parts take a possessive: {owner} → {answer} {thing}. Portuguese uses "
                            "the article ({portuguese}), so \"the\" feels right, but English says {answer} {thing}.")
@@ -431,6 +430,115 @@ UNCOUNTABLE_BANK = [
      "answer": "belongs", "trap": "belong", "kind": "verb", "hint": "Money collected for a good cause"},
 ]
 
+# ---------- future_forms (B1, reviewed by one subagent, 2026-12-07) ----------
+# The 30 items of docs/review/fixed_bank_future_forms.md. Every natural future form is accepted; the trap is the
+# Portuguese-speaker mistake, the present simple for the future ("Amanhã vejo o médico" → "I see the doctor").
+
+FUTURE_WHY_TEMPLATES = {
+    "decision": ("In Portuguese the present can talk about the future, so \"{trap}\" feels right. In English a "
+                 "decision or an offer made now needs a future form: {answer}."),
+    "plan": ("In Portuguese the present can talk about the future, so \"{trap}\" feels right. In English a plan "
+             "decided before needs a future form: {answer}."),
+    "evidence": ("In Portuguese the present can talk about the future, so \"{trap}\" feels right. In English, when you "
+                 "can see now what will happen, you need a future form: {answer}."),
+    "arrangement": ("In Portuguese the present can talk about the future, so \"{trap}\" feels right. In English an "
+                    "arrangement with a time or another person takes the present continuous: {answer}."),
+}
+
+FUTURE_BANK = [
+    {"sentence": "The phone is ringing. Stay there, I ___ (answer) it.",
+     "answer": "will answer", "trap": "answer", "kind": "decision", "hint": "A call during dinner",
+     "accepted": ["'ll answer"]},
+    {"sentence": "This bag looks heavy. I ___ (help) you with it.",
+     "answer": "will help", "trap": "help", "kind": "decision", "hint": "An offer to a neighbour",
+     "accepted": ["'ll help"]},
+    {"sentence": "It's cold in here. I ___ (close) the window.",
+     "answer": "will close", "trap": "close", "kind": "decision", "hint": "A sudden idea in a cold room",
+     "accepted": ["'ll close", "am going to close", "'m going to close"]},
+    {"sentence": "Don't worry about the report. I ___ (send) it to you tonight, I promise.",
+     "answer": "will send", "trap": "send", "kind": "decision", "hint": "A promise to a colleague",
+     "accepted": ["'ll send"]},
+    {"sentence": "I'm thirsty. I think I ___ (have) a glass of water.",
+     "answer": "will have", "trap": "have", "kind": "decision", "hint": "A choice made right now",
+     "accepted": ["'ll have", "am going to have", "'m going to have"]},
+    {"sentence": "We forgot to buy bread. No problem, I ___ (get) some on my way home.",
+     "answer": "will get", "trap": "get", "kind": "decision", "hint": "Solving a small problem at once",
+     "accepted": ["'ll get"]},
+    {"sentence": "You look tired. I ___ (cook) dinner tonight.",
+     "answer": "will cook", "trap": "cook", "kind": "decision", "hint": "An offer at home",
+     "accepted": ["'ll cook", "am going to cook", "'m going to cook"]},
+    {"sentence": "Thank you for the invitation. I ___ (come) to your party on Saturday.",
+     "answer": "will come", "trap": "come", "kind": "decision", "hint": "Saying yes to a friend",
+     "accepted": ["'ll come", "am coming", "'m coming"]},
+    {"sentence": "I've already bought the paint: I ___ (paint) the kitchen this weekend.",
+     "answer": "am going to paint", "trap": "paint", "kind": "plan", "hint": "A home project with everything ready",
+     "accepted": ["'m going to paint", "am painting", "'m painting"]},
+    {"sentence": "She has decided: she ___ (study) medicine at university next year.",
+     "answer": "is going to study", "trap": "studies", "kind": "plan", "hint": "A choice about her future",
+     "accepted": ["'s going to study", "will study", "is studying", "'s studying"]},
+    {"sentence": "We have been saving money all year because we ___ (buy) a new car in the summer.",
+     "answer": "are going to buy", "trap": "buy", "kind": "plan", "hint": "A big purchase planned for months",
+     "accepted": ["'re going to buy", "are buying", "'re buying"]},
+    {"sentence": "I have my running shoes ready: I ___ (start) running next Monday.",
+     "answer": "am going to start", "trap": "start", "kind": "plan", "hint": "A new healthy habit",
+     "accepted": ["'m going to start", "am starting", "'m starting"]},
+    {"sentence": "My brother has found a flat in Lisbon, so he ___ (move) there next month.",
+     "answer": "is going to move", "trap": "moves", "kind": "plan", "hint": "A new home in the capital",
+     "accepted": ["'s going to move", "is moving", "'s moving"]},
+    {"sentence": "Why are you wearing your coat? — I ___ (walk) the dog before it gets dark.",
+     "answer": "am going to walk", "trap": "walk", "kind": "plan", "hint": "Time outside with a pet",
+     "accepted": ["'m going to walk"]},
+    {"sentence": "They have found a teacher because they ___ (learn) Spanish this year.",
+     "answer": "are going to learn", "trap": "learn", "kind": "plan", "hint": "A new language",
+     "accepted": ["'re going to learn", "are learning", "'re learning"]},
+    {"sentence": "I've written a list: I ___ (clean) the whole flat tomorrow.",
+     "answer": "am going to clean", "trap": "clean", "kind": "plan", "hint": "A busy day at home",
+     "accepted": ["'m going to clean", "am cleaning", "'m cleaning"]},
+    {"sentence": "Look at those dark clouds: it ___ (rain) soon.",
+     "answer": "is going to rain", "trap": "rains", "kind": "evidence", "hint": "The sky before a storm",
+     "accepted": ["'s going to rain", "will rain", "'ll rain"]},
+    {"sentence": "Be careful: that glass is at the edge of the table: it ___ (fall).",
+     "answer": "is going to fall", "trap": "falls", "kind": "evidence",
+     "hint": "A small accident in the kitchen soon",
+     "accepted": ["'s going to fall", "will fall", "'ll fall"]},
+    {"sentence": "The bus is very late: we ___ (miss) the start of the film.",
+     "answer": "are going to miss", "trap": "miss", "kind": "evidence", "hint": "Running late for the cinema",
+     "accepted": ["'re going to miss", "will miss", "'ll miss"]},
+    {"sentence": "Look at the score: our team ___ (win) the match.",
+     "answer": "is going to win", "trap": "wins", "kind": "evidence", "hint": "The last minutes of a game",
+     "accepted": ["'s going to win", "will win", "'ll win"]},
+    {"sentence": "She is very pale and she feels sick: I think she ___ (faint).",
+     "answer": "is going to faint", "trap": "faints", "kind": "evidence", "hint": "Someone who does not feel well",
+     "accepted": ["'s going to faint", "will faint", "'ll faint"]},
+    {"sentence": "The battery is at two percent: my phone ___ (die) in a minute.",
+     "answer": "is going to die", "trap": "dies", "kind": "evidence", "hint": "A device with no power left",
+     "accepted": ["'s going to die", "will die", "'ll die"]},
+    {"sentence": "I ___ (meet) Ana at six tonight. We arranged it yesterday.",
+     "answer": "am meeting", "trap": "meet", "kind": "arrangement", "hint": "A plan with a friend",
+     "accepted": ["'m meeting", "am going to meet", "'m going to meet"]},
+    {"sentence": "I ___ (go) to the dentist tomorrow afternoon: I made the appointment last week.",
+     "answer": "am going", "trap": "go", "kind": "arrangement", "hint": "An appointment you booked",
+     "accepted": ["'m going", "am going to go", "'m going to go"]},
+    {"sentence": "My parents ___ (visit) us next weekend. They are arriving on Saturday at noon.",
+     "answer": "are visiting", "trap": "visit", "kind": "arrangement", "hint": "Family coming to stay",
+     "accepted": ["'re visiting", "are going to visit", "'re going to visit", "will visit", "'ll visit"]},
+    {"sentence": "I can't go to the gym tomorrow: I ___ (see) the doctor at ten.",
+     "answer": "am seeing", "trap": "see", "kind": "arrangement", "hint": "An appointment in the morning",
+     "accepted": ["'m seeing", "am going to see", "'m going to see"]},
+    {"sentence": "Sorry, I can't have lunch with you on Thursday: I ___ (have) lunch with a client.",
+     "answer": "am having", "trap": "have", "kind": "arrangement", "hint": "A busy day at work",
+     "accepted": ["'m having", "am going to have", "'m going to have"]},
+    {"sentence": "I ___ (have) dinner with Marta tonight: she booked a table for eight.",
+     "answer": "am having", "trap": "have", "kind": "arrangement", "hint": "An evening out with a friend",
+     "accepted": ["'m having", "am going to have", "'m going to have"]},
+    {"sentence": "Ana ___ (come) for dinner tonight: I invited her on Monday.",
+     "answer": "is coming", "trap": "comes", "kind": "arrangement", "hint": "A guest at home this evening",
+     "accepted": ["'s coming", "is going to come", "'s going to come"]},
+    {"sentence": "We ___ (play) tennis with Rui after work today: he booked the court.",
+     "answer": "are playing", "trap": "play", "kind": "arrangement", "hint": "Sport with a friend later today",
+     "accepted": ["'re playing", "are going to play", "'re going to play"]},
+]
+
 def make_item_version(exercise_fields):
     # One version per ITEM (like a prompt version): an item whose text changes gets a new version, so its old saved
     # exercise is never shown again; the other items keep their version, their row and their answer history.
@@ -473,10 +581,13 @@ def make_bank_exercise(skill_id, item, trap, trap_why):
                        "accepted_answers": accepted_answers, "hint": item["hint"], "trap": trap,
                        "trap_why": trap_why}
 
-    return Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level=BANK_LEVEL,
+    # The level of the skill (A2 for the first banks, B1 for future_forms, 2026-12-07).
+    level = skills.get_skill(skill_id)["level"]
+
+    return Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level=level,
                     prompt_text=item["sentence"], expected_answer=item["answer"], accepted_answers=accepted_answers,
-                    hint=item["hint"], trap=trap, trap_why=trap_why, trap_confirmed=trap is not None, model=BANK_MODEL,
-                    prompt_version=make_item_version(exercise_fields))
+                    hint=item["hint"], trap=trap, trap_why=trap_why, trap_confirmed=trap is not None,
+                    model=BANK_MODEL, prompt_version=make_item_version(exercise_fields))
 
 
 def get_bank_exercises(skill_id):
@@ -505,6 +616,11 @@ def get_bank_exercises(skill_id):
     if skill_id == "uncountable_nouns":
         for item in UNCOUNTABLE_BANK:
             trap_why = UNCOUNTABLE_WHY_TEMPLATES[item["kind"]].format(trap=item["trap"], answer=item["answer"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "future_forms":
+        for item in FUTURE_BANK:
+            trap_why = FUTURE_WHY_TEMPLATES[item["kind"]].format(trap=item["trap"], answer=item["answer"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises

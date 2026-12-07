@@ -591,7 +591,7 @@ def get_next_gap_exercise(level, skill_id=None, topic=None, database_path=db.DEF
     # "Any skill" (skill_id None): the mix chooses the skill (choose_skill_for_any_skill). For a skill chosen by the
     # mix, a refill happens only when its stock is EMPTY: the mix must not ask the AI more often than before.
     # A fixed-bank skill: the next exercise of its bank, with no AI request. The level and topic filters do not
-    # apply (the bank is A2, with no topic).
+    # apply (a bank has the level of its skill, and no topic).
     minimum_stock = MINIMUM_STOCK
     chosen_by_the_mix = False
 
