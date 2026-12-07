@@ -4,21 +4,11 @@
 
 ## Now
 
-Queue task 3, the paused skills: **0 paused** (13 this morning). Task 3 is done.
+Queue task 4 (the plan is in `docs/review/2026-12-07-session.md`). Item 4, the grader prompt on the dev rows:
+**checklist b gives 33 of 35 (94.3%, kappa 0.89), no wrong answer called correct** (real prompt: 30 of 35).
+Waiting for your decision (below). Details: `docs/review/gemini_dev_run_2026-12-07.md`.
 
-| Skill | Blind check 2026-12-07 | Result |
-| --- | --- | --- |
-| present_simple | 2 bad of 10 | back |
-| there_is_are | 0 of 5 | back |
-| conditional_first | 1 of 5 (my "can't be" accepted answer; fixed) | back |
-| conditional_third | 1 of 6 | back |
-| irregular_verbs | 0 of 5 | back |
-| modals_base_verb | 0 of 5 | back |
-| present_continuous | 4 of 8; with the new signal check 1 of 5 | back |
-| adverb_position | 5 of 14, then 1 of 15 (6 of 29, 21%); the clue-rule arm 1 of 12, Gemini ignored the rule | back (no prompt change) |
-| past_perfect | 1 of 2, then 1 of 2 (8 of 10 dropped) | a fixed bank of 30 (4 fixed in review) |
-
-Files: `eval/experiments/baseline_group1*_2026-12-07.csv`, `eval/experiments/checks_group2_3*_2026-12-07.csv`.
+Queue task 3 is done: 0 skills paused (13 this morning).
 
 ## Done today (queue)
 
@@ -31,10 +21,11 @@ Files: `eval/experiments/baseline_group1*_2026-12-07.csv`, `eval/experiments/che
 
 ## Gemini requests used by Claude today
 
-254 (Catarina's limit for today: 430).
+337 (Catarina's limit for today: 430).
 
 ## Open questions for Catarina
 
+0. **Grader prompt:** put checklist b into the real grader prompt? Then the holdout ONCE (about 15–20 requests).
 1. **The "sort into two columns" and "match sentence to rule" exercises (Step 3, queue task 4).** Two columns are a
    50% guess, like the options you removed on 2026-11-22 ("the step taught nothing"). Every answer must be saved
    (rule 3). Choose one:

@@ -107,3 +107,26 @@ rows (32 or more) AND no wrong answer called correct. Default can reach at most 
 
 So more thinking does not fix them: the prompt does. That is PLAN.md, Part 4, "Improve the prompt ... until agreement
 is 90% or more" (on the dev rows only), in queue task 4.
+
+## Grader prompt experiment: a checklist before the verdict (same day, queue task 4)
+
+`scripts/grade_prompt_experiment.py`: the real prompt (`gap_grade@162efc`, effort low) plus a short checklist before
+the slip rules, put in for the run only (the real prompt is not changed). Dev rows only; the holdout is untouched.
+
+| Version | Rows graded | Agree with gold | Kappa | Wrong answer called correct |
+| --- | --- | --- | --- | --- |
+| Real prompt (low) | 34 of 35 | 30 of 35 | 0.77 | 0 |
+| Checklist a | 21 of 35 (stopped) | 19 of 21 | 0.82 | **1** (g15 "think" for "thing", called a spelling slip) |
+| **Checklist b** | **35 of 35** | **33 of 35 (94.3%)** | **0.89** | **0** |
+
+- Version a was stopped early: it made the worst kind of mistake (a wrong answer graded correct).
+- Version b says a slip is only "wrong letters in THAT SAME word" or "a wrong irregular form of the right verb", and
+  "a different real word (think for thing) is NOT a slip". It fixes g03 "cleanes", g07 "losed" and g46 "was
+  believed", and keeps g15 wrong. It still misses g02 "helped" (another tense the sentence allows) and g48 "does she
+  speaks" (graded wrong; gold: correct + questions_negatives). g08: verdict right, detected skill missed.
+- Detected skill agreement: 33 of 35.
+
+**For your decision:** put checklist b into the real grader prompt (a new prompt version)? It is above the 90% line
+of PLAN.md on the dev rows, with no lenient mistake. If yes, the next steps are: (1) the 15 holdout rows ONCE with
+the final prompt (about 15–20 requests), the number for "Done when"; (2) the 50-row number. Requests used: a 39,
+b 44.

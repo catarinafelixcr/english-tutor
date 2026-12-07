@@ -1,0 +1,25 @@
+row_id,gemini_verdict,gemini_detected_skill,gemini_mistake_text,graded_by,model,prompt_version,effort,time_utc,error
+g01,wrong,,ask,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:36:04+00:00,
+g02,wrong,,helped,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:36:06+00:00,
+g03,correct,spelling,,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:36:13+00:00,
+g51,wrong,,Have,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:36:17+00:00,
+g07,correct,irregular_verbs,,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:36:28+00:00,
+g08,wrong,,had writed,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:36:30+00:00,
+g52,wrong,,a,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:36:31+00:00,
+g10,wrong,,in this,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:36:38+00:00,
+g11,correct,capitalization,,code,,,low,2026-12-07T18:36:42+00:00,
+g12,wrong,,is,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:36:42+00:00,
+g13,wrong,,he is asking,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:38:41+00:00,
+g15,correct,word_choice,,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:38:47+00:00,
+g16,wrong,,the Claude Pro,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:38:52+00:00,
+g18,wrong,,to read,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:38:54+00:00,
+g20,correct,irregular_verbs,,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:38:58+00:00,
+g21,correct,spelling,,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:38:59+00:00,
+g22,wrong,,live,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:39:01+00:00,
+g53,partial,,has live,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:39:03+00:00,
+g25,wrong,,of,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:39:05+00:00,
+g54,partial,,am meet,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:39:06+00:00,
+g27,wrong,,will rain,ai,gemini-3.5-flash-lite,gap_grade@162efc+checklist_a,low,2026-12-07T18:39:15+00:00,
+g28,,,,,gemini-3.5-flash-lite,,low,2026-12-07T18:39:21+00:00,AIUnavailableError: The AI is busy. Wait 39 seconds and try again.
+g29,,,,,gemini-3.5-flash-lite,,low,2026-12-07T18:39:21+00:00,AIUnavailableError: The AI is busy. Wait 38 seconds and try again.
+g32,,,,,gemini-3.5-flash-lite,,low,2026-12-07T18:39:21+00:00,AIUnavailableError: The AI is busy. Wait 38 seconds and try again.
