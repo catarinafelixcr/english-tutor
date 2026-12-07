@@ -80,3 +80,30 @@ but Gemini did not apply it here.
    apply better. Cost: about 35 requests per run.
 3. Only after that, a prompt change for pattern 1 (for example a short check list before the verdict), tested on the
    dev rows.
+
+## Update (same day): all 35 dev rows, and low against the default effort
+
+**Low effort, all dev rows** (3 more runs, the cap respected each time): 34 of 35 graded; g03 gave 2 invalid answers
+twice more (a real grader failure: in Practice I would see "Try again"). **30 of 35 agree with gold** (counting g03
+as a miss). Never a wrong answer called correct.
+
+**Default effort** (`AI_REASONING_EFFORT_GRADE` empty for that run only, in the process environment; `.env` not read
+or changed): 54 requests; 31 of 35 graded (g03 and g20: 2 invalid answers; g43 and g56: busy). **27 of 31 agree.**
+Never a wrong answer called correct. Results: `eval/gemini_gap_verdicts_default_effort.csv`.
+
+**Your decision rule** (CLAUDE.md, queue task 2): switch to the default effort only with at least 2 more agreeing dev
+rows (32 or more) AND no wrong answer called correct. Default can reach at most 29 (27 + the 2 busy rows), so
+**the grader stays on low.** I did not spend requests on the 2 busy rows: they cannot change the decision.
+
+**The same 5 misses with both efforts** (all strict: a right answer graded down):
+
+| Row | Learner wrote | Gold | Low | Default | Pattern |
+| --- | --- | --- | --- | --- | --- |
+| g02 | helped (every check-up) | correct | wrong | wrong | 2: another form the sentence allows |
+| g03 | cleanes | correct + spelling | no verdict | no verdict | 1: a slip of another skill |
+| g07 | losed | correct + irregular_verbs | wrong | wrong | 1 |
+| g46 | was believed (the minister ... last night) | correct | wrong | wrong | 2 |
+| g48 | does she speaks | correct + questions_negatives | partial | partial | 1 |
+
+So more thinking does not fix them: the prompt does. That is PLAN.md, Part 4, "Improve the prompt ... until agreement
+is 90% or more" (on the dev rows only), in queue task 4.
