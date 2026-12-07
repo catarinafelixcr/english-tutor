@@ -43,10 +43,10 @@ Never finish a session without updating JOURNAL.md.
 ## Commands
 
 - Run the app: `python -m streamlit run app.py`. Always `python -m streamlit`, never `streamlit.exe`: Windows blocks `.venv\Scripts\streamlit.exe` (not signed). Scripts start it with `sys.executable -m streamlit`.
-- Browser test on a copy of my data: `python -m scripts.run_test_app` (http://localhost:8502, red "TEST DATABASE" banner; `--check` after the test). Never test on the real database.
+- Browser test on a copy of my data: `python -m scripts.run_test_app` (http://localhost:8502, orange "TEST DATABASE" banner; `--check` after the test). Never test on the real database.
 - Run tests: `pytest`
 - Check style: `ruff check .` (run `ruff check --fix .` after Claude creates a file: Claude's write tool leaves no final newline)
-- Test the AI grader: `python eval/run_eval.py`
+- Test the AI grader: `python -m eval.run_eval` (the gold verdicts: `python -m eval.run_judges`)
 
 ## Project structure
 
@@ -63,6 +63,18 @@ tutor/grading.py  check answers: code first, then the AI; save the attempts
 tutor/mastery.py  weak/strong logic and recommendations
 tutor/srs.py      spaced repetition
 tutor/audio.py    listen and speak helpers
+tutor/answers.py  clean and compare short answers (one place for the whole app)
+tutor/quality.py  rule d: a skill with too many bad sentences stops creating new ones
+tutor/blind_solve.py  the blind solver: drops new exercises with a second natural answer
+tutor/fixed_bank.py   reviewed exercises for the skills Gemini writes badly (no AI)
+tutor/frames.py   code-built sentence frames (strategy c)
+tutor/rule_cards.py, card_bold.py, card_view.py  the reviewed rule cards and their layout
+tutor/help_ladder.py, tries.py  the help ladder and the "try again" mode
+tutor/lessons.py, daily.py  Learn and Home logic (lessons, goal, streak)
+tutor/style.py, practice_view.py  shared text styles and the Practice page texts
+tutor/backup.py, database_copy.py  database backups and the test copy
+tutor/evaluation.py, judging.py, review_export.py  the grader test (Step 2, Part 4)
+tutor/good_examples.py  good example sentences (written by a script, never edit)
 data/             tutor.db (never in git)
 tests/            pytest tests
 eval/             gold answers to test the AI grader

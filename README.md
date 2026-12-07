@@ -4,7 +4,7 @@ A personal web app to learn English with an AI tutor.
 
 It creates exercises, checks answers, explains mistakes, finds weak grammar skills and then tells you what to study next.
 
-**Status:** work in progress (Step 0 – Setup). See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/PROGRESS.md](docs/PROGRESS.md) for progress.
+**Status:** work in progress. Steps 0 to 3 and 3b are built (Practice, Learn, Home); Step 2 Part 4, the grader test, is in progress. See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/PROGRESS.md](docs/PROGRESS.md) for progress.
 
 
 ## Tech stack

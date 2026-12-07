@@ -5,6 +5,28 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-07 - judge A, 7 disagreements, and Windows blocks pandas (Claude alone)
+
+Details and what I must look at: `docs/review/2026-12-07-session.md`.
+
+**What was done**
+
+- I could not create a Groq account, so **no judge B for now**. The judge B code stays, not run. The gold file has only 2 labels: the design label and judge A. **Both come from Claude, so they may share blind spots.** Judge B can run later if I get a Groq key; the code uses it again as soon as its file exists.
+- Judge A ran: one Claude subagent with a fresh context, 0 API requests, blind (it read only its input file). It agrees with the design label on 43 of 50 verdicts (86%, kappa 0.75) and on every detected skill. 7 rows disagree: `docs/review/gold_disagreements_2026-12-07.md`.
+- 5 of the 7 are "partial" (design) vs "wrong" (judge A): the design label used a wider idea of partial than my written rule. 2 are real doubts about English (g26 "will see" for a booked appointment, g49 "I wish you stopped").
+- F1–F11 of the code health review fixed (docs, comments, PLAN ticks). Learning note 020 (agreement and Cohen's kappa).
+
+**Problems and how they were solved (or not)**
+
+- Windows started to block a pandas file ("Uma política de Controlo de Aplicações bloqueou este ficheiro"), probably Smart App Control. The file did not change; the policy did. The app, pytest and the database scripts cannot run. Claude did not change the Windows settings. The Python changes of today wait uncommitted; reporting the 51 sentences, P1–P4 and the dead code wait too.
+- `run_judges compare` needs pandas, so the comparison was done with Python's plain `csv` module (the same rule).
+
+**Lessons**
+
+- Two judges of the same family agreed 96% when partial counts as wrong: the hard part is the definition of "partial", not the English. A rule must be written so that two careful readers apply it the same way.
+
+---
+
 ## 2026-12-05 - code health, stock check, refill, Part 4 built (Claude alone)
 
 My work order: 4 tasks, each with its own commit and push. Full details, every smaller choice and what I must look at: `docs/review/2026-12-05-session.md`.

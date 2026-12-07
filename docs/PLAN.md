@@ -82,15 +82,17 @@ Use the app every day from Step 2. Each step ends with a "Done when" line: do no
 
 You finish this step with an empty app running on your computer and the code on GitHub.
 
-- [ ] Create a public GitHub repo, for example `english-tutor`, with a README, an MIT license and a Python `.gitignore`.
-- [ ] Install Python 3.11 or newer and create a virtual environment (`python -m venv .venv`).
-- [ ] Create `requirements.txt` with: `streamlit`, `openai`, `pydantic`, `pandas`, `plotly`, `python-dotenv`, `pytest`.
-- [ ] Create a free Gemini API key in Google AI Studio, write down your daily limit for the Flash model, and test the key with one English question.
-- [ ] Optional backup for days you hit the Gemini limit: install Ollama with one model, or create a free Groq key.
-- [ ] Create `.env` for keys and settings, add `.env` and `data/` to `.gitignore`, and commit a `.env.example` without real keys.
-- [ ] Create the folders below.
-- [ ] Write `app.py` with a title and the left menu (`st.navigation`), one empty page per section.
-- [ ] Run `streamlit run app.py` and make the first commit.
+(Steps 0 and 1 were built in November 2026 but never ticked here; ticked on 2026-12-07, code health review F8. PROGRESS.md has the details.)
+
+- [x] Create a public GitHub repo, for example `english-tutor`, with a README, an MIT license and a Python `.gitignore`.
+- [x] Install Python 3.11 or newer and create a virtual environment (`python -m venv .venv`).
+- [x] Create `requirements.txt` with: `streamlit`, `openai`, `pydantic`, `pandas`, `plotly`, `python-dotenv`, `pytest`.
+- [x] Create a free Gemini API key in Google AI Studio, write down your daily limit for the Flash model, and test the key with one English question.
+- [x] Optional backup for days you hit the Gemini limit: install Ollama with one model, or create a free Groq key.
+- [x] Create `.env` for keys and settings, add `.env` and `data/` to `.gitignore`, and commit a `.env.example` without real keys.
+- [x] Create the folders below.
+- [x] Write `app.py` with a title and the left menu (`st.navigation`), one empty page per section.
+- [x] Run `streamlit run app.py` and make the first commit.
 
 ```text
 english-tutor/
@@ -118,61 +120,61 @@ This step has no screen to show, but every later step depends on it.
 
 **AI engine (`tutor/llm.py`)**
 
-- [ ] Write one function `ask(prompt, schema)` that sends a prompt and returns a validated Pydantic object.
-- [ ] Use the `openai` Python client with a configurable `base_url`, so the same code talks to Gemini, Groq or Ollama.
-- [ ] Read the provider, model name and key from `.env`.
-- [ ] Ask for structured output with the Pydantic schema (`parse()` with `response_format`, documented by Gemini as beta). Always validate with Pydantic too. On a validation error, retry once. If Gemini rejects the schema in a real test, switch to JSON mode plus validation.
-- [ ] Test if the schema can limit `skill_id` to an enum of the active skill ids. If Gemini accepts it, use it. Keep the code validation in all cases.
-- [ ] On a rate-limit error (HTTP 429): if the local counter already reached `AI_DAILY_LIMIT`, or the error says it is the daily quota, stop at once with a clear message. Otherwise retry at most 2 times: after 2 s, then 4 s. If the error body gives a wait time (`retryDelay`), use it. If the wait is longer than about 10 seconds, do not wait: raise an error that says how many seconds to wait.
-- [ ] A 503 (UNAVAILABLE, "high demand") is handled like a per-minute 429. Retries have a total time budget: stop when about 20 seconds have passed since the first request (counting the next wait), and raise `AIUnavailableError`. Timeouts are not retried.
-- [ ] The code that reads error bodies accepts both formats (a list with one item, and a plain dict), with a test for each. An error it cannot read becomes `AIUnavailableError`, with the full body in the log. It must never crash.
-- [ ] Settings in `.env`: `AI_TIMEOUT_SECONDS=30`, `AI_REASONING_EFFORT=low` (empty = Gemini's default).
-- [ ] Create the client with `max_retries=0` (the `openai` client retries 429 twice by itself by default, which our log and counter would not see) and the timeout from `AI_TIMEOUT_SECONDS`. A timeout becomes `AIUnavailableError`.
-- [ ] A wrong key or a wrong model name raises `AIConfigurationError` with the message "check your key and model in .env" (Google can answer a bad key with 400, not only 401/403).
-- [ ] Any other 400 raises `AIRequestRejectedError`: "the app sent a request Google refused, see the log". It is never retried, because retrying later would never fix it.
-- [ ] When the error says "wait N seconds", the exception also carries the number as a value (`retry_after_seconds`), so a page can use it.
-- [ ] Log the token counts (`usage`) when Gemini returns them.
-- [ ] Experiments before writing `llm.py` (`scripts/part4_experiments.py`): E1 `parse()` with `GapExercise`; E2 `skill_id` as an enum; E3 the model name returned; E4 `reasoning_effort="low"` vs default, 3 requests each; E5 the 429 experiment; E6 a wrong key; E7 a wrong model name. Write the results in docs/JOURNAL.md.
-- [ ] 429 experiment: send 6 tiny requests in one minute to `gemini-3.8-flash` (5 RPM, its own quota, not Lite's) to see the real error body. Write what we learn in docs/JOURNAL.md.
-- [ ] Save every request to `logs/ai_log.jsonl` (one JSON per line): UTC time, model asked (from `.env`), model returned (from Gemini's answer; if different, ignoring a `models/` prefix, mark it as a warning), prompt version, prompt, answer, full error body. Never the API key, and a test proves it. `logs/` is in `.gitignore`.
-- [ ] The `model` column in `exercises` and `attempts` saves the model returned, because that model really did the work.
-- [ ] Write `count_requests_today(model)`: requests made today for one model, from the log. The day starts at midnight `America/Los_Angeles` (Gemini resets RPD then), using `zoneinfo` + `tzdata`. It is an estimate: it does not see requests made outside this app. It counts every request sent, including failed ones and retries (one log line = one request sent).
-- [ ] Read the daily limit from `.env`: `AI_DAILY_LIMIT=500`, the real number from the AI Studio rate limit page for `gemini-3.5-flash-lite`. The app stops a little before it: `AI_DAILY_LIMIT_MARGIN=20`, because the counter does not see requests made outside `llm.py` (scripts, experiments, AI Studio). Failed requests use quota too (seen in AI Studio after E5).
+- [x] Write one function `ask(prompt, schema)` that sends a prompt and returns a validated Pydantic object.
+- [x] Use the `openai` Python client with a configurable `base_url`, so the same code talks to Gemini, Groq or Ollama.
+- [x] Read the provider, model name and key from `.env`.
+- [x] Ask for structured output with the Pydantic schema (`parse()` with `response_format`, documented by Gemini as beta). Always validate with Pydantic too. On a validation error, retry once. If Gemini rejects the schema in a real test, switch to JSON mode plus validation.
+- [x] Test if the schema can limit `skill_id` to an enum of the active skill ids. If Gemini accepts it, use it. Keep the code validation in all cases.
+- [x] On a rate-limit error (HTTP 429): if the local counter already reached `AI_DAILY_LIMIT`, or the error says it is the daily quota, stop at once with a clear message. Otherwise retry at most 2 times: after 2 s, then 4 s. If the error body gives a wait time (`retryDelay`), use it. If the wait is longer than about 10 seconds, do not wait: raise an error that says how many seconds to wait.
+- [x] A 503 (UNAVAILABLE, "high demand") is handled like a per-minute 429. Retries have a total time budget: stop when about 20 seconds have passed since the first request (counting the next wait), and raise `AIUnavailableError`. Timeouts are not retried.
+- [x] The code that reads error bodies accepts both formats (a list with one item, and a plain dict), with a test for each. An error it cannot read becomes `AIUnavailableError`, with the full body in the log. It must never crash.
+- [x] Settings in `.env`: `AI_TIMEOUT_SECONDS=30`, `AI_REASONING_EFFORT=low` (empty = Gemini's default).
+- [x] Create the client with `max_retries=0` (the `openai` client retries 429 twice by itself by default, which our log and counter would not see) and the timeout from `AI_TIMEOUT_SECONDS`. A timeout becomes `AIUnavailableError`.
+- [x] A wrong key or a wrong model name raises `AIConfigurationError` with the message "check your key and model in .env" (Google can answer a bad key with 400, not only 401/403).
+- [x] Any other 400 raises `AIRequestRejectedError`: "the app sent a request Google refused, see the log". It is never retried, because retrying later would never fix it.
+- [x] When the error says "wait N seconds", the exception also carries the number as a value (`retry_after_seconds`), so a page can use it.
+- [x] Log the token counts (`usage`) when Gemini returns them.
+- [x] Experiments before writing `llm.py` (`scripts/part4_experiments.py`): E1 `parse()` with `GapExercise`; E2 `skill_id` as an enum; E3 the model name returned; E4 `reasoning_effort="low"` vs default, 3 requests each; E5 the 429 experiment; E6 a wrong key; E7 a wrong model name. Write the results in docs/JOURNAL.md.
+- [x] 429 experiment: send 6 tiny requests in one minute to `gemini-3.8-flash` (5 RPM, its own quota, not Lite's) to see the real error body. Write what we learn in docs/JOURNAL.md.
+- [x] Save every request to `logs/ai_log.jsonl` (one JSON per line): UTC time, model asked (from `.env`), model returned (from Gemini's answer; if different, ignoring a `models/` prefix, mark it as a warning), prompt version, prompt, answer, full error body. Never the API key, and a test proves it. `logs/` is in `.gitignore`.
+- [x] The `model` column in `exercises` and `attempts` saves the model returned, because that model really did the work.
+- [x] Write `count_requests_today(model)`: requests made today for one model, from the log. The day starts at midnight `America/Los_Angeles` (Gemini resets RPD then), using `zoneinfo` + `tzdata`. It is an estimate: it does not see requests made outside this app. It counts every request sent, including failed ones and retries (one log line = one request sent).
+- [x] Read the daily limit from `.env`: `AI_DAILY_LIMIT=500`, the real number from the AI Studio rate limit page for `gemini-3.5-flash-lite`. The app stops a little before it: `AI_DAILY_LIMIT_MARGIN=20`, because the counter does not see requests made outside `llm.py` (scripts, experiments, AI Studio). Failed requests use quota too (seen in AI Studio after E5).
 
 **Skill list (`tutor/skills.py`)**
 
-- [ ] Write the fixed list of about 40 skills. Each one has an id, a name, a level and a category: `to_be | Verb to be | A2 | verbs`.
-- [ ] Cover these categories: verb tenses, modals, articles, prepositions, pronouns, comparatives, conditionals, passive voice, word order, phrasal verbs, collocations, spelling.
-- [ ] Add one short example of a typical mistake for each skill. The AI uses it to choose the right tag.
-- [ ] Each skill has an `active` flag. Skill ids are never renamed or deleted; a retired skill gets `active: False`.
-- [ ] Add 4 extra skills: `writing_general`, `listening`, `speaking` (category `general`) and `spelling` (a normal skill).
+- [x] Write the fixed list of about 40 skills. Each one has an id, a name, a level and a category: `to_be | Verb to be | A2 | verbs`.
+- [x] Cover these categories: verb tenses, modals, articles, prepositions, pronouns, comparatives, conditionals, passive voice, word order, phrasal verbs, collocations, spelling.
+- [x] Add one short example of a typical mistake for each skill. The AI uses it to choose the right tag.
+- [x] Each skill has an `active` flag. Skill ids are never renamed or deleted; a retired skill gets `active: False`.
+- [x] Add 4 extra skills: `writing_general`, `listening`, `speaking` (category `general`) and `spelling` (a normal skill).
 
 **Database (`tutor/db.py`, SQLite)**
 
-- [ ] Table `skills`: id, name, level, category, active.
-- [ ] Table `exercises`: id, section, skill\_id, level, topic, sub\_topic, prompt text, expected answer (can be empty, for free Writing texts), accepted answers (a JSON list, `[]` when none), hint, model, prompt version, created date. Accepted answers and hint are needed by the code check, the hint button (Step 2) and Review (Step 7).
-- [ ] Table `attempts`: id, submission\_id, exercise\_id (required), section, skill\_id, source, your answer, verdict (correct, partial, wrong), error type (grammar, vocabulary, spelling, word order, naturalness), explanation, mistake text, correction, hint used, seconds taken, graded by, model, prompt version, date.
-- [ ] `source`: "targeted" = the exercise was made to test this skill; "detected" = a mistake the exercise did not target (for example in free writing). Only targeted attempts count for mastery (Step 3).
-- [ ] `submission_id`: all rows from one answer share it (a `uuid`). We count answers by submission, not by row.
-- [ ] `mistake_text` and `correction` (both optional): the exact wrong part I wrote, and the right form (or the natural version). For fill the gap: my answer and the expected answer. For Writing: the wrong fragment and its fix. No third "corrected answer" column.
-- [ ] `graded_by`: "code" or "ai". When the code grades, model and prompt version stay empty.
-- [ ] `prompt_version`: automatic, the prompt name + a short hash of the prompt TEMPLATE (before level, topic and skill list are inserted). A test: the same template with different values gives the same version.
-- [ ] An attempt is a Pydantic model `Attempt` with `Literal` values for section, verdict, error type, source and graded by. `save_attempt(attempt)` receives the model.
-- [ ] Table `reviews`: exercise\_id, box number, due date.
-- [ ] Table `lessons`: skill\_id, lesson text, date.
-- [ ] Table `lesson_events`: skill\_id, opened\_at (UTC). One row each time I open a lesson in Learn (Step 3). The Step 8 chart "before and after a lesson" needs it.
-- [ ] One `connect()` function opens every connection with `PRAGMA foreign_keys = ON` (SQLite turns it off by default).
-- [ ] All dates in UTC, ISO format (`2026-11-16T21:04:05+00:00`). Steps 3 and 7 convert to `Europe/Lisbon` to count days.
-- [ ] `init_db()` is safe to run many times: `CREATE TABLE IF NOT EXISTS`, insert-or-update skills, never deletes. It stops with an error if a skill id in the database is missing from `skills.py`. It sets `PRAGMA user_version = 1`; write migrations only when a later step needs a new column.
-- [ ] Write the helper functions `save_exercise()`, `save_attempt()`, `get_attempts()` (returns a pandas DataFrame) and `init_db()`.
-- [ ] Write pytest tests with a temporary database: save one attempt and read it back; an unknown exercise\_id is refused; an unknown skill\_id is refused; `init_db()` twice gives no duplicates; a skill missing from `skills.py` raises an error.
+- [x] Table `skills`: id, name, level, category, active.
+- [x] Table `exercises`: id, section, skill\_id, level, topic, sub\_topic, prompt text, expected answer (can be empty, for free Writing texts), accepted answers (a JSON list, `[]` when none), hint, model, prompt version, created date. Accepted answers and hint are needed by the code check, the hint button (Step 2) and Review (Step 7).
+- [x] Table `attempts`: id, submission\_id, exercise\_id (required), section, skill\_id, source, your answer, verdict (correct, partial, wrong), error type (grammar, vocabulary, spelling, word order, naturalness), explanation, mistake text, correction, hint used, seconds taken, graded by, model, prompt version, date.
+- [x] `source`: "targeted" = the exercise was made to test this skill; "detected" = a mistake the exercise did not target (for example in free writing). Only targeted attempts count for mastery (Step 3).
+- [x] `submission_id`: all rows from one answer share it (a `uuid`). We count answers by submission, not by row.
+- [x] `mistake_text` and `correction` (both optional): the exact wrong part I wrote, and the right form (or the natural version). For fill the gap: my answer and the expected answer. For Writing: the wrong fragment and its fix. No third "corrected answer" column.
+- [x] `graded_by`: "code" or "ai". When the code grades, model and prompt version stay empty.
+- [x] `prompt_version`: automatic, the prompt name + a short hash of the prompt TEMPLATE (before level, topic and skill list are inserted). A test: the same template with different values gives the same version.
+- [x] An attempt is a Pydantic model `Attempt` with `Literal` values for section, verdict, error type, source and graded by. `save_attempt(attempt)` receives the model.
+- [x] Table `reviews`: exercise\_id, box number, due date.
+- [x] Table `lessons`: skill\_id, lesson text, date.
+- [x] Table `lesson_events`: skill\_id, opened\_at (UTC). One row each time I open a lesson in Learn (Step 3). The Step 8 chart "before and after a lesson" needs it.
+- [x] One `connect()` function opens every connection with `PRAGMA foreign_keys = ON` (SQLite turns it off by default).
+- [x] All dates in UTC, ISO format (`2026-11-16T21:04:05+00:00`). Steps 3 and 7 convert to `Europe/Lisbon` to count days.
+- [x] `init_db()` is safe to run many times: `CREATE TABLE IF NOT EXISTS`, insert-or-update skills, never deletes. It stops with an error if a skill id in the database is missing from `skills.py`. It sets `PRAGMA user_version = 1`; write migrations only when a later step needs a new column.
+- [x] Write the helper functions `save_exercise()`, `save_attempt()`, `get_attempts()` (returns a pandas DataFrame) and `init_db()`.
+- [x] Write pytest tests with a temporary database: save one attempt and read it back; an unknown exercise\_id is refused; an unknown skill\_id is refused; `init_db()` twice gives no duplicates; a skill missing from `skills.py` raises an error.
 
-- [ ] `GapExercise` checks: one `___`, expected answer not empty, a fill-the-gap skill id, hint not empty, the hint does not contain the expected answer or an accepted answer (whole words), accepted answers with no empty items, no duplicates and not the expected answer.
-- [ ] The demo script chooses ONE random A2 fill-the-gap skill in code and passes it to the prompt (the AI does not choose the skill). It also accepts a skill id: `python -m scripts.step1_demo present_simple`.
-- [ ] The AI returns a `GapExerciseDraft` (sentence, expected answer, accepted answers, hint). The code adds `skill_id` and `level` to build the `GapExercise`.
-- [ ] The prompt gets ONE skill: name, typical mistake (only an illustration: do not reuse its sentence or words), `tag_when` (the line is left out when the skill has none), a sub-topic and the last 5 sentences on that skill to avoid.
-- [ ] A sentence identical (after normalizing) to one already saved for that skill is an invalid answer: `llm.ask()` retries once.
-- [ ] `choose_random_skill(level)` picks a fill-the-gap skill at or below the level.
+- [x] `GapExercise` checks: one `___`, expected answer not empty, a fill-the-gap skill id, hint not empty, the hint does not contain the expected answer or an accepted answer (whole words), accepted answers with no empty items, no duplicates and not the expected answer.
+- [x] The demo script chooses ONE random A2 fill-the-gap skill in code and passes it to the prompt (the AI does not choose the skill). It also accepts a skill id: `python -m scripts.step1_demo present_simple`.
+- [x] The AI returns a `GapExerciseDraft` (sentence, expected answer, accepted answers, hint). The code adds `skill_id` and `level` to build the `GapExercise`.
+- [x] The prompt gets ONE skill: name, typical mistake (only an illustration: do not reuse its sentence or words), `tag_when` (the line is left out when the skill has none), a sub-topic and the last 5 sentences on that skill to avoid.
+- [x] A sentence identical (after normalizing) to one already saved for that skill is an invalid answer: `llm.ask()` retries once.
+- [x] `choose_random_skill(level)` picks a fill-the-gap skill at or below the level.
 
 **Done when:** a small script asks the AI for one fill-the-gap sentence, gets a valid object with a skill id from your list, and saves it in the database.
 
@@ -214,7 +216,7 @@ This is the first version you can really study with, and it copies the page I bu
 - [x] Every explanation of a wrong or partial answer has 3 parts, in this order: (a) quote what I wrote, (b) why it is wrong in this sentence, (c) the rule in one line with the correct form. No general grammar text that ignores my answer.
 - [x] The 3 parts are 3 fields in `GapGrade`: `mistake_text`, `why_wrong`, `rule`. `mistake_text` is the same value saved in the `mistake_text` column; Writing (Step 4) uses the same field and the same check.
 - [x] The 3 fields are required when the verdict is wrong or partial, and empty when it is correct. For a correct answer that differs from the expected one, one short line in the optional field `note` confirms it is also right.
-- [ ] Ambiguous sentences (2026-11-16): when my answer is natural in the sentence but different from the expected one (for example another tense that the sentence allows), the verdict is correct, with the "also right" note. The prompt rule ("one clear signal, only the tested form fits") cannot remove every ambiguous sentence, so the grader is the second protection. Write this rule in the grader prompt, and add gold rows for it.
+- [ ] Ambiguous sentences (2026-11-16): when my answer is natural in the sentence but different from the expected one (for example another tense that the sentence allows), the verdict is correct, with the "also right" note. The prompt rule ("one clear signal, only the tested form fits") cannot remove every ambiguous sentence, so the grader is the second protection. Write this rule in the grader prompt, and add gold rows for it. (2026-12-07: the rule is in the grader prompt; the gold rows come with Part 4.)
 - [x] Code check: `mistake_text` must appear in the full sentence with my answer inserted (not only in my answer). Ignore capital letters, quote marks, apostrophe styles (' and ’) and extra spaces.
 - [x] If the check fails: retry once at most. If it fails again, use my answer as `mistake_text`, show the explanation, and log the case. Never block me.
 - [x] `why_wrong` and `rule` follow my explanation language setting (English by default until Step 3 adds the selector). `mistake_text` is never translated or changed.
@@ -251,7 +253,7 @@ This is the first version you can really study with, and it copies the page I bu
 - [x] The help ladder, one step at a time: (1) I type; (2) hint; (3) "What rule is this?" (skill name + the start of the card); (4) show the answer, which I then type. The highest step used is saved with the attempt (`help_level` 1 to 4, database version 4). A step the exercise cannot offer is skipped (no hint → from 1 to 3).
 - [x] Options removed (2026-11-22, after my test in the browser): with only the expected answer and the trap, I almost always guessed the answer, so the step taught nothing. The trap is still used for code grading.
 - [x] Rule cards: batches of 10 go first to `docs/review/rule_cards_batch_N.md`; only after my OK do they go into `tutor/rule_cards.py`.
-- [ ] Step 3 mastery: an answer I saw (help_level 4) does not count and goes to Review like a wrong one. Rows saved before 2026-11-22 have no help_level: read them as 1 (no help).
+- [x] Step 3 mastery: an answer I saw (help_level 4) does not count and goes to Review like a wrong one. Rows saved before 2026-11-22 have no help_level: read them as 1 (no help). (The mastery half is built in `mastery.keep_counted_answers()`; the "goes to Review" half waits for Step 7.)
 
 **Part 3d: "Try again" mode (2026-11-22)**
 
