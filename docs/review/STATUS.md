@@ -31,7 +31,7 @@ Files: `eval/experiments/baseline_group1*_2026-12-07.csv`, `eval/experiments/che
 
 ## Gemini requests used by Claude today
 
-about 280 (Catarina's limit for today: 430).
+254 (Catarina's limit for today: 430).
 
 ## Open questions for Catarina
 
