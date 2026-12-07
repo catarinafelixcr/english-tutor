@@ -102,9 +102,8 @@ docs/             plan, progress, journal and learning notes
 When I say "continue", Claude works alone on the queue below. This replaces "show a plan and wait for my OK" and "ask before each terminal command" (section "How to work with me") for the queue only.
 
 - Each "continue" = the next 1 or 2 tasks of the queue, then stop with a short summary (max 10 lines).
-- Changed 2026-12-07: Claude does NOT wait for "continue". It keeps going through the queue, task after task, until I
-  stop it. It saves the state often: a commit after each step, and `docs/review/STATUS.md` (where we are, what is
-  next, open questions for me) updated after each task, so nothing is lost when I stop it.
+- Never keep going alone without "continue" (corrected 2026-12-07: my usage limit is shared with my chats).
+- Keep `docs/review/STATUS.md` (where we are, what is next, open questions for me) updated after each task.
 - Save my Claude usage (my Pro plan is shared with my chats): small steps, do not reread big files that are not needed, no subagent except one to review a new bank.
 - Commit only when pytest's own exit code is 0 (never through a pipe). Push after each task.
 - At most 150 Gemini requests per day for Claude's work. Experiments follow rule 11 (a copy of the database, a cap, a blind check).
