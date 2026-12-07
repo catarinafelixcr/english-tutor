@@ -5,6 +5,31 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-07 (part 2) - 50 gold verdicts, 51 sentences reported, code health done (Claude alone)
+
+Details: `docs/review/2026-12-07-session.md` (second part).
+
+**What was done**
+
+- I turned Smart App Control off again: pandas loads. The waiting changes passed pytest and were committed.
+- **The gold file is finished**: my decision "partial = the strict rule of PLAN.md". The 7 disputed rows were replaced (g51–g57) and a second judge A (a new subagent, 0 API requests) agreed on all 7. `finalize` wrote 50 gold verdicts: 30 wrong, 13 correct, 7 partial. Remember: both labels come from Claude.
+- **51 sentences reported** (backup first). Rule d now pauses 13 skills (it was 2); they keep their stock.
+- **Code health**: P1, P2, P3 fixed, each with a test that failed first. P4 was not a bug (no failing test possible); only its dead `if` went. Dead code removed (the frames of the 2 bank skills, `get_tries`, `make_progress_text`, the A1 colour). Duplicates D1, D4, D5, D7 joined; D2, D3, D6 left (not simple).
+
+**Problems and how they were solved**
+
+- Claude removed `scripts/frames_experiment.py` with the dead frames, then found that two newer experiment scripts import its helpers: restored before the commit.
+- One commit went to GitHub with a failing test: `pytest | tail` with `&&` continues when pytest fails, because `tail` succeeds. Fixed 3 minutes later; since then the commit checks pytest's own exit code.
+
+**Lessons**
+
+- A shell pipe hides the exit code of the first command: check the tool's own result before a commit.
+- "Remove the dead code" needs a search of every user first, scripts included.
+
+Tests 1149 → 1116 (the tests of the removed code went; the 5 new tests of P1, P2, P3, P4 and the two labels came).
+
+---
+
 ## 2026-12-07 - judge A, 7 disagreements, and Windows blocks pandas (Claude alone)
 
 Details and what I must look at: `docs/review/2026-12-07-session.md`.
