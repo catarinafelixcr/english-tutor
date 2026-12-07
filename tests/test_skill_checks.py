@@ -125,3 +125,17 @@ def test_a_negative_first_conditional_accepts_only_may_not_and_might_not():
     checked_draft, problem = skill_checks.apply_skill_check(draft, "conditional_first")
 
     assert checked_draft.accepted_answers == ["may not be", "might not be"]
+
+
+@pytest.mark.parametrize("sentence, signal, kept", [
+    ("Be quiet, the baby ___ (sleep) right now.", "right now", True),
+    ("Listen, somebody ___ (knock) at the door.", "Listen", True),
+    ("The team lead ___ (test) a new tool to improve our pipeline.", "improve our pipeline", False),   # open tense
+    ("My father ___ (cook) soup on the stove currently.", "currently", False),
+])
+def test_present_continuous_needs_a_now_signal(sentence, signal, kept):
+    draft = make_frame_draft(sentence, "is sleeping", signal, "sleeps", "Gemini's why.", None)
+
+    checked_draft, problem = skill_checks.apply_skill_check(draft, "present_continuous")
+
+    assert (checked_draft is not None) is kept

@@ -9,6 +9,9 @@ check returns (the draft, maybe changed, "") or (None, the reason to drop it), l
   reviewed it"), #209 and #212.
 - conditional_first and conditional_third: the other modals are added to the accepted answers ("can go", "could have
   reviewed"). My rule (2026-12-07): such a sentence is kept only if the other modal is accepted.
+- present_continuous (2026-12-07, after its baseline: 4 bad of 8): the AI's signal must contain a "now" word (now,
+  right now, at the moment, look, listen). Not "currently" (unnatural at the end, twice), not "today" or "this week"
+  (they allow other tenses).
 - irregular_verbs: the answer must be the past or the past participle of the verb in brackets, from the table below
   ("(be)" with the answer "brought" was #27).
 """
@@ -50,6 +53,8 @@ IRREGULAR_VERBS = {
 
 # "be" has two past forms.
 OTHER_PAST_FORMS = {"be": ["were"]}
+
+PRESENT_CONTINUOUS_SIGNALS = ["now", "right now", "at the moment", "look", "listen"]
 
 FIRST_CONDITIONAL_OTHER_MODALS = ["can", "may", "might", "could"]
 # Not "can't" / "cannot": "the client can't be happy" is unnatural (blind check of 2026-12-07).
@@ -158,6 +163,14 @@ def add_other_modals(draft, skill_id):
     return draft.model_copy(update={"accepted_answers": accepted_answers}), ""
 
 
+def check_present_continuous_signal(draft):
+    for signal_word in PRESENT_CONTINUOUS_SIGNALS:
+        if contains_whole_words(draft.signal, signal_word):
+            return draft, ""
+
+    return None, "present_continuous: the signal has no now word: " + draft.signal
+
+
 def check_irregular_verb(draft):
     clue = normalize_answer(find_clue(draft.sentence))
 
@@ -188,6 +201,9 @@ def apply_skill_check(draft, skill_id):
 
     if skill_id == "irregular_verbs":
         return check_irregular_verb(checked_draft)
+
+    if skill_id == "present_continuous":
+        return check_present_continuous_signal(checked_draft)
 
     return checked_draft, ""
 
