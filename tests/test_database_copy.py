@@ -1,6 +1,8 @@
 """Tests for the test copy of the database (tutor/database_copy.py, the setting in db.py, the banner in app.py)."""
 
+import gc
 import sqlite3
+import warnings
 from pathlib import Path
 
 import pytest
@@ -149,3 +151,20 @@ def test_the_real_database_has_no_banner(tmp_path, monkeypatch):
     assert len(page.exception) == 0
     assert len(page.error) == 0
     assert Path(real_path).exists()
+
+
+def test_the_summary_closes_its_connection(real_database_path):
+    # Code health P3 (2026-12-05): "with sqlite3.connect(...)" only commits, it does not close. Python 3.13 warns
+    # (ResourceWarning) when a connection that was never closed is thrown away; gc.collect() throws it away now.
+    with warnings.catch_warnings(record=True) as caught_warnings:
+        warnings.simplefilter("always")
+        database_copy.summarize_test_database(real_database_path)
+        gc.collect()
+
+    resource_warnings = []
+
+    for caught_warning in caught_warnings:
+        if issubclass(caught_warning.category, ResourceWarning):
+            resource_warnings.append(str(caught_warning.message))
+
+    assert resource_warnings == []

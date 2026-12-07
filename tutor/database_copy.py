@@ -55,8 +55,13 @@ def summarize_test_database(test_database_path):
     for skill in skills.SKILLS:
         known_skill_ids.append(skill["id"])
 
-    with sqlite3.connect(test_database_path) as connection:
+    # "with sqlite3.connect()" only commits: the connection must be closed by hand (code health P3).
+    connection = sqlite3.connect(test_database_path)
+
+    try:
         attempt_rows = connection.execute("SELECT skill_id, submission_id FROM attempts").fetchall()
+    finally:
+        connection.close()
 
     answers_by_skill = {}
     submission_ids = []
