@@ -69,7 +69,9 @@ def status_words(status):
 # ---------- a fill-the-gap sentence (Step 3b, part b) ----------
 
 # The gap and the clue in brackets right after it: "___ (work)", "___ (muito)". The clue is optional.
-GAP_AND_CLUE_PATTERN = re.compile(r"___(\s*\([^)]*\))?")
+# The clue is in round brackets; very old exercises have square brackets ([send]), like grading.py accepts
+# (code health P2, 2026-12-05).
+GAP_AND_CLUE_PATTERN = re.compile(r"___(\s*(?:\([^)]*\)|\[[^\]]*\]))?")
 
 # More changed words than this: the corrected sentence is too different from mine to mark word by word (the AI
 # rewrote it). The page then shows it plainly.

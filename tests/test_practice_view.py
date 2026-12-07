@@ -35,6 +35,17 @@ def test_fill_the_gap_drops_the_clue():
     assert style.fill_the_gap("She ___ (finish) the report.", "has finished") == "She has finished the report."
 
 
+
+def test_an_old_square_bracket_clue_leaves_the_result_sentence():
+    # Code health P2 (2026-12-05): old exercises have a clue in square brackets. The grader removes it
+    # (grading.build_sentence_with_answer); before the fix, the page showed "She sent [send] it yesterday."
+    assert style.fill_the_gap("She ___ [send] it yesterday.", "sent") == "She sent it yesterday."
+    page_sentence = style.fill_the_gap("She ___ [send] it yesterday.", "sent")
+    grader_sentence = grading.build_sentence_with_answer("She ___ [send] it yesterday.", "sent")
+
+    assert page_sentence == grader_sentence
+
+
 def test_mark_changes_marks_only_the_changed_word():
     assert style.mark_changes("She have finished the report.", "She has finished the report.") == \
         "She :red[~~have~~] :green[**has**] finished the report."
