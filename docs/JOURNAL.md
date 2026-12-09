@@ -5,6 +5,17 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-09 - the spelling bank, the plan for "Sort the sentences" (Claude alone)
+
+- Spelling (my decision (b)): a fixed bank of 30 Portuguese cognates whose English spelling misleads ("(profissional)"
+  → professional; the trap is the Portuguese-shaped spelling). The subagent review found 5 synonyms ("hard", "flat",
+  "photo"...) that would have been graded by the AI: replaced or accepted. Now spelling exercises test spelling, not
+  vocabulary.
+- The plan for "Sort the sentences" on Learn (my decision (b)): 4 pairs with one clear column, 48 reviewed sentences
+  in code, saved as `study` rows that never change a score. `docs/review/2026-12-09-session.md`.
+
+---
+
 ## 2026-12-07 (part 7) - the grader passes: 46 of 50 (Claude alone, after my decisions)
 
 - My decisions: yes to checklist b; (b) for the sorting exercises (a study activity on Learn, never scored); (b) for
