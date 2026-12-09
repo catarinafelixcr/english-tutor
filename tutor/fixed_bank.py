@@ -19,7 +19,7 @@ from tutor import db, help_ladder, prompts, skills
 from tutor.schemas import Exercise
 
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
-                        "uncountable_nouns", "future_forms", "past_perfect"]
+                        "uncountable_nouns", "future_forms", "past_perfect", "spelling"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -645,6 +645,90 @@ PAST_PERFECT_BANK = [
      "accepted": ["'d stopped", "had already stopped"]},
 ]
 
+# ---------- spelling (reviewed by one subagent, 2026-12-09; my decision (b) of 2026-12-07) ----------
+# The 30 items of docs/review/fixed_bank_spelling.md: a Portuguese cognate in brackets, and the trap is the
+# Portuguese-shaped spelling ("profissional", "recomend"). Any other misspelling goes to the AI grader.
+
+SPELLING_WHY = ("In Portuguese the word is {portuguese}, so \"{trap}\" looks right. In English it is spelled "
+                "{answer}.")
+
+SPELLING_BANK = [
+    {"sentence": "She is a very ___ (profissional) photographer.",
+     "answer": "professional", "trap": "profissional", "portuguese": "profissional",
+     "hint": "Someone who does this job very well"},
+    {"sentence": "Can you ___ (recomendar) a good restaurant near the hotel?",
+     "answer": "recommend", "trap": "recomend", "portuguese": "recomendar", "hint": "Asking a local for advice"},
+    {"sentence": "Please write your email ___ (endereço) on the form.",
+     "answer": "address", "trap": "adress", "portuguese": "endereço", "hint": "The place where your messages arrive"},
+    {"sentence": "This sofa is very ___ (confortável).",
+     "answer": "comfortable", "trap": "confortable", "portuguese": "confortável",
+     "hint": "A good place to rest after work"},
+    {"sentence": "It is ___ (necessário) to show your passport at the border.",
+     "answer": "necessary", "trap": "necessery", "portuguese": "necessário", "hint": "A rule for every traveller"},
+    {"sentence": "My brother and I have very ___ (diferente) hobbies.",
+     "answer": "different", "trap": "diferent", "portuguese": "diferente", "hint": "Two people who like other things"},
+    {"sentence": "This job is a great ___ (oportunidade) for my career.",
+     "answer": "opportunity", "trap": "oportunity", "portuguese": "oportunidade",
+     "hint": "A chance that does not come often"},
+    {"sentence": "The hotel offers cheap ___ (acomodação) for students.",
+     "answer": "accommodation", "trap": "acomodation", "portuguese": "acomodação",
+     "hint": "A place to sleep on a trip", "accepted": ["accommodations"]},
+    {"sentence": "Good ___ (comunicação) is important in a team.",
+     "answer": "communication", "trap": "comunication", "portuguese": "comunicação",
+     "hint": "Talking and listening at work"},
+    {"sentence": "Please pay ___ (atenção) to the safety instructions.",
+     "answer": "attention", "trap": "atention", "portuguese": "atenção", "hint": "Listening carefully before a flight"},
+    {"sentence": "My son is very ___ (responsável): he always does his homework on time.",
+     "answer": "responsible", "trap": "responsable", "portuguese": "responsável",
+     "hint": "Someone you can trust with a task"},
+    {"sentence": "Call the doctor ___ (imediatamente) if the pain gets worse.",
+     "answer": "immediately", "trap": "imediately", "portuguese": "imediatamente",
+     "hint": "Without waiting at all", "accepted": ["straightaway"]},
+    {"sentence": "The internet ___ (conexão) in this café is very slow.",
+     "answer": "connection", "trap": "conection", "portuguese": "conexão", "hint": "Getting online away from home"},
+    {"sentence": "I wish you every ___ (sucesso) in your new job.",
+     "answer": "success", "trap": "sucess", "portuguese": "sucesso", "hint": "A good wish for the future"},
+    {"sentence": "My ___ (colega) helped me with the report today.",
+     "answer": "colleague", "trap": "collegue", "portuguese": "colega",
+     "hint": "Someone from the same office", "accepted": ["coworker", "co-worker"]},
+    {"sentence": "I want to study ___ (psicologia) at university.",
+     "answer": "psychology", "trap": "psicology", "portuguese": "psicologia", "hint": "The science of the mind"},
+    {"sentence": "Modern ___ (tecnologia) changes the way we work.",
+     "answer": "technology", "trap": "tecnology", "portuguese": "tecnologia",
+     "hint": "Computers, phones and the internet"},
+    {"sentence": "He is reading a book about Roman ___ (arquitetura).",
+     "answer": "architecture", "trap": "arquitecture", "portuguese": "arquitetura",
+     "hint": "Old buildings and how they were made"},
+    {"sentence": "Don't ___ (exagerar): the test was not that hard.",
+     "answer": "exaggerate", "trap": "exagerate", "portuguese": "exagerar",
+     "hint": "Making something sound bigger than it is"},
+    {"sentence": "The main ___ (personagem) of the film is a young doctor.",
+     "answer": "character", "trap": "caracter", "portuguese": "personagem", "hint": "A person in a story"},
+    {"sentence": "Our team meets every Monday in the ___ (escritório).",
+     "answer": "office", "trap": "ofice", "portuguese": "escritório", "hint": "The place where people work at desks"},
+    {"sentence": "The ___ (governo) announced new rules for taxes.",
+     "answer": "government", "trap": "goverment", "portuguese": "governo", "hint": "The people who run the country"},
+    {"sentence": "We need more ___ (exercício) and less time on the sofa.",
+     "answer": "exercise", "trap": "exercice", "portuguese": "exercício", "hint": "Moving the body to stay healthy"},
+    {"sentence": "The ___ (comunidade) in my town organises a market every Saturday.",
+     "answer": "community", "trap": "comunity", "portuguese": "comunidade", "hint": "The people who live in one place"},
+    {"sentence": "She speaks three ___ (línguas): Portuguese, English and French.",
+     "answer": "languages", "trap": "languagues", "portuguese": "línguas",
+     "hint": "Ways to talk to people from other countries"},
+    {"sentence": "The ___ (efeito) of the medicine lasts six hours.",
+     "answer": "effect", "trap": "efect", "portuguese": "efeito", "hint": "What happens after you take it"},
+    {"sentence": "Water boils at a ___ (temperatura) of 100 degrees.",
+     "answer": "temperature", "trap": "temperatura", "portuguese": "temperatura",
+     "hint": "How hot or cold something is"},
+    {"sentence": "The ___ (economia) of the country is growing this year.",
+     "answer": "economy", "trap": "economie", "portuguese": "economia",
+     "hint": "Money, jobs and business in a country"},
+    {"sentence": "The ___ (aeroporto) is twenty minutes from the city centre by train.",
+     "answer": "airport", "trap": "aeroport", "portuguese": "aeroporto", "hint": "The place where planes take off"},
+    {"sentence": "My grandfather became a ___ (milionário) after selling his company.",
+     "answer": "millionaire", "trap": "milionaire", "portuguese": "milionário", "hint": "A very rich person"},
+]
+
 def make_item_version(exercise_fields):
     # One version per ITEM (like a prompt version): an item whose text changes gets a new version, so its old saved
     # exercise is never shown again; the other items keep their version, their row and their answer history.
@@ -732,6 +816,11 @@ def get_bank_exercises(skill_id):
     if skill_id == "past_perfect":
         for item in PAST_PERFECT_BANK:
             trap_why = PAST_PERFECT_WHY.format(trap=item["trap"], answer=item["answer"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "spelling":
+        for item in SPELLING_BANK:
+            trap_why = SPELLING_WHY.format(portuguese=item["portuguese"], trap=item["trap"], answer=item["answer"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises

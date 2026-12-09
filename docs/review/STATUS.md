@@ -1,13 +1,13 @@
 # Where we are (updated by Claude after each task)
 
-**Last update:** 2026-12-07 (evening)
+**Last update:** 2026-12-09 (evening)
 
 ## Now
 
 Queue task 4. Done: the grader prompt (checklist b, `gap_grade@118f33`): holdout once 13 of 15, **all 50 rows 46 of
 50 (92%)**. Next "continue", your decisions of 2026-12-07:
 
-1. Spelling (b): a fixed bank of words Portuguese speakers misspell (write it, one subagent reviews it, code).
+1. [done 2026-12-09] Spelling (b): a fixed bank of 30 Portuguese cognates (5 fixed in review), in the code.
 2. Sorting (b): a study activity on the Learn page, saved but never scored for mastery (plan in the session file,
    then build; no table change: a new `source` value in the Attempt model, or no attempt at all, to decide in the plan).
 
