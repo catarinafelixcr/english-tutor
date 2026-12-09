@@ -8,7 +8,7 @@ The logic lives in tutor/lessons.py, tutor/card_view.py and tutor/mastery.py; th
 
 import streamlit as st
 
-from tutor import card_view, db, help_ladder, lessons, mastery, skills, style
+from tutor import card_view, db, help_ladder, lessons, mastery, skills, sorting, style
 from tutor.style import escape_markdown
 
 EXPLANATION_LANGUAGES = ["English", "Portuguese"]
@@ -122,6 +122,63 @@ def draw_recent_mistakes(skill_id):
             st.caption(lessons.make_days_ago_text(mistake["created_at"]))
 
 
+def draw_sorting_form(pair_id, round_state, state_key):
+    labels = sorting.get_column_labels(pair_id)
+    chosen_labels = []
+
+    with st.form(key=state_key + "_form"):
+        for position, item_index in enumerate(round_state["item_indexes"]):
+            sentence = sorting.SORTING_PAIRS[pair_id]["items"][item_index][0]
+            chosen_labels.append(st.radio(escape_markdown(sentence), labels, index=None, horizontal=True,
+                                          key=state_key + "_" + str(position)))
+
+        checked = st.form_submit_button("Check")
+
+    if not checked:
+        return
+
+    if None in chosen_labels:
+        st.caption("Choose a column for every sentence.")
+        return
+
+    results = sorting.check_sorting(pair_id, round_state["item_indexes"], chosen_labels)
+    sorting.save_sorting_answers(pair_id, results, db.DEFAULT_DATABASE_PATH)
+    round_state["results"] = results
+    st.rerun()
+
+
+def draw_sorting(skill_id):
+    # Sort the sentences (my decision (b) of 2026-12-07): saved, never scored. Only for skills with a twin.
+    pair_id = sorting.find_pair_for_skill(skill_id)
+
+    if pair_id is None:
+        return
+
+    state_key = "sorting_" + pair_id
+
+    if state_key not in st.session_state:
+        st.session_state[state_key] = {"item_indexes": sorting.choose_item_indexes(pair_id), "results": None}
+
+    round_state = st.session_state[state_key]
+    labels = sorting.get_column_labels(pair_id)
+
+    with st.expander("Sort the sentences: " + " or ".join(labels), key="learn_sorting_" + pair_id):
+        st.caption("Choose the form each gap needs. Practice only: it is saved, but your score does not change.")
+
+        if round_state["results"] is None:
+            draw_sorting_form(pair_id, round_state, state_key)
+            return
+
+        st.markdown(sorting.make_score_text(round_state["results"]))
+
+        for result in round_state["results"]:
+            st.markdown(sorting.make_result_markdown(result))
+
+        if st.button("New sentences", key=state_key + "_new"):
+            del st.session_state[state_key]
+            st.rerun()
+
+
 def start_practice(skill_id, status):
     st.session_state.practice_lesson = lessons.start_lesson(skill_id, status)
     st.switch_page("pages/practice.py")
@@ -150,6 +207,7 @@ def draw_lesson(skill_id):
     explanation_language = draw_language_choice()
     draw_card(skill_id, explanation_language)
     draw_recent_mistakes(skill_id)
+    draw_sorting(skill_id)
 
     if not lessons.can_practise(skill_id):
         st.caption("This skill has no fill-the-gap sentences yet (it comes with Fix the error).")

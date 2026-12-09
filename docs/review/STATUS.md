@@ -8,7 +8,9 @@ Queue task 4. Done: the grader prompt (checklist b, `gap_grade@118f33`): holdout
 50 (92%)**. Next "continue", your decisions of 2026-12-07:
 
 1. [done 2026-12-09] Spelling (b): a fixed bank of 30 Portuguese cognates (5 fixed in review), in the code.
-2. Sorting (b): the plan is in `docs/review/2026-12-09-session.md`. Next "continue": build it.
+2. [done 2026-12-09] Sorting (b): "Sort the sentences" on the lesson page of present_perfect, past_simple,
+   present_perfect_for_since, make_do and much_many (48 reviewed sentences, saved as study rows, never scored).
+   Please look at it in your browser test.
 
 ## Done today (queue)
 

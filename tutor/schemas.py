@@ -112,7 +112,8 @@ class Attempt(BaseModel):
     exercise_id: int
     section: Literal["practice", "learn", "writing", "listening", "translate", "review", "speaking"]
     skill_id: str
-    source: Literal["targeted", "detected"]
+    # "study" (2026-12-07, my decision (b)): Sort the sentences on Learn, saved but never scored (tutor/sorting.py).
+    source: Literal["targeted", "detected", "study"]
     your_answer: str
     verdict: Literal["correct", "partial", "wrong"]
     error_type: Literal["grammar", "vocabulary", "spelling", "word_order", "naturalness"] | None = None

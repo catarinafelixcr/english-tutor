@@ -373,3 +373,40 @@ def test_every_real_card_has_five_sections_in_order():
 
         assert english_headings == ["WHAT IT IS", "WHEN", "EXAMPLES", "PORTUGUESE", "TYPICAL MISTAKE"]
         assert portuguese_sections[0][0] == "O QUE É"
+
+
+def test_a_twin_skill_lesson_sorts_8_sentences_and_saves_study_rows(database_path):
+    # Sort the sentences (my decision (b) of 2026-12-07): saved as "study" rows, never scored.
+    page = open_learn_page("much_many")
+    sorting_expanders = []
+
+    for expander in page.expander:
+        if expander.label.startswith("Sort the sentences"):
+            sorting_expanders.append(expander)
+
+    assert len(page.exception) == 0
+    assert sorting_expanders[0].label == "Sort the sentences: much or many"
+    assert len(page.radio) == 8
+
+    for radio in page.radio:
+        radio.set_value("much")
+
+    for button in page.button:
+        if button.label == "Check":
+            button.click()
+
+    page.run()
+
+    attempts = db.get_attempts(None, database_path)
+
+    assert len(page.exception) == 0
+    assert len(attempts) == 8
+    assert set(attempts["source"]) == {"study"}
+    assert "of 8 right." in get_all_markdown(page)
+
+
+def test_a_skill_with_no_twin_has_no_sort_box(database_path):
+    page = open_learn_page("to_be")
+
+    for expander in page.expander:
+        assert not expander.label.startswith("Sort the sentences")

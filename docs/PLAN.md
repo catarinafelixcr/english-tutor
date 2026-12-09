@@ -366,7 +366,7 @@ This step adds the part you asked for: the app tells you what to study and teach
 - [x] Under the lesson, give 5 fill-the-gap sentences only on that skill. Use the code from Step 2. (Part 3: they run on the Practice page in a lesson mode, "Lesson: sentence 2 of 5", with the same tries, help and grading.)
 - [x] At the end, show the score and the new status of the skill.
 - [ ] Match each sentence to its rule (2026-11-19): a few sentences and a few rules; I connect each sentence to the rule it uses.
-- [ ] (2026-12-07, my decision (b): a study activity on the Learn page, saved but NEVER scored for mastery, because two columns are a 50% guess) Sort sentences into two columns (2026-11-19), for skills that look alike (present perfect / past simple, make / do, will / going to): each sentence goes in the column of the form it needs.
+- [x] (2026-12-07, my decision (b): a study activity on the Learn page, saved but NEVER scored for mastery, because two columns are a 50% guess; built 2026-12-09, `tutor/sorting.py`, 4 pairs, 48 reviewed sentences, `source` = study) Sort sentences into two columns (2026-11-19), for skills that look alike (present perfect / past simple, make / do, will / going to): each sentence goes in the column of the form it needs.
 - [x] Add a selector for the explanation language (Portuguese or English). (Part 3: on Learn; for now only the reviewed cards follow it, in Learn and in Practice; the grader's explanation stays English.)
 
 **Home page**
