@@ -8,8 +8,7 @@ Queue task 4. Done: the grader prompt (checklist b, `gap_grade@118f33`): holdout
 50 (92%)**. Next "continue", your decisions of 2026-12-07:
 
 1. [done 2026-12-09] Spelling (b): a fixed bank of 30 Portuguese cognates (5 fixed in review), in the code.
-2. Sorting (b): a study activity on the Learn page, saved but never scored for mastery (plan in the session file,
-   then build; no table change: a new `source` value in the Attempt model, or no attempt at all, to decide in the plan).
+2. Sorting (b): the plan is in `docs/review/2026-12-09-session.md`. Next "continue": build it.
 
 ## Done today (queue)
 
