@@ -13,6 +13,8 @@ Newest entry at the top. One entry per work session.
   vocabulary.
 - The plan for "Sort the sentences" on Learn (my decision (b)): 4 pairs with one clear column, 48 reviewed sentences
   in code, saved as `study` rows that never change a score. `docs/review/2026-12-09-session.md`.
+- Built the same day: the box on the lesson page of the 5 twin skills (the subagent review fixed 1 sentence: "We knew
+  each other for ten years" also fits). 1150 tests.
 
 ---
 
