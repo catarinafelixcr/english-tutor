@@ -328,7 +328,7 @@ The old line ("the grader agrees with you on 45 of the 50 gold rows") moves to P
 - Part 4, test the grader (the whole "Test the grader" list above), with the new way to grade the gold file.
 - The two more exercise types (fix the error, word order).
 - Experiment B: the rule card in the creation prompt, on the 3 skills with the highest bad rate (at least 5 reviewed sentences in the current prompt version, no bank skill), numbers shown to me before any request. **Done 2026-12-04** (20 requests): only questions_negatives qualified; with and without the card, 6 good of 15 each. Recommendation: do not add the card; fix the open tense of questions_negatives (`docs/review/2026-12-04-look-and-feel.md`).
-- Experiment A2: the rule card in the grader prompt, measured with the gold file (after Part 4).
+- Experiment A2: the rule card in the grader prompt, measured with the gold file (after Part 4). **Done 2026-12-10** (45 requests, dev rows): with the card 31 of 35, the real prompt 33 of 35; the card makes the grader stricter. Recommendation: do not add it.
 - The open items of Part 3b (one demo batch per clue type; Gemini proposing new word_choice pairs; Writing mistakes as trap candidates, in Step 4).
 - The ambiguous sentences item: the grader rule is in the prompt; its gold rows belong to Part 4.
 

@@ -22,6 +22,12 @@ Newest entry at the top. One entry per work session.
   arms, 41 requests, a copy, Claude's blind labels): **default 6 bad of 33 (18%), low 6 bad of 28 (21%): no clear
   difference**, so the creation effort does not change. The bad ones are the usual kinds: "This morning" with the past
   simple (the present perfect fits too), "have to" next to "will have to", odd make / do pairs.
+- PLAN Step 2, Experiment A2: the English rule card of the tested skill in the grader prompt, on the 35 dev rows
+  only (`scripts/card_grade_experiment.py`, 45 requests, two pauses for Gemini 503). **With the card: 31 of 35
+  (88.6%, kappa 0.78). The real prompt: 33 of 35.** The card made the grader STRICTER: 2 more right answers
+  graded wrong (g46 "was believed", a form the card does not show; g28 "written" for "was written", partial →
+  wrong). Never a wrong answer called correct. Recommendation: do not add the card to the grader prompt (it already
+  shows under the result). The real prompt is not changed.
 
 ---
 

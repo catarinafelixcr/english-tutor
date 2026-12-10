@@ -7,11 +7,10 @@
 Queue task 4, the open PLAN.md items that do not need your browser test. Done on 2026-12-10: the explanation review
 (3 of 42 rules wrong or too strict) and the demo batch per clue type (14 good of 22; a too_enough code check).
 Also done: the blind effort comparison for creating sentences (no clear difference: no change).
-Experiment A2 started (`scripts/card_grade_experiment.py`, the rule card in the grader prompt, dev rows only):
-18 of 35 rows graded, then Gemini was busy (503) twice. On those 18 rows the card and the real prompt agree with
-gold on 17 each, with the same miss (g02 "helped"). 28 requests used.
-Next "continue": finish A2 with `--resume` (17 rows, about 20 requests), then the two more exercise types
-(fix the error, word order: a plan first). Step 3's "Done when" and Step 4 wait for your browser test.
+Experiment A2 done (`scripts/card_grade_experiment.py`, dev rows, 45 requests): with the rule card the grader
+agrees with gold on 31 of 35, the real prompt on 33 of 35. The card makes it stricter; recommendation: do not add it.
+Next "continue": the two more exercise types (fix the error, word order): a plan first, in the session file.
+Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Done today (queue)
 
@@ -24,7 +23,7 @@ Next "continue": finish A2 with `--resume` (17 rows, about 20 requests), then th
 
 ## Gemini requests used by Claude today
 
-2026-12-10: 90 (of 150).
+2026-12-10: 107 (of 150).
 
 ## Open questions for Catarina
 
