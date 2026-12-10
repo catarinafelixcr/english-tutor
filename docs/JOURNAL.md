@@ -5,6 +5,19 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-10 - the explanation review (Claude alone, "continue")
+
+- PLAN Step 2 Part 4, "Explanation review": the 42 different explanations of the final grader (`gap_grade@118f33` and
+  checklist b, from the AI log, wrong and partial answers only). **0 wrong grammar terms. 3 of 42 state a rule that is
+  wrong or too strict**, always together with a too-strict verdict: "we do not take a decision" (wrong: it is British
+  English), "every check-up shows the present" (a past habit fits too), "already + the past simple is wrong" (it is
+  normal American English). **2 small Portuguese mistakes**: "em este month" (Portuguese says "neste mês"), "fazer and
+  dar might be used" for a mistake (Portuguese: cometer / fazer um erro).
+- What protects me: the reviewed rule card under the result, and "Report a problem". An idea for later (not built): add
+  British / American pairs to the grader prompt ("take / make a decision", "already + past simple").
+
+---
+
 ## 2026-12-09 - the spelling bank, the plan for "Sort the sentences" (Claude alone)
 
 - Spelling (my decision (b)): a fixed bank of 30 Portuguese cognates whose English spelling misleads ("(profissional)"
