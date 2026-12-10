@@ -9,7 +9,8 @@ Queue task 4, the open PLAN.md items that do not need your browser test. Done on
 Also done: the blind effort comparison for creating sentences (no clear difference: no change).
 Experiment A2 done (`scripts/card_grade_experiment.py`, dev rows, 45 requests): with the rule card the grader
 agrees with gold on 31 of 35, the real prompt on 33 of 35. The card makes it stricter; recommendation: do not add it.
-Next "continue": the two more exercise types (fix the error, word order): a plan first, in the session file.
+The plan for the two more exercise types is written: `docs/review/2026-12-10-plan-two-exercise-types.md`.
+Next: build part 1 (fix the error from confirmed traps, no AI) after your answers to its 4 questions.
 Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Done today (queue)
@@ -27,7 +28,9 @@ Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Open questions for Catarina
 
-- None.
+- The 4 questions at the end of `docs/review/2026-12-10-plan-two-exercise-types.md` (fix the error from
+  confirmed traps; the answer box filled with the wrong sentence; word order with wrong words saves nothing; the
+  AI grading of the new types counts only after 10 gold rows agree at 90%).
 
 ## Next, with no answer needed
 
