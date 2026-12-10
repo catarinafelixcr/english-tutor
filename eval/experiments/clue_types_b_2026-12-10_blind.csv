@@ -1,0 +1,8 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,I need to ___ (marcar) a table at that new Italian restaurant before it gets fully booked.,book,"[""reserve""]",You want to secure a spot for dinner this Saturday.,good,one natural answer
+2,Could you please ___ (atender) the door while I check the vegetables in the oven?,answer,[],Someone is knocking outside while you are busy cooking.,good,one natural answer
+3,I am working ___ a new SQL query to clean the user database.,on,[],You are busy creating a specific piece of code right now.,good,one natural answer
+4,Let us look ___ this sales chart together to find the trend.,at,[],Direct your attention toward the visual data on the screen.,good,one natural answer
+5,Are you familiar ___ these strange results from the machine learning model?,with,[],Check if you already know this specific output.,good,one natural answer
+6,Remember to ___ (marcar) an appointment with the hygienist for your annual cleaning.,make,"[""schedule"", ""book""]",You need to arrange your routine checkup date.,good,one natural answer
+7,It is polite to ___ (dar) a friendly wave when you see your neighbour across the street.,give,[],You are greeting someone living next door from a distance.,good,one natural answer

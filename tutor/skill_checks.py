@@ -12,6 +12,8 @@ check returns (the draft, maybe changed, "") or (None, the reason to drop it), l
 - present_continuous (2026-12-07, after its baseline: 4 bad of 8): the AI's signal must contain a "now" word (now,
   right now, at the moment, look, listen). Not "currently" (unnatural at the end, twice), not "today" or "this week"
   (they allow other tenses).
+- too_enough (2026-12-10, after the clue-type demo: 3 of 5 bad): the clue must contain "too" or "enough"; Gemini
+  kept writing "as ... as" sentences, another skill (also #218 and #219 in the stock check of 2026-12-05).
 - irregular_verbs: the answer must be the past or the past participle of the verb in brackets, from the table below
   ("(be)" with the answer "brought" was #27).
 """
@@ -171,6 +173,15 @@ def check_present_continuous_signal(draft):
     return None, "present_continuous: the signal has no now word: " + draft.signal
 
 
+def check_too_enough_clue(draft):
+    clue = find_clue(draft.sentence)
+
+    if contains_whole_words(clue, "too") or contains_whole_words(clue, "enough"):
+        return draft, ""
+
+    return None, "too_enough: the clue has no too or enough: (" + clue + ")"
+
+
 def check_irregular_verb(draft):
     clue = normalize_answer(find_clue(draft.sentence))
 
@@ -204,6 +215,9 @@ def apply_skill_check(draft, skill_id):
 
     if skill_id == "present_continuous":
         return check_present_continuous_signal(checked_draft)
+
+    if skill_id == "too_enough":
+        return check_too_enough_clue(checked_draft)
 
     return checked_draft, ""
 

@@ -1,0 +1,16 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,"While we ___ (discuss) the delayed project yesterday afternoon, the director joined the room.",were discussing,[],Think about an ongoing conversation that was interrupted by a new event.,bad,the director joined the room: unnatural
+2,I want to buy a ticket to Porto ___ (the ticket office).,at the ticket office,[],Think about where you go to purchase your journey pass.,bad,from the ticket office fits too
+3,Everybody ___ (wait) for the boss when the meeting finally started ten minutes late.,was waiting,[],Imagine everyone sitting and looking at the clock before the door opened.,good,one natural answer
+4,The team ___ (plan) the next sprint when the fire alarm went off.,was planning,[],Picture the group looking at the board before the loud noise started.,good,one natural answer
+5,Please sign the paper ___ (reception) when you arrive at the building.,at reception,[],This is the front desk where you first talk to the hotel staff.,bad,in reception (British) fits too
+6,We do not have ___ ( time / enough ) to include all these features in the next sprint.,enough time,[],The schedule is too tight for the list of tasks.,good,one natural answer
+7,"Excuse me, where is the museum ___ (Oxford Street)?",on Oxford Street,[],You are asking for a place located along a specific road name.,bad,in Oxford Street (British) fits too
+8,The timeline of the project is not ___ ( good / as ) the investors expected.,as good as,[],The current progress falls short of what the stakeholders wanted.,bad,as ... as: not the too_enough skill
+9,John is not ___ ( experienced / as ) the other team members to lead the daily stand-up alone.,as experienced as,[],He needs more practice compared to his colleagues.,bad,as ... as: not the too_enough skill
+10,"At nine o'clock this morning during our daily stand-up, I ___ (explain) my tasks.",was explaining,[],Focus on what you were in the middle of doing at that exact time.,good,one natural answer
+11,"When I asked my manager for feedback, she ___ (read) my report.",was reading,[],Consider what your manager was doing on her desk before you spoke to her.,bad,she read my report fits too
+12,"My bag is missing, so I must speak to the agent ___ (the luggage desk).",at the luggage desk,[],Go to the specific counter where they help passengers with lost items.,good,one natural answer
+13,The director arrived ___ ( late / too ) to review the initial slides of the meeting.,too late,[],He missed the beginning because he missed the start time.,good,one natural answer
+14,The presentation on the financial data was ___ ( clear / too ) for the client to understand without a guide.,too clear,[],The slides contained too much confusing detail for them.,bad,too clear to understand: the meaning does not work
+15,We need to wait ___ (the departure lounge) because our flight is late.,in the departure lounge,[],You are sitting inside a large public room at the airport.,good,one natural answer

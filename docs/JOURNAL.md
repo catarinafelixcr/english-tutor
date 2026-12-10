@@ -15,6 +15,9 @@ Newest entry at the top. One entry per work session.
   dar might be used" for a mistake (Portuguese: cometer / fazer um erro).
 - What protects me: the reviewed rule card under the result, and "Report a problem". An idea for later (not built): add
   British / American pairs to the grader prompt ("take / make a decision", "already + past simple").
+- PLAN Step 2 Part 3b, one demo batch per clue type (21 requests, a copy, a blind check): **14 good of 22** (the first
+  demo of 2026-11-19: 13 of 29). none and portuguese all good; too_enough wrote "as ... as" again (a new code check:
+  the clue needs too or enough); prepositions_place lost points to British "in" (in reception, in Oxford Street).
 
 ---
 

@@ -139,3 +139,14 @@ def test_present_continuous_needs_a_now_signal(sentence, signal, kept):
     checked_draft, problem = skill_checks.apply_skill_check(draft, "present_continuous")
 
     assert (checked_draft is not None) is kept
+
+
+@pytest.mark.parametrize("sentence, expected_answer, kept", [
+    ("We do not have ___ (time / enough) for all these features.", "enough time", True),
+    ("The director arrived ___ (late / too) to see the slides.", "too late", True),
+    ("John is not ___ (experienced / as) the other members.", "as experienced as", False),   # another skill
+])
+def test_too_enough_needs_too_or_enough_in_the_clue(sentence, expected_answer, kept):
+    checked_draft, problem = skill_checks.apply_skill_check(make_draft(sentence, expected_answer), "too_enough")
+
+    assert (checked_draft is not None) is kept
