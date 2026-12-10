@@ -1,16 +1,13 @@
 # Where we are (updated by Claude after each task)
 
-**Last update:** 2026-12-09 (evening)
+**Last update:** 2026-12-10 (evening)
 
 ## Now
 
-Queue task 4. Done: the grader prompt (checklist b, `gap_grade@118f33`): holdout once 13 of 15, **all 50 rows 46 of
-50 (92%)**. Next "continue", your decisions of 2026-12-07:
-
-1. [done 2026-12-09] Spelling (b): a fixed bank of 30 Portuguese cognates (5 fixed in review), in the code.
-2. [done 2026-12-09] Sorting (b): "Sort the sentences" on the lesson page of present_perfect, past_simple,
-   present_perfect_for_since, make_do and much_many (48 reviewed sentences, saved as study rows, never scored).
-   Please look at it in your browser test.
+Queue task 4, the open PLAN.md items that do not need your browser test. Done on 2026-12-10: the explanation review
+(3 of 42 rules wrong or too strict) and the demo batch per clue type (14 good of 22; a too_enough code check).
+Next "continue": the next open item (the blind effort comparison for CREATING sentences, about 32 requests, or
+Experiment A2, the rule card in the grader prompt, about 35). Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Done today (queue)
 
