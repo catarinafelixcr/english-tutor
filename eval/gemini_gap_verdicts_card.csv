@@ -1,0 +1,22 @@
+row_id,gemini_verdict,gemini_detected_skill,gemini_mistake_text,graded_by,model,prompt_version,effort,time_utc,error
+g01,wrong,,ask,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:36:54+00:00,
+g02,wrong,,helped,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:36:56+00:00,
+g03,correct,spelling,,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:36:58+00:00,
+g51,wrong,,Have,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:36:59+00:00,
+g07,correct,irregular_verbs,,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:01+00:00,
+g08,wrong,,had writed,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:05+00:00,
+g52,wrong,,a,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:07+00:00,
+g10,wrong,,in this,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:08+00:00,
+g11,correct,capitalization,,code,,,low,2026-12-10T12:37:13+00:00,
+g12,wrong,,is,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:13+00:00,
+g13,wrong,,he is asking,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:18+00:00,
+g15,wrong,,think,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:19+00:00,
+g16,wrong,,the Claude Pro,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:21+00:00,
+g18,wrong,,to read,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:22+00:00,
+g20,correct,irregular_verbs,,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:23+00:00,
+g21,correct,spelling,,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:25+00:00,
+g22,wrong,,live,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:26+00:00,
+g53,partial,,live,ai,gemini-3.5-flash-lite,gap_grade@118f33+card,low,2026-12-10T12:37:28+00:00,
+g25,,,,,gemini-3.5-flash-lite,,low,2026-12-10T12:37:42+00:00,AIUnavailableError: The AI is busy. Wait 17 seconds and try again.
+g54,,,,,gemini-3.5-flash-lite,,low,2026-12-10T12:37:42+00:00,AIUnavailableError: The AI is busy. Wait 16 seconds and try again.
+g27,,,,,gemini-3.5-flash-lite,,low,2026-12-10T12:37:43+00:00,AIUnavailableError: The AI is busy. Wait 16 seconds and try again.
