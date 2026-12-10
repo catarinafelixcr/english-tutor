@@ -18,6 +18,10 @@ Newest entry at the top. One entry per work session.
 - PLAN Step 2 Part 3b, one demo batch per clue type (21 requests, a copy, a blind check): **14 good of 22** (the first
   demo of 2026-11-19: 13 of 29). none and portuguese all good; too_enough wrote "as ... as" again (a new code check:
   the clue needs too or enough); prepositions_place lost points to British "in" (in reception, in Oxford Street).
+- PLAN Step 2 Part 4, the blind effort comparison for CREATING sentences (8 skills, the same skill and topic in both
+  arms, 41 requests, a copy, Claude's blind labels): **default 6 bad of 33 (18%), low 6 bad of 28 (21%): no clear
+  difference**, so the creation effort does not change. The bad ones are the usual kinds: "This morning" with the past
+  simple (the present perfect fits too), "have to" next to "will have to", odd make / do pairs.
 
 ---
 

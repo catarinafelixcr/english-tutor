@@ -1,0 +1,62 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,I need to buy a train ticket ___ (next week).,next week,[],You are planning a journey for the coming week.,bad,for next week fits too
+2,"When lifting heavy weights, try not to ___ (fazer) noise that disturbs others.",make,[],Think about the loud sounds you might produce at the gym.,good,one natural answer
+3,"Yesterday afternoon, I ___ (book) a return ticket to Porto online.",booked,[],You made a reservation for your trip a day ago.,good,one natural answer
+4,"Last night, the receptionist ___ (give) us the keys to our room.",gave,[],Think about when you arrived at the desk last night.,good,one natural answer
+5,We ___ (finish) the project before the deadline last Friday.,finished,[],The task was done on a specific day last week.,good,one natural answer
+6,"This morning, I ___ (buy) a ticket to London at the station.",bought,[],Think about what you did earlier today before traveling.,bad,This morning: have bought fits too
+7,She ___ (explain) the sales chart to her colleague at the meeting in 2022.,explained,[],The event happened in a year that is over.,good,one natural answer
+8,My lost suitcase was found ___ (Tuesday morning).,on Tuesday morning,[],Think about the specific day when your bag was found.,good,one natural answer
+9,She ___ (show) the revenue chart to her colleague in the meeting last Tuesday.,showed,[],The meeting took place on a specific day last week.,good,one natural answer
+10,"If this basket ___ (be) lighter, I would carry all these groceries by myself.",were,"[""was""]",Consider the weight of the items you are holding.,good,one natural answer
+11,"During our short morning catch-up ___ takes place every day at nine, we shared our main tasks.",which,"[""that""]",Think about a brief daily team meeting.,bad,non-defining clause with no commas
+12,We need to hire a designer ___ portfolio shows strong experience in mobile applications.,whose,[],Think about the person and the creative work that belongs to them.,good,one natural answer
+13,"Yesterday, a friendly man ___ (show) me the way to the old castle.",showed,[],Think about an event that happened yesterday.,good,one natural answer
+14,"Yesterday, an important deadline ___ (miss) by the project group.",was missed,[],Think about what happened to the target date yesterday.,good,one natural answer
+15,"Every Saturday morning, I ___ (fazer) the shopping at the local market for fresh fruit and vegetables.",do,[],Think about buying groceries and household items at the store.,good,one natural answer
+16,They ___ (install) the new visualization software on my computer an hour ago.,installed,[],The installation happened sixty minutes in the past.,good,one natural answer
+17,"If I ___ (finish) cooking dinner early, I would watch a movie.",finished,[],You are talking about a hypothetical situation this evening.,bad,odd second conditional for a likely event
+18,"After boiling the pasta, I have to ___ (fazer) the dishes carefully.",do,"[""wash""]",Think about cleaning up the kitchen tools after eating.,good,one natural answer
+19,"Normally, a new SQL query ___ (write) by the developer for the database.",is written,[],Focus on how the code is routinely created as a regular routine.,good,one natural answer
+20,I ___ (write) a SQL query to extract the user logs yesterday.,wrote,[],The task was done on the day before today.,good,one natural answer
+21,The data engineer ___ (clean) the messy dataset an hour ago.,cleaned,[],The task was completed at a specific time before now.,good,one natural answer
+22,"I want to improve my performance, so I ___ (terei de) ask my manager for feedback.",will have to,[],You are planning what to do in the future to get better at your job.,bad,have to fits too
+23,I ___ (write) a complex SQL query for the report yesterday.,wrote,[],The action happened on a specific day in the past.,good,one natural answer
+24,"If my neighbour ___ (be) at home right now, I would ask him to take my parcel.",were,"[""was""]",You want to know his presence in his flat at this moment.,good,one natural answer
+25,"Right now, a data chart ___ (show) to the manager by the analyst.",is being shown,[],Picture the current presentation happening in front of you.,good,one natural answer
+26,"After sitting at the office all day, I must ___ (fazer) exercise to stay healthy and active.",do,"[""get""]",Think about physical movement and staying fit at the gym.,good,one natural answer
+27,We can visit the old museum ___ (Fridays).,on Fridays,[],This is the day of the week when you plan to walk through the gallery.,good,one natural answer
+28,I need to buy a train ticket ___ (the weekend).,at the weekend,"[""on the weekend""]",Think about when people usually travel for fun.,bad,for the weekend fits too
+29,Can you tell me how to get to the station ___ (this afternoon)?,this afternoon,[],You are asking for directions for the current afternoon.,good,one natural answer
+30,"Last week, my sister ___ (see) many famous paintings in the museum.",saw,[],Think about a past holiday activity.,good,one natural answer
+31,We arrived at the hotel ___ (July).,in July,[],Think about the summer month of your holiday.,good,one natural answer
+32,The airline will bring my lost suitcase to my room ___ (tonight).,tonight,[],"You will get your bag back later today, before you go to sleep.",good,one natural answer
+33,My flight was delayed and now we must leave ___ (two hours).,in two hours,[],Think about when the plane will finally depart from the airport.,good,one natural answer
+34,The director ___ arrived late apologized for missing the beginning of the discussion.,who,"[""that""]",Think about the person in charge entering the room after the start time.,good,one natural answer
+35,"On Sunday evening, my friends and I will ___ (fazer) plans for a trip to the beach.",make,[],Think about organizing and scheduling a future activity with friends.,good,one natural answer
+36,"Last Tuesday, a strange result ___ (produce) by the machine learning model.",was produced,[],Consider what happened to the output in the past.,good,one natural answer
+37,"If this supermarket ___ (open) earlier on Sundays, I would buy my fruit before work.",opened,[],Imagine different store hours that fit your schedule.,good,one natural answer
+38,"Last weekend, we ___ (walk) through the ancient history rooms.",walked,[],You moved on your feet inside the exhibition building days ago.,good,one natural answer
+39,"This morning, the airline ___ (lose) my big red suitcase.",lost,[],Your bag did not arrive with you today.,bad,This morning: has lost fits too
+40,I want to check in at the front desk ___ (the afternoon).,in the afternoon,[],You arrive at your hotel after lunch.,good,one natural answer
+41,"While resting on the sofa, we want to ___ (fazer) plans for a nice weekend trip.",make,[],Think about deciding what to do in your free time.,good,one natural answer
+42,"An hour ago, the airport announcer ___ (tell) us about the delay.",told,[],Think about hearing the announcement some time before now.,good,one natural answer
+43,She showed the slides ___ contained the quarterly financial data to the customer.,which,"[""that""]",Think about the visual pages shown during a business talk.,good,one natural answer
+44,"If my neighbour ___ (play) his music more quietly, it would be much quieter in the hallway.",played,[],Consider a hypothetical change in someone else's daily habits.,good,one natural answer
+45,"Last night, our flight ___ (be) very late because of the rain.",was,[],The airplane did not leave on time yesterday evening.,good,one natural answer
+46,"If I ___ (lift) heavier weights at the gym, I would get stronger faster.",lifted,[],Imagine a different workout routine for your fitness goals.,good,one natural answer
+47,I talked to the team leader ___ office is next to mine to ask for his comments on my report.,whose,[],Think about ownership when talking about someone's workspace.,good,one natural answer
+48,"Before buying the ingredients, I need to ___ (fazer) progress on my grocery budget list.",make,[],Think about moving forward with your financial planning.,bad,make progress on a grocery list: odd
+49,"Two hours ago, a police officer ___ (help) me find the train station.",helped,[],Someone in uniform gave you directions a short time back.,good,one natural answer
+50,"Before work today, I need to ___ (fazer) a promise to help my brother with his car.",make,[],Think about giving someone your word that you will do something.,bad,make a promise before work: odd
+51,The team ___ (submit) the final report before the deadline last Friday.,submitted,[],The work was completed prior to the deadline at the end of last week.,good,one natural answer
+52,"If my teeth ___ (hurt) badly, I would call the dentist immediately for an urgent appointment.",hurt,[],Imagine the pain is very strong today.,good,one natural answer
+53,"If the weather ___ (stay) sunny all weekend, we would spend both days at the beach.",stayed,[],Think about a nice forecast for your free days.,good,one natural answer
+54,The manager ___ led the presentation spoke clearly and answered all the client questions.,who,"[""that""]",Think about the person in charge of showing the results.,good,one natural answer
+55,"If I ___ (have) more fresh vegetables in the kitchen, I would make a healthy vegetable soup for dinner.",had,[],Think about what is missing in your kitchen right now to make that soup.,good,one natural answer
+56,"If we ___ (rent) a car this weekend, we would drive to the mountains.",rented,[],Think about an imagined travel plan for your days off.,good,one natural answer
+57,Our flight will arrive ___ (midnight).,at midnight,[],The plane lands very late when the clock hits twelve.,good,one natural answer
+58,"While cooking dinner tonight, I want to ___ (fazer) progress on my new soup recipe.",make,[],Think about moving forward and improving your cooking skills.,bad,make progress on a soup recipe: odd
+59,"The director is stuck in traffic, therefore we ___ (teremos de) wait ten minutes.",will have to,[],"Because of an unexpected delay, waiting is necessary.",bad,have to fits too
+60,We waited twenty minutes in the room ___ was booked for our meeting because the previous team left late.,which,"[""that""]",Think about the physical space where you sat waiting.,good,one natural answer
+61,"While chatting at the fence, I asked if she could ___ (fazer) the shopping for milk today.",do,[],Think about buying food supplies at the local store.,bad,do the shopping for milk: odd

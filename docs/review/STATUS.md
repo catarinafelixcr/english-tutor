@@ -6,8 +6,9 @@
 
 Queue task 4, the open PLAN.md items that do not need your browser test. Done on 2026-12-10: the explanation review
 (3 of 42 rules wrong or too strict) and the demo batch per clue type (14 good of 22; a too_enough code check).
-Next "continue": the next open item (the blind effort comparison for CREATING sentences, about 32 requests, or
-Experiment A2, the rule card in the grader prompt, about 35). Step 3's "Done when" and Step 4 wait for your browser test.
+Also done: the blind effort comparison for creating sentences (no clear difference: no change).
+Next "continue": Experiment A2 (the rule card in the grader prompt, on the dev rows, about 40 requests), then the two
+more exercise types (fix the error, word order: a plan first). Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Done today (queue)
 
