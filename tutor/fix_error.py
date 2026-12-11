@@ -12,9 +12,10 @@ Where the copies come from: the current fixed banks (reviewed) and the Gemini ga
 (by a reviewed list or by the grader). Old bank versions never come back.
 """
 
+import random
 import sqlite3
 
-from tutor import db, fixed_bank, grading
+from tutor import db, fixed_bank, grading, skills
 from tutor.answers import CURLY_APOSTROPHES
 
 # The model of every copy. NOT fixed_bank.BANK_MODEL: the bank code finds its items by that model, and a copy must
@@ -23,6 +24,18 @@ FIX_ERROR_MODEL = "fix_error_from_trap"
 
 # Punctuation at the END of the sentence does not count: "She goes to work by bus" = "...by bus."
 FINAL_SENTENCE_PUNCTUATION = ".,?!"
+
+NO_SENTENCES_MESSAGE = ("There are no fix-the-error sentences left for these choices. Choose another skill or "
+                        "level, or Fill the gap.")
+
+
+INSTRUCTION = "One part of this sentence is wrong. Correct it."
+
+OUTSIDE_CHANGE_MESSAGE = "Change only the wrong words: the rest of the sentence is right. Nothing was saved."
+
+
+class NoFixErrorSentencesError(Exception):
+    """No unanswered copy for the chosen level and skill. Fix the error never asks the AI (part 1)."""
 
 
 def make_wrong_sentence(exercise):
@@ -186,3 +199,43 @@ def save_missing_fix_error_exercises(database_path=db.DEFAULT_DATABASE_PATH):
         new_copy_count = new_copy_count + 1
 
     return new_copy_count
+
+
+def get_levels_up_to(level):
+    # "B1" → ["A2", "B1"]: a skill of a lower level is still practice at my level.
+    levels_up_to = []
+
+    for valid_level in skills.VALID_LEVELS:
+        levels_up_to.append(valid_level)
+
+        if valid_level == level:
+            break
+
+    return levels_up_to
+
+
+def get_next_fix_error_exercise(level, skill_id=None, database_path=db.DEFAULT_DATABASE_PATH,
+                                random_generator=random):
+    # Returns (exercise id, Exercise). With "any skill" (None), one skill is chosen at random first, so 40
+    # questions_negatives copies in a row never fill the session; then its oldest unanswered copy.
+    # The topic is not used: the bank sentences have no topic.
+    save_missing_fix_error_exercises(database_path)
+    candidates = []
+
+    for candidate_level in get_levels_up_to(level):
+        candidates = candidates + db.get_unanswered_exercises("fix_error", candidate_level, skill_id,
+                                                              database_path=database_path)
+
+    if not candidates:
+        raise NoFixErrorSentencesError(NO_SENTENCES_MESSAGE)
+
+    # The first (oldest) copy of each skill.
+    first_candidate_by_skill = {}
+
+    for exercise_id, exercise in candidates:
+        if exercise.skill_id not in first_candidate_by_skill:
+            first_candidate_by_skill[exercise.skill_id] = (exercise_id, exercise)
+
+    chosen_skill_id = random_generator.choice(sorted(first_candidate_by_skill))
+
+    return first_candidate_by_skill[chosen_skill_id]

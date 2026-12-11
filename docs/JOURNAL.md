@@ -17,6 +17,10 @@ Newest entry at the top. One entry per work session.
   `fixed_bank` (a copy would have come back as a gap item); old Gemini sentences of bank skills get no copy.
 - On a copy of the database: 220 copies, all from the 7 reviewed banks (no Gemini exercise has a confirmed trap
   yet). 21 tests, 1174 in all. No request.
+- Part 1b, the page: "Fix the error" in the exercise selector. The box starts with the wrong sentence (my answer 2);
+  a change outside the mistake saves nothing and says so (my answer 3). The exercise type is now one of the page
+  filters (before, switching the type would have kept the old sentence). With "any skill", a skill is chosen at random
+  first (the 40 questions_negatives copies were saved in a row). 9 more tests, 1183 in all.
 
 ## 2026-12-10 - the explanation review (Claude alone, "continue")
 

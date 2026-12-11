@@ -1,5 +1,7 @@
 """Tests for tutor/fix_error.py: fix the error, part 1 (copies of gap exercises with a confirmed trap, no AI)."""
 
+import random
+
 import pytest
 
 from tutor import db, fix_error, fixed_bank
@@ -180,3 +182,35 @@ def test_a_copy_is_never_read_as_a_bank_gap_item(database_path):
 
     for exercise_id, exercise in fixed_bank.get_current_bank_exercises("possessive_pronouns", database_path):
         assert exercise.exercise_type == "gap"
+
+
+# ---------- get_next_fix_error_exercise ----------
+
+def test_the_next_exercise_is_a_fix_error_copy_of_the_chosen_skill(database_path):
+    exercise_id, exercise = fix_error.get_next_fix_error_exercise("A2", "possessive_pronouns", database_path)
+
+    assert exercise.exercise_type == "fix_error"
+    assert exercise.skill_id == "possessive_pronouns"
+
+
+def test_any_skill_takes_lower_levels_but_never_higher_ones(database_path):
+    chosen_skill_ids = set()
+
+    for seed in range(30):
+        generator = random.Random(seed)
+        exercise_id, exercise = fix_error.get_next_fix_error_exercise("A2", None, database_path, generator)
+        chosen_skill_ids.add(exercise.skill_id)
+
+    assert "past_perfect" not in chosen_skill_ids
+    assert len(chosen_skill_ids) > 1
+
+
+def test_a_b1_learner_can_get_an_a2_copy(database_path):
+    exercise_id, exercise = fix_error.get_next_fix_error_exercise("B1", "possessive_pronouns", database_path)
+
+    assert exercise.level == "A2"
+
+
+def test_a_skill_with_no_copy_raises_the_no_sentences_error(database_path):
+    with pytest.raises(fix_error.NoFixErrorSentencesError):
+        fix_error.get_next_fix_error_exercise("A2", "subject_pronouns", database_path)

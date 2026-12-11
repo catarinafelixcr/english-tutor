@@ -1,5 +1,5 @@
-"""Practice: fill the gap (Step 2, Part 3; the look of Step 3b part b, docs/DESIGN.md). Fix the error and word order
-come later.
+"""Practice: fill the gap (Step 2, Part 3; the look of Step 3b part b, docs/DESIGN.md) and fix the error (part 1,
+2026-12-11, tutor/fix_error.py: no AI, graded by the gap grading). Word order comes later.
 
 One main thing per screen: the sentence and the answer box. The choices, the options and the reports stay closed.
 
@@ -20,6 +20,7 @@ from tutor import (
     daily,
     db,
     exercises,
+    fix_error,
     grading,
     help_ladder,
     lessons,
@@ -208,9 +209,14 @@ def load_next_exercise(level, skill_id, topic):
 
     try:
         with st.spinner("Getting the next sentence..."):
-            exercise_id, exercise, notice = exercises.get_next_gap_exercise(level, skill_id, topic,
-                                                                            db.DEFAULT_DATABASE_PATH)
-    except (llm.AIError, quality.SkillPausedError) as error:
+            if st.session_state.practice_exercise_type == "fix_error":
+                exercise_id, exercise = fix_error.get_next_fix_error_exercise(level, skill_id,
+                                                                              db.DEFAULT_DATABASE_PATH)
+                notice = ""
+            else:
+                exercise_id, exercise, notice = exercises.get_next_gap_exercise(level, skill_id, topic,
+                                                                                db.DEFAULT_DATABASE_PATH)
+    except (llm.AIError, quality.SkillPausedError, fix_error.NoFixErrorSentencesError) as error:
         # Only an EMPTY stock + an AI error (or a paused skill) comes here. It is shown once; "Try again" asks again.
         st.session_state.practice_load_error = error
         return
@@ -245,7 +251,8 @@ def draw_load_error():
     error = st.session_state.practice_load_error
 
     # A paused skill is not an AI problem: its own message, and no "Try again" (it would give the same answer).
-    if isinstance(error, quality.SkillPausedError):
+    # No fix-the-error sentence left: the same, it never asks the AI.
+    if isinstance(error, (quality.SkillPausedError, fix_error.NoFixErrorSentencesError)):
         with st.container(border=True):
             st.markdown(style.attention(str(error)))
 
@@ -283,7 +290,11 @@ def make_exercise_caption(exercise, chosen_skill_id):
 def draw_exercise(chosen_skill_id):
     exercise = st.session_state.practice_exercise
 
-    st.markdown("### " + practice_view.make_sentence_markdown(exercise))
+    # Fix the error shows the gap filled with the trap (the clue in brackets is removed).
+    if exercise.exercise_type == "fix_error":
+        st.markdown("### " + escape_markdown(fix_error.make_wrong_sentence(exercise)))
+    else:
+        st.markdown("### " + practice_view.make_sentence_markdown(exercise))
     st.caption(make_exercise_caption(exercise, chosen_skill_id))
 
     if st.session_state.practice_notice != "":
@@ -307,6 +318,15 @@ def check_answer(your_answer):
     if grading.clean_answer(your_answer) == "":
         st.caption("Type an answer first.")
         return
+
+    # Fix the error: only the words where the mistake is are graded, with the gap grading. A change outside it
+    # saves nothing (my plan, question 3).
+    if st.session_state.practice_exercise.exercise_type == "fix_error":
+        your_answer = fix_error.find_gap_answer(st.session_state.practice_exercise, your_answer)
+
+        if your_answer is None:
+            st.caption(fix_error.OUTSIDE_CHANGE_MESSAGE)
+            return
 
     # The same answer as an earlier try is not sent again: no new row, no AI request.
     if tries.is_a_repeated_answer(your_answer, get_earlier_answers()):
@@ -397,14 +417,25 @@ def draw_answer_form():
     # A form: Enter sends the answer. The key changes with each exercise, so the box starts empty.
     submission_id = st.session_state.practice_submission_id
 
+    exercise = st.session_state.practice_exercise
+
     # What to do, from the clue type: the task, never the rule (Step 2, Part 3b).
-    instruction = exercises.choose_gap_instruction(st.session_state.practice_exercise)
+    # Fix the error: the box starts with the wrong sentence, so I change only the wrong part (my plan, question 2).
+    if exercise.exercise_type == "fix_error":
+        instruction = fix_error.INSTRUCTION
+        starting_text = fix_error.make_wrong_sentence(exercise)
+        placeholder = "Correct the sentence and press Enter"
+    else:
+        instruction = exercises.choose_gap_instruction(exercise)
+        starting_text = ""
+        placeholder = "Type the missing word(s) and press Enter"
+
     st.caption(escape_markdown(instruction))
     draw_try_message()
 
     with st.form("practice_answer_form", border=False):
-        your_answer = st.text_input("Your answer", key="practice_answer_" + submission_id,
-                                    placeholder="Type the missing word(s) and press Enter")
+        your_answer = st.text_input("Your answer", value=starting_text, key="practice_answer_" + submission_id,
+                                    placeholder=placeholder)
         check_clicked = st.form_submit_button("Check", type="primary", key="practice_check")
 
     if check_clicked:
@@ -660,7 +691,8 @@ st.title("Practice")
 draw_daily_bar()
 
 chosen_skill_id, chosen_level, chosen_topic = draw_choices()
-chosen_filters = (chosen_skill_id, chosen_level, chosen_topic)
+# The exercise type is a filter too: switching to Fix the error loads a new sentence.
+chosen_filters = (st.session_state.practice_exercise_type, chosen_skill_id, chosen_level, chosen_topic)
 
 # Choosing another skill ends a lesson.
 if st.session_state.practice_lesson is not None and chosen_skill_id != st.session_state.practice_lesson["skill_id"]:

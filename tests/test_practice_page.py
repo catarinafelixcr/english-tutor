@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from tutor import daily, db, exercises, fixed_bank, grading, lessons, llm, quality, rule_cards, skills
+from tutor import daily, db, exercises, fix_error, fixed_bank, grading, lessons, llm, quality, rule_cards, skills
 from tutor.schemas import Attempt, Exercise
 
 PAGE_PATH = str(db.PROJECT_FOLDER / "pages" / "practice.py")
@@ -852,3 +852,70 @@ def test_choosing_another_skill_ends_the_lesson(database_path, monkeypatch):
     page.selectbox(key="practice_skill_id").set_value(None).run()
 
     assert page.session_state["practice_lesson"] is None
+
+
+# ---------- fix the error (part 1, 2026-12-11) ----------
+
+def open_fix_error_page(skill_id):
+    # One try, one skill: the copies come from the reviewed bank of that skill (no AI).
+    page = open_page_with_one_try()
+    page.segmented_control(key="practice_exercise_type").set_value("fix_error").run()
+    page.selectbox(key="practice_skill_id").set_value(skill_id).run()
+
+    return page
+
+
+def test_fix_error_shows_the_wrong_sentence_in_the_box(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [])
+    page = open_fix_error_page("possessive_pronouns")
+    exercise = page.session_state["practice_exercise"]
+    wrong_sentence = fix_error.make_wrong_sentence(exercise)
+
+    assert len(page.exception) == 0
+    assert exercise.exercise_type == "fix_error"
+    assert page.text_input[0].value == wrong_sentence
+    assert "### " + wrong_sentence in [markdown_element.value for markdown_element in page.markdown]
+    assert fake_ask.request_count == 0
+
+
+def test_fix_error_the_right_sentence_is_correct_and_saved(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_fix_error_page("possessive_pronouns")
+    exercise = page.session_state["practice_exercise"]
+
+    answer(page, fix_error.make_right_sentence(exercise))
+
+    assert ":material/check: **Correct.**" in get_page_text(page)
+    assert count_attempts(database_path) == 1
+
+
+def test_fix_error_the_unchanged_sentence_is_wrong_by_code(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [])
+    page = open_fix_error_page("possessive_pronouns")
+    exercise = page.session_state["practice_exercise"]
+
+    answer(page, fix_error.make_wrong_sentence(exercise))
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    assert fake_ask.request_count == 0
+    assert saved_attempts.loc[0, "verdict"] == "wrong"
+    assert saved_attempts.loc[0, "graded_by"] == "code"
+
+
+def test_fix_error_a_change_outside_the_mistake_saves_nothing(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_fix_error_page("possessive_pronouns")
+    exercise = page.session_state["practice_exercise"]
+
+    answer(page, "Someone wrote " + fix_error.make_right_sentence(exercise))
+
+    assert fix_error.OUTSIDE_CHANGE_MESSAGE in get_caption_text(page)
+    assert count_attempts(database_path) == 0
+
+
+def test_fix_error_a_skill_with_no_copies_shows_a_message(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_fix_error_page("subject_pronouns")
+
+    assert len(page.exception) == 0
+    assert fix_error.NO_SENTENCES_MESSAGE in get_page_text(page)

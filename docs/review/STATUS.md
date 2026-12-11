@@ -6,10 +6,13 @@
 
 **Last step (2026-12-11):** you said "continue" after the 4 questions of
 `docs/review/2026-12-10-plan-two-exercise-types.md`, so Claude took its recommendations (yes to all 4; tell me if not).
-Fix the error, part 1a is built: `tutor/fix_error.py` (copies of the gap exercises with a confirmed trap, my sentence
-cut at the gap and graded by the normal gap grading; a change outside the mistake saves nothing), 21 tests. On a copy
-of the database: 220 copies, all from the 7 reviewed banks. Nothing saved to your real database yet.
-Next "continue": part 1b, the Practice page for fix the error (the box starts with the wrong sentence).
+Fix the error, part 1 is built (1a the logic, 1b the page): on the Practice page, "Exercise: Fix the error". The
+sentence is a reviewed bank sentence with its trap; the box starts with the wrong sentence; I change the wrong words
+and press Enter. Graded by the normal gap grading (the unchanged sentence = the trap, wrong by code). With "any skill"
+a bank skill is chosen at random, at or below my level; the topic is not used. No AI. 30 tests.
+To check in your browser test (`python -m scripts.run_test_app`): Practice → Fix the error.
+Next "continue": part 2 of the plan (the fix-the-error grader prompt + 10 gold rows) is only needed for Gemini
+sentences, so Claude proposes to go to part 3 first: word order from the bank sentences (no AI).
 Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Done today (queue)
