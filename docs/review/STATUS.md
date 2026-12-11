@@ -1,16 +1,15 @@
 # Where we are (updated by Claude after each task)
 
-**Last update:** 2026-12-10 (night)
+**Last update:** 2026-12-11
 
 ## Now
 
-Queue task 4, the open PLAN.md items that do not need your browser test. Done on 2026-12-10: the explanation review
-(3 of 42 rules wrong or too strict) and the demo batch per clue type (14 good of 22; a too_enough code check).
-Also done: the blind effort comparison for creating sentences (no clear difference: no change).
-Experiment A2 done (`scripts/card_grade_experiment.py`, dev rows, 45 requests): with the rule card the grader
-agrees with gold on 31 of 35, the real prompt on 33 of 35. The card makes it stricter; recommendation: do not add it.
-The plan for the two more exercise types is written: `docs/review/2026-12-10-plan-two-exercise-types.md`.
-Next: build part 1 (fix the error from confirmed traps, no AI) after your answers to its 4 questions.
+**Last step (2026-12-11):** you said "continue" after the 4 questions of
+`docs/review/2026-12-10-plan-two-exercise-types.md`, so Claude took its recommendations (yes to all 4; tell me if not).
+Fix the error, part 1a is built: `tutor/fix_error.py` (copies of the gap exercises with a confirmed trap, my sentence
+cut at the gap and graded by the normal gap grading; a change outside the mistake saves nothing), 21 tests. On a copy
+of the database: 220 copies, all from the 7 reviewed banks. Nothing saved to your real database yet.
+Next "continue": part 1b, the Practice page for fix the error (the box starts with the wrong sentence).
 Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Done today (queue)
@@ -24,13 +23,13 @@ Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Gemini requests used by Claude today
 
-2026-12-10: 107 (of 150).
+2026-12-11: 0 (of 150).
 
 ## Open questions for Catarina
 
-- The 4 questions at the end of `docs/review/2026-12-10-plan-two-exercise-types.md` (fix the error from
-  confirmed traps; the answer box filled with the wrong sentence; word order with wrong words saves nothing; the
-  AI grading of the new types counts only after 10 gold rows agree at 90%).
+- If you do NOT agree with the 4 recommendations of the plan (fix the error from confirmed traps; the box starts with
+  the wrong sentence; a change outside the mistake / wrong words saves nothing; AI grading of the new types counts
+  only after 10 gold rows at 90%), say so before part 1b.
 
 ## Next, with no answer needed
 

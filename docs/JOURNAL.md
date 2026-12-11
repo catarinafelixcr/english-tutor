@@ -5,6 +5,19 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-11 - fix the error, part 1a (Claude alone, "continue")
+
+- My "continue" after the 4 questions of the plan (`docs/review/2026-12-10-plan-two-exercise-types.md`) was read as
+  yes to Claude's 4 recommendations.
+- `tutor/fix_error.py`: a fix-the-error exercise is a COPY of a gap exercise with a confirmed trap (exercise_type
+  `fix_error`, model `fix_error_from_trap`). I see the gap filled with the trap; the code cuts my sentence at the gap
+  and grades those words with the normal gap grading (code, the confirmed trap, then the tested gap grader). Why a
+  copy: no new column, no new prompt, and the grader that already passed the gold file (92%) does the work.
+- Two traps avoided: the copies have their own model name, because the bank code finds its items by the model
+  `fixed_bank` (a copy would have come back as a gap item); old Gemini sentences of bank skills get no copy.
+- On a copy of the database: 220 copies, all from the 7 reviewed banks (no Gemini exercise has a confirmed trap
+  yet). 21 tests, 1174 in all. No request.
+
 ## 2026-12-10 - the explanation review (Claude alone, "continue")
 
 - PLAN Step 2 Part 4, "Explanation review": the 42 different explanations of the final grader (`gap_grade@118f33` and
