@@ -5,6 +5,27 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-13 - word order and capital letters (Claude alone, "continue, do everything you can today")
+
+- **Word order** (part 3 of the plan, `tutor/word_order.py`): the words of a reviewed bank sentence in a mixed order,
+  and I type the sentence. Why only 43 sentences of the 72 in adjective_position and questions_negatives: many have a
+  second natural order ("In winter I wear warm clothes" = "I wear warm clothes in winter"), and with no AI the code
+  must know EVERY correct order. So each chosen sentence has its other natural orders written by hand
+  (`OTHER_NATURAL_ORDERS`); sentences with too many orders (or a colon, or a long tail of time words) were left out.
+  One reviewer subagent checked the list: no wrong order, no sentence to drop, 3 missing orders added.
+- Grading, all in code: a listed order = correct; the same words in another order = wrong (error type word_order);
+  other words = nothing saved, "Use all the words, and only these" (my answer 3). The mixed words are in small letters
+  except "I" and names, a question shows "?", and the mix is never a correct order (fixed seed per sentence).
+- **Capital letters in fix the error** (part 5, `tutor/capitalization_bank.py`): 30 sentences, each with one word that
+  needs a capital in English and not in Portuguese (days, months, languages, nationalities, I). Reviewed by one
+  subagent: 2 sentences changed (a second "I" gave the answer away; "forgot my keys at home" is a Portuguese-ism)
+  and 2 whys made clearer. For this skill only, capital letters are compared exactly (PLAN.md): "monday" is wrong by
+  code with the reviewed why. Every other skill still gets "monday" as correct + a detected capitalization row. The
+  bank is NOT a fixed bank, so capitalization never appears in fill the gap; "Capital letters" is in the skill list
+  only for Fix the error.
+- Part 2 of the plan (a fix-the-error grader prompt) turned out not to be needed: fix the error cuts out the gap
+  words and uses the tested gap grader, also for future Gemini sentences.
+- 1221 tests. No Gemini request. Commits `3ad601a`, `b7a391a`.
 ## 2026-12-11 - fix the error, part 1a (Claude alone, "continue")
 
 - My "continue" after the 4 questions of the plan (`docs/review/2026-12-10-plan-two-exercise-types.md`) was read as
