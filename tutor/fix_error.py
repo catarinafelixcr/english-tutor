@@ -229,7 +229,12 @@ def get_next_fix_error_exercise(level, skill_id=None, database_path=db.DEFAULT_D
     if not candidates:
         raise NoFixErrorSentencesError(NO_SENTENCES_MESSAGE)
 
-    # The first (oldest) copy of each skill.
+    return choose_one_skill_at_random(candidates, random_generator)
+
+
+def choose_one_skill_at_random(candidates, random_generator):
+    # candidates: (exercise id, Exercise) pairs, oldest first. One skill at random, then its oldest exercise.
+    # Also used by word order (tutor/word_order.py).
     first_candidate_by_skill = {}
 
     for exercise_id, exercise in candidates:

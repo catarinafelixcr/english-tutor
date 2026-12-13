@@ -12,10 +12,10 @@ VERDICT_TITLES = {"correct": "Correct.", "almost": "Almost.", "partial": "Partly
 # A Material icon only where it is faster to read than a word (DESIGN.md, section 3).
 VERDICT_ICONS = {"correct": ":material/check: ", "wrong": ":material/close: "}
 
-EXERCISE_TYPE_NAMES = {"gap": "Fill the gap", "fix_error": "Fix the error"}
+EXERCISE_TYPE_NAMES = {"gap": "Fill the gap", "fix_error": "Fix the error", "word_order": "Word order"}
 
 # Only the types that exist are offered (DESIGN.md, Q5). Word order joins this list when built.
-EXERCISE_TYPES = ["gap", "fix_error"]
+EXERCISE_TYPES = ["gap", "fix_error", "word_order"]
 
 
 def make_verdict_line(state):

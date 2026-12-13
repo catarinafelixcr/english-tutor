@@ -1,5 +1,6 @@
 """Practice: fill the gap (Step 2, Part 3; the look of Step 3b part b, docs/DESIGN.md) and fix the error (part 1,
-2026-12-11, tutor/fix_error.py: no AI, graded by the gap grading). Word order comes later.
+2026-12-11, tutor/fix_error.py: no AI, graded by the gap grading) and word order (part 3, 2026-12-13,
+tutor/word_order.py: no AI, graded by code).
 
 One main thing per screen: the sentence and the answer box. The choices, the options and the reports stay closed.
 
@@ -32,6 +33,7 @@ from tutor import (
     skills,
     style,
     tries,
+    word_order,
 )
 from tutor.schemas import ProblemReport
 from tutor.style import escape_markdown
@@ -41,6 +43,10 @@ REPORT_KIND_LABELS = {"bad_sentence": "The sentence is bad (it will not come bac
 
 # The AI errors where "Try again" can help. A daily limit, a wrong key or a refused request need something else.
 ERRORS_WORTH_RETRYING = (llm.AIUnavailableError, llm.AIInvalidAnswerError)
+
+# No sentence left for these choices: its own message and no "Try again" (it would give the same answer).
+NO_SENTENCES_ERRORS = (quality.SkillPausedError, fix_error.NoFixErrorSentencesError,
+                       word_order.NoWordOrderSentencesError)
 
 # The memory of this page, with the starting value of each key.
 STARTING_MEMORY = {
@@ -213,10 +219,15 @@ def load_next_exercise(level, skill_id, topic):
                 exercise_id, exercise = fix_error.get_next_fix_error_exercise(level, skill_id,
                                                                               db.DEFAULT_DATABASE_PATH)
                 notice = ""
+            elif st.session_state.practice_exercise_type == "word_order":
+                exercise_id, exercise = word_order.get_next_word_order_exercise(level, skill_id,
+                                                                                db.DEFAULT_DATABASE_PATH)
+                notice = ""
             else:
                 exercise_id, exercise, notice = exercises.get_next_gap_exercise(level, skill_id, topic,
                                                                                 db.DEFAULT_DATABASE_PATH)
-    except (llm.AIError, quality.SkillPausedError, fix_error.NoFixErrorSentencesError) as error:
+    except (llm.AIError, quality.SkillPausedError, fix_error.NoFixErrorSentencesError,
+            word_order.NoWordOrderSentencesError) as error:
         # Only an EMPTY stock + an AI error (or a paused skill) comes here. It is shown once; "Try again" asks again.
         st.session_state.practice_load_error = error
         return
@@ -252,7 +263,7 @@ def draw_load_error():
 
     # A paused skill is not an AI problem: its own message, and no "Try again" (it would give the same answer).
     # No fix-the-error sentence left: the same, it never asks the AI.
-    if isinstance(error, (quality.SkillPausedError, fix_error.NoFixErrorSentencesError)):
+    if isinstance(error, NO_SENTENCES_ERRORS):
         with st.container(border=True):
             st.markdown(style.attention(str(error)))
 
@@ -293,6 +304,8 @@ def draw_exercise(chosen_skill_id):
     # Fix the error shows the gap filled with the trap (the clue in brackets is removed).
     if exercise.exercise_type == "fix_error":
         st.markdown("### " + escape_markdown(fix_error.make_wrong_sentence(exercise)))
+    elif exercise.exercise_type == "word_order":
+        st.markdown("### " + escape_markdown(word_order.make_words_text(exercise)))
     else:
         st.markdown("### " + practice_view.make_sentence_markdown(exercise))
     st.caption(make_exercise_caption(exercise, chosen_skill_id))
@@ -314,6 +327,18 @@ def get_earlier_answers():
     return earlier_answers
 
 
+def grade_the_answer(exercise_id, exercise, your_answer, help_level, seconds_taken, explanation_language,
+                     database_path, submission_id, try_number, first_submission_id):
+    # Word order is graded by its own code; fill the gap and fix the error by the gap grading.
+    if exercise.exercise_type == "word_order":
+        return word_order.grade_word_order_answer(exercise_id, exercise, your_answer, help_level, seconds_taken,
+                                                  database_path, submission_id, try_number, first_submission_id)
+
+    return grading.grade_gap_answer(exercise_id, exercise, your_answer, help_level, seconds_taken,
+                                    explanation_language, database_path, submission_id, try_number,
+                                    first_submission_id)
+
+
 def check_answer(your_answer):
     if grading.clean_answer(your_answer) == "":
         st.caption("Type an answer first.")
@@ -328,6 +353,12 @@ def check_answer(your_answer):
             st.caption(fix_error.OUTSIDE_CHANGE_MESSAGE)
             return
 
+    # Word order: not exactly the given words saves nothing (my plan, question 3).
+    if st.session_state.practice_exercise.exercise_type == "word_order":
+        if not word_order.has_the_same_words(your_answer, st.session_state.practice_exercise.expected_answer):
+            st.caption(word_order.NOT_THE_SAME_WORDS_MESSAGE)
+            return
+
     # The same answer as an earlier try is not sent again: no new row, no AI request.
     if tries.is_a_repeated_answer(your_answer, get_earlier_answers()):
         st.caption("You already tried this answer.")
@@ -340,7 +371,7 @@ def check_answer(your_answer):
 
     try:
         with st.spinner("Checking..."):
-            result = grading.grade_gap_answer(st.session_state.practice_exercise_id,
+            result = grade_the_answer(st.session_state.practice_exercise_id,
                                               st.session_state.practice_exercise, your_answer,
                                               st.session_state.practice_help_level, seconds_taken,
                                               prompts.DEFAULT_EXPLANATION_LANGUAGE, db.DEFAULT_DATABASE_PATH,
@@ -425,6 +456,10 @@ def draw_answer_form():
         instruction = fix_error.INSTRUCTION
         starting_text = fix_error.make_wrong_sentence(exercise)
         placeholder = "Correct the sentence and press Enter"
+    elif exercise.exercise_type == "word_order":
+        instruction = word_order.choose_instruction(exercise)
+        starting_text = ""
+        placeholder = "Type the sentence and press Enter"
     else:
         instruction = exercises.choose_gap_instruction(exercise)
         starting_text = ""

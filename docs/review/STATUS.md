@@ -1,20 +1,17 @@
 # Where we are (updated by Claude after each task)
 
-**Last update:** 2026-12-11
+**Last update:** 2026-12-13
 
 ## Now
 
-**Last step (2026-12-11):** you said "continue" after the 4 questions of
-`docs/review/2026-12-10-plan-two-exercise-types.md`, so Claude took its recommendations (yes to all 4; tell me if not).
-Fix the error, part 1 is built (1a the logic, 1b the page): on the Practice page, "Exercise: Fix the error". The
-sentence is a reviewed bank sentence with its trap; the box starts with the wrong sentence; I change the wrong words
-and press Enter. Graded by the normal gap grading (the unchanged sentence = the trap, wrong by code). With "any skill"
-a bank skill is chosen at random, at or below my level; the topic is not used. No AI. 30 tests.
-To check in your browser test (`python -m scripts.run_test_app`): Practice → Fix the error.
-Next "continue": part 2 of the plan (the fix-the-error grader prompt + 10 gold rows) is only needed for Gemini
-sentences, so Claude proposes to go to part 3 first: word order from the bank sentences (no AI).
+**2026-12-13** (you said "continue, do everything you can today"): word order, part 3 of the plan, is built. On the
+Practice page, "Exercise: Word order": the words of a sentence in a mixed order (small letters, except "I" and names;
+a question shows "?"), and I type the sentence. 43 reviewed bank sentences (adjective_position, questions_negatives),
+each with every other natural order written by hand (`tutor/word_order.py`, `OTHER_NATURAL_ORDERS`, checked by one
+reviewer subagent: 3 orders added). Graded by code: a listed order = correct; the same words in another order = wrong;
+other words = nothing saved. No AI. 28 new tests.
+To check in your browser test (`python -m scripts.run_test_app`): Practice → Word order, and Fix the error.
 Step 3's "Done when" and Step 4 wait for your browser test.
-
 ## Done today (queue)
 
 - Task 1: questions_negatives bank in the code (`856f7a7`).
@@ -26,7 +23,7 @@ Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Gemini requests used by Claude today
 
-2026-12-11: 0 (of 150).
+2026-12-13: 0 (of 150).
 
 ## Open questions for Catarina
 

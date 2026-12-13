@@ -9,7 +9,20 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from tutor import daily, db, exercises, fix_error, fixed_bank, grading, lessons, llm, quality, rule_cards, skills
+from tutor import (
+    daily,
+    db,
+    exercises,
+    fix_error,
+    fixed_bank,
+    grading,
+    lessons,
+    llm,
+    quality,
+    rule_cards,
+    skills,
+    word_order,
+)
 from tutor.schemas import Attempt, Exercise
 
 PAGE_PATH = str(db.PROJECT_FOLDER / "pages" / "practice.py")
@@ -919,3 +932,69 @@ def test_fix_error_a_skill_with_no_copies_shows_a_message(database_path, monkeyp
 
     assert len(page.exception) == 0
     assert fix_error.NO_SENTENCES_MESSAGE in get_page_text(page)
+
+# ---------- word order (part 3, 2026-12-13) ----------
+
+def open_word_order_page(skill_id):
+    # One try, one skill: the sentences come from the reviewed bank of that skill (no AI).
+    page = open_page_with_one_try()
+    page.segmented_control(key="practice_exercise_type").set_value("word_order").run()
+    page.selectbox(key="practice_skill_id").set_value(skill_id).run()
+
+    return page
+
+
+def test_word_order_shows_the_mixed_words_and_an_empty_box(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [])
+    page = open_word_order_page("questions_negatives")
+    exercise = page.session_state["practice_exercise"]
+    words_text = word_order.make_words_text(exercise)
+
+    assert len(page.exception) == 0
+    assert exercise.exercise_type == "word_order"
+    assert page.text_input[0].value == ""
+    assert "### " + words_text in [markdown_element.value for markdown_element in page.markdown]
+    assert fake_ask.request_count == 0
+
+
+def test_word_order_the_right_sentence_is_correct_and_saved(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_word_order_page("adjective_position")
+    exercise = page.session_state["practice_exercise"]
+
+    answer(page, exercise.expected_answer)
+
+    assert ":material/check: **Correct.**" in get_page_text(page)
+    assert count_attempts(database_path) == 1
+
+
+def test_word_order_the_mixed_words_are_wrong_by_code(database_path, monkeypatch):
+    fake_ask = install_fake_ask(monkeypatch, [])
+    page = open_word_order_page("adjective_position")
+    exercise = page.session_state["practice_exercise"]
+
+    answer(page, exercise.prompt_text.replace(word_order.WORD_SEPARATOR, " "))
+    saved_attempts = db.get_attempts(database_path=database_path)
+
+    assert fake_ask.request_count == 0
+    assert saved_attempts.loc[0, "verdict"] == "wrong"
+    assert saved_attempts.loc[0, "graded_by"] == "code"
+
+
+def test_word_order_other_words_save_nothing(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_word_order_page("adjective_position")
+    exercise = page.session_state["practice_exercise"]
+
+    answer(page, "Really " + exercise.expected_answer)
+
+    assert word_order.NOT_THE_SAME_WORDS_MESSAGE in get_caption_text(page)
+    assert count_attempts(database_path) == 0
+
+
+def test_word_order_a_skill_with_no_sentences_shows_a_message(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_word_order_page("subject_pronouns")
+
+    assert len(page.exception) == 0
+    assert word_order.NO_SENTENCES_MESSAGE in get_page_text(page)
