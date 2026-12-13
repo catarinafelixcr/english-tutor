@@ -184,6 +184,10 @@ def draw_choices():
         for skill in skills.get_fill_the_gap_skills_for_level(level):
             skill_options.append(skill["id"])
 
+        # Capital letters exist only in fix the error (an A2 skill, so it fits every level).
+        if st.session_state.practice_exercise_type == "fix_error":
+            skill_options.append("capitalization")
+
         # The skill I had is above the new level: back to "Any skill". This must happen BEFORE the selectbox is
         # drawn (Streamlit refuses a change to a widget's value after the widget is on the page).
         if st.session_state.get("practice_skill_id") not in skill_options:

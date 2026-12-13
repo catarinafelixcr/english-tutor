@@ -998,3 +998,17 @@ def test_word_order_a_skill_with_no_sentences_shows_a_message(database_path, mon
 
     assert len(page.exception) == 0
     assert word_order.NO_SENTENCES_MESSAGE in get_page_text(page)
+
+def test_fix_error_offers_capital_letters_and_fill_the_gap_does_not(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_fix_error_page("capitalization")
+    exercise = page.session_state["practice_exercise"]
+
+    assert len(page.exception) == 0
+    assert exercise.skill_id == "capitalization"
+    assert any("Capital letters" in option_label for option_label in page.selectbox(key="practice_skill_id").options)
+
+    page.segmented_control(key="practice_exercise_type").set_value("gap").run()
+
+    for option_label in page.selectbox(key="practice_skill_id").options:
+        assert "Capital letters" not in option_label

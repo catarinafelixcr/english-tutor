@@ -637,6 +637,12 @@ def grade_gap_answer(exercise_id, exercise, your_answer, help_level, seconds_tak
         return grade_exact_match(submission_id, exercise_id, exercise, your_answer, matched_answer, answer_facts,
                                  database_path)
 
+    # PLAN.md: when the exercise tests capitalization itself, the capital letters are compared exactly, so the slip
+    # is the tested mistake: wrong, explained with the reviewed why (only the capitalization bank has these items,
+    # tutor/capitalization_bank.py, and each has a trap_why).
+    if result_kind == CAPITALIZATION_SLIP and exercise.skill_id == "capitalization":
+        return grade_trap_answer(submission_id, exercise_id, exercise, your_answer, answer_facts, database_path)
+
     if result_kind == CAPITALIZATION_SLIP:
         return grade_capitalization_slip(submission_id, exercise_id, exercise, your_answer, matched_answer,
                                          answer_facts, database_path)

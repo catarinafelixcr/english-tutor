@@ -15,7 +15,7 @@ Where the copies come from: the current fixed banks (reviewed) and the Gemini ga
 import random
 import sqlite3
 
-from tutor import db, fixed_bank, grading, skills
+from tutor import capitalization_bank, db, fixed_bank, grading, skills
 from tutor.answers import CURLY_APOSTROPHES
 
 # The model of every copy. NOT fixed_bank.BANK_MODEL: the bank code finds its items by that model, and a copy must
@@ -118,6 +118,10 @@ def can_become_fix_error(exercise):
     wrong_words = split_into_words(make_wrong_sentence(exercise))
     right_words = split_into_words(make_right_sentence(exercise))
 
+    # Capitalization: "monday" and "Monday" ARE different (the code compares capital letters exactly for this skill).
+    if exercise.skill_id == capitalization_bank.SKILL_ID:
+        return wrong_words != right_words
+
     return not words_are_equal(wrong_words, right_words)
 
 
@@ -163,6 +167,10 @@ def get_bank_sources():
     for skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             sources.append(exercise)
+
+    # Capitalization exists only in fix the error (never in fill the gap), so its bank is separate.
+    for exercise in capitalization_bank.get_capitalization_exercises():
+        sources.append(exercise)
 
     return sources
 

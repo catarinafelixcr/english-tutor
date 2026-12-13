@@ -10,7 +10,11 @@ a question shows "?"), and I type the sentence. 43 reviewed bank sentences (adje
 each with every other natural order written by hand (`tutor/word_order.py`, `OTHER_NATURAL_ORDERS`, checked by one
 reviewer subagent: 3 orders added). Graded by code: a listed order = correct; the same words in another order = wrong;
 other words = nothing saved. No AI. 28 new tests.
-To check in your browser test (`python -m scripts.run_test_app`): Practice → Word order, and Fix the error.
+Then part 5: **capitalization in Fix the error**: 30 sentences with one small-letter mistake (days, months, languages,
+nationalities, I), written by Claude, reviewed by one subagent (4 fixes). For this skill only, capital letters are compared
+exactly ("monday" = wrong, with the reviewed why). Never in fill the gap. 9 new tests.
+To check in your browser test (`python -m scripts.run_test_app`): Practice → Word order, and Fix the error with
+the skill "Capital letters" (or any skill).
 Step 3's "Done when" and Step 4 wait for your browser test.
 ## Done today (queue)
 

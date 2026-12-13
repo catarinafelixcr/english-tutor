@@ -279,7 +279,7 @@ This is the first version you can really study with, and it copies the page I bu
 **Two more exercise types (same page, same grading code)** — later / in parallel (2026-12-04), not needed to finish Step 2
 
 - [ ] Fix the error (find the wrong word and fix it): the AI writes a sentence with one mistake, and you rewrite it correctly.
-- [ ] `capitalization` is available in Fix the error (for example "on monday i speak english"). For this skill only, the code check compares capital letters exactly.
+- [x] `capitalization` is available in Fix the error (for example "on monday i speak english"). For this skill only, the code check compares capital letters exactly. (2026-12-13: a bank of 30 reviewed sentences, one small-letter mistake each (days, months, languages, nationalities, I), `tutor/capitalization_bank.py`; never in fill the gap.)
 - [ ] Word order: the AI writes the correct sentence, the CODE shuffles its words (never in an accepted order), and you type the sentence. Word tiles (build the sentence by clicking the words) only as a help step (2026-11-19). To decide again before building them: the options step was removed on 2026-11-22 because it gave the answer away, and tiles may do the same.
 - [ ] Word order skills: the `word_order` category plus `too_enough`, `phrasal_verbs_separable` and `have_something_done`, in one helper `get_word_order_skill_ids()` with a test. When a sentence has two correct orders, both are saved (expected answer + accepted answers).
 
