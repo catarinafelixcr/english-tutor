@@ -1,0 +1,13 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,had / her / by / storm / she / flight / the / delayed,She had her flight delayed by the storm.,,,bad,"had her flight delayed by the storm: an experience, not have something done"
+2,gate / staff / at / the / them / airline / out / sort / the / will,The airline staff will sort them out at the gate.,,,bad,at the gate can move to the start
+3,down / it / break / into / parts / smaller,Break it down into smaller parts.,,,good,
+4,we / room / brought / had / the / to / luggage / our,We had our luggage brought to the room.,,,good,
+5,point / on / the / it / out / slide,Point it out on the slide.,,,good,
+6,map / had / desk / printed / at / their / the / they,They had their map printed at the desk.,,,bad,at the desk can move to the start
+7,desk / pick / from / lost / the / up / property / them,Pick them up from the lost property desk.,,,good,
+8,your / inside / ticket / have / should / you / checked,You should have your ticket checked inside.,,,bad,inside is odd
+9,he / passport / gate / the / at / scanned / his / had,He had his passport scanned at the gate.,,,bad,at the gate can move to the start
+10,them / up / you / the / look / on / tourist / map / can  ?,Can you look them up on the tourist map?,,,good,
+11,try / the / project / out / it / for,Try it out for the project.,,,bad,odd meaning (try it out for the project)
+12,with / it / team / the / figure / out,Figure it out with the team.,,,good,

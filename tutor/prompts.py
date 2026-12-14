@@ -601,8 +601,9 @@ Rules for every sentence:
 - One simple sentence (one main clause; a short second clause only if the skill needs it), 6 to 12 words.
 - The difficulty must be the order of the words that the skill is about, at the {level} level or easier.
 - Choose sentences with ONE natural order, or very few. Use NO time word or time phrase at all (now, today,
-  this morning, on Sunday, after lunch, usually, sometimes...), no "please", and no place phrase or purpose
-  phrase that could also go at the start of the sentence.
+  this morning, on Sunday, after lunch, usually, sometimes...), no "please", no clause or phrase with because,
+  before, after, without, during, while or until, and no place phrase or purpose phrase that could also go at
+  the start of the sentence.
 - Do not start the sentence with a name. Use no quotation marks, no colon, no semicolon, no dash, no numbers.
 - End with a full stop, or with a question mark for a question.
 - other_orders: EVERY other order of exactly the same words that a native speaker would also say or write

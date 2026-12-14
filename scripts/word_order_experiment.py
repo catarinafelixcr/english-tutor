@@ -73,6 +73,8 @@ def main(arguments):
     parser = argparse.ArgumentParser(description="Word order made by Gemini, on a copy of the database.")
     parser.add_argument("--max-requests", type=int, required=True)
     parser.add_argument("--output", default=str(OUTPUT_PATH))
+    parser.add_argument("--skills", nargs="*", default=None, help="only these skills (default: all of them)")
+    parser.add_argument("--batches", type=int, default=BATCHES_PER_SKILL)
     options = parser.parse_args(arguments)
 
     database_copy.make_test_copy(db.REAL_DATABASE_PATH, EXPERIMENT_DATABASE_PATH)
@@ -83,8 +85,13 @@ def main(arguments):
     batch_number = 0
     stopped = False
 
-    for batch_round in range(BATCHES_PER_SKILL):
-        for skill_position, skill_id in enumerate(get_experiment_skill_ids()):
+    skill_ids = get_experiment_skill_ids()
+
+    if options.skills:
+        skill_ids = options.skills
+
+    for batch_round in range(options.batches):
+        for skill_position, skill_id in enumerate(skill_ids):
             requests_used = frames_experiment.count_log_lines(frames_experiment.AI_LOG_PATH) - log_lines_at_start
 
             if requests_used + frames_experiment.MAX_REQUESTS_PER_BATCH > options.max_requests:

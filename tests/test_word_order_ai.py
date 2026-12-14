@@ -80,6 +80,7 @@ def make_item(sentence, other_orders=()):
 
 @pytest.mark.parametrize("sentence", ["She is always late for work", "Note: she is always late.",
                                       "We are too tired to work now.", "Please tell me where the station is.",
+                                      "I switch it on before I start.",
                                       "She is always late for work at 9 o'clock.", "She is late.",
                                       "She said \"I am always late for work\"."])
 def test_a_bad_sentence_is_refused(sentence):

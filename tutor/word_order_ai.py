@@ -18,10 +18,11 @@ from tutor import blind_solve, db, exercises, fix_error, llm, prompts, schemas, 
 from tutor.schemas import Exercise
 
 # Skills whose word-order sentences may come from the AI in Practice (see the module text). The experiment of
-# 2026-12-14 (two rounds, blind, docs/review/2026-12-14-session.md), kept items: indirect_questions 1 bad of 12,
-# adverb_position 0 bad of 7 with the code check of movable words. Not yet: have_something_done 2 of 6,
-# phrasal_verbs_separable 4 of 11, too_enough 10 of 15 (under 30% bad is the rule).
-GEMINI_WORD_ORDER_SKILL_IDS = ["indirect_questions", "adverb_position"]
+# 2026-12-14 (three rounds, blind, docs/review/2026-12-14-session.md), kept items: indirect_questions 1 bad of 12,
+# adverb_position 0 bad of 7 with the code check of movable words, phrasal_verbs_separable 4 of 16 in all and 0 of 5
+# in round 3 (with the check of movable clauses). Not yet: have_something_done 3 of 7 (place phrases that move),
+# too_enough 10 of 15 (odd meanings). Under 30% bad is the rule.
+GEMINI_WORD_ORDER_SKILL_IDS = ["indirect_questions", "adverb_position", "phrasal_verbs_separable"]
 
 MINIMUM_WORD_COUNT = 5
 
@@ -41,6 +42,11 @@ MOVABLE_WORDS = {"please", "now", "today", "tonight", "tomorrow", "yesterday", "
                  "saturday", "sunday", "mondays", "tuesdays", "wednesdays", "thursdays", "fridays", "saturdays",
                  "sundays", "noon", "midnight", "lunch", "breakfast", "dinner", "later", "soon", "recently", "lately",
                  "currently", "immediately", "sometimes", "usually", "occasionally"}
+
+# Round 2: a clause or phrase that starts with one of these can move to the start ("I switch it on before I start" =
+# "Before I start, I switch it on"). Not "when" or "if": indirect questions need them ("Nobody knows when it ends").
+MOVABLE_PHRASE_STARTERS = {"because", "before", "after", "without", "during", "while", "until", "unless", "although",
+                           "since", "though"}
 
 # Skills that never get AI word-order sentences. inversion: almost every inverted sentence has a normal order with
 # the same words ("Hardly had the meeting started" = "The meeting had hardly started"), 7 of 8 bad in round 1.
@@ -74,6 +80,9 @@ def find_sentence_problem(sentence_text):
     for clean_word in clean_words:
         if clean_word in MOVABLE_WORDS:
             return "the sentence has a word that can move to the start or the end: " + clean_word
+
+        if clean_word in MOVABLE_PHRASE_STARTERS:
+            return "the sentence has a phrase that can move to the start: " + clean_word
 
     word_count = len(clean_words)
 
