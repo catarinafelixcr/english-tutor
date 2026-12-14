@@ -1,0 +1,36 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,miss / never / deadlines / tight / developers,Developers never miss tight deadlines.,,,good,
+2,could / you / it / write / down  ?,Could you write it down?,,,good,
+3,her / by / the / dentist / tooth / to / needs / she / have / checked,She needs to have her tooth checked by the dentist.,,,good,
+4,often / tools / my / team / uses / new,My team often uses new tools.,,,good,
+5,by / adjusted / they / the / strange / had / model / learning / machine / engineer / the,They had the strange machine learning model adjusted by the engineer.,,,good,
+6,queue / the / wait / long / was / too / patiently / to,The queue was too long to wait patiently.,,,bad,"unnatural: too long to wait (in), patiently is odd"
+7,messy / carefully / data / clean / always / scientists / datasets,Data scientists always clean messy datasets carefully.,,,bad,unlisted: always carefully clean
+8,they / looked / out / fresh / picked / I / them / because,I picked them out because they looked fresh.,,,bad,the because clause can move to the start
+9,project / knows / nobody / when / the / ends,Nobody knows when the project ends.,,,good,
+10,you / me / metric / the / how / changed / show / can  ?,Can you show me how the metric changed?,,,good,
+11,I / I / on / start / switch / it / before,I switch it on before I start.,,,bad,the before clause can move to the start
+12,coach / his / got / by / plan / fitness / a / he / designed,He got his fitness plan designed by a coach.,,,good,
+13,the / he / SQL / a / had / query / slow / developer / optimized / by / senior,He had the slow SQL query optimized by a senior developer.,,,good,
+14,to / buy / ticket / the / was / twice / expensive / too,The ticket was too expensive to buy twice.,,,good,
+15,an / chart / sales / explained / colleague / by / complex / had / the / she / expert,She had the complex sales chart explained by an expert colleague.,,,good,
+16,output / I / strange / wonder / that / caused / what,I wonder what caused that strange output.,,,good,
+17,you / you / it / should / warm / eat / before / up,You should warm it up before you eat.,,,bad,the before clause can move to the start
+18,impress / client / were / clear / slides / to / enough / the / the,The slides were clear enough to impress the client.,,,good,
+19,your / at / you / should / home / steak / have / grilled,You should have your steak grilled at home.,,,bad,at home can move; odd meaning
+20,she / discovered / values / the / missing / went / where,She discovered where the missing values went.,,,good,
+21,new / the / had / internal / installed / the / software / by / we / team / tech / database,We had the new database software installed by the internal tech team.,,,good,
+22,walking / for / this / street / is / enough / quiet  ?,Is this street quiet enough for walking?,,,good,
+23,us / rule / let / them / out,Let us rule them out.,,,good,
+24,is / enough / lost / time / recover / to / fast / the / team,The team is fast enough to recover lost time.,,,bad,recover lost time is unnatural (make up for)
+25,fit / time / enough / our / limit / was / short / to / the / update  ?,Was our update short enough to fit the time limit?,,,good,
+26,bring / up / them / can / you  ?,Can you bring them up?,,,good,
+27,complex / analysts / always / write / queries,Analysts always write complex queries.,,,good,
+28,not / bag / break / heavy / was / my / enough / to,My bag was not heavy enough to break.,,,bad,odd meaning
+29,why / could / you / failed / query / explain / this  ?,Could you explain why this query failed?,,,good,
+30,warning / the / dentist / it / without / any / out / pulled,The dentist pulled it out without any warning.,,,bad,without any warning can move to the start
+31,from / had / local / store / we / our / groceries / the / delivered,We had our groceries delivered from the local store.,,,good,
+32,script / by / the / data / cleaned / the / had / the / scientist / corrupted / dataset,The data scientist had the corrupted dataset cleaned by the script.,,,good,
+33,charts / difficult / often / explains / she,She often explains difficult charts.,,,good,
+34,for / guests / three / too / small / is / the / room,The room is too small for three guests.,,,bad,for three guests can move to the start
+35,big / was / delay / intro / the / ignore / the / too / during / to,The delay was too big to ignore during the intro.,,,bad,during the intro can move to the start

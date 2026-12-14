@@ -600,8 +600,9 @@ Sentences already used for this skill. Do not repeat them:
 Rules for every sentence:
 - One simple sentence (one main clause; a short second clause only if the skill needs it), 6 to 12 words.
 - The difficulty must be the order of the words that the skill is about, at the {level} level or easier.
-- Choose sentences with ONE natural order, or very few. Avoid time phrases and place phrases that can move to
-  the start or the end, and adverbs that can go in two places, unless the skill is about them.
+- Choose sentences with ONE natural order, or very few. Use NO time word or time phrase at all (now, today,
+  this morning, on Sunday, after lunch, usually, sometimes...), no "please", and no place phrase or purpose
+  phrase that could also go at the start of the sentence.
 - Do not start the sentence with a name. Use no quotation marks, no colon, no semicolon, no dash, no numbers.
 - End with a full stop, or with a question mark for a question.
 - other_orders: EVERY other order of exactly the same words that a native speaker would also say or write
@@ -617,7 +618,9 @@ WORD_ORDER_SOLVE_PROMPT_NAME = "word_order_solve"
 WORD_ORDER_SOLVE_TEMPLATE = """You are a careful native speaker of English. Each numbered line below is a list of
 mixed words. For each list, write EVERY natural English sentence that uses all the words, each exactly once, and no
 other word. You may add capital letters and punctuation only. Put the most natural sentence first. A line that ends
-with "?" must be a question.
+with "?" must be a question. Write only sentences that are fully correct and natural English (never a sentence a
+teacher would mark wrong), and only sentences with the same meaning as your first one: do not move a word so that
+it describes another noun or changes who does what.
 
 {numbered_word_lists}
 """

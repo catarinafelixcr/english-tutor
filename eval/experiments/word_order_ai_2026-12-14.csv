@@ -1,0 +1,56 @@
+arm,status,skill_id,batch_number,sentence,expected_answer,accepted_answers,hint,reason,hand_verdict,hand_reason
+kept,saved,adverb_position,1,never / he / his / teeth / brushes / after / lunch,He never brushes his teeth after lunch.,,,,bad,after lunch can move to the start
+kept,saved,adverb_position,1,bags / always / with / help / my / me / you,You always help me with my bags.,,,,good,
+kept,saved,adverb_position,1,they / often / for / breakfast / fruit / fresh / buy,They often buy fresh fruit for breakfast.,,,,bad,for breakfast can move to the start
+solver_dropped,saved,adverb_position,1,Monday / heavy / often / she / on / weights / lifts,She often lifts heavy weights on Monday.,,,the blind solver found another natural order: On Monday she often lifts heavy weights.,bad,on Monday can move to the start
+solver_dropped,saved,adverb_position,1,we / on / visit / grandparents / Sunday / our / always,We always visit our grandparents on Sunday.,,,the blind solver found another natural order: On Sunday we always visit our grandparents.,bad,on Sunday can move to the start
+kept,saved,indirect_questions,2,check / is / can / the / deadline / final / when / you  ?,Can you check when the final deadline is?,,,,good,
+kept,saved,indirect_questions,2,results / model / why / the / generates / wonder / I / strange,I wonder why the model generates strange results.,,,,good,
+kept,saved,indirect_questions,2,explain / dataset / should / this / clean / please / we / how,Please explain how we should clean this dataset.,,,,bad,"unlisted: Explain how we should clean this dataset, please"
+kept,saved,indirect_questions,2,chart / could / represents / clarify / what / this / you  ?,Could you clarify what this chart represents?,,,,good,
+solver_dropped,saved,indirect_questions,2,which / team / the / do / know / software / installed / you  ?,Do you know which software the team installed?,,,the blind solver found another natural order: Do you know which team installed the software?,good,
+kept,saved,inversion,3,such / the / valuable / suitcase / a / airline / rarely / had / misplaced,Rarely had the airline misplaced such a valuable suitcase.,,,,bad,unlisted: The airline had rarely misplaced ...
+kept,saved,inversion,3,inside / art / little / expect / breathtaking / ancient / tourists / such / did,Little did tourists expect such breathtaking ancient art inside.,,,,bad,"unnatural (tourists with no article, inside at the end)"
+kept,saved,inversion,3,find / the / receptionist / midnight / our / did / booking / not / until,Not until midnight did the receptionist find our booking.,,,,bad,non-inverted order with the same words: The receptionist did not find our booking until midnight
+solver_dropped,saved,inversion,3,was / plane / the / when / departed / scarcely / had / flight / the / delay / announced,Scarcely had the plane departed when the flight delay was announced.,,,the blind solver found another natural order: Scarcely had the flight departed when the plane delay was announced.,bad,unlisted: The plane had scarcely departed when ...
+solver_dropped,saved,inversion,3,did / machine / cards / seldom / foreign / accept / the / credit / ticket,Seldom did the ticket machine accept foreign credit cards.,,,the blind solver found another natural order: Seldom did the foreign ticket machine accept credit cards.,good,
+kept,saved,too_enough,4,had / sprint / tasks / many / too / this / for / we,We had too many tasks for this sprint.,,,,bad,for this sprint can move to the start
+kept,saved,too_enough,4,now / plan / too / the / risky / project / is / new,The new project plan is too risky now.,,,,bad,now can move to the start
+kept,saved,too_enough,4,morning / members / quickly / too / this / the / team / spoke,The team members spoke too quickly this morning.,,,,bad,this morning can move to the start
+solver_dropped,saved,too_enough,4,was / room / enough / for / the / big / not / everyone / meeting,The meeting room was not big enough for everyone.,,,the blind solver found another natural order: The room was not big enough for everyone meeting. | The room was big enough not for everyone meeting.,good,
+solver_dropped,saved,too_enough,4,was / for / clear / sales / client / data / the / enough / our,Our sales data was clear enough for the client.,,,the blind solver found another natural order: The sales data was clear enough for our client.,good,
+kept,saved,phrasal_verbs_separable,5,chopped / onions / and / away / threw / the / them / she,She chopped the onions and threw them away.,,,,good,
+kept,saved,phrasal_verbs_separable,5,drilled / the / and / the / dentist / up / it / filled / tooth,The dentist drilled the tooth and filled it up.,,,,bad,filled it up is unnatural for a tooth
+kept,saved,phrasal_verbs_separable,5,budget / discussed / we / it / and / down / the / wrote,We discussed the budget and wrote it down.,,,,good,
+kept,saved,phrasal_verbs_separable,5,them / keys / lost / handed / back / and / the / she / found,She found the lost keys and handed them back.,,,,good,
+solver_dropped,saved,phrasal_verbs_separable,5,up / his / he / them / and / heavy / weights / picked / dropped,He dropped his heavy weights and picked them up.,,,the blind solver found another natural order: He picked up his heavy weights and dropped them.,good,
+kept,saved,have_something_done,6,prediction / retrained / faulty / got / the / we / this / morning / model,We got the faulty prediction model retrained this morning.,,,,bad,this morning can move to the start
+kept,saved,have_something_done,6,dataset / to / have / needs / she / cleaned / corrupted / the / immediately,She needs to have the corrupted dataset cleaned immediately.,,,,good,
+kept,saved,have_something_done,6,have / updated / the / chart / before / can / noon / you / performance  ?,Can you have the performance chart updated before noon?,,,,good,
+solver_dropped,saved,have_something_done,6,yesterday / analytics / software / the / the / team / installed / had / new,The team had the new analytics software installed yesterday.,,,the blind solver found another natural order: The team had installed the new analytics software yesterday.,bad,yesterday can move to the start
+solver_dropped,saved,have_something_done,6,optimized / the / complex / have / must / they / now / query / SQL,They must have the complex SQL query optimized now.,,,the blind solver found another natural order: Now they must have the complex SQL query optimized.,bad,now can move to the start
+kept,saved,adverb_position,7,SQL / mistakes / never / makes / she / in,She never makes mistakes in SQL.,,,,bad,in SQL can move to the start
+kept,saved,adverb_position,7,always / dataset / messy / we / this / clean,We always clean this messy dataset.,,,,good,
+kept,saved,adverb_position,7,you / the / chart / often / clearly / explain,You often explain the chart clearly.,,,,good,
+solver_dropped,saved,adverb_position,7,this / analysts / new / test / data / tool / always,Data analysts always test this new tool.,,,the blind solver found another natural order: New analysts always test this data tool.,good,
+solver_dropped,saved,adverb_position,7,strange / results / this / often / model / produces,This model often produces strange results.,,,the blind solver found another natural order: This strange model often produces results.,good,
+kept,saved,indirect_questions,8,you / tell / costs / could / ticket / me / how / this / much  ?,Could you tell me how much this ticket costs?,,,,good,
+kept,saved,indirect_questions,8,what / know / served / time / breakfast / do / is / you  ?,Do you know what time breakfast is served?,,,,good,
+kept,saved,indirect_questions,8,was / delayed / you / why / can / explain / flight / our  ?,Can you explain why our flight was delayed?,,,,good,
+kept,saved,indirect_questions,8,museum / the / is / want / nearest / I / know / to / where,I want to know where the nearest museum is.,,,,good,
+solver_dropped,saved,indirect_questions,8,tell / me / where / luggage / my / was / please / left,Please tell me where my luggage was left.,,,"the blind solver found another natural order: Tell me where my luggage was left, please.",bad,"unlisted: Tell me where my luggage was left, please"
+kept,saved,inversion,9,the / final / scarcely / the / delayed / report / project / submitted / team / had,Scarcely had the delayed project team submitted the final report.,,,,bad,incomplete: scarcely had ... needs when
+kept,saved,inversion,9,next / sprint / seldom / we / metrics / the / without / proper / plan / do,Seldom do we plan the next sprint without proper metrics.,,,,good,
+kept,saved,inversion,9,presented / had / when / client / the / the / consultant / interrupted / results / the / barely,Barely had the consultant presented the results when the client interrupted.,,,,bad,unlisted: The consultant had barely presented ...
+kept,saved,inversion,9,hardly / the / when / out / had / meeting / walked / the / started / director,Hardly had the meeting started when the director walked out.,,,,bad,unlisted: The meeting had hardly started when ...
+kept,saved,inversion,9,everyone / the / no / daily / sooner / stand-up / finished / rushed / away / than / had,No sooner had the daily stand-up finished than everyone rushed away.,,,,bad,unlisted order: The daily stand-up had no sooner finished than ...
+kept,saved,too_enough,10,win / she / runs / enough / every / fast / to / race,She runs fast enough to win every race.,,,,good,
+kept,saved,too_enough,10,to / home / is / too / this / carry / bag / heavy,This bag is too heavy to carry home.,,,,good,
+kept,saved,too_enough,10,her / smile / as / the / as / bright / sun / is,Her smile is as bright as the sun.,,,,bad,as ... as: not too / enough
+kept,saved,too_enough,10,tomorrow / relax / enough / to / we / time / have,We have enough time to relax tomorrow.,,,,bad,tomorrow can move to the start
+kept,saved,too_enough,10,now / the / is / hot / eat / too / to / soup,The soup is too hot to eat now.,,,,bad,now can move to the start
+kept,saved,phrasal_verbs_separable,11,it / anomaly / out / pointed / noticed / the / and / she,She noticed the anomaly and pointed it out.,,,,good,
+solver_dropped,saved,phrasal_verbs_separable,11,query / tested / the / analyst / out / wrote / and / the / it,The analyst wrote the query and tested it out.,,,the blind solver found another natural order: The analyst tested out the query and wrote it. | The analyst tested the query out and wrote it.,good,
+solver_dropped,saved,phrasal_verbs_separable,11,new / software / our / and / rolled / out / the / it / team / tested,Our team tested the new software and rolled it out.,,,the blind solver found another natural order: Our team tested out the new software and rolled it,good,
+solver_dropped,saved,phrasal_verbs_separable,11,the / error / strange / it / printed / a / script / and / produced / out,The script produced a strange error and printed it out.,,,the blind solver found another natural order: The script produced a strange error and printed out it.,good,
+solver_dropped,saved,phrasal_verbs_separable,11,out / filtered / duplicate / found / them / you / values / and,You found duplicate values and filtered them out.,,,the blind solver found another natural order: You found duplicate values and filtered out them.,good,

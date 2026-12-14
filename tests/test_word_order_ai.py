@@ -9,10 +9,10 @@ from tutor.schemas import WordOrderRawItem
 
 GOOD_ITEMS = [{"sentence": "She is always late for work.", "other_orders": []},
               {"sentence": "We never eat meat at home.", "other_orders": ["At home we never eat meat."]},
-              {"sentence": "Do you usually walk to the office?", "other_orders": []},
+              {"sentence": "Do you often walk to the office?", "other_orders": []},
               {"sentence": "My brother often forgets his keys.", "other_orders": []},
-              {"sentence": "They rarely watch television in the evening.",
-               "other_orders": ["In the evening they rarely watch television."]}]
+              {"sentence": "They rarely watch television with their friends.",
+               "other_orders": ["With their friends they rarely watch television."]}]
 
 
 @pytest.fixture
@@ -79,6 +79,7 @@ def make_item(sentence, other_orders=()):
 
 
 @pytest.mark.parametrize("sentence", ["She is always late for work", "Note: she is always late.",
+                                      "We are too tired to work now.", "Please tell me where the station is.",
                                       "She is always late for work at 9 o'clock.", "She is late.",
                                       "She said \"I am always late for work\"."])
 def test_a_bad_sentence_is_refused(sentence):
@@ -118,7 +119,7 @@ def test_two_equal_sentences_in_one_batch_keep_only_the_first():
 # ---------- the blind solver ----------
 
 def test_the_solver_sees_only_the_mixed_words_never_the_sentence():
-    item = make_item("Do you usually walk to the office?")
+    item = make_item("Do you often walk to the office?")
     shown_words = word_order_ai.make_shown_words(item)
 
     assert shown_words.endswith("  ?")

@@ -17,8 +17,11 @@ import random
 from tutor import blind_solve, db, exercises, fix_error, llm, prompts, schemas, skills, word_order
 from tutor.schemas import Exercise
 
-# Skills whose word-order sentences may come from the AI in Practice (see the module text).
-GEMINI_WORD_ORDER_SKILL_IDS = []
+# Skills whose word-order sentences may come from the AI in Practice (see the module text). The experiment of
+# 2026-12-14 (two rounds, blind, docs/review/2026-12-14-session.md), kept items: indirect_questions 1 bad of 12,
+# adverb_position 0 bad of 7 with the code check of movable words. Not yet: have_something_done 2 of 6,
+# phrasal_verbs_separable 4 of 11, too_enough 10 of 15 (under 30% bad is the rule).
+GEMINI_WORD_ORDER_SKILL_IDS = ["indirect_questions", "adverb_position"]
 
 MINIMUM_WORD_COUNT = 5
 
@@ -28,6 +31,20 @@ MAXIMUM_WORD_COUNT = 14
 FORBIDDEN_CHARACTERS = [":", ";", "—", "–", "\"", "“", "”", "___", "(", ")"]
 
 SENTENCE_ENDINGS = (".", "?")
+
+# Experiment of 2026-12-14, round 1: time phrases ("now", "this morning", "on Sunday") can move to the start of
+# almost any sentence, and Gemini kept writing them although the prompt said no. The code refuses them, and the
+# other words that move the same way ("please", "sometimes", "usually").
+MOVABLE_WORDS = {"please", "now", "today", "tonight", "tomorrow", "yesterday", "morning", "mornings", "afternoon",
+                 "afternoons", "evening", "evenings", "night", "nights", "week", "weeks", "weekend", "weekends",
+                 "month", "months", "year", "years", "monday", "tuesday", "wednesday", "thursday", "friday",
+                 "saturday", "sunday", "mondays", "tuesdays", "wednesdays", "thursdays", "fridays", "saturdays",
+                 "sundays", "noon", "midnight", "lunch", "breakfast", "dinner", "later", "soon", "recently", "lately",
+                 "currently", "immediately", "sometimes", "usually", "occasionally"}
+
+# Skills that never get AI word-order sentences. inversion: almost every inverted sentence has a normal order with
+# the same words ("Hardly had the meeting started" = "The meeting had hardly started"), 7 of 8 bad in round 1.
+EXCLUDED_SKILL_IDS = ["inversion"]
 
 
 # ---------- the code checks ----------
@@ -52,7 +69,13 @@ def find_sentence_problem(sentence_text):
         if character.isdigit():
             return "the sentence contains a number"
 
-    word_count = len(word_order.split_into_clean_words(cleaned_sentence))
+    clean_words = word_order.split_into_clean_words(cleaned_sentence)
+
+    for clean_word in clean_words:
+        if clean_word in MOVABLE_WORDS:
+            return "the sentence has a word that can move to the start or the end: " + clean_word
+
+    word_count = len(clean_words)
 
     if word_count < MINIMUM_WORD_COUNT or word_count > MAXIMUM_WORD_COUNT:
         return "the sentence has " + str(word_count) + " words"

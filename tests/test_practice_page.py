@@ -22,6 +22,7 @@ from tutor import (
     rule_cards,
     skills,
     word_order,
+    word_order_ai,
 )
 from tutor.schemas import Attempt, Exercise
 
@@ -935,8 +936,9 @@ def test_fix_error_a_skill_with_no_copies_shows_a_message(database_path, monkeyp
 
 # ---------- word order (part 3, 2026-12-13) ----------
 
-def open_word_order_page(skill_id):
-    # One try, one skill: the sentences come from the reviewed bank of that skill (no AI).
+def open_word_order_page(skill_id, monkeypatch):
+    # One try, one skill: the sentences come from the reviewed bank of that skill (no AI skill: no request).
+    monkeypatch.setattr(word_order_ai, "GEMINI_WORD_ORDER_SKILL_IDS", [])
     page = open_page_with_one_try()
     page.segmented_control(key="practice_exercise_type").set_value("word_order").run()
     page.selectbox(key="practice_skill_id").set_value(skill_id).run()
@@ -946,7 +948,7 @@ def open_word_order_page(skill_id):
 
 def test_word_order_shows_the_mixed_words_and_an_empty_box(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("questions_negatives")
+    page = open_word_order_page("questions_negatives", monkeypatch)
     exercise = page.session_state["practice_exercise"]
     words_text = word_order.make_words_text(exercise)
 
@@ -959,7 +961,7 @@ def test_word_order_shows_the_mixed_words_and_an_empty_box(database_path, monkey
 
 def test_word_order_the_right_sentence_is_correct_and_saved(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("adjective_position")
+    page = open_word_order_page("adjective_position", monkeypatch)
     exercise = page.session_state["practice_exercise"]
 
     answer(page, exercise.expected_answer)
@@ -970,7 +972,7 @@ def test_word_order_the_right_sentence_is_correct_and_saved(database_path, monke
 
 def test_word_order_the_mixed_words_are_wrong_by_code(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("adjective_position")
+    page = open_word_order_page("adjective_position", monkeypatch)
     exercise = page.session_state["practice_exercise"]
 
     answer(page, exercise.prompt_text.replace(word_order.WORD_SEPARATOR, " "))
@@ -983,7 +985,7 @@ def test_word_order_the_mixed_words_are_wrong_by_code(database_path, monkeypatch
 
 def test_word_order_other_words_save_nothing(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("adjective_position")
+    page = open_word_order_page("adjective_position", monkeypatch)
     exercise = page.session_state["practice_exercise"]
 
     answer(page, "Really " + exercise.expected_answer)
@@ -994,7 +996,7 @@ def test_word_order_other_words_save_nothing(database_path, monkeypatch):
 
 def test_word_order_a_skill_with_no_sentences_shows_a_message(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("subject_pronouns")
+    page = open_word_order_page("subject_pronouns", monkeypatch)
 
     assert len(page.exception) == 0
     assert word_order.NO_SENTENCES_MESSAGE in get_page_text(page)

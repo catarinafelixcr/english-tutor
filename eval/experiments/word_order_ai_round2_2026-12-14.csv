@@ -1,0 +1,41 @@
+arm,status,skill_id,batch_number,sentence,expected_answer,accepted_answers,hint,reason,hand_verdict,hand_reason
+kept,saved,indirect_questions,2,output / I / strange / wonder / that / caused / what,I wonder what caused that strange output.,,,,good,
+kept,saved,indirect_questions,2,you / me / metric / the / how / changed / show / can  ?,Can you show me how the metric changed?,,,,good,
+kept,saved,indirect_questions,2,project / knows / nobody / when / the / ends,Nobody knows when the project ends.,,,,good,
+kept,saved,indirect_questions,2,she / discovered / values / the / missing / went / where,She discovered where the missing values went.,,,,good,
+solver_dropped,saved,indirect_questions,2,why / could / you / failed / query / explain / this  ?,Could you explain why this query failed?,,,the blind solver found another natural order: Why could you explain this failed query? | Why could you explain this query failed?,good,
+kept,saved,too_enough,3,walking / for / this / street / is / enough / quiet  ?,Is this street quiet enough for walking?,,,,good,
+kept,saved,too_enough,3,for / guests / three / too / small / is / the / room,The room is too small for three guests.,,,,bad,for three guests can move to the start
+kept,saved,too_enough,3,not / bag / break / heavy / was / my / enough / to,My bag was not heavy enough to break.,,,,bad,odd meaning
+kept,saved,too_enough,3,to / buy / ticket / the / was / twice / expensive / too,The ticket was too expensive to buy twice.,,,,good,
+kept,saved,too_enough,3,queue / the / wait / long / was / too / patiently / to,The queue was too long to wait patiently.,,,,bad,"unnatural: too long to wait (in), patiently is odd"
+kept,saved,phrasal_verbs_separable,4,could / you / it / write / down  ?,Could you write it down?,,,,good,
+kept,saved,phrasal_verbs_separable,4,bring / up / them / can / you  ?,Can you bring them up?,,,,good,
+kept,saved,phrasal_verbs_separable,4,us / rule / let / them / out,Let us rule them out.,,,,good,
+code_dropped,dropped,phrasal_verbs_separable,4,it / back / pushed / we,We pushed it back.,,,the sentence has 4 words,,
+code_dropped,dropped,phrasal_verbs_separable,4,held / it / up / they,They held it up.,,,the sentence has 4 words,,
+kept,saved,have_something_done,5,her / by / the / dentist / tooth / to / needs / she / have / checked,She needs to have her tooth checked by the dentist.,,,,good,
+kept,saved,have_something_done,5,from / had / local / store / we / our / groceries / the / delivered,We had our groceries delivered from the local store.,,,,good,
+kept,saved,have_something_done,5,your / at / you / should / home / steak / have / grilled,You should have your steak grilled at home.,,,,bad,at home can move; odd meaning
+solver_dropped,saved,have_something_done,5,coach / his / got / by / plan / fitness / a / he / designed,He got his fitness plan designed by a coach.,,,the blind solver found another natural order: He got a fitness plan designed by his coach.,good,
+code_dropped,dropped,have_something_done,5,before / car / washed / will / have / weekend / their / they / the,They will have their car washed before the weekend.,,,the sentence has a word that can move to the start or the end: weekend,,
+kept,saved,adverb_position,6,often / tools / my / team / uses / new,My team often uses new tools.,,,,good,
+kept,saved,adverb_position,6,miss / never / deadlines / tight / developers,Developers never miss tight deadlines.,,,,good,
+kept,saved,adverb_position,6,complex / analysts / always / write / queries,Analysts always write complex queries.,,,,good,
+kept,saved,adverb_position,6,charts / difficult / often / explains / she,She often explains difficult charts.,,,,good,
+solver_dropped,saved,adverb_position,6,messy / carefully / data / clean / always / scientists / datasets,Data scientists always clean messy datasets carefully.,,,the blind solver found another natural order: Scientists always clean messy data carefully datasets. | Scientists always carefully clean messy datasets data.,bad,unlisted: always carefully clean
+kept,saved,too_enough,8,fit / time / enough / our / limit / was / short / to / the / update  ?,Was our update short enough to fit the time limit?,,,,good,
+kept,saved,too_enough,8,is / enough / lost / time / recover / to / fast / the / team,The team is fast enough to recover lost time.,,,,bad,recover lost time is unnatural (make up for)
+solver_dropped,saved,too_enough,8,impress / client / were / clear / slides / to / enough / the / the,The slides were clear enough to impress the client.,,,the blind solver found another natural order: The clear slides were enough to impress the client.,good,
+solver_dropped,saved,too_enough,8,big / was / delay / intro / the / ignore / the / too / during / to,The delay was too big to ignore during the intro.,,,the blind solver found another natural order: The intro delay was too big to ignore during the.,bad,during the intro can move to the start
+code_dropped,dropped,too_enough,8,by / we / many / too / to / finish / Friday / had / tasks,We had too many tasks to finish by Friday.,,,the sentence has a word that can move to the start or the end: friday,,
+kept,saved,phrasal_verbs_separable,9,I / I / on / start / switch / it / before,I switch it on before I start.,,,,bad,the before clause can move to the start
+kept,saved,phrasal_verbs_separable,9,warning / the / dentist / it / without / any / out / pulled,The dentist pulled it out without any warning.,,,,bad,without any warning can move to the start
+kept,saved,phrasal_verbs_separable,9,you / you / it / should / warm / eat / before / up,You should warm it up before you eat.,,,,bad,the before clause can move to the start
+solver_dropped,saved,phrasal_verbs_separable,9,they / looked / out / fresh / picked / I / them / because,I picked them out because they looked fresh.,,,the blind solver found another natural order: I looked them out because they picked fresh.,bad,the because clause can move to the start
+code_dropped,dropped,phrasal_verbs_separable,9,month / until / next / she / them / put / off,She put them off until next month.,,,the sentence has a word that can move to the start or the end: month,,
+solver_dropped,saved,have_something_done,10,script / by / the / data / cleaned / the / had / the / scientist / corrupted / dataset,The data scientist had the corrupted dataset cleaned by the script.,,,"the blind solver found another natural order: The scientist had cleaned the corrupted dataset by the data script. | By the data script, the scientist had cleaned the corrupted dataset.",good,
+solver_dropped,saved,have_something_done,10,an / chart / sales / explained / colleague / by / complex / had / the / she / expert,She had the complex sales chart explained by an expert colleague.,,,"the blind solver found another natural order: The expert colleague had explained an complex sales chart by she. | By she, the expert colleague had explained an complex sales chart.",good,
+solver_dropped,saved,have_something_done,10,by / adjusted / they / the / strange / had / model / learning / machine / engineer / the,They had the strange machine learning model adjusted by the engineer.,,,"the blind solver found another natural order: The machine learning engineer had adjusted the strange model by they. | By they, the machine learning engineer had adjusted the strange model.",good,
+solver_dropped,saved,have_something_done,10,new / the / had / internal / installed / the / software / by / we / team / tech / database,We had the new database software installed by the internal tech team.,,,"the blind solver found another natural order: The tech team had installed the new internal database software by we. | By we, the tech team had installed the new internal database software.",good,
+solver_dropped,saved,have_something_done,10,the / he / SQL / a / had / query / slow / developer / optimized / by / senior,He had the slow SQL query optimized by a senior developer.,,,"the blind solver found another natural order: The senior developer had optimized a slow SQL query by he. | By he, the senior developer had optimized a slow SQL query.",good,

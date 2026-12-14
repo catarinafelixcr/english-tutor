@@ -1,0 +1,56 @@
+blind_id,sentence,expected_answer,accepted_answers,hint,hand_verdict,hand_reason
+1,find / the / receptionist / midnight / our / did / booking / not / until,Not until midnight did the receptionist find our booking.,,,bad,non-inverted order with the same words: The receptionist did not find our booking until midnight
+2,now / plan / too / the / risky / project / is / new,The new project plan is too risky now.,,,bad,now can move to the start
+3,out / filtered / duplicate / found / them / you / values / and,You found duplicate values and filtered them out.,,,good,
+4,did / machine / cards / seldom / foreign / accept / the / credit / ticket,Seldom did the ticket machine accept foreign credit cards.,,,good,
+5,the / final / scarcely / the / delayed / report / project / submitted / team / had,Scarcely had the delayed project team submitted the final report.,,,bad,incomplete: scarcely had ... needs when
+6,everyone / the / no / daily / sooner / stand-up / finished / rushed / away / than / had,No sooner had the daily stand-up finished than everyone rushed away.,,,bad,unlisted order: The daily stand-up had no sooner finished than ...
+7,it / anomaly / out / pointed / noticed / the / and / she,She noticed the anomaly and pointed it out.,,,good,
+8,them / keys / lost / handed / back / and / the / she / found,She found the lost keys and handed them back.,,,good,
+9,bags / always / with / help / my / me / you,You always help me with my bags.,,,good,
+10,such / the / valuable / suitcase / a / airline / rarely / had / misplaced,Rarely had the airline misplaced such a valuable suitcase.,,,bad,unlisted: The airline had rarely misplaced ...
+11,presented / had / when / client / the / the / consultant / interrupted / results / the / barely,Barely had the consultant presented the results when the client interrupted.,,,bad,unlisted: The consultant had barely presented ...
+12,budget / discussed / we / it / and / down / the / wrote,We discussed the budget and wrote it down.,,,good,
+13,her / smile / as / the / as / bright / sun / is,Her smile is as bright as the sun.,,,bad,as ... as: not too / enough
+14,explain / dataset / should / this / clean / please / we / how,Please explain how we should clean this dataset.,,,bad,"unlisted: Explain how we should clean this dataset, please"
+15,prediction / retrained / faulty / got / the / we / this / morning / model,We got the faulty prediction model retrained this morning.,,,bad,this morning can move to the start
+16,results / model / why / the / generates / wonder / I / strange,I wonder why the model generates strange results.,,,good,
+17,tomorrow / relax / enough / to / we / time / have,We have enough time to relax tomorrow.,,,bad,tomorrow can move to the start
+18,you / the / chart / often / clearly / explain,You often explain the chart clearly.,,,good,
+19,dataset / to / have / needs / she / cleaned / corrupted / the / immediately,She needs to have the corrupted dataset cleaned immediately.,,,good,
+20,which / team / the / do / know / software / installed / you  ?,Do you know which software the team installed?,,,good,
+21,check / is / can / the / deadline / final / when / you  ?,Can you check when the final deadline is?,,,good,
+22,drilled / the / and / the / dentist / up / it / filled / tooth,The dentist drilled the tooth and filled it up.,,,bad,filled it up is unnatural for a tooth
+23,query / tested / the / analyst / out / wrote / and / the / it,The analyst wrote the query and tested it out.,,,good,
+24,chart / could / represents / clarify / what / this / you  ?,Could you clarify what this chart represents?,,,good,
+25,win / she / runs / enough / every / fast / to / race,She runs fast enough to win every race.,,,good,
+26,museum / the / is / want / nearest / I / know / to / where,I want to know where the nearest museum is.,,,good,
+27,was / for / clear / sales / client / data / the / enough / our,Our sales data was clear enough for the client.,,,good,
+28,morning / members / quickly / too / this / the / team / spoke,The team members spoke too quickly this morning.,,,bad,this morning can move to the start
+29,the / error / strange / it / printed / a / script / and / produced / out,The script produced a strange error and printed it out.,,,good,
+30,optimized / the / complex / have / must / they / now / query / SQL,They must have the complex SQL query optimized now.,,,bad,now can move to the start
+31,always / dataset / messy / we / this / clean,We always clean this messy dataset.,,,good,
+32,up / his / he / them / and / heavy / weights / picked / dropped,He dropped his heavy weights and picked them up.,,,good,
+33,was / delayed / you / why / can / explain / flight / our  ?,Can you explain why our flight was delayed?,,,good,
+34,inside / art / little / expect / breathtaking / ancient / tourists / such / did,Little did tourists expect such breathtaking ancient art inside.,,,bad,"unnatural (tourists with no article, inside at the end)"
+35,never / he / his / teeth / brushes / after / lunch,He never brushes his teeth after lunch.,,,bad,after lunch can move to the start
+36,have / updated / the / chart / before / can / noon / you / performance  ?,Can you have the performance chart updated before noon?,,,good,
+37,tell / me / where / luggage / my / was / please / left,Please tell me where my luggage was left.,,,bad,"unlisted: Tell me where my luggage was left, please"
+38,to / home / is / too / this / carry / bag / heavy,This bag is too heavy to carry home.,,,good,
+39,we / on / visit / grandparents / Sunday / our / always,We always visit our grandparents on Sunday.,,,bad,on Sunday can move to the start
+40,now / the / is / hot / eat / too / to / soup,The soup is too hot to eat now.,,,bad,now can move to the start
+41,was / room / enough / for / the / big / not / everyone / meeting,The meeting room was not big enough for everyone.,,,good,
+42,SQL / mistakes / never / makes / she / in,She never makes mistakes in SQL.,,,bad,in SQL can move to the start
+43,strange / results / this / often / model / produces,This model often produces strange results.,,,good,
+44,what / know / served / time / breakfast / do / is / you  ?,Do you know what time breakfast is served?,,,good,
+45,next / sprint / seldom / we / metrics / the / without / proper / plan / do,Seldom do we plan the next sprint without proper metrics.,,,good,
+46,this / analysts / new / test / data / tool / always,Data analysts always test this new tool.,,,good,
+47,you / tell / costs / could / ticket / me / how / this / much  ?,Could you tell me how much this ticket costs?,,,good,
+48,Monday / heavy / often / she / on / weights / lifts,She often lifts heavy weights on Monday.,,,bad,on Monday can move to the start
+49,had / sprint / tasks / many / too / this / for / we,We had too many tasks for this sprint.,,,bad,for this sprint can move to the start
+50,they / often / for / breakfast / fruit / fresh / buy,They often buy fresh fruit for breakfast.,,,bad,for breakfast can move to the start
+51,was / plane / the / when / departed / scarcely / had / flight / the / delay / announced,Scarcely had the plane departed when the flight delay was announced.,,,bad,unlisted: The plane had scarcely departed when ...
+52,yesterday / analytics / software / the / the / team / installed / had / new,The team had the new analytics software installed yesterday.,,,bad,yesterday can move to the start
+53,chopped / onions / and / away / threw / the / them / she,She chopped the onions and threw them away.,,,good,
+54,new / software / our / and / rolled / out / the / it / team / tested,Our team tested the new software and rolled it out.,,,good,
+55,hardly / the / when / out / had / meeting / walked / the / started / director,Hardly had the meeting started when the director walked out.,,,bad,unlisted: The meeting had hardly started when ...
