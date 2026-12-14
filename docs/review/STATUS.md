@@ -12,6 +12,10 @@ decided which skills: under 30% bad, your rule for paused skills. have_something
 inversion never (an inverted sentence has a normal order with the same words). Details:
 `docs/review/2026-12-14-session.md`.
 
+**2026-12-14, after "continue":** Fix the error now has sentences for 34 more skills: 92 Gemini gap sentences whose
+trap nobody had confirmed, checked by a blind fixer (kept only when its one correction is the right sentence) and by
+a blind hand check (3 bad of 95 kept). `tutor/fix_error_check.py`.
+
 **2026-12-13:** word order from 43 bank sentences (no AI), and capital letters in Fix the error (30 sentences).
 
 To check in your browser test (`python -m scripts.run_test_app`): Practice → Word order (Any skill, or Indirect
@@ -28,7 +32,7 @@ Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Gemini requests used by Claude today
 
-2026-12-14: 73 (of 150), all for the word-order experiment.
+2026-12-14: 98 (of 150): 73 for the word-order experiment, 25 for the fix-the-error check.
 
 ## Open questions for Catarina
 

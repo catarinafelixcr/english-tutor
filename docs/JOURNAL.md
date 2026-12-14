@@ -18,6 +18,14 @@ Newest entry at the top. One entry per work session.
 - On in Practice (rule: under 30% bad, my rule for paused skills): indirect_questions, adverb_position,
   phrasal_verbs_separable. Off: have_something_done, too_enough. Never: inversion.
 - Details: `docs/review/2026-12-14-session.md`. 1246 tests. Commits `34fd668`, `0920769`, `6c849b1`.
+- Later the same day ("continue"): **fix the error for more skills** (`tutor/fix_error_check.py`). No new sentence is
+  created: 117 Gemini gap exercises have a trap nobody confirmed (34 skills). A blind fixer sees only the wrong
+  sentences (the gap filled with the trap) and writes every natural correction; a sentence is kept only when every
+  correction is the right sentence. Why this way: the trap may be correct English, and a sentence with two fixes is a
+  bad exercise; the fixer catches both, with no new creation prompt. Experiment on a copy (25 requests, blind labels
+  by Claude): kept 3 bad of 95 (3%), dropped 6 bad of 22 (the fixer also drops good ones: fine, when in doubt drop).
+  The 92 kept sentences labelled good went into the real stock from the labelled file (`--apply`, no new request,
+  backup first); the other 25 never come back. 1257 tests. Commit `ec125f9`.
 ## 2026-12-13 - word order and capital letters (Claude alone, "continue, do everything you can today")
 
 - **Word order** (part 3 of the plan, `tutor/word_order.py`): the words of a reviewed bank sentence in a mixed order,
