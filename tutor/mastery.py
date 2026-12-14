@@ -43,6 +43,12 @@ WARNING_MISTAKES = 3
 
 STATS_COLUMNS = ["skill_id", "answers", "score", "status", "last_answer", "warning"]
 
+# My rule 4 of the plan for the two new types (2026-12-11): an answer of these types graded by the AI does not count
+# until the AI grading of the type agrees with 10 gold rows at 90% or more. Answers graded by code always count.
+AI_GRADING_NOT_TRUSTED_YET_TYPES = ["fix_error", "word_order"]
+
+AI_NOT_COUNTED_LINE = "Graded by the AI: in Fix the error this does not count for your score yet."
+
 RECOMMENDED_SKILL_COUNT = 3
 RECOMMENDED_STATUSES = ["weak", "learning"]
 
@@ -90,7 +96,7 @@ def find_early_bank_repeats(first_tries, bank_exercise_ids):
     return set(bank_tries.loc[seen_too_soon, "submission_id"])
 
 
-def keep_counted_answers(attempts, reports, bank_exercise_ids):
+def keep_counted_answers(attempts, reports, bank_exercise_ids, untrusted_ai_exercise_ids=()):
     # The answers that count for mastery, oldest first, with a "points" column.
     first_tries = attempts[(attempts["source"] == "targeted") & (attempts["try_number"] == 1)].copy()
     first_tries["help_level"] = first_tries["help_level"].fillna(help_ladder.NO_HELP).astype(int)
@@ -102,7 +108,9 @@ def keep_counted_answers(attempts, reports, bank_exercise_ids):
     on_a_bad_sentence = first_tries["exercise_id"].isin(bad_exercise_ids)
     reported_as_wrong_grade = first_tries["submission_id"].isin(wrong_grade_submission_ids)
     early_bank_repeat = first_tries["submission_id"].isin(early_repeat_submission_ids)
-    left_out = saw_the_answer | on_a_bad_sentence | reported_as_wrong_grade | early_bank_repeat
+    graded_by_untrusted_ai = (first_tries["exercise_id"].isin(list(untrusted_ai_exercise_ids))
+                              & (first_tries["graded_by"] == "ai"))
+    left_out = saw_the_answer | on_a_bad_sentence | reported_as_wrong_grade | early_bank_repeat | graded_by_untrusted_ai
 
     counted_answers = first_tries[~left_out].sort_values(["created_at", "id"]).copy()
     points = []
@@ -113,6 +121,16 @@ def keep_counted_answers(attempts, reports, bank_exercise_ids):
     counted_answers["points"] = points
 
     return counted_answers
+
+
+def get_untrusted_ai_exercise_ids(database_path=db.DEFAULT_DATABASE_PATH):
+    untrusted_ai_exercise_ids = []
+
+    for exercise_type in AI_GRADING_NOT_TRUSTED_YET_TYPES:
+        untrusted_ai_exercise_ids = untrusted_ai_exercise_ids + db.get_exercise_ids_by_type(exercise_type,
+                                                                                              database_path)
+
+    return untrusted_ai_exercise_ids
 
 
 # ---------- one skill ----------
@@ -182,7 +200,8 @@ def load_skill_stats(database_path=db.DEFAULT_DATABASE_PATH, now=None):
     attempts = db.get_attempts(None, database_path)
     reports = db.get_problem_reports(database_path)
     bank_exercise_ids = db.get_exercise_ids_by_model(fixed_bank.BANK_MODEL, database_path)
-    counted_answers = keep_counted_answers(attempts, reports, bank_exercise_ids)
+    untrusted_ai_exercise_ids = get_untrusted_ai_exercise_ids(database_path)
+    counted_answers = keep_counted_answers(attempts, reports, bank_exercise_ids, untrusted_ai_exercise_ids)
 
     return skill_stats(counted_answers, attempts, now)
 
@@ -256,6 +275,17 @@ def find_early_bank_repeat(attempts, bank_exercise_ids, first_submission_id):
         return None
 
     return math.floor(time_since_last_seen / pd.Timedelta(days=1))
+
+
+def was_graded_by_untrusted_ai(attempts, untrusted_ai_exercise_ids, first_submission_id):
+    # True when the first try of this exercise is a fix-the-error (or word-order) answer graded by the AI.
+    first_try_rows = attempts[(attempts["submission_id"] == first_submission_id) & (attempts["source"] == "targeted")]
+
+    for exercise_id, graded_by in zip(first_try_rows["exercise_id"], first_try_rows["graded_by"]):
+        if graded_by == "ai" and exercise_id in untrusted_ai_exercise_ids:
+            return True
+
+    return False
 
 
 def make_seen_line(days_since_seen):
@@ -341,14 +371,21 @@ def check_after_answer(first_submission_id, skill_id, database_path=db.DEFAULT_D
     attempts = db.get_attempts(None, database_path)
     reports = db.get_problem_reports(database_path)
     bank_exercise_ids = db.get_exercise_ids_by_model(fixed_bank.BANK_MODEL, database_path)
-    stats = skill_stats(keep_counted_answers(attempts, reports, bank_exercise_ids), attempts, now)
+    untrusted_ai_exercise_ids = get_untrusted_ai_exercise_ids(database_path)
+    counted_answers = keep_counted_answers(attempts, reports, bank_exercise_ids, untrusted_ai_exercise_ids)
+    stats = skill_stats(counted_answers, attempts, now)
 
     attempts_before = attempts[attempts["first_submission_id"] != first_submission_id]
-    stats_before = skill_stats(keep_counted_answers(attempts_before, reports, bank_exercise_ids), attempts_before, now)
+    counted_answers_before = keep_counted_answers(attempts_before, reports, bank_exercise_ids,
+                                                  untrusted_ai_exercise_ids)
+    stats_before = skill_stats(counted_answers_before, attempts_before, now)
     status_change = make_status_change_line(skill_id, get_skill_status(stats_before, skill_id),
                                             get_skill_status(stats, skill_id))
 
     seen_line = make_seen_line(find_early_bank_repeat(attempts, bank_exercise_ids, first_submission_id))
+
+    if seen_line == "" and was_graded_by_untrusted_ai(attempts, untrusted_ai_exercise_ids, first_submission_id):
+        seen_line = AI_NOT_COUNTED_LINE
     study_message = ""
     skill_rows = stats[stats["skill_id"] == skill_id]
     today = get_local_day(now)

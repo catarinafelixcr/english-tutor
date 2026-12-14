@@ -731,6 +731,21 @@ def save_notice_shown(skill_id, kind, day, database_path=DEFAULT_DATABASE_PATH):
         connection.execute(query, (skill_id, kind, day, to_iso_text(utc_now())))
 
 
+def get_exercise_ids_by_type(exercise_type, database_path=DEFAULT_DATABASE_PATH):
+    # The ids of every exercise of one Practice type ("gap", "fix_error", "word_order").
+    query = "SELECT id FROM exercises WHERE exercise_type = ? ORDER BY id"
+
+    with connect(database_path) as connection:
+        id_rows = connection.execute(query, (exercise_type,)).fetchall()
+
+    exercise_ids = []
+
+    for id_row in id_rows:
+        exercise_ids.append(id_row[0])
+
+    return exercise_ids
+
+
 def get_exercise_ids_by_model(model, database_path=DEFAULT_DATABASE_PATH):
     # The ids of every exercise made by one "model", reported or not (mastery uses it for the fixed bank).
     with connect(database_path) as connection:

@@ -16,6 +16,9 @@ inversion never (an inverted sentence has a normal order with the same words). D
 trap nobody had confirmed, checked by a blind fixer (kept only when its one correction is the right sentence) and by
 a blind hand check (3 bad of 95 kept). `tutor/fix_error_check.py`.
 
+**Rule 4 is now in the code:** a Fix-the-error answer graded by the AI does not count for your score yet (a small
+line under the result says so). Answers graded by code still count.
+
 **2026-12-13:** word order from 43 bank sentences (no AI), and capital letters in Fix the error (30 sentences).
 
 To check in your browser test (`python -m scripts.run_test_app`): Practice → Word order (Any skill, or Indirect

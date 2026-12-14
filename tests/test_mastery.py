@@ -11,7 +11,7 @@ from tutor.schemas import Attempt, Exercise, ProblemReport
 NOW = datetime(2026, 12, 20, 12, 0, 0, tzinfo=timezone.utc)
 
 ATTEMPT_COLUMNS = ["id", "submission_id", "exercise_id", "skill_id", "source", "verdict", "error_type", "help_level",
-                   "try_number", "created_at"]
+                   "try_number", "created_at", "graded_by"]
 
 
 class FakeAttempts:
@@ -21,7 +21,7 @@ class FakeAttempts:
         self.rows = []
 
     def add(self, skill_id, verdict, days_ago=1.0, help_level=1, exercise_id=None, source="targeted", try_number=1,
-            error_type=None, submission_id=None):
+            error_type=None, submission_id=None, graded_by="code"):
         row_number = len(self.rows) + 1
 
         if exercise_id is None:
@@ -35,7 +35,7 @@ class FakeAttempts:
 
         self.rows.append({"id": row_number, "submission_id": submission_id, "exercise_id": exercise_id,
                           "skill_id": skill_id, "source": source, "verdict": verdict, "error_type": error_type,
-                          "help_level": help_level, "try_number": try_number,
+                          "help_level": help_level, "try_number": try_number, "graded_by": graded_by,
                           "created_at": NOW - timedelta(days=days_ago)})
 
         return submission_id
@@ -48,12 +48,13 @@ def make_reports(report_rows=()):
     return pd.DataFrame(list(report_rows), columns=["exercise_id", "submission_id", "kind"])
 
 
-def compute_stats(fake_attempts, reports=None, bank_exercise_ids=()):
+def compute_stats(fake_attempts, reports=None, bank_exercise_ids=(), untrusted_ai_exercise_ids=()):
     if reports is None:
         reports = make_reports()
 
     attempts = fake_attempts.table()
-    counted_answers = mastery.keep_counted_answers(attempts, reports, list(bank_exercise_ids))
+    counted_answers = mastery.keep_counted_answers(attempts, reports, list(bank_exercise_ids),
+                                                   list(untrusted_ai_exercise_ids))
 
     return mastery.skill_stats(counted_answers, attempts, NOW)
 
@@ -508,3 +509,44 @@ def test_the_day_is_the_lisbon_day():
     assert mastery.get_local_day(datetime(2026, 12, 5, 0, 30, tzinfo=timezone.utc)) == "2026-12-05"
     # In summer Lisbon is UTC+1: 23:30 UTC on 4 July is already the 5th.
     assert mastery.get_local_day(datetime(2026, 7, 4, 23, 30, tzinfo=timezone.utc)) == "2026-07-05"
+
+
+def test_a_new_type_answer_graded_by_the_ai_does_not_count_yet():
+    fake_attempts = FakeAttempts()
+    fake_attempts.add("present_simple", "wrong", exercise_id=500, graded_by="ai")
+    fake_attempts.add("present_simple", "correct", exercise_id=501, graded_by="code")
+    fake_attempts.add("present_simple", "wrong", exercise_id=7, graded_by="ai")
+
+    stats = compute_stats(fake_attempts, untrusted_ai_exercise_ids=[500, 501])
+
+    # Counted: the code-graded fix-the-error answer (501) and the AI-graded gap answer (7). Not 500.
+    assert get_skill_row(stats, "present_simple")["answers"] == 2
+
+
+def test_the_untrusted_exercise_ids_are_the_fix_error_and_word_order_ones(tmp_path):
+    database_path = tmp_path / "test_tutor.db"
+    db.init_db(database_path)
+    exercise_ids = {}
+
+    for exercise_type in ["gap", "fix_error", "word_order"]:
+        exercise = Exercise(section="practice", exercise_type=exercise_type, skill_id="present_simple", level="A2",
+                            prompt_text="She ___ (go) to work.", expected_answer="goes", hint="A habit.",
+                            model="test", prompt_version="test@1")
+        exercise_ids[exercise_type] = db.save_exercise(exercise, database_path)
+
+    untrusted_ids = mastery.get_untrusted_ai_exercise_ids(database_path)
+
+    assert sorted(untrusted_ids) == sorted([exercise_ids["fix_error"], exercise_ids["word_order"]])
+
+
+
+def test_the_not_counted_line_is_only_for_an_ai_grade_of_a_new_type():
+    fake_attempts = FakeAttempts()
+    ai_fix_error = fake_attempts.add("present_simple", "wrong", exercise_id=500, graded_by="ai")
+    code_fix_error = fake_attempts.add("present_simple", "wrong", exercise_id=501, graded_by="code")
+    ai_gap = fake_attempts.add("present_simple", "wrong", exercise_id=7, graded_by="ai")
+    attempts = fake_attempts.table()
+
+    assert mastery.was_graded_by_untrusted_ai(attempts, [500, 501], ai_fix_error)
+    assert not mastery.was_graded_by_untrusted_ai(attempts, [500, 501], code_fix_error)
+    assert not mastery.was_graded_by_untrusted_ai(attempts, [500, 501], ai_gap)
