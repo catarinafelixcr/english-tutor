@@ -653,3 +653,35 @@ def build_word_order_solve_prompt(word_lists):
     prompt_version = make_prompt_version(WORD_ORDER_SOLVE_PROMPT_NAME, WORD_ORDER_SOLVE_TEMPLATE)
 
     return prompt_text, prompt_version
+
+
+# ---------- fix the error: the blind check of an unconfirmed trap (2026-12-14, tutor/fix_error_check.py) ----------
+
+FIX_ERROR_CHECK_PROMPT_NAME = "fix_error_check"
+
+# The fixer sees only the wrong sentences: never the right sentence, the skill or the trap's why.
+FIX_ERROR_CHECK_TEMPLATE = """You are a careful native speaker of English and an English teacher. Each numbered
+sentence below was written by a learner and may have one mistake.
+
+Rules:
+- natural_answers: EVERY natural way to correct the sentence, best first. Each answer is the whole sentence.
+- Change as few words as possible, and keep the meaning. Keep every word that is already right.
+- Correct only real mistakes (a teacher would mark them wrong), never style.
+- If the sentence is already fully correct and natural English, write it unchanged as the only answer.
+- Write each answer once (not again with a contraction or a capital letter).
+
+Sentences:
+{numbered_sentences}
+"""
+
+
+def build_fix_error_check_prompt(wrong_sentences):
+    numbered_lines = []
+
+    for position, wrong_sentence in enumerate(wrong_sentences):
+        numbered_lines.append(str(position + 1) + ". " + wrong_sentence)
+
+    prompt_text = FIX_ERROR_CHECK_TEMPLATE.format(numbered_sentences="\n".join(numbered_lines))
+    prompt_version = make_prompt_version(FIX_ERROR_CHECK_PROMPT_NAME, FIX_ERROR_CHECK_TEMPLATE)
+
+    return prompt_text, prompt_version
