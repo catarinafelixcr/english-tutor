@@ -36,6 +36,9 @@ from tutor.schemas import Exercise
 
 EVAL_FOLDER = Path(__file__).resolve().parent
 GOLD_PATH = EVAL_FOLDER / "gold_gap.csv"
+# Fix the error (2026-12-14): its AI grading is the gap grading of the words where the gap was, so its gold file has
+# the same columns (learner_answer = those words; the whole sentence I wrote is in notes).
+GOLD_FIX_ERROR_PATH = EVAL_FOLDER / "gold_fix_error.csv"
 JUDGE_A_PATH = EVAL_FOLDER / "judges" / "gap_judge_a.csv"
 JUDGE_B_PATH = EVAL_FOLDER / "judges" / "gap_judge_b.csv"
 DEFAULT_GEMINI_PATH = EVAL_FOLDER / "gemini_gap_verdicts.csv"
@@ -316,7 +319,21 @@ def print_details(eval_table, first_column, second_column, first_name, second_na
               evaluation.format_share(level_row["agreement_2"]))
 
 
-def make_results_line(eval_table, gemini_table, split_name):
+def get_eval_set_name(gold_path):
+    # "gold_gap.csv" → "gap", "gold_fix_error.csv" → "fix_error".
+    return Path(gold_path).stem.removeprefix("gold_")
+
+
+def get_judge_paths(eval_set_name):
+    # The judges ran only on the gap gold file. Another set has none yet (an empty table, like before a judge ran).
+    if eval_set_name == "gap":
+        return JUDGE_A_PATH, JUDGE_B_PATH
+
+    return (EVAL_FOLDER / "judges" / (eval_set_name + "_judge_a.csv"),
+            EVAL_FOLDER / "judges" / (eval_set_name + "_judge_b.csv"))
+
+
+def make_results_line(eval_table, gemini_table, split_name, eval_set_name="gap"):
     # One line for eval/results.csv: Gemini against the GOLD verdicts. None when there is nothing to compare.
     numbers = evaluation.compare_two_graders(eval_table, "gold_verdict", "gemini_verdict")
 
@@ -328,7 +345,7 @@ def make_results_line(eval_table, gemini_table, split_name):
     prompt_versions = sorted(set(ai_rows["prompt_version"]))
     efforts = sorted(set(gemini_table["effort"]))
 
-    return {"date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "eval_set": "gap",
+    return {"date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "eval_set": eval_set_name,
             "model": " / ".join(model_names), "prompt_version": " / ".join(prompt_versions),
             "effort": " / ".join(efforts), "split": split_name, "rows": numbers["rows"],
             "agreement": numbers["agreement_3"], "kappa": numbers["kappa_3"], "agreement_2": numbers["agreement_2"],
@@ -366,7 +383,8 @@ def main():
     parser.add_argument("--no-ai", action="store_true", help="no AI request: use the results already saved")
     parser.add_argument("--resume", action="store_true", help="continue a Gemini run (rows without a verdict)")
     parser.add_argument("--split", choices=["all", "dev", "holdout"], help="default: all before the split, then dev")
-    parser.add_argument("--results", default=str(DEFAULT_GEMINI_PATH), help="the Gemini results file")
+    parser.add_argument("--gold", default=str(GOLD_PATH), help="the gold file (default: gold_gap.csv)")
+    parser.add_argument("--results", default=None, help="the Gemini results file")
     parser.add_argument("--make-split", action="store_true", help="draw the dev / holdout split once, then stop")
     parser.add_argument("--max-requests", type=int, help="a Gemini run: the most requests it may send (required)")
     arguments = parser.parse_args()
@@ -378,7 +396,9 @@ def main():
             print("No split:", error)
         return
 
-    gold_table = read_csv_as_text(GOLD_PATH)
+    gold_path = Path(arguments.gold)
+    eval_set_name = get_eval_set_name(gold_path)
+    gold_table = read_csv_as_text(gold_path)
     split_name = arguments.split or choose_default_split(gold_table)
     gold_rows = evaluation.keep_split(gold_table, split_name)
 
@@ -386,7 +406,13 @@ def main():
         print("No row in the split", repr(split_name) + ". Draw the split first, or use --split all.")
         return
 
-    gemini_path = Path(arguments.results)
+    gemini_path = DEFAULT_GEMINI_PATH
+
+    if arguments.results is not None:
+        gemini_path = Path(arguments.results)
+    elif eval_set_name != "gap":
+        gemini_path = EVAL_FOLDER / ("gemini_" + eval_set_name + "_verdicts.csv")
+
     gemini_table = read_gemini_results(gemini_path)
 
     if not arguments.no_ai:
@@ -405,14 +431,15 @@ def main():
         if stop_reason:
             print("Stopped early:", stop_reason, "| run again with --resume to continue.")
 
-    eval_table = build_eval_table(gold_rows, read_judge_results(JUDGE_A_PATH), read_judge_results(JUDGE_B_PATH),
+    judge_a_path, judge_b_path = get_judge_paths(eval_set_name)
+    eval_table = build_eval_table(gold_rows, read_judge_results(judge_a_path), read_judge_results(judge_b_path),
                                   gemini_table)
     print_report(eval_table, split_name)
 
     if arguments.no_ai:
         return
 
-    results_line = make_results_line(eval_table, gemini_table, split_name)
+    results_line = make_results_line(eval_table, gemini_table, split_name, eval_set_name)
 
     if results_line is None:
         print("Not added to results.csv: no row has both a gold verdict and Gemini's.")

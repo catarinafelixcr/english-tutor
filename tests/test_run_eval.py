@@ -330,3 +330,21 @@ def test_make_split_refuses_empty_verdicts_and_keeps_the_file(tmp_path):
         run_eval.make_split_in_gold_file(gold_path)
 
     assert gold_path.read_text() == file_before
+
+
+def test_the_eval_set_name_and_judge_files_come_from_the_gold_file_name():
+    assert run_eval.get_eval_set_name(run_eval.GOLD_PATH) == "gap"
+    assert run_eval.get_eval_set_name(run_eval.GOLD_FIX_ERROR_PATH) == "fix_error"
+    assert run_eval.get_judge_paths("gap") == (run_eval.JUDGE_A_PATH, run_eval.JUDGE_B_PATH)
+    assert run_eval.get_judge_paths("fix_error")[0].name == "fix_error_judge_a.csv"
+
+
+def test_the_fix_error_gold_rows_are_never_graded_by_code_alone():
+    # Every row must reach the AI (that is what the file measures): no learner answer is a right answer.
+    gold_table = run_eval.read_csv_as_text(run_eval.GOLD_FIX_ERROR_PATH)
+
+    for gold_row in gold_table.to_dict("records"):
+        exercise = run_eval.make_exercise_from_gold_row(gold_row)
+        code_result, matched_answer = grading.check_answer_in_code(gold_row["learner_answer"], exercise)
+
+        assert code_result == grading.NO_MATCH, gold_row["row_id"]

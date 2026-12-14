@@ -1,0 +1,11 @@
+row_id,gemini_verdict,gemini_detected_skill,gemini_mistake_text,graded_by,model,prompt_version,effort,time_utc,error
+f01,correct,spelling,,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:29:45+00:00,
+f02,wrong,,buyed,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:29:47+00:00,
+f03,wrong,,ate,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:29:51+00:00,
+f04,partial,,produce,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:29:55+00:00,
+f05,wrong,,said to,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:29:56+00:00,
+f06,partial,,is explain,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:30:04+00:00,
+f07,wrong,,would know,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:30:12+00:00,
+f08,wrong,,at August,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:30:18+00:00,
+f09,wrong,,whom,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:30:23+00:00,
+f10,wrong,,would have cleaned,ai,gemini-3.5-flash-lite,gap_grade@118f33,low,2026-12-14T19:30:29+00:00,
