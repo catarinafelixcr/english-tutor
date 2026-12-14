@@ -30,6 +30,12 @@ Newest entry at the top. One entry per work session.
   AI does not count for mastery until that AI grading agrees with 10 gold rows at 90% (`mastery.
   AI_GRADING_NOT_TRUSTED_YET_TYPES`); answers graded by code (exact match, a confirmed trap) still count. Under the
   result a small line says "Graded by the AI: in Fix the error this does not count for your score yet." 1260 tests.
+- Next "continue": the 10 gold rows for fix the error (`eval/gold_fix_error.csv`, real stock sentences, answers the
+  code cannot grade; `python -m eval.run_eval --gold eval/gold_fix_error.csv`). Only my design labels so far (the
+  plan says judge A too, a subagent, which CLAUDE.md does not allow without asking). Gemini (10 requests): **8 of 10**
+  with the design labels, never a wrong answer called correct. Misses: "buyed" (the plan's rule: past simple right +
+  irregular_verbs; Gemini: wrong) and "said to my colleague" (correct English; Gemini: wrong). Under 90%: the AI
+  grades of fix the error still do not count. Gemini requests today: 108. 1262 tests.
 ## 2026-12-13 - word order and capital letters (Claude alone, "continue, do everything you can today")
 
 - **Word order** (part 3 of the plan, `tutor/word_order.py`): the words of a reviewed bank sentence in a mixed order,

@@ -35,9 +35,13 @@ Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Gemini requests used by Claude today
 
-2026-12-14: 98 (of 150): 73 for the word-order experiment, 25 for the fix-the-error check.
+2026-12-14: 108 (of 150): 73 word-order experiment, 25 fix-the-error check, 10 fix-the-error gold rows.
 
 ## Open questions for Catarina
+
+- Fix the error, 10 gold rows (`eval/gold_fix_error.csv`): the plan says a judge A (one Claude subagent) labels them
+  blind before they become gold. CLAUDE.md allows a subagent only for a new bank. May I use one subagent for these
+  10 rows? (Gemini today: 8 of 10 with my design labels, so the AI grades of fix the error do not count yet anyway.)
 
 - Word order with Gemini is ON for 3 skills by the 30% rule (Claude's choice while you were away). To turn a skill off:
   remove it from `GEMINI_WORD_ORDER_SKILL_IDS` in `tutor/word_order_ai.py`.
