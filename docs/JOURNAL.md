@@ -5,6 +5,19 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-14 - word order made by Gemini (Claude alone, "do as much as you can")
+
+- Part 4 of the plan: `tutor/word_order_ai.py`. Gemini writes 5 sentences on one skill with every other natural order;
+  the code checks each item; a blind solver sees only the mixed words and drops an item when it finds an unlisted
+  order; grading stays in code (so no grader prompt and no gold rows were needed).
+- Experiment in 3 rounds on a copy of the database (73 requests, blind labels by Claude). Kept items: 50% bad, then
+  33%, then 17%. The cause was almost always a word or clause that can move to the start ("now", "on Sunday",
+  "before I start", "please"): Gemini writes them even when told not to, so the code refuses them. inversion never
+  suits word order (an inverted sentence has a normal order with the same words). The first solver prompt dropped
+  good items (it listed wrong English and orders that change the meaning); the stricter one dropped 5 bad of 6.
+- On in Practice (rule: under 30% bad, my rule for paused skills): indirect_questions, adverb_position,
+  phrasal_verbs_separable. Off: have_something_done, too_enough. Never: inversion.
+- Details: `docs/review/2026-12-14-session.md`. 1246 tests. Commits `34fd668`, `0920769`, `6c849b1`.
 ## 2026-12-13 - word order and capital letters (Claude alone, "continue, do everything you can today")
 
 - **Word order** (part 3 of the plan, `tutor/word_order.py`): the words of a reviewed bank sentence in a mixed order,

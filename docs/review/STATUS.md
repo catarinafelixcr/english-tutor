@@ -1,20 +1,21 @@
 # Where we are (updated by Claude after each task)
 
-**Last update:** 2026-12-13
+**Last update:** 2026-12-14
 
 ## Now
 
-**2026-12-13** (you said "continue, do everything you can today"): word order, part 3 of the plan, is built. On the
-Practice page, "Exercise: Word order": the words of a sentence in a mixed order (small letters, except "I" and names;
-a question shows "?"), and I type the sentence. 43 reviewed bank sentences (adjective_position, questions_negatives),
-each with every other natural order written by hand (`tutor/word_order.py`, `OTHER_NATURAL_ORDERS`, checked by one
-reviewer subagent: 3 orders added). Graded by code: a listed order = correct; the same words in another order = wrong;
-other words = nothing saved. No AI. 28 new tests.
-Then part 5: **capitalization in Fix the error**: 30 sentences with one small-letter mistake (days, months, languages,
-nationalities, I), written by Claude, reviewed by one subagent (4 fixes). For this skill only, capital letters are compared
-exactly ("monday" = wrong, with the reviewed why). Never in fill the gap. 9 new tests.
-To check in your browser test (`python -m scripts.run_test_app`): Practice → Word order, and Fix the error with
-the skill "Capital letters" (or any skill).
+**2026-12-14** (you: "do as much as you can"): **word order made by Gemini** is built and ON for 3 skills:
+indirect_questions, adverb_position, phrasal_verbs_separable. Gemini writes the sentence and every other order; the
+code refuses words and clauses that can move ("now", "please", "before I start"); a blind solver that sees only the
+mixed words drops an item with an unlisted order; grading stays in code. A blind experiment in 3 rounds (73 requests)
+decided which skills: under 30% bad, your rule for paused skills. have_something_done and too_enough stay off;
+inversion never (an inverted sentence has a normal order with the same words). Details:
+`docs/review/2026-12-14-session.md`.
+
+**2026-12-13:** word order from 43 bank sentences (no AI), and capital letters in Fix the error (30 sentences).
+
+To check in your browser test (`python -m scripts.run_test_app`): Practice → Word order (Any skill, or Indirect
+questions: a Gemini sentence), and Fix the error with the skill "Capital letters".
 Step 3's "Done when" and Step 4 wait for your browser test.
 ## Done today (queue)
 
@@ -27,9 +28,12 @@ Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Gemini requests used by Claude today
 
-2026-12-13: 0 (of 150).
+2026-12-14: 73 (of 150), all for the word-order experiment.
 
 ## Open questions for Catarina
+
+- Word order with Gemini is ON for 3 skills by the 30% rule (Claude's choice while you were away). To turn a skill off:
+  remove it from `GEMINI_WORD_ORDER_SKILL_IDS` in `tutor/word_order_ai.py`.
 
 - If you do NOT agree with the 4 recommendations of the plan (fix the error from confirmed traps; the box starts with
   the wrong sentence; a change outside the mistake / wrong words saves nothing; AI grading of the new types counts
