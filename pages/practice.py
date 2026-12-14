@@ -34,6 +34,7 @@ from tutor import (
     style,
     tries,
     word_order,
+    word_order_ai,
 )
 from tutor.schemas import ProblemReport
 from tutor.style import escape_markdown
@@ -224,7 +225,7 @@ def load_next_exercise(level, skill_id, topic):
                                                                               db.DEFAULT_DATABASE_PATH)
                 notice = ""
             elif st.session_state.practice_exercise_type == "word_order":
-                exercise_id, exercise = word_order.get_next_word_order_exercise(level, skill_id,
+                exercise_id, exercise = word_order_ai.get_next_word_order_exercise(level, skill_id,
                                                                                 db.DEFAULT_DATABASE_PATH)
                 notice = ""
             else:

@@ -571,3 +571,81 @@ def build_blind_solve_all_prompt(sentences_and_instructions):
                                          BLIND_SOLVE_ALL_TEMPLATE + BLIND_SOLVE_LINE_TEMPLATE)
 
     return prompt_text, prompt_version
+
+# ---------- word order made by the AI (2026-12-14, part 4 of the plan for the two exercise types) ----------
+
+WORD_ORDER_BATCH_PROMPT_NAME = "word_order_batch"
+
+# The code mixes the words of each sentence; the learner types the sentence. The code grades by comparing with the
+# sentence and its other natural orders, so a natural order that is missing here would be graded wrong.
+WORD_ORDER_BATCH_TEMPLATE = """You are an English teacher. The learner is a Portuguese speaker from Portugal.
+
+Write {exercise_count} sentences for a word-order exercise. The learner will see the words of each sentence in a
+mixed order and must write the sentence. All the sentences test the same skill.
+
+Level (CEFR): {level}
+Topic: {topic}
+
+The word order must test this skill: {skill_name}
+Typical mistake of Portuguese speakers with this skill: {typical_mistake}
+{tag_when_line}
+The typical mistake is only an illustration of the skill. Do not reuse its sentence or its words.
+
+Write exactly one sentence for each situation below, in this order:
+{situations}
+
+Sentences already used for this skill. Do not repeat them:
+{sentences_to_avoid}
+
+Rules for every sentence:
+- One simple sentence (one main clause; a short second clause only if the skill needs it), 6 to 12 words.
+- The difficulty must be the order of the words that the skill is about, at the {level} level or easier.
+- Choose sentences with ONE natural order, or very few. Avoid time phrases and place phrases that can move to
+  the start or the end, and adverbs that can go in two places, unless the skill is about them.
+- Do not start the sentence with a name. Use no quotation marks, no colon, no semicolon, no dash, no numbers.
+- End with a full stop, or with a question mark for a question.
+- other_orders: EVERY other order of exactly the same words that a native speaker would also say or write
+  (commas do not matter). Use an empty list if there is none. Never list an order that is unnatural.
+
+Before you answer, mix the words of each sentence in your head and put them back in every possible natural
+order. If you find an order that is natural and not listed, add it to other_orders, or rewrite the sentence.
+"""
+
+WORD_ORDER_SOLVE_PROMPT_NAME = "word_order_solve"
+
+# The blind solver for word order: it sees only the mixed words, never the sentence or its orders.
+WORD_ORDER_SOLVE_TEMPLATE = """You are a careful native speaker of English. Each numbered line below is a list of
+mixed words. For each list, write EVERY natural English sentence that uses all the words, each exactly once, and no
+other word. You may add capital letters and punctuation only. Put the most natural sentence first. A line that ends
+with "?" must be a question.
+
+{numbered_word_lists}
+"""
+
+
+def build_word_order_batch_prompt(level, topic, sub_topics, skill, sentences_to_avoid):
+    situation_lines = []
+
+    for position, sub_topic in enumerate(sub_topics):
+        situation_lines.append(str(position + 1) + ". " + sub_topic)
+
+    prompt_text = WORD_ORDER_BATCH_TEMPLATE.format(exercise_count=len(sub_topics), level=level, topic=topic,
+                                                   skill_name=skill["name"], typical_mistake=skill["typical_mistake"],
+                                                   tag_when_line=make_tag_when_line(skill),
+                                                   situations="\n".join(situation_lines),
+                                                   sentences_to_avoid=make_sentences_to_avoid_text(sentences_to_avoid))
+    prompt_version = make_prompt_version(WORD_ORDER_BATCH_PROMPT_NAME, WORD_ORDER_BATCH_TEMPLATE)
+
+    return prompt_text, prompt_version
+
+
+def build_word_order_solve_prompt(word_lists):
+    numbered_lines = []
+
+    for position, word_list in enumerate(word_lists):
+        numbered_lines.append(str(position + 1) + ". " + word_list)
+
+    prompt_text = WORD_ORDER_SOLVE_TEMPLATE.format(numbered_word_lists="\n".join(numbered_lines))
+    prompt_version = make_prompt_version(WORD_ORDER_SOLVE_PROMPT_NAME, WORD_ORDER_SOLVE_TEMPLATE)
+
+    return prompt_text, prompt_version

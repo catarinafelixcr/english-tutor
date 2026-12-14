@@ -917,3 +917,30 @@ def make_blind_solve_all_schema(sentence_count):
         sentence_count: ClassVar[int] = number_of_sentences
 
     return NumberedBlindSolveAllBatch
+
+# ---------- word order made by the AI (2026-12-14) ----------
+
+class WordOrderRawItem(BaseModel):
+    """One sentence for a word-order exercise, as the AI wrote it. No checks here: the code checks each item alone
+    (tutor/word_order_ai.py), so one bad item never fails the whole batch."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sentence: str
+    other_orders: list[str] = Field(default_factory=list)
+
+
+class WordOrderBatch(BaseModel):
+    """The sentences of one word-order batch."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sentences: list[WordOrderRawItem]
+
+    @model_validator(mode="after")
+    def at_least_one_sentence(self):
+        # No sentence at all = an invalid answer: llm.ask() retries once.
+        if len(self.sentences) == 0:
+            raise ValueError("the batch has no sentence")
+
+        return self
