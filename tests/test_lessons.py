@@ -410,3 +410,39 @@ def test_a_skill_with_no_twin_has_no_sort_box(database_path):
 
     for expander in page.expander:
         assert not expander.label.startswith("Sort the sentences")
+
+
+def test_a_modals_lesson_matches_10_sentences_to_rules_and_saves_study_rows(database_path):
+    # Match each sentence to its rule (PLAN.md Step 3): saved as "study" rows, never scored.
+    page = open_learn_page("modals_obligation")
+    matching_labels = []
+
+    for expander in page.expander:
+        if expander.label.startswith("Match each sentence"):
+            matching_labels.append(expander.label)
+
+    matching_selectboxes = []
+
+    for selectbox in page.selectbox:
+        if selectbox.key is not None and selectbox.key.startswith("matching_"):
+            matching_selectboxes.append(selectbox)
+
+    assert len(page.exception) == 0
+    assert matching_labels == ["Match each sentence to its rule: must, have to and can't"]
+    assert len(matching_selectboxes) == 10
+
+    for selectbox in matching_selectboxes:
+        selectbox.set_value("necessary")
+
+    for button in page.button:
+        if button.label == "Check":
+            button.click()
+
+    page.run()
+
+    attempts = db.get_attempts(None, database_path)
+
+    assert len(page.exception) == 0
+    assert len(attempts) == 10
+    assert set(attempts["source"]) == {"study"}
+    assert (attempts["verdict"] == "correct").sum() == 2

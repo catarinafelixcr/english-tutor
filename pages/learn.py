@@ -8,7 +8,7 @@ The logic lives in tutor/lessons.py, tutor/card_view.py and tutor/mastery.py; th
 
 import streamlit as st
 
-from tutor import card_view, db, help_ladder, lessons, mastery, skills, sorting, style
+from tutor import card_view, db, help_ladder, lessons, mastery, matching, skills, sorting, style
 from tutor.style import escape_markdown
 
 EXPLANATION_LANGUAGES = ["English", "Portuguese"]
@@ -194,6 +194,65 @@ def draw_language_choice():
                                 key="learn_explanation_language", on_change=remember_language)
 
 
+def draw_matching_form(group_id, round_state, state_key):
+    labels = matching.get_rule_labels(group_id)
+    chosen_labels = []
+
+    with st.form(key=state_key + "_form"):
+        st.markdown("Rules: " + ", ".join(labels) + ".")
+
+        for position, item in enumerate(round_state["items"]):
+            sentence = matching.get_sentence(group_id, item)
+            chosen_labels.append(st.selectbox(escape_markdown(sentence), labels, index=None,
+                                              placeholder="Choose a rule", key=state_key + "_" + str(position)))
+
+        checked = st.form_submit_button("Check")
+
+    if not checked:
+        return
+
+    if None in chosen_labels:
+        st.caption("Choose a rule for every sentence.")
+        return
+
+    results = matching.check_matching(group_id, round_state["items"], chosen_labels)
+    matching.save_matching_answers(group_id, results, db.DEFAULT_DATABASE_PATH)
+    round_state["results"] = results
+    st.rerun()
+
+
+def draw_matching(skill_id):
+    # Match each sentence to its rule (PLAN.md Step 3): saved, never scored, like sorting.
+    group_id = matching.find_group_for_skill(skill_id)
+
+    if group_id is None:
+        return
+
+    state_key = "matching_" + group_id
+
+    if state_key not in st.session_state:
+        st.session_state[state_key] = {"items": matching.choose_items(group_id), "results": None}
+
+    round_state = st.session_state[state_key]
+    title = matching.MATCHING_GROUPS[group_id]["title"]
+
+    with st.expander("Match each sentence to its rule: " + title, key="learn_matching_" + group_id):
+        st.caption("Choose the rule each sentence uses. Practice only: it is saved, but your score does not change.")
+
+        if round_state["results"] is None:
+            draw_matching_form(group_id, round_state, state_key)
+            return
+
+        st.markdown(matching.make_score_text(round_state["results"]))
+
+        for result in round_state["results"]:
+            st.markdown(matching.make_result_markdown(result))
+
+        if st.button("New sentences", key=state_key + "_new"):
+            del st.session_state[state_key]
+            st.rerun()
+
+
 def draw_lesson(skill_id):
     skill = skills.get_skill(skill_id)
     stats = mastery.load_skill_stats(db.DEFAULT_DATABASE_PATH)
@@ -208,6 +267,7 @@ def draw_lesson(skill_id):
     draw_card(skill_id, explanation_language)
     draw_recent_mistakes(skill_id)
     draw_sorting(skill_id)
+    draw_matching(skill_id)
 
     if not lessons.can_practise(skill_id):
         st.caption("This skill has no fill-the-gap sentences yet (it comes with Fix the error).")
