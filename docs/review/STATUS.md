@@ -16,6 +16,9 @@ inversion never (an inverted sentence has a normal order with the same words). D
 trap nobody had confirmed, checked by a blind fixer (kept only when its one correction is the right sentence) and by
 a blind hand check (3 bad of 95 kept). `tutor/fix_error_check.py`.
 
+**New on Learn:** "Match each sentence to its rule" (tenses, conditionals, must / have to / can't), saved but never
+scored, like Sort the sentences. Try it in your browser test (for example the lesson Past simple).
+
 **Rule 4 is now in the code:** a Fix-the-error answer graded by the AI does not count for your score yet (a small
 line under the result says so). Answers graded by code still count.
 

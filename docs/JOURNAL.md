@@ -36,6 +36,12 @@ Newest entry at the top. One entry per work session.
   with the design labels, never a wrong answer called correct. Misses: "buyed" (the plan's rule: past simple right +
   irregular_verbs; Gemini: wrong) and "said to my colleague" (correct English; Gemini: wrong). Under 90%: the AI
   grades of fix the error still do not count. Gemini requests today: 108. 1262 tests.
+- Next "continue" (no answer about judge A, so not used): **Match each sentence to its rule** on the Learn page
+  (`tutor/matching.py`). 3 groups of rules (present and past tenses; conditionals; must, have to and can't), 2
+  sentences per rule each round, a select box per sentence. A bank written by Claude, reviewed by one subagent: 2
+  weak deductions replaced, the label "past to now" changed to "experience or result, no time said" (it did not
+  match the sentences). Saved as study rows, never scored (the same reason as sorting: a few choices can be a guess).
+  Each sentence uses only one form of its group, so it has one rule. No AI. 1270 tests. Commit `f862425`.
 ## 2026-12-13 - word order and capital letters (Claude alone, "continue, do everything you can today")
 
 - **Word order** (part 3 of the plan, `tutor/word_order.py`): the words of a reviewed bank sentence in a mixed order,
