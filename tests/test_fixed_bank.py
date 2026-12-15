@@ -51,7 +51,8 @@ def make_date(day, hour):
 # The size of each bank (my decisions: 30 for the first two, 40 for questions_negatives, 2026-12-04).
 BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40, "subject_pronouns": 30,
               "uncountable_nouns": 30, "future_forms": 30,
-              "past_perfect": 30, "spelling": 30, "modals_obligation": 30, "have_something_done": 24}
+              "past_perfect": 30, "spelling": 30, "modals_obligation": 30, "have_something_done": 24,
+              "used_to": 30, "passive_reporting": 24}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -448,7 +449,7 @@ def test_no_hint_gives_the_answer_or_do_does_did():
 # ---------- modals_obligation and have_something_done (tutor/fixed_bank_more.py, 2026-12-15) ----------
 
 def test_a_trap_of_the_new_banks_is_never_also_accepted():
-    for skill_id in ["modals_obligation", "have_something_done"]:
+    for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -474,3 +475,34 @@ def test_the_thief_item_has_its_own_why():
     exercise = find_bank_exercise("have_something_done", "He is upset")
 
     assert "he was the thief" in exercise.trap_why
+
+
+# ---------- used_to and passive_reporting (2026-12-15) ----------
+
+def test_the_used_to_clue_always_has_use_in_it():
+    # With only "(live)", "lived" would be right too.
+    assert skills.get_gap_clue("used_to") == "words"
+
+    for exercise in fixed_bank.get_bank_exercises("used_to"):
+        clue = exercise.prompt_text.split("(")[1].split(")")[0]
+
+        assert "use" in clue.split(" / "), exercise.prompt_text
+
+
+def test_didnt_used_to_is_never_a_trap():
+    # Many native speakers write "didn't used to", so the code must not call it wrong.
+    for exercise in fixed_bank.get_bank_exercises("used_to"):
+        assert "didn't used to" not in exercise.trap
+        assert not exercise.trap.startswith("did "), exercise.prompt_text
+
+
+def test_it_is_never_the_subject_of_a_reporting_trap():
+    # "It says that..." is right when "it" is a newspaper, so the trap has no subject at all.
+    for exercise in fixed_bank.get_bank_exercises("passive_reporting"):
+        assert not exercise.trap.startswith("it "), exercise.prompt_text
+
+
+def test_the_whys_of_used_to_and_passive_reporting_name_the_trap():
+    for skill_id in ["used_to", "passive_reporting"]:
+        for exercise in fixed_bank.get_bank_exercises(skill_id):
+            assert exercise.trap in exercise.trap_why, exercise.prompt_text

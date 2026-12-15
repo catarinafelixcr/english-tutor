@@ -22,12 +22,16 @@ from tutor.fixed_bank_more import (
     OBLIGATION_BANK,
     OBLIGATION_TRAPS,
     OBLIGATION_WHY_TEMPLATES,
+    REPORTING_BANK,
+    REPORTING_WHY_TEMPLATES,
+    USED_TO_BANK,
+    USED_TO_WHY_TEMPLATES,
 )
 from tutor.schemas import Exercise
 
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
                         "uncountable_nouns", "future_forms", "past_perfect", "spelling", "modals_obligation",
-                        "have_something_done"]
+                        "have_something_done", "used_to", "passive_reporting"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -853,6 +857,16 @@ def get_bank_exercises(skill_id):
     if skill_id == "have_something_done":
         for item in HAVE_DONE_BANK:
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], make_have_done_why(item)))
+
+    if skill_id == "used_to":
+        for item in USED_TO_BANK:
+            trap_why = USED_TO_WHY_TEMPLATES[item["kind"]].format(trap=item["trap"], answer=item["answer"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "passive_reporting":
+        for item in REPORTING_BANK:
+            trap_why = REPORTING_WHY_TEMPLATES[item["kind"]].format(trap=item["trap"], answer=item["answer"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises
 

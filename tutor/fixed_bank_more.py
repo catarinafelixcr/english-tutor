@@ -1,8 +1,10 @@
-"""Two more reviewed banks (2026-12-15): modals_obligation (B1) and have_something_done (B2).
+"""Four more reviewed banks (2026-12-15): modals_obligation (B1), have_something_done (B2), used_to (B1) and
+passive_reporting (C1).
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
-Written by Claude, reviewed by one subagent. Review file: docs/review/fixed_bank_obligation_have_done.md.
+Written by Claude, reviewed by one subagent. Review files: docs/review/fixed_bank_obligation_have_done.md
+and docs/review/fixed_bank_used_to_reporting.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -212,4 +214,198 @@ HAVE_DONE_BANK = [
     {"sentence": "The roof is fine now: we ___ (have / it / repair) last month.",
      "answer": "had it repaired", "trap": "had it repair", "kind": "form", "hint": "No more water in the house",
      "accepted": ["got it repaired"]},
+]
+
+
+# ---------- used_to ----------
+
+# The clue has "use" in it: with only "(live)", "lived" would be right too. "didn't used to" is never a trap: many
+# native speakers write it.
+USED_TO_WHY_TEMPLATES = {
+    "habit": ("A past habit or situation that is not true now is used to + verb: {answer}. \"{trap}\" is not "
+              "possible here: without did, the form is always used to, with a d. For a habit now (costumo), English "
+              "says \"I usually...\"."),
+    "negative": ("This is about the past, so English needs did: {answer}. \"{trap}\" is in the present, and used to "
+                 "(costumava) has no present form."),
+    "question": ("This is about the past, so the question needs did: {answer}. \"{trap}\" is in the present, and used "
+                 "to (costumava) has no present form."),
+    "be": ("be used to (estar habituado a) is followed by the -ing form: {answer}. Portuguese uses the infinitive "
+           "(habituado a fazer), so \"{trap}\" feels right, but it is wrong in English."),
+    "get": ("get used to (habituar-se a) is followed by the -ing form: {answer}. Portuguese uses the infinitive "
+            "(habituar-se a fazer), so \"{trap}\" feels right, but it is wrong in English."),
+}
+
+USED_TO_BANK = [
+    {"sentence": "I ___ (use / live) in Porto, but I moved to Lisbon five years ago.",
+     "answer": "used to live", "trap": "use to live", "kind": "habit", "hint": "An old address"},
+    {"sentence": "My father ___ (use / smoke), but he stopped when I was born.",
+     "answer": "used to smoke", "trap": "uses to smoke", "kind": "habit", "hint": "A bad habit that ended"},
+    {"sentence": "We ___ (use / have) a dog, but it died last year.",
+     "answer": "used to have", "trap": "use to have", "kind": "habit", "hint": "A pet the family misses"},
+    {"sentence": "She ___ (use / play) tennis every weekend, but now she has no time.",
+     "answer": "used to play", "trap": "uses to play", "kind": "habit", "hint": "A hobby before life got busy"},
+    {"sentence": "There ___ (use / be) a cinema in this street, but it closed in 2015.",
+     "answer": "used to be", "trap": "use to be", "kind": "habit", "hint": "The street has changed"},
+    {"sentence": "When I was a child, I ___ (use / spend) every summer at my grandmother's house.",
+     "answer": "used to spend", "trap": "use to spend", "kind": "habit", "hint": "Happy holidays long ago"},
+    {"sentence": "This building ___ (use / be) a school, but now it is a hotel.",
+     "answer": "used to be", "trap": "uses to be", "kind": "habit", "hint": "Guests sleep in the old classrooms"},
+    {"sentence": "He ___ (use / work) in a bank before he became a teacher.",
+     "answer": "used to work", "trap": "uses to work", "kind": "habit", "hint": "A change of career"},
+    {"sentence": "They ___ (use / go) to the office by car, but now they take the train.",
+     "answer": "used to go", "trap": "use to go", "kind": "habit", "hint": "A new way of travelling"},
+    {"sentence": "People ___ (use / write) more letters before email existed.",
+     "answer": "used to write", "trap": "use to write", "kind": "habit", "hint": "Paper, envelopes and stamps"},
+
+    {"sentence": "I ___ (not / use / like) olives, but now I love them.",
+     "answer": "didn't use to like", "trap": "don't use to like", "kind": "negative", "hint": "A change of taste",
+     "accepted": ["did not use to like", "used not to like", "never used to like",
+                  "used to not like"]},
+    {"sentence": "My sister ___ (not / use / drink) coffee, but now she has three cups a day.",
+     "answer": "didn't use to drink", "trap": "doesn't use to drink", "kind": "negative",
+     "hint": "A new morning habit",
+     "accepted": ["did not use to drink", "used not to drink", "never used to drink",
+                  "used to not drink"]},
+    {"sentence": "We ___ (not / use / eat) out much, but now we go to a restaurant every Friday.",
+     "answer": "didn't use to eat", "trap": "don't use to eat", "kind": "negative", "hint": "Dinner was usually at home",
+     "accepted": ["did not use to eat", "used not to eat", "never used to eat",
+                  "used to not eat"]},
+    {"sentence": "He ___ (not / use / speak) English at work, but now he has meetings in English every day.",
+     "answer": "didn't use to speak", "trap": "doesn't use to speak", "kind": "negative",
+     "hint": "His job has become more international",
+     "accepted": ["did not use to speak", "used not to speak", "never used to speak",
+                  "used to not speak"]},
+
+    {"sentence": "Where ___ (you / use / live) before you came to Lisbon?",
+     "answer": "did you use to live", "trap": "do you use to live", "kind": "question", "hint": "The old address"},
+    {"sentence": "What games ___ (you / use / play) when you were a child?",
+     "answer": "did you use to play", "trap": "do you use to play", "kind": "question", "hint": "Childhood fun"},
+    {"sentence": "How ___ (people / use / find) their way before phones had maps?",
+     "answer": "did people use to find", "trap": "do people use to find", "kind": "question",
+     "hint": "Travelling without GPS"},
+
+    {"sentence": "I have lived in London for ten years, so I ___ (be / use / drive) on the left now.",
+     "answer": "am used to driving", "trap": "am used to drive", "kind": "be", "hint": "It no longer feels strange",
+     "accepted": ["'m used to driving"]},
+    {"sentence": "She is a nurse, so she ___ (be / use / get) up at five, and it is not hard for her now.",
+     "answer": "is used to getting", "trap": "is used to get", "kind": "be", "hint": "Early mornings feel normal",
+     "accepted": ["'s used to getting"]},
+    {"sentence": "My parents sold their car two years ago, and now they ___ (be / use / take) the bus.",
+     "answer": "are used to taking", "trap": "are used to take", "kind": "be",
+     "hint": "Public transport feels normal", "accepted": ["'re used to taking"]},
+    {"sentence": "After a month in the new office, he still ___ (not / be / use / share) a desk.",
+     "answer": "isn't used to sharing", "trap": "isn't used to share", "kind": "be",
+     "hint": "He always had his own space", "accepted": ["is not used to sharing", "'s not used to sharing"]},
+    {"sentence": "I am Portuguese, so I ___ (not / be / use / eat) dinner at six: it feels too early.",
+     "answer": "am not used to eating", "trap": "am not used to eat", "kind": "be",
+     "hint": "A strange time for a meal", "accepted": ["'m not used to eating"]},
+    {"sentence": "After three years in this flat, we ___ (be / use / hear) the trains at night, so we sleep well.",
+     "answer": "are used to hearing", "trap": "are used to hear", "kind": "be", "hint": "The noise is normal for us",
+     "accepted": ["'re used to hearing"]},
+    {"sentence": "After ten years as a lawyer, I ___ (be / use / read) long reports.",
+     "answer": "am used to reading", "trap": "am used to read", "kind": "be", "hint": "Many pages feel normal",
+     "accepted": ["'m used to reading"]},
+    {"sentence": "It was her first time on stage, and she was nervous because she ___ (not / be / use / speak) in "
+                 "front of so many people.",
+     "answer": "wasn't used to speaking", "trap": "wasn't used to speak", "kind": "be",
+     "hint": "A big audience was new for her", "accepted": ["was not used to speaking"]},
+
+    {"sentence": "The new keyboard feels strange, but you will ___ (get / use / type) on it soon.",
+     "answer": "get used to typing", "trap": "get used to type", "kind": "get", "hint": "It will feel normal"},
+    {"sentence": "When I moved to Berlin, I slowly ___ (get / use / speak) German at work.",
+     "answer": "got used to speaking", "trap": "got used to speak", "kind": "get",
+     "hint": "It became normal after some time"},
+    {"sentence": "I can't ___ (get / use / wake) up so early: I am always tired.",
+     "answer": "get used to waking", "trap": "get used to wake", "kind": "get", "hint": "It still feels hard"},
+    {"sentence": "After a few months in Japan, he finally ___ (get / use / eat) with chopsticks.",
+     "answer": "got used to eating", "trap": "got used to eat", "kind": "get", "hint": "It became easy for him"},
+    {"sentence": "It takes time to ___ (get / use / live) alone.",
+     "answer": "get used to living", "trap": "get used to live", "kind": "get",
+     "hint": "An empty flat feels strange at first"},
+]
+
+
+# ---------- passive_reporting ----------
+
+# "It says that..." is never a trap: it is right when "it" is a newspaper. The trap leaves the subject out, like
+# Portuguese (diz-se que).
+REPORTING_WHY_TEMPLATES = {
+    "it": ("An English sentence needs a subject. Portuguese says diz-se que, pensa-se que, with no subject, so "
+           "\"{trap}\" feels right, but English says {answer} that..."),
+    "person": ("After a subject like this one, the reporting passive is be + past participle + to + verb: {answer}. "
+               "\"{trap}\" is not possible in this sentence."),
+    "past": ("The action is in the past, but people say or believe it now, so English uses to have + past participle: "
+             "{answer}. \"{trap}\" is about the present or the future."),
+}
+
+REPORTING_BANK = [
+    {"sentence": "In my village ___ (it / say) that the old castle has a ghost.",
+     "answer": "it is said", "trap": "says", "kind": "it", "hint": "A story that everybody tells",
+     "accepted": ["it's said"]},
+    {"sentence": "Nowadays ___ (it / think) that too much sugar is bad for the heart.",
+     "answer": "it is thought", "trap": "thinks", "kind": "it", "hint": "The general opinion about food",
+     "accepted": ["it's thought"]},
+    {"sentence": "At work ___ (it / expect) that the director will leave soon.",
+     "answer": "it is expected", "trap": "expects", "kind": "it", "hint": "Nobody will be surprised",
+     "accepted": ["it's expected"]},
+    {"sentence": "In many countries ___ (it / believe) that the number 13 brings bad luck.",
+     "answer": "it is believed", "trap": "believes", "kind": "it", "hint": "A common superstition",
+     "accepted": ["it's believed"]},
+    {"sentence": "Today ___ (it / know) that smoking causes cancer.",
+     "answer": "it is known", "trap": "knows", "kind": "it", "hint": "A fact from medicine",
+     "accepted": ["it's known"]},
+    {"sentence": "On the radio this morning ___ (it / report) that two climbers are missing.",
+     "answer": "it was reported", "trap": "reported", "kind": "it", "hint": "Bad news from the mountains",
+     "accepted": ["it has been reported", "it's been reported"]},
+    {"sentence": "In Portugal ___ (it / say) that Saint Martin brings good weather in November.",
+     "answer": "it is said", "trap": "says", "kind": "it", "hint": "A tradition about a warm autumn week",
+     "accepted": ["it's said"]},
+    {"sentence": "In this region ___ (it / estimate) that one house in five is empty.",
+     "answer": "it is estimated", "trap": "estimates", "kind": "it", "hint": "Not an exact number",
+     "accepted": ["it's estimated", "it has been estimated", "it's been estimated"]},
+    {"sentence": "At the moment ___ (it / hope) that the new bridge will open in May.",
+     "answer": "it is hoped", "trap": "hopes", "kind": "it", "hint": "Everybody wants this date",
+     "accepted": ["it's hoped"]},
+    {"sentence": "In football ___ (it / say) that the best team does not always win.",
+     "answer": "it is said", "trap": "says", "kind": "it", "hint": "A popular idea about sport",
+     "accepted": ["it's said"]},
+
+    {"sentence": "The new hospital ___ (say / be) the best in the country today.",
+     "answer": "is said to be", "trap": "is said that is", "kind": "person", "hint": "A very good reputation"},
+    {"sentence": "The stolen painting ___ (believe / be) in a private house now.",
+     "answer": "is believed to be", "trap": "is believed that is", "kind": "person", "hint": "A mystery about art"},
+    {"sentence": "This restaurant ___ (say / have) the best fish in town.",
+     "answer": "is said to have", "trap": "is said that has", "kind": "person", "hint": "Everybody recommends it"},
+    {"sentence": "The president ___ (expect / arrive) at six this evening.",
+     "answer": "is expected to arrive", "trap": "is expected that arrives", "kind": "person",
+     "hint": "The official plan for the visit", "accepted": ["was expected to arrive"]},
+    {"sentence": "The two companies ___ (think / have) the same owner now.",
+     "answer": "are thought to have", "trap": "are thought that have", "kind": "person",
+     "hint": "A popular opinion about two businesses"},
+    {"sentence": "Prices ___ (expect / rise) again next year.",
+     "answer": "are expected to rise", "trap": "are expected that rise", "kind": "person",
+     "hint": "Bad news for shoppers"},
+    {"sentence": "My neighbour never talks about money, but he ___ (say / be) very rich.",
+     "answer": "is said to be", "trap": "is said that is", "kind": "person", "hint": "A rumour in the street",
+     "accepted": ["'s said to be"]},
+    {"sentence": "Cats ___ (know / sleep) more than twelve hours a day.",
+     "answer": "are known to sleep", "trap": "are known that sleep", "kind": "person", "hint": "A fact about pets"},
+
+    {"sentence": "The police are looking for the thief, who ___ (believe / leave) the country last night.",
+     "answer": "is believed to have left", "trap": "is believed to leave", "kind": "past", "hint": "A quick escape"},
+    {"sentence": "The writer ___ (say / write) her first book when she was only twelve.",
+     "answer": "is said to have written", "trap": "is said to write", "kind": "past", "hint": "A very young talent",
+     "accepted": ["was said to have written"]},
+    {"sentence": "The ship ___ (think / sink) in a storm in 1650.",
+     "answer": "is thought to have sunk", "trap": "is thought to sink", "kind": "past", "hint": "Lost at sea",
+     "accepted": ["was thought to have sunk", "is thought to have been sunk"]},
+    {"sentence": "The old king ___ (say / die) of a broken heart in 1820.",
+     "answer": "is said to have died", "trap": "is said to die", "kind": "past", "hint": "A sad story from history",
+     "accepted": ["was said to have died"]},
+    {"sentence": "The fire ___ (believe / start) in the kitchen last night.",
+     "answer": "is believed to have started", "trap": "is believed to start", "kind": "past",
+     "hint": "What the firefighters think", "accepted": ["was believed to have started", "is believed to have been started"]},
+    {"sentence": "The two ministers ___ (report / meet) in secret last week.",
+     "answer": "are reported to have met", "trap": "are reported to meet", "kind": "past",
+     "hint": "A story in the newspapers", "accepted": ["were reported to have met"]},
 ]

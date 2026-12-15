@@ -5,10 +5,12 @@
 ## Now
 
 **2026-12-15, whole journey tested by a script:** each exercise type now offers only skills with sentences. Before
-your browser test: Verb to be has only 5 saved sentences and the test needs about 11, so do it when Gemini is not busy.
+your browser test: Verb to be has only 6 saved sentences and the test needs about 11.
 **New banks:** modals_obligation (30) and have_something_done (24), in Fill the gap and Fix the error, no Gemini
 (`docs/review/fixed_bank_obligation_have_done.md`).
-**Next task:** reviewed banks for used_to and passive_reporting (0 usable Fill the gap sentences).
+Also used_to (30) and passive_reporting (24) (`docs/review/fixed_bank_used_to_reporting.md`).
+**Next task:** a reviewed bank for to_be (Claude's suggestion): 2 more refills today gave 1 sentence (6 in stock), and
+your browser test needs about 11. After that: refills, because 29 Gemini skills have only 1 to 4 unused sentences.
 
 **2026-12-15:** Word order now also has too_enough and have_something_done: 32 sentences written by hand and reviewed
 (`docs/review/word_order_bank.md`), no AI. Details: `docs/review/2026-12-15-session.md`.

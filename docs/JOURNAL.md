@@ -23,6 +23,11 @@ Newest entry at the top. One entry per work session.
   `tutor/fixed_bank_more.py`; both work in Fill the gap and Fix the error, with no Gemini. One subagent reviewed them:
   19 of 54 changed, mostly because the "wrong" sentence could be correct English ("We had checked our passports").
   Lesson: in Fix the error there is no clue, so the sentence itself must prove that the trap is wrong.
+- Next "continue": reviewed banks for **used_to** (30) and **passive_reporting** (24), the last two skills with no
+  sentences. The used_to clue has "use" in it, because with only "(live)" the answer "lived" is right too. One subagent
+  reviewed them: 3 must fix and about 14 doubtful, fixed. The best catch was in my explanation: "use to live does not
+  exist" is false, because "didn't use to live" is right.
+- Verb to be: 2 more refill tries (12 requests), 1 new sentence (#923), 6 in stock.
 - Details: `docs/review/2026-12-15-session.md`.
 
 ## 2026-12-14 - word order made by Gemini (Claude alone, "do as much as you can")

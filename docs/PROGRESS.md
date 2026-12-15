@@ -105,6 +105,7 @@ Not started.
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-15: 4 more reviewed banks, no Gemini: modals_obligation (30), have_something_done (24), used_to (30), passive_reporting (24), `tutor/fixed_bank_more.py`. The stock of the Gemini skills is low: 29 of them have only 1 to 4 unused sentences at their own level.
 - 2026-12-03: new stock in the new database (119 exercises, 27 reported, 9 traps dropped by Claude's hand review; MD1 batch done; subir still has no good exercise). Details: `docs/review/2026-12-03-session.md`.
 - 2026-12-03: new computer, old database lost. Backup built (`tutor/backup.py`, `python -m scripts.backup_db`, automatic once a day when the app opens). `BACKUP_FOLDER` set to a folder in Google Drive for desktop (G:); the command works.
 - 2026-12-03 (session 2, Claude alone): rule d (a skill with at least 3 bad sentences and a bad rate above 30% stops creating new ones), make_do noun check, the blind solver measured on the 119 labelled exercises. Details: `docs/review/2026-12-03-session-2.md`.

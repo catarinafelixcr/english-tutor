@@ -212,7 +212,7 @@ GAP_CLUES = {
     "to_be": "none", "there_is_are": "none", "present_simple": "base_word", "present_continuous": "base_word",
     "past_simple": "base_word", "irregular_verbs": "base_word", "past_continuous": "base_word",
     "present_perfect": "base_word", "present_perfect_for_since": "base_word", "future_forms": "base_word",
-    "used_to": "base_word", "gerund_infinitive": "base_word", "past_perfect": "base_word",
+    "used_to": "words", "gerund_infinitive": "base_word", "past_perfect": "base_word",
     "reported_speech": "portuguese",
 
     # modals
@@ -233,7 +233,7 @@ GAP_CLUES = {
     "wish": "base_word", "mixed_conditionals": "base_word",
 
     # passive voice and word order
-    "passive_voice": "base_word", "have_something_done": "words", "passive_reporting": "base_word",
+    "passive_voice": "base_word", "have_something_done": "words", "passive_reporting": "words",
     "questions_negatives": "words", "adjective_position": "words", "adverb_position": "words",
     "indirect_questions": "words", "inversion": "words",
 
