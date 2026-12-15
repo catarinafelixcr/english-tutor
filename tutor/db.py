@@ -731,6 +731,21 @@ def save_notice_shown(skill_id, kind, day, database_path=DEFAULT_DATABASE_PATH):
         connection.execute(query, (skill_id, kind, day, to_iso_text(utc_now())))
 
 
+def get_skill_ids_by_type(exercise_type, database_path=DEFAULT_DATABASE_PATH):
+    # The skills with at least one saved exercise of one Practice type, answered or not.
+    query = "SELECT DISTINCT skill_id FROM exercises WHERE exercise_type = ? ORDER BY skill_id"
+
+    with connect(database_path) as connection:
+        skill_rows = connection.execute(query, (exercise_type,)).fetchall()
+
+    skill_ids = []
+
+    for skill_row in skill_rows:
+        skill_ids.append(skill_row[0])
+
+    return skill_ids
+
+
 def get_exercise_ids_by_type(exercise_type, database_path=DEFAULT_DATABASE_PATH):
     # The ids of every exercise of one Practice type ("gap", "fix_error", "word_order").
     query = "SELECT id FROM exercises WHERE exercise_type = ? ORDER BY id"

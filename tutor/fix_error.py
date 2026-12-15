@@ -209,6 +209,14 @@ def save_missing_fix_error_exercises(database_path=db.DEFAULT_DATABASE_PATH):
     return new_copy_count
 
 
+def get_offered_skill_ids(database_path=db.DEFAULT_DATABASE_PATH):
+    # The skills the Practice selector shows for fix the error: the ones with sentences. A skill whose sentences were
+    # all answered stays in the list (the page then says there are none left).
+    save_missing_fix_error_exercises(database_path)
+
+    return db.get_skill_ids_by_type("fix_error", database_path)
+
+
 def get_levels_up_to(level):
     # "B1" → ["A2", "B1"]: a skill of a lower level is still practice at my level.
     levels_up_to = []

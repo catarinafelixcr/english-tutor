@@ -927,9 +927,14 @@ def test_fix_error_a_change_outside_the_mistake_saves_nothing(database_path, mon
     assert count_attempts(database_path) == 0
 
 
-def test_fix_error_a_skill_with_no_copies_shows_a_message(database_path, monkeypatch):
+def raise_no_fix_error_sentences(level, skill_id, database_path):
+    raise fix_error.NoFixErrorSentencesError(fix_error.NO_SENTENCES_MESSAGE)
+
+
+def test_fix_error_with_no_sentences_left_shows_a_message(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    page = open_fix_error_page("subject_pronouns")
+    monkeypatch.setattr(fix_error, "get_next_fix_error_exercise", raise_no_fix_error_sentences)
+    page = open_fix_error_page("possessive_pronouns")
 
     assert len(page.exception) == 0
     assert fix_error.NO_SENTENCES_MESSAGE in get_page_text(page)
@@ -994,12 +999,57 @@ def test_word_order_other_words_save_nothing(database_path, monkeypatch):
     assert count_attempts(database_path) == 0
 
 
-def test_word_order_a_skill_with_no_sentences_shows_a_message(database_path, monkeypatch):
+def raise_no_word_order_sentences(level, skill_id, database_path):
+    raise word_order.NoWordOrderSentencesError(word_order.NO_SENTENCES_MESSAGE)
+
+
+def test_word_order_with_no_sentences_left_shows_a_message(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("subject_pronouns", monkeypatch)
+    monkeypatch.setattr(word_order_ai, "get_next_word_order_exercise", raise_no_word_order_sentences)
+    page = open_word_order_page("adjective_position", monkeypatch)
 
     assert len(page.exception) == 0
     assert word_order.NO_SENTENCES_MESSAGE in get_page_text(page)
+
+
+# ---------- the skills offered for each exercise type (2026-12-15) ----------
+
+def test_word_order_offers_only_skills_with_sentences(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    monkeypatch.setattr(word_order_ai, "GEMINI_WORD_ORDER_SKILL_IDS", [])
+    page = open_page()
+    gap_option_count = len(page.selectbox(key="practice_skill_id").options)
+
+    page.segmented_control(key="practice_exercise_type").set_value("word_order").run()
+
+    # A2: "Any skill" and the two bank skills. "Verb to be" has no word-order sentence.
+    assert gap_option_count > 3
+    assert len(page.selectbox(key="practice_skill_id").options) == 3
+
+
+def test_a_skill_with_no_sentences_of_the_new_type_goes_back_to_any_skill(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = open_page()
+    page.selectbox(key="practice_skill_id").set_value("to_be").run()
+
+    page.segmented_control(key="practice_exercise_type").set_value("word_order").run()
+
+    assert len(page.exception) == 0
+    assert page.selectbox(key="practice_skill_id").value is None
+    assert page.session_state["practice_exercise"].exercise_type == "word_order"
+
+
+def test_a_lesson_is_always_fill_the_gap(database_path, monkeypatch):
+    install_fake_ask(monkeypatch, [])
+    page = AppTest.from_file(PAGE_PATH, default_timeout=15)
+    page.session_state["practice_exercise_type"] = "word_order"
+    page.session_state["practice_lesson"] = lessons.start_lesson("to_be", "new")
+    page.run()
+
+    assert page.session_state["practice_lesson"] is not None
+    assert page.selectbox(key="practice_skill_id").value == "to_be"
+    assert page.session_state["practice_exercise"].exercise_type == "gap"
+
 
 def test_fix_error_offers_capital_letters_and_fill_the_gap_does_not(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])

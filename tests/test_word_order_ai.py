@@ -212,6 +212,19 @@ def test_with_no_ai_skill_practice_never_asks_the_ai(database_path, monkeypatch)
     assert fake_ask.request_count == 0
 
 
+def test_any_skill_with_a_busy_ai_gives_a_saved_sentence_of_another_skill(database_path, monkeypatch):
+    # The mix chooses an AI skill with an empty stock, and the AI is busy: a bank sentence, never an error.
+    def raise_busy(*arguments):
+        raise llm.AIUnavailableError("busy")
+
+    monkeypatch.setattr(llm, "ask", raise_busy)
+    monkeypatch.setattr(word_order_ai, "choose_skill_for_any_skill", lambda *arguments: "indirect_questions")
+
+    exercise_id, exercise = word_order_ai.get_next_word_order_exercise("C1", None, database_path, random.Random(1))
+
+    assert exercise.model == word_order.WORD_ORDER_MODEL
+
+
 def test_an_ai_skill_with_an_empty_stock_is_refilled(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, FakeAsk(GOOD_ITEMS))
     monkeypatch.setattr(word_order_ai, "GEMINI_WORD_ORDER_SKILL_IDS", ["adverb_position"])

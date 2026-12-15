@@ -149,6 +149,8 @@ def apply_lesson_filters():
     st.session_state.practice_level = lessons.choose_practice_level(st.session_state.get("practice_level"),
                                                                     lesson["skill_id"])
     st.session_state.practice_skill_id = lesson["skill_id"]
+    # A lesson is always 5 fill-the-gap sentences: the skill may have none in the other exercise types.
+    st.session_state.practice_exercise_type = "gap"
     lesson["filters_applied"] = True
 
 
@@ -160,6 +162,31 @@ def set_starting_choices():
 
     if "practice_level" not in st.session_state:
         st.session_state.practice_level = skills.VALID_LEVELS[0]
+
+
+def make_skill_options(exercise_type, level):
+    # "Any skill" (None), then the skills of the level that have sentences of this exercise type.
+    skill_options = [None]
+    level_skill_ids = []
+
+    for skill in skills.get_fill_the_gap_skills_for_level(level):
+        level_skill_ids.append(skill["id"])
+
+    if exercise_type == "gap":
+        return skill_options + level_skill_ids
+
+    if exercise_type == "fix_error":
+        offered_skill_ids = fix_error.get_offered_skill_ids(db.DEFAULT_DATABASE_PATH)
+        # Capital letters exist only in fix the error (an A2 skill, so it fits every level).
+        level_skill_ids.append("capitalization")
+    else:
+        offered_skill_ids = word_order_ai.get_offered_skill_ids(db.DEFAULT_DATABASE_PATH)
+
+    for skill_id in level_skill_ids:
+        if skill_id in offered_skill_ids:
+            skill_options.append(skill_id)
+
+    return skill_options
 
 
 def draw_choices():
@@ -180,17 +207,11 @@ def draw_choices():
                              format_func=practice_view.EXERCISE_TYPE_NAMES.get, key="practice_exercise_type")
         level = st.segmented_control("Level", skills.VALID_LEVELS, required=True, key="practice_level")
 
-        skill_options = [None]
+        skill_options = make_skill_options(st.session_state.practice_exercise_type, level)
 
-        for skill in skills.get_fill_the_gap_skills_for_level(level):
-            skill_options.append(skill["id"])
-
-        # Capital letters exist only in fix the error (an A2 skill, so it fits every level).
-        if st.session_state.practice_exercise_type == "fix_error":
-            skill_options.append("capitalization")
-
-        # The skill I had is above the new level: back to "Any skill". This must happen BEFORE the selectbox is
-        # drawn (Streamlit refuses a change to a widget's value after the widget is on the page).
+        # The skill I had is above the new level, or has no sentences of this exercise type: back to "Any skill".
+        # This must happen BEFORE the selectbox is drawn (Streamlit refuses a change to a widget's value after the
+        # widget is on the page).
         if st.session_state.get("practice_skill_id") not in skill_options:
             st.session_state.practice_skill_id = None
 

@@ -322,6 +322,18 @@ def get_enabled_skill_ids(level):
     return enabled_skill_ids
 
 
+def get_offered_skill_ids(database_path=db.DEFAULT_DATABASE_PATH):
+    # The skills the Practice selector shows for word order: the ones with sentences, and the AI skills (refilled).
+    word_order.save_missing_word_order_exercises(database_path)
+    offered_skill_ids = db.get_skill_ids_by_type("word_order", database_path)
+
+    for skill_id in GEMINI_WORD_ORDER_SKILL_IDS:
+        if skill_id not in offered_skill_ids:
+            offered_skill_ids.append(skill_id)
+
+    return offered_skill_ids
+
+
 def choose_skill_for_any_skill(level, database_path, random_generator):
     # A skill at random among the skills with sentences ready and the AI skills of my level (they can be refilled).
     skill_ids = set(get_enabled_skill_ids(level))
@@ -366,12 +378,25 @@ def get_next_word_order_exercise(level, skill_id=None, database_path=db.DEFAULT_
     # Returns (exercise id, Exercise). The bank sentences first go into the database (no AI).
     word_order.save_missing_word_order_exercises(database_path)
 
-    if skill_id is None:
-        skill_id = choose_skill_for_any_skill(level, database_path, random_generator)
+    if skill_id is not None:
+        refill_if_needed(level, skill_id, database_path)
+
+        return word_order.get_next_word_order_exercise(level, skill_id, database_path, random_generator)
+
+    skill_id = choose_skill_for_any_skill(level, database_path, random_generator)
 
     if skill_id is None:
         raise word_order.NoWordOrderSentencesError(word_order.NO_SENTENCES_MESSAGE)
 
-    refill_if_needed(level, skill_id, database_path)
+    # With "any skill", a busy AI never stops me while another skill has sentences ready.
+    try:
+        refill_if_needed(level, skill_id, database_path)
+    except llm.AIError:
+        ready_count = count_stock(level, None, database_path)
+
+        if ready_count == 0:
+            raise
+
+        skill_id = None
 
     return word_order.get_next_word_order_exercise(level, skill_id, database_path, random_generator)
