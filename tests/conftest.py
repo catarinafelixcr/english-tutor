@@ -36,3 +36,9 @@ def any_skill_without_the_mix(request, monkeypatch):
         return
 
     monkeypatch.setattr(exercises, "choose_skill_for_any_skill", no_mix)
+
+
+@pytest.fixture(autouse=True)
+def dropped_exercises_go_to_a_temporary_log(tmp_path, monkeypatch):
+    # Without this, the fake items of the tests were written into my real logs/dropped_exercises.jsonl (2026-12-15).
+    monkeypatch.setattr(exercises, "DROPPED_EXERCISES_LOG_PATH", tmp_path / "dropped_exercises_of_the_test.jsonl")

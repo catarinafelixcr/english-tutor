@@ -1,6 +1,7 @@
 """Refill the exercise stock of the REAL database, with a request cap (2026-12-05).
 
     python -m scripts.refill_stock --max-requests 80
+    python -m scripts.refill_stock --max-requests 20 --skills to_be used_to    (only these skills)
 
 It uses the normal Practice path, exercises.refill_stock(): one create request for a batch of 5, then the blind
 solver; only the sentences the code and the solver keep are saved. Not an experiment: nothing is compared, the
@@ -76,11 +77,15 @@ def can_start_a_batch(requests_used, max_requests):
     return requests_used + llm.MAX_REQUESTS_PER_BUDGET <= max_requests
 
 
-def run_refill(max_requests, database_path=db.DEFAULT_DATABASE_PATH):
+def run_refill(max_requests, database_path=db.DEFAULT_DATABASE_PATH, only_skill_ids=None):
     # Returns (the ids of the new exercises, the requests used, the reason it stopped).
+    # only_skill_ids: refill only these skills (None = every skill that may ask the AI).
     paused_skill_ids = quality.find_paused_skill_ids(database_path)
     refill_skill_ids = choose_refill_skill_ids(paused_skill_ids)
     stock_counts = {}
+
+    if only_skill_ids is not None:
+        refill_skill_ids = [skill_id for skill_id in refill_skill_ids if skill_id in only_skill_ids]
 
     for skill_id in refill_skill_ids:
         stock_counts[skill_id] = count_stock(skill_id, database_path)
@@ -178,9 +183,12 @@ def read_new_exercise_ids(largest_id_at_start, database_path):
 def main():
     parser = argparse.ArgumentParser(description="Refill the stock of the real database, with a request cap.")
     parser.add_argument("--max-requests", type=int, required=True, help="the most AI requests this run may send")
+    parser.add_argument("--skills", nargs="+", choices=[skill["id"] for skill in skills.SKILLS], default=None,
+                        help="refill only these skills")
     arguments = parser.parse_args()
 
-    new_exercise_ids, requests_used, stop_reason = run_refill(arguments.max_requests)
+    new_exercise_ids, requests_used, stop_reason = run_refill(arguments.max_requests, db.DEFAULT_DATABASE_PATH,
+                                                              arguments.skills)
 
     print()
     print("Stopped:", stop_reason)

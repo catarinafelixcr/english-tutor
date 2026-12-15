@@ -13,6 +13,12 @@ Newest entry at the top. One entry per work session.
   sentence: "I had my hair cut" = "I had cut my hair", "He drives too fast" = "He drives fast too". The bank never uses
   these forms ("She is having her hair cut", "too tired to cook" are safe), and a test guards it.
 - One subagent reviewed the bank (2 to fix, 3 doubtful): all 5 changed. 1273 tests, 0 Gemini requests.
+- Next "continue": a script did my browser test on a copy of the database, with a fake AI. No crash, but it found that
+  Word order offered 49 skills when only 8 have sentences (Fix the error: 13 empty ones). Now each exercise type shows
+  only skills with sentences; a lesson is always fill the gap; a busy Gemini never blocks word order with "Any skill".
+- Refill of 8 skills with few sentences (53 requests, Gemini busy most of the time): 8 good new sentences. 4 skills
+  (modals_obligation, have_something_done, used_to, passive_reporting) need a reviewed bank: their sentences almost
+  always have two right answers ("have to" / "must"). have_something_done is paused in Fill the gap (rule d).
 - Details: `docs/review/2026-12-15-session.md`.
 
 ## 2026-12-14 - word order made by Gemini (Claude alone, "do as much as you can")

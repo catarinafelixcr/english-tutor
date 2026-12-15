@@ -55,7 +55,7 @@ Done when: you can do 20 sentences without an app error, every attempt is in the
 - [x] Part 3: the Learn page (reviewed card + my last mistakes + 5 sentences, no AI)
 - [x] Part 4: Home (goal, streak, study first), the AI counter, the any-skill mix
 - [x] A test database for browser tests (`python -m scripts.run_test_app`)
-- [ ] My browser test (Step 2 and Step 3 together, on the test copy)
+- [ ] My browser test (Step 2 and Step 3 together, on the test copy). 2026-12-15: Claude ran it with a script and a fake AI (no crash, 3 fixes, `docs/review/2026-12-15-session.md`); my own test is still open
 
 Done when: you answer verb to be wrong 6 times on purpose, the app tells you to study it, the lesson uses your own mistakes, and Practice gives you more sentences about it.
 
