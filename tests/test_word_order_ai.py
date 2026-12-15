@@ -208,7 +208,7 @@ def test_with_no_ai_skill_practice_never_asks_the_ai(database_path, monkeypatch)
 
     exercise_id, exercise = word_order_ai.get_next_word_order_exercise("C1", None, database_path, random.Random(1))
 
-    assert exercise.skill_id in ["adjective_position", "questions_negatives"]
+    assert exercise.model == word_order.WORD_ORDER_MODEL
     assert fake_ask.request_count == 0
 
 

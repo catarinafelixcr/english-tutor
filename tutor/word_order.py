@@ -9,6 +9,8 @@ have a second natural order ("In winter I wear warm clothes" = "I wear warm clot
 in OTHER_NATURAL_ORDERS are used, each with every other natural order written by hand. A sentence with too many
 natural orders is simply not in the list ("when in doubt, drop").
 
+Two more skills have their own sentences, written only for word order: tutor/word_order_bank.py (2026-12-15).
+
 Grading, all in code:
     the same words in the right order or in another listed order → correct
     the same words in another order → wrong (with the right sentence)
@@ -18,7 +20,8 @@ Grading, all in code:
 import random
 
 from tutor import db, fix_error, fixed_bank, grading, skills
-from tutor.schemas import Attempt
+from tutor.schemas import Attempt, Exercise
+from tutor.word_order_bank import WORD_ORDER_BANK
 
 # The model of every word-order exercise. Not fixed_bank.BANK_MODEL: a word-order exercise is never a gap item.
 WORD_ORDER_MODEL = "word_order_from_bank"
@@ -238,6 +241,33 @@ def get_bank_sources():
     return sources
 
 
+def make_written_exercises():
+    # One exercise per sentence of tutor/word_order_bank.py (sentences written only for word order).
+    written_exercises = []
+
+    for skill_id, orders_by_sentence in WORD_ORDER_BANK.items():
+        skill_level = skills.get_skill(skill_id)["level"]
+
+        for right_sentence, accepted_orders in orders_by_sentence.items():
+            mixed_words = shuffle_words(right_sentence, accepted_orders)
+            written_exercises.append(Exercise(section="practice", exercise_type="word_order", skill_id=skill_id,
+                                              level=skill_level, prompt_text=WORD_SEPARATOR.join(mixed_words),
+                                              expected_answer=right_sentence, accepted_answers=list(accepted_orders),
+                                              model=WORD_ORDER_MODEL))
+
+    return written_exercises
+
+
+def make_all_word_order_exercises():
+    # The copies of the gap bank items, then the sentences written only for word order.
+    word_order_exercises = []
+
+    for bank_exercise in get_bank_sources():
+        word_order_exercises.append(make_word_order_exercise(bank_exercise))
+
+    return word_order_exercises + make_written_exercises()
+
+
 def get_saved_keys(database_path):
     # (skill id, right sentence) of every word-order exercise already saved, so one is never saved twice.
     query = "SELECT skill_id, expected_answer FROM exercises WHERE exercise_type = 'word_order' AND model = ?"
@@ -258,13 +288,13 @@ def save_missing_word_order_exercises(database_path=db.DEFAULT_DATABASE_PATH):
     saved_keys = get_saved_keys(database_path)
     new_exercise_count = 0
 
-    for bank_exercise in get_bank_sources():
-        exercise_key = (bank_exercise.skill_id, fix_error.make_right_sentence(bank_exercise))
+    for word_order_exercise in make_all_word_order_exercises():
+        exercise_key = (word_order_exercise.skill_id, word_order_exercise.expected_answer)
 
         if exercise_key in saved_keys:
             continue
 
-        db.save_exercise(make_word_order_exercise(bank_exercise), database_path)
+        db.save_exercise(word_order_exercise, database_path)
         saved_keys.add(exercise_key)
         new_exercise_count = new_exercise_count + 1
 

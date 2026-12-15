@@ -21,7 +21,8 @@ from tutor.schemas import Exercise
 # 2026-12-14 (three rounds, blind, docs/review/2026-12-14-session.md), kept items: indirect_questions 1 bad of 12,
 # adverb_position 0 bad of 7 with the code check of movable words, phrasal_verbs_separable 4 of 16 in all and 0 of 5
 # in round 3 (with the check of movable clauses). Not yet: have_something_done 3 of 7 (place phrases that move),
-# too_enough 10 of 15 (odd meanings). Under 30% bad is the rule.
+# too_enough 10 of 15 (odd meanings). Under 30% bad is the rule. Since 2026-12-15 these two use hand-written sentences
+# (tutor/word_order_bank.py).
 GEMINI_WORD_ORDER_SKILL_IDS = ["indirect_questions", "adverb_position", "phrasal_verbs_separable"]
 
 MINIMUM_WORD_COUNT = 5

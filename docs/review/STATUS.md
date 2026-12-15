@@ -1,14 +1,17 @@
 # Where we are (updated by Claude after each task)
 
-**Last update:** 2026-12-14
+**Last update:** 2026-12-15
 
 ## Now
+
+**2026-12-15:** Word order now also has too_enough and have_something_done: 32 sentences written by hand and reviewed
+(`docs/review/word_order_bank.md`), no AI. Details: `docs/review/2026-12-15-session.md`.
 
 **2026-12-14** (you: "do as much as you can"): **word order made by Gemini** is built and ON for 3 skills:
 indirect_questions, adverb_position, phrasal_verbs_separable. Gemini writes the sentence and every other order; the
 code refuses words and clauses that can move ("now", "please", "before I start"); a blind solver that sees only the
 mixed words drops an item with an unlisted order; grading stays in code. A blind experiment in 3 rounds (73 requests)
-decided which skills: under 30% bad, your rule for paused skills. have_something_done and too_enough stay off;
+decided which skills: under 30% bad, your rule for paused skills. have_something_done and too_enough stay off for Gemini;
 inversion never (an inverted sentence has a normal order with the same words). Details:
 `docs/review/2026-12-14-session.md`.
 
@@ -38,6 +41,7 @@ Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Gemini requests used by Claude today
 
+2026-12-15: 0.
 2026-12-14: 108 (of 150): 73 word-order experiment, 25 fix-the-error check, 10 fix-the-error gold rows.
 
 ## Open questions for Catarina

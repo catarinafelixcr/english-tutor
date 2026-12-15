@@ -5,6 +5,16 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-15 - word order for too / enough and have something done (Claude alone, "continue")
+
+- 32 sentences written by hand (16 per skill, `tutor/word_order_bank.py`), because Gemini's were bad too often
+  (10 of 15 and 3 of 7 on 2026-12-14). No AI: graded by code.
+- What we learned: some grammar cannot be tested fairly with word order, because the same words make a second correct
+  sentence: "I had my hair cut" = "I had cut my hair", "He drives too fast" = "He drives fast too". The bank never uses
+  these forms ("She is having her hair cut", "too tired to cook" are safe), and a test guards it.
+- One subagent reviewed the bank (2 to fix, 3 doubtful): all 5 changed. 1273 tests, 0 Gemini requests.
+- Details: `docs/review/2026-12-15-session.md`.
+
 ## 2026-12-14 - word order made by Gemini (Claude alone, "do as much as you can")
 
 - Part 4 of the plan: `tutor/word_order_ai.py`. Gemini writes 5 sentences on one skill with every other natural order;

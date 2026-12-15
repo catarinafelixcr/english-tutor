@@ -6,6 +6,7 @@ import pytest
 
 from tutor import db, fix_error, fixed_bank, skills, word_order
 from tutor.schemas import Exercise
+from tutor.word_order_bank import WORD_ORDER_BANK
 
 
 @pytest.fixture
@@ -35,6 +36,16 @@ def save_exercise(database_path, exercise=None):
 def get_attempt_rows(database_path):
     with db.connect(database_path) as connection:
         return connection.execute("SELECT verdict, graded_by, error_type, correction FROM attempts").fetchall()
+
+
+def get_all_listed_orders():
+    # (right sentence, its other natural orders) of the gap-bank sentences and of the written ones.
+    listed_orders = list(word_order.OTHER_NATURAL_ORDERS.items())
+
+    for orders_by_sentence in WORD_ORDER_BANK.values():
+        listed_orders = listed_orders + list(orders_by_sentence.items())
+
+    return listed_orders
 
 
 # ---------- the skills ----------
@@ -72,14 +83,14 @@ def test_every_listed_sentence_is_a_current_bank_sentence():
 
 
 def test_every_other_order_uses_the_same_words_in_another_order():
-    for right_sentence, other_orders in word_order.OTHER_NATURAL_ORDERS.items():
+    for right_sentence, other_orders in get_all_listed_orders():
         for other_order in other_orders:
             assert word_order.has_the_same_words(other_order, right_sentence), other_order
             assert word_order.split_into_clean_words(other_order) != word_order.split_into_clean_words(right_sentence)
 
 
 def test_every_capital_inside_a_listed_sentence_is_a_known_name():
-    for right_sentence in word_order.OTHER_NATURAL_ORDERS:
+    for right_sentence, other_orders in get_all_listed_orders():
         words = fix_error.split_into_words(right_sentence)
 
         for word in words[1:]:
@@ -89,10 +100,41 @@ def test_every_capital_inside_a_listed_sentence_is_a_known_name():
                 assert clean_word in word_order.WORDS_WITH_A_CAPITAL, clean_word
 
 
+def test_the_written_sentences_never_use_the_forms_with_two_meanings():
+    # "I had my hair cut" = "I had cut my hair", "He drives too fast" = "He drives fast too" (word_order_bank.py).
+    for right_sentence in WORD_ORDER_BANK["have_something_done"]:
+        clean_words = word_order.split_into_clean_words(right_sentence)
+
+        assert "had" not in clean_words, right_sentence
+        assert "has" not in clean_words, right_sentence
+        assert "will" not in clean_words, right_sentence
+
+    for right_sentence in WORD_ORDER_BANK["too_enough"]:
+        clean_words = word_order.split_into_clean_words(right_sentence)
+
+        assert "not" not in clean_words, right_sentence
+
+        if "too" in clean_words:
+            assert "to" in clean_words, right_sentence
+            assert "much" not in clean_words and "many" not in clean_words, right_sentence
+
+
+@pytest.mark.parametrize("level, skill_id", [("B1", "too_enough"), ("B2", "have_something_done")])
+def test_practice_gives_a_written_sentence_of_the_skill(database_path, level, skill_id):
+    exercise_id, exercise = word_order.get_next_word_order_exercise(level, skill_id, database_path)
+    result = word_order.grade_word_order_answer(exercise_id, exercise, exercise.expected_answer, 1, 5.0,
+                                                database_path)
+
+    assert exercise.skill_id == skill_id
+    assert exercise.expected_answer in WORD_ORDER_BANK[skill_id]
+    assert result.state == "correct"
+    assert result.graded_by == "code"
+
+
 # ---------- the mixed words ----------
 
 def test_the_mixed_words_are_never_a_correct_order():
-    for right_sentence, other_orders in word_order.OTHER_NATURAL_ORDERS.items():
+    for right_sentence, other_orders in get_all_listed_orders():
         mixed_words = word_order.shuffle_words(right_sentence, other_orders)
         mixed_text = " ".join(mixed_words)
 
@@ -211,7 +253,7 @@ def test_the_bank_sentences_are_saved_once(database_path):
     first_count = word_order.save_missing_word_order_exercises(database_path)
     second_count = word_order.save_missing_word_order_exercises(database_path)
 
-    assert first_count == len(word_order.OTHER_NATURAL_ORDERS)
+    assert first_count == len(get_all_listed_orders())
     assert second_count == 0
 
 
