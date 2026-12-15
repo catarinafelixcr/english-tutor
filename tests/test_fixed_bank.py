@@ -51,7 +51,7 @@ def make_date(day, hour):
 # The size of each bank (my decisions: 30 for the first two, 40 for questions_negatives, 2026-12-04).
 BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40, "subject_pronouns": 30,
               "uncountable_nouns": 30, "future_forms": 30,
-              "past_perfect": 30, "spelling": 30}
+              "past_perfect": 30, "spelling": 30, "modals_obligation": 30, "have_something_done": 24}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -90,11 +90,11 @@ def test_every_bank_exercise_is_a_good_gap_exercise():
 
 def test_no_hint_gives_the_answer_away():
     for exercise in every_bank_exercise():
-        # questions_negatives: the subject and the verb are in the clue already ("the shop / open"); the hint must
-        # not give the OTHER words of the answer (do / does / did, a form of the verb).
+        # questions_negatives and have_something_done: some words are in the clue already ("the shop / open", "have /
+        # it / repair"); the hint must not give the OTHER words of the answer (do / does / did, a form of the verb).
         words_the_learner_sees = []
 
-        if exercise.skill_id == "questions_negatives":
+        if exercise.skill_id in ["questions_negatives", "have_something_done"]:
             words_the_learner_sees = exercise.prompt_text.lower().replace("(", " ").replace(")", " ").split()
 
         for answer_word in exercise.expected_answer.split(" "):
@@ -443,3 +443,34 @@ def test_no_hint_gives_the_answer_or_do_does_did():
 
         for helper_word in ["do", "does", "did"]:
             assert helper_word not in hint_words
+
+
+# ---------- modals_obligation and have_something_done (tutor/fixed_bank_more.py, 2026-12-15) ----------
+
+def test_a_trap_of_the_new_banks_is_never_also_accepted():
+    for skill_id in ["modals_obligation", "have_something_done"]:
+        for exercise in fixed_bank.get_bank_exercises(skill_id):
+            for accepted_answer in exercise.accepted_answers:
+                assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
+
+
+def test_every_obligation_kind_has_its_own_trap_and_clue():
+    clues = {"not_necessary": "(não ter de)", "past": "(ter de)", "necessary": "(ter de)",
+             "not_allowed": "(não poder)"}
+
+    for item in fixed_bank.OBLIGATION_BANK:
+        assert "___ " + clues[item["kind"]] in item["sentence"], item["sentence"]
+
+
+def test_have_something_done_gives_have_in_the_clue_and_its_why_names_the_trap():
+    for exercise in fixed_bank.get_bank_exercises("have_something_done"):
+        clue = exercise.prompt_text.split("(")[1].split(")")[0]
+
+        assert "have" in clue.split(" / "), exercise.prompt_text
+        assert exercise.trap in exercise.trap_why, exercise.prompt_text
+
+
+def test_the_thief_item_has_its_own_why():
+    exercise = find_bank_exercise("have_something_done", "He is upset")
+
+    assert "he was the thief" in exercise.trap_why

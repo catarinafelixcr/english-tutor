@@ -16,10 +16,18 @@ The exercise I answered last never comes straight back, when there is another on
 import json
 
 from tutor import db, help_ladder, prompts, skills
+from tutor.fixed_bank_more import (
+    HAVE_DONE_BANK,
+    HAVE_DONE_WHY_TEMPLATES,
+    OBLIGATION_BANK,
+    OBLIGATION_TRAPS,
+    OBLIGATION_WHY_TEMPLATES,
+)
 from tutor.schemas import Exercise
 
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
-                        "uncountable_nouns", "future_forms", "past_perfect", "spelling"]
+                        "uncountable_nouns", "future_forms", "past_perfect", "spelling", "modals_obligation",
+                        "have_something_done"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -765,6 +773,19 @@ def make_adjective_why(item):
                                          trap=make_adjective_trap(item["answer"]))
 
 
+def make_obligation_why(item):
+    trap = OBLIGATION_TRAPS[item["kind"]]
+
+    return OBLIGATION_WHY_TEMPLATES[item["kind"]].format(trap=trap, answer=item["answer"])
+
+
+def make_have_done_why(item):
+    if "why" in item:
+        return item["why"]
+
+    return HAVE_DONE_WHY_TEMPLATES[item["kind"]].format(trap=item["trap"], answer=item["answer"])
+
+
 def make_bank_exercise(skill_id, item, trap, trap_why):
     accepted_answers = item.get("accepted", [])
     exercise_fields = {"skill_id": skill_id, "sentence": item["sentence"], "answer": item["answer"],
@@ -822,6 +843,16 @@ def get_bank_exercises(skill_id):
         for item in SPELLING_BANK:
             trap_why = SPELLING_WHY.format(portuguese=item["portuguese"], trap=item["trap"], answer=item["answer"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    # tutor/fixed_bank_more.py (2026-12-15).
+    if skill_id == "modals_obligation":
+        for item in OBLIGATION_BANK:
+            trap = OBLIGATION_TRAPS[item["kind"]]
+            bank_exercises.append(make_bank_exercise(skill_id, item, trap, make_obligation_why(item)))
+
+    if skill_id == "have_something_done":
+        for item in HAVE_DONE_BANK:
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], make_have_done_why(item)))
 
     return bank_exercises
 

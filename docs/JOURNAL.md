@@ -19,6 +19,10 @@ Newest entry at the top. One entry per work session.
 - Refill of 8 skills with few sentences (53 requests, Gemini busy most of the time): 8 good new sentences. 4 skills
   (modals_obligation, have_something_done, used_to, passive_reporting) need a reviewed bank: their sentences almost
   always have two right answers ("have to" / "must"). have_something_done is paused in Fill the gap (rule d).
+- Next "continue": reviewed banks for **modals_obligation** (30) and **have_something_done** (24), in
+  `tutor/fixed_bank_more.py`; both work in Fill the gap and Fix the error, with no Gemini. One subagent reviewed them:
+  19 of 54 changed, mostly because the "wrong" sentence could be correct English ("We had checked our passports").
+  Lesson: in Fix the error there is no clue, so the sentence itself must prove that the trap is wrong.
 - Details: `docs/review/2026-12-15-session.md`.
 
 ## 2026-12-14 - word order made by Gemini (Claude alone, "do as much as you can")
