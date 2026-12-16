@@ -25,6 +25,8 @@ from tutor.fixed_bank_more import (
     COMPARATIVE_WHY_TEMPLATES,
     CONDITIONAL_BANK,
     CONDITIONAL_WHY_TEMPLATES,
+    CONTINUOUS_BANK,
+    CONTINUOUS_WHY_TEMPLATES,
     FALSE_FRIENDS_BANK,
     FALSE_FRIENDS_FORM,
     FOR_SINCE_BANK,
@@ -36,6 +38,8 @@ from tutor.fixed_bank_more import (
     MAKE_DO_BANK,
     NEW_FALSE_FRIEND_WHYS,
     NEW_MAKE_DO_WHYS,
+    NO_ARTICLE_BANK,
+    NO_ARTICLE_WHY_TEMPLATES,
     OBLIGATION_BANK,
     OBLIGATION_TRAPS,
     OBLIGATION_WHY_TEMPLATES,
@@ -62,7 +66,7 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
                         "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
                         "common_collocations", "prepositions_time", "make_do", "articles_a_an",
-                        "relative_pronouns"]
+                        "relative_pronouns", "present_continuous", "articles_no_article"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -1023,6 +1027,16 @@ def get_bank_exercises(skill_id):
     if skill_id == "relative_pronouns":
         for item in RELATIVE_BANK:
             trap_why = RELATIVE_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "present_continuous":
+        for item in CONTINUOUS_BANK:
+            trap_why = CONTINUOUS_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "articles_no_article":
+        for item in NO_ARTICLE_BANK:
+            trap_why = NO_ARTICLE_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises

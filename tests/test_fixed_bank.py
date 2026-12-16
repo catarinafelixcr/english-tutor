@@ -56,7 +56,8 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "phrasal_verbs_common": 30, "false_friends": 30, "irregular_verbs": 30, "dependent_prepositions": 30,
               "comparatives_superlatives": 30, "present_perfect_for_since": 30,
               "conditional_second": 30, "common_collocations": 30, "prepositions_time": 30, "make_do": 30,
-              "articles_a_an": 30, "relative_pronouns": 30}
+              "articles_a_an": 30, "relative_pronouns": 30, "present_continuous": 30,
+              "articles_no_article": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -458,7 +459,7 @@ def test_a_trap_of_the_new_banks_is_never_also_accepted():
                      "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
                      "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
                      "common_collocations", "prepositions_time", "make_do", "articles_a_an",
-                     "relative_pronouns"]:
+                     "relative_pronouns", "present_continuous", "articles_no_article"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -737,3 +738,31 @@ def test_every_relative_item_has_the_answer_and_trap_of_its_kind():
             continue
 
         assert (item["answer"], item["trap"]) == answers_and_traps[item["kind"]], item["sentence"]
+
+
+# ---------- present_continuous and articles_no_article (2026-12-16) ----------
+
+def test_the_ing_form_is_the_answer_for_now_and_the_trap_for_a_state():
+    for item in fixed_bank.CONTINUOUS_BANK:
+        if item["kind"] == "now":
+            assert item["answer"].endswith("ing") and not item["trap"].endswith("ing"), item["sentence"]
+            continue
+
+        assert item["kind"] == "state"
+        assert item["trap"].endswith("ing") and not item["answer"].endswith("ing"), item["sentence"]
+
+
+def test_the_is_the_trap_except_for_the_seven_items_that_need_it():
+    items_with_the = []
+
+    for item in fixed_bank.NO_ARTICLE_BANK:
+        clue_words = item["sentence"].split("(")[1].split(")")[0]
+
+        if item["kind"] in ["the_place", "the_one"]:
+            items_with_the.append(item)
+            assert item["answer"] == "the " + clue_words and item["trap"] == clue_words, item["sentence"]
+            continue
+
+        assert item["answer"] == clue_words and item["trap"] == "the " + clue_words, item["sentence"]
+
+    assert len(items_with_the) == 7

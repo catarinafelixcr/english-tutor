@@ -1,8 +1,8 @@
-"""Seventeen more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+"""Nineteen more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
 passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
 conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
-articles_a_an (A2) and relative_pronouns (B1), 2026-12-16.
+articles_a_an (A2), relative_pronouns (B1), present_continuous (A2) and articles_no_article (B1), 2026-12-16.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
@@ -10,7 +10,8 @@ Written by Claude, reviewed by one subagent. Review files: docs/review/fixed_ban
 docs/review/fixed_bank_used_to_reporting.md, docs/review/fixed_bank_to_be.md,
 docs/review/fixed_bank_phrasal_false_friends.md, docs/review/fixed_bank_irregular_prepositions.md,
 docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditional_collocations.md,
-docs/review/fixed_bank_time_make_do.md and docs/review/fixed_bank_articles_relatives.md.
+docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relatives.md and
+docs/review/fixed_bank_continuous_no_article.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -1507,4 +1508,157 @@ RELATIVE_BANK = [
      "kind": "whose", "hint": "He often eats there for free"},
     {"sentence": "He is the actor ___ won the prize last year.", "answer": "who", "trap": "which",
      "kind": "person", "hint": "He is famous now", "accepted": ["that"]},
+]
+
+
+# ---------- present_continuous (A2, 2026-12-16) ----------
+
+# kind "now": the trap is the present simple. kind "state": a verb like know or want, where the trap is the -ing form
+# (so "always write -ing" is not enough).
+CONTINUOUS_WHY_TEMPLATES = {
+    "now": "This is happening now, so English uses am, is or are + verb-ing: \"{answer}\", not \"{trap}\". Portuguese "
+           "can use the simple present here, but English can't.",
+    "state": "Verbs like know, want, need, like, believe and belong usually stay in the present simple, also for now: "
+             "\"{answer}\", not \"{trap}\".",
+}
+
+CONTINUOUS_BANK = [
+    {"sentence": "Look: it ___ (rain) again.", "answer": "is raining", "trap": "rains", "kind": "now",
+     "hint": "Take your umbrella", "accepted": ["'s raining"]},
+    {"sentence": "Please be quiet: the baby ___ (sleep).", "answer": "is sleeping", "trap": "sleeps",
+     "kind": "now", "hint": "She was very tired", "accepted": ["'s sleeping"]},
+    {"sentence": "I can't talk right now because I ___ (drive).", "answer": "am driving", "trap": "drive",
+     "kind": "now", "hint": "A phone call in the car", "accepted": ["'m driving"]},
+    {"sentence": "I ___ (know) the answer now.", "answer": "know", "trap": "am knowing", "kind": "state",
+     "hint": "I can tell you"},
+    {"sentence": "Listen: someone ___ (knock) at the door.", "answer": "is knocking", "trap": "knocks",
+     "kind": "now", "hint": "We have a visitor", "accepted": ["'s knocking"]},
+    {"sentence": "The children ___ (play) in the garden at the moment.", "answer": "are playing", "trap": "play",
+     "kind": "now", "hint": "They have a new ball"},
+    {"sentence": "Where is Pedro? He ___ (have) a shower.", "answer": "is having", "trap": "has", "kind": "now",
+     "hint": "You can talk to him in ten minutes", "accepted": ["'s having"]},
+    {"sentence": "Why are you ___ (cry)?", "answer": "crying", "trap": "cry", "kind": "now",
+     "hint": "You look very sad"},
+    {"sentence": "Don't take this bag: it ___ (belong) to my sister.", "answer": "belongs",
+     "trap": "is belonging", "kind": "state", "hint": "Her name is inside"},
+    {"sentence": "Wait a minute, please: I ___ (look) for my keys.", "answer": "am looking", "trap": "look",
+     "kind": "now", "hint": "They are not in my bag", "accepted": ["'m looking"]},
+    {"sentence": "Look at that man: he ___ (wear) two hats.", "answer": "is wearing", "trap": "wears",
+     "kind": "now", "hint": "He must be cold", "accepted": ["'s wearing"]},
+    {"sentence": "My phone ___ (ring): can you answer it, please?", "answer": "is ringing", "trap": "rings",
+     "kind": "now", "hint": "My hands are wet", "accepted": ["'s ringing"]},
+    {"sentence": "We ___ (need) more milk right now: can you go to the shop?", "answer": "need",
+     "trap": "are needing", "kind": "state", "hint": "The bottle is empty"},
+    {"sentence": "Mum is busy: she ___ (make) dinner right now.", "answer": "is making", "trap": "makes",
+     "kind": "now", "hint": "Something smells good in the kitchen", "accepted": ["'s making"]},
+    {"sentence": "We ___ (wait) for the bus right now.", "answer": "are waiting", "trap": "wait", "kind": "now",
+     "hint": "It is ten minutes late", "accepted": ["'re waiting"]},
+    {"sentence": "Quick, stop the dog: it ___ (run) towards the road.", "answer": "is running", "trap": "runs",
+     "kind": "now", "hint": "There are many cars", "accepted": ["'s running"]},
+    {"sentence": "My daughter ___ (want) a glass of water right now.", "answer": "wants", "trap": "is wanting",
+     "kind": "state", "hint": "She is thirsty"},
+    {"sentence": "Turn off the TV, please: nobody ___ (watch) it at the moment.", "answer": "is watching",
+     "trap": "watches", "kind": "now", "hint": "We are all in the kitchen", "accepted": ["'s watching"]},
+    {"sentence": "What are you ___ (do) at the moment?", "answer": "doing", "trap": "do", "kind": "now",
+     "hint": "Maybe you have time for a coffee"},
+    {"sentence": "Sofia is at the library: she ___ (study) for tomorrow's exam.", "answer": "is studying",
+     "trap": "studies", "kind": "now", "hint": "There are many books on her table", "accepted": ["'s studying"]},
+    {"sentence": "I ___ (believe) you: your story is true.", "answer": "believe", "trap": "am believing",
+     "kind": "state", "hint": "I know that you never lie"},
+    {"sentence": "Look out of the window: it ___ (snow).", "answer": "is snowing", "trap": "snows", "kind": "now",
+     "hint": "A white garden", "accepted": ["'s snowing"]},
+    {"sentence": "They can't hear you right now because they ___ (listen) to music.", "answer": "are listening",
+     "trap": "listen", "kind": "now", "hint": "They have big headphones", "accepted": ["'re listening"]},
+    {"sentence": "Excuse me, you ___ (sit) in my seat.", "answer": "are sitting", "trap": "sit", "kind": "now",
+     "hint": "My ticket has the same number", "accepted": ["'re sitting"]},
+    {"sentence": "Hurry up: everyone ___ (wait) for you in the car.", "answer": "is waiting", "trap": "waits",
+     "kind": "now", "hint": "You are the last one", "accepted": ["'s waiting"]},
+    {"sentence": "He ___ (like) your new shoes very much: he is looking at them now.", "answer": "likes",
+     "trap": "is liking", "kind": "state", "hint": "He thinks that they are beautiful"},
+    {"sentence": "The bus ___ (come): get your ticket ready.", "answer": "is coming", "trap": "comes",
+     "kind": "now", "hint": "I can see it at the end of the street", "accepted": ["'s coming"]},
+    {"sentence": "Don't go into the meeting room: the boss ___ (talk) to a client.", "answer": "is talking",
+     "trap": "talks", "kind": "now", "hint": "They need some quiet", "accepted": ["'s talking"]},
+    {"sentence": "My parents are in Italy this week, and they ___ (have) a great time.", "answer": "are having",
+     "trap": "have", "kind": "now", "hint": "They send happy photos every day", "accepted": ["'re having"]},
+    {"sentence": "Ana can't come to the phone: she ___ (wash) her hair right now.", "answer": "is washing",
+     "trap": "washes", "kind": "now", "hint": "You can call her later", "accepted": ["'s washing"]},
+]
+
+
+# ---------- articles_no_article (B1, 2026-12-16) ----------
+
+# 7 of the 30 need "the" (kind "the_place" and "the_one"), so copying the words in the brackets is not enough.
+NO_ARTICLE_WHY_TEMPLATES = {
+    "general": "This is a general idea, not one specific thing, so English uses no article: \"{answer}\", not "
+               "\"{trap}\". Portuguese often uses o or a here.",
+    "possessive": "Before my, your, his or her, English never uses the: \"{answer}\", not \"{trap}\". Portuguese can "
+                  "say \"o meu\", but English can't.",
+    "name": "Names of people, companies, cities and most countries take no article: \"{answer}\", not \"{trap}\".",
+    "the_place": "Most countries take no article, but a few always need the: \"{answer}\", not \"{trap}\".",
+    "the_one": "This is one specific thing that both people know, so it needs the: \"{answer}\", not \"{trap}\".",
+}
+
+NO_ARTICLE_BANK = [
+    {"sentence": "I think that ___ (life) is too short to be angry.", "answer": "life", "trap": "the life",
+     "kind": "general", "hint": "Enjoy every day"},
+    {"sentence": "I went to the cinema with ___ (my brother) yesterday.", "answer": "my brother",
+     "trap": "the my brother", "kind": "possessive", "hint": "A film with someone from the family"},
+    {"sentence": "He works for ___ (Google).", "answer": "Google", "trap": "the Google", "kind": "name",
+     "hint": "A very big company"},
+    {"sentence": "Please close ___ (door): it is cold in here.", "answer": "the door", "trap": "door",
+     "kind": "the_one", "hint": "I can feel some wind", "accepted": ["that door", "this door"]},
+    {"sentence": "For him, ___ (money) is the most important thing in the world.", "answer": "money",
+     "trap": "the money", "kind": "general", "hint": "He only wants to be rich"},
+    {"sentence": "I spoke to ___ (Ana) about the party yesterday.", "answer": "Ana", "trap": "the Ana",
+     "kind": "name", "hint": "A phone call to a friend"},
+    {"sentence": "Doctors say that ___ (sugar) is bad for your teeth.", "answer": "sugar", "trap": "the sugar",
+     "kind": "general", "hint": "Don't eat too many sweets"},
+    {"sentence": "My cousin lives in ___ (Netherlands).", "answer": "the Netherlands", "trap": "Netherlands",
+     "kind": "the_place", "hint": "Her house is in Amsterdam"},
+    {"sentence": "Have you seen ___ (my keys)?", "answer": "my keys", "trap": "the my keys",
+     "kind": "possessive", "hint": "I can't open the door"},
+    {"sentence": "My daughter is studying ___ (medicine) at university.", "answer": "medicine",
+     "trap": "the medicine", "kind": "general", "hint": "She wants to be a doctor"},
+    {"sentence": "The meeting with ___ (Mr Silva) is at three.", "answer": "Mr Silva", "trap": "the Mr Silva",
+     "kind": "name", "hint": "He is a new client"},
+    {"sentence": "In general, ___ (women) live longer than men.", "answer": "women", "trap": "the women",
+     "kind": "general", "hint": "A fact about people in most countries"},
+    {"sentence": "We sat in the garden at night and looked at ___ (moon).", "answer": "the moon", "trap": "moon",
+     "kind": "the_one", "hint": "It was big and white"},
+    {"sentence": "My favourite subject at school was ___ (history).", "answer": "history", "trap": "the history",
+     "kind": "general", "hint": "I loved learning about old kings"},
+    {"sentence": "My parents have lived in ___ (Portugal) all their lives.", "answer": "Portugal",
+     "trap": "the Portugal", "kind": "name", "hint": "They have never moved to another country"},
+    {"sentence": "Everyone knows that ___ (smoking) is bad for you.", "answer": "smoking", "trap": "the smoking",
+     "kind": "general", "hint": "Cigarettes are dangerous"},
+    {"sentence": "He moved to ___ (USA) ten years ago.", "answer": "the USA", "trap": "USA",
+     "kind": "the_place", "hint": "Now he lives in New York"},
+    {"sentence": "She left ___ (her phone) at home this morning.", "answer": "her phone",
+     "trap": "the her phone", "kind": "possessive", "hint": "Nobody can call Marta today"},
+    {"sentence": "In most countries, ___ (meat) is more expensive than vegetables.", "answer": "meat",
+     "trap": "the meat", "kind": "general", "hint": "Chicken and beef cost a lot"},
+    {"sentence": "Where is ___ (money) that I gave you yesterday?", "answer": "the money", "trap": "money",
+     "kind": "the_one", "hint": "It was twenty euros", "accepted": ["that money"]},
+    {"sentence": "Our flight from ___ (Lisbon) was two hours late.", "answer": "Lisbon", "trap": "the Lisbon",
+     "kind": "name", "hint": "We waited at the airport"},
+    {"sentence": "He is learning ___ (Portuguese) because his wife is from Porto.", "answer": "Portuguese",
+     "trap": "the Portuguese", "kind": "general", "hint": "A new language"},
+    {"sentence": "I go to ___ (work) by train every day.", "answer": "work", "trap": "the work",
+     "kind": "general", "hint": "My office is in the city"},
+    {"sentence": "London is the capital of ___ (UK).", "answer": "the UK", "trap": "UK", "kind": "the_place",
+     "hint": "England, Scotland, Wales and Northern Ireland"},
+    {"sentence": "What is ___ (your name)?", "answer": "your name", "trap": "the your name",
+     "kind": "possessive", "hint": "The first question to a new person"},
+    {"sentence": "I go to ___ (bed) at eleven every night.", "answer": "bed", "trap": "the bed",
+     "kind": "general", "hint": "I need eight hours of sleep"},
+    {"sentence": "We had lunch with ___ (Uncle Pedro) last Sunday.", "answer": "Uncle Pedro",
+     "trap": "the Uncle Pedro", "kind": "name", "hint": "My mother's brother",
+     "accepted": ["my Uncle Pedro", "our Uncle Pedro"]},
+    {"sentence": "Can you turn off ___ (light) in the kitchen, please?", "answer": "the light", "trap": "light",
+     "kind": "the_one", "hint": "Nobody is in there now", "accepted": ["the lights", "that light"]},
+    {"sentence": "We must all protect ___ (nature).", "answer": "nature", "trap": "the nature",
+     "kind": "general", "hint": "Trees, rivers and animals"},
+    {"sentence": "She wants to visit ___ (Brazil) next year.", "answer": "Brazil", "trap": "the Brazil",
+     "kind": "name", "hint": "A trip to Rio"},
 ]

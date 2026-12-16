@@ -114,6 +114,7 @@ Not started.
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-16: reviewed banks for present_continuous and articles_no_article (30 + 30), no Gemini (`docs/review/fixed_bank_continuous_no_article.md`).
 - 2026-12-16: reviewed banks for articles_a_an and relative_pronouns (30 + 30), no Gemini (`docs/review/fixed_bank_articles_relatives.md`).
 - 2026-12-16: reviewed banks for prepositions_time and make_do (30 + 30), no Gemini (`docs/review/fixed_bank_time_make_do.md`).
 - 2026-12-16: reviewed banks for conditional_second and common_collocations (30 + 30), no Gemini (`docs/review/fixed_bank_conditional_collocations.md`).
