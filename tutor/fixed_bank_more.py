@@ -1,8 +1,9 @@
-"""Nineteen more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+"""Twenty-one more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
 passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
 conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
-articles_a_an (A2), relative_pronouns (B1), present_continuous (A2) and articles_no_article (B1), 2026-12-16.
+articles_a_an (A2), relative_pronouns (B1), present_continuous (A2), articles_no_article (B1),
+prepositions_place (A2) and present_perfect (B1), 2026-12-16.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
@@ -10,8 +11,8 @@ Written by Claude, reviewed by one subagent. Review files: docs/review/fixed_ban
 docs/review/fixed_bank_used_to_reporting.md, docs/review/fixed_bank_to_be.md,
 docs/review/fixed_bank_phrasal_false_friends.md, docs/review/fixed_bank_irregular_prepositions.md,
 docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditional_collocations.md,
-docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relatives.md and
-docs/review/fixed_bank_continuous_no_article.md.
+docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relatives.md,
+docs/review/fixed_bank_continuous_no_article.md and docs/review/fixed_bank_place_perfect.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -1661,4 +1662,164 @@ NO_ARTICLE_BANK = [
      "kind": "general", "hint": "Trees, rivers and animals"},
     {"sentence": "She wants to visit ___ (Brazil) next year.", "answer": "Brazil", "trap": "the Brazil",
      "kind": "name", "hint": "A trip to Rio"},
+]
+
+
+# ---------- prepositions_place (A2, 2026-12-16) ----------
+
+PLACE_WHY_TEMPLATES = {
+    "on": "Use on for a surface or a line, and in some fixed expressions (on the second floor, on the internet): "
+          "\"{answer}\", not \"{trap}\". Portuguese often uses em for in, on and at.",
+    "at": "Use at for a point or a place where something happens: \"{answer}\", not \"{trap}\". Portuguese often "
+          "uses em for in, on and at.",
+    "in": "Use in for a place with limits around it, like a room, a city or a country: \"{answer}\", not \"{trap}\".",
+    "fixed_in": "This is a fixed expression with in: \"{answer}\", not \"{trap}\".",
+    "none": "With go, come, get and arrive, home takes no small word before it: \"{answer}\", not \"{trap}\".",
+}
+
+PLACE_BANK = [
+    {"sentence": "Your dinner is ___ (the table).", "answer": "on the table", "trap": "in the table",
+     "kind": "on", "hint": "Come and eat"},
+    {"sentence": "I am ill, so I am staying ___ (home) today.", "answer": "at home", "trap": "in home",
+     "kind": "at", "hint": "No work for me", "accepted": ["home"]},
+    {"sentence": "My grandparents live ___ (Lisbon).", "answer": "in Lisbon", "trap": "at Lisbon", "kind": "in",
+     "hint": "The capital of Portugal"},
+    {"sentence": "There is a photo of my family ___ (the wall).", "answer": "on the wall", "trap": "in the wall",
+     "kind": "on", "hint": "Everyone looks at it when they come in"},
+    {"sentence": "I usually go ___ (home) at six o'clock.", "answer": "home", "trap": "to home", "kind": "none",
+     "hint": "The end of my working day"},
+    {"sentence": "My mother is cooking ___ (the kitchen).", "answer": "in the kitchen", "trap": "at the kitchen",
+     "kind": "in", "hint": "Something smells good"},
+    {"sentence": "Our office is ___ (the second floor).", "answer": "on the second floor",
+     "trap": "in the second floor", "kind": "on", "hint": "There is a lift if you are tired"},
+    {"sentence": "Let's meet ___ (the bus stop).", "answer": "at the bus stop", "trap": "in the bus stop",
+     "kind": "at", "hint": "We are going to town together"},
+    {"sentence": "It is ten o'clock, and he is still ___ (bed).", "answer": "in bed", "trap": "on bed",
+     "kind": "fixed_in", "hint": "He went to sleep very late"},
+    {"sentence": "The bank is ___ (the left), next to the school.", "answer": "on the left",
+     "trap": "in the left", "kind": "on", "hint": "My school and my bank are neighbours"},
+    {"sentence": "Someone is ___ (the door): can you open it?", "answer": "at the door", "trap": "in the door",
+     "kind": "at", "hint": "I heard a knock"},
+    {"sentence": "There are no clouds ___ (the sky) today.", "answer": "in the sky", "trap": "on the sky",
+     "kind": "fixed_in", "hint": "A beautiful blue day"},
+    {"sentence": "I read it ___ (the internet) yesterday.", "answer": "on the internet",
+     "trap": "in the internet", "kind": "on", "hint": "Some news from a website"},
+    {"sentence": "The supermarket is ___ (the end) of the street.", "answer": "at the end", "trap": "in the end",
+     "kind": "at", "hint": "Walk for two minutes"},
+    {"sentence": "My brother works ___ (Germany).", "answer": "in Germany", "trap": "at Germany", "kind": "in",
+     "hint": "His office is near Berlin"},
+    {"sentence": "The children are sitting ___ (the floor).", "answer": "on the floor", "trap": "in the floor",
+     "kind": "on", "hint": "There are no chairs"},
+    {"sentence": "I met my wife ___ (a party).", "answer": "at a party", "trap": "in a party", "kind": "at",
+     "hint": "There was music, and we danced"},
+    {"sentence": "The answer is ___ (page ten).", "answer": "on page ten", "trap": "in page ten", "kind": "on",
+     "hint": "Open your book"},
+    {"sentence": "They live ___ (a small village) in the mountains.", "answer": "in a small village",
+     "trap": "at a small village", "kind": "in", "hint": "Only fifty people"},
+    {"sentence": "We spent the whole day ___ (the beach).", "answer": "on the beach", "trap": "in the beach",
+     "kind": "on", "hint": "Sun, sand and sea", "accepted": ["at the beach"]},
+    {"sentence": "Write your name ___ (the top) of the page.", "answer": "at the top", "trap": "in the top",
+     "kind": "at", "hint": "Before you write anything else", "accepted": ["on the top"]},
+    {"sentence": "The milk is ___ (the fridge).", "answer": "in the fridge", "trap": "at the fridge",
+     "kind": "in", "hint": "It must stay cold"},
+    {"sentence": "What is ___ (TV) tonight?", "answer": "on TV", "trap": "in TV", "kind": "on",
+     "hint": "I want to see a good film", "accepted": ["on the TV"]},
+    {"sentence": "Who is the woman ___ (this photo)?", "answer": "in this photo", "trap": "at this photo",
+     "kind": "fixed_in", "hint": "I don't know her face"},
+    {"sentence": "Turn right ___ (the traffic lights).", "answer": "at the traffic lights",
+     "trap": "in the traffic lights", "kind": "at", "hint": "Stop if they are red"},
+    {"sentence": "My uncle works ___ (a farm).", "answer": "on a farm", "trap": "in a farm", "kind": "on",
+     "hint": "He has many cows", "accepted": ["at a farm"]},
+    {"sentence": "She got ___ (home) very late last night.", "answer": "home", "trap": "to home", "kind": "none",
+     "hint": "The last train left at midnight"},
+    {"sentence": "There is a small table ___ (the middle) of the room.", "answer": "in the middle",
+     "trap": "on the middle", "kind": "fixed_in", "hint": "You can walk around it"},
+    {"sentence": "Madeira is beautiful, and living ___ (an island) is fun.", "answer": "on an island",
+     "trap": "in an island", "kind": "on", "hint": "The sea is always near"},
+    {"sentence": "The keys are ___ (my bag).", "answer": "in my bag", "trap": "at my bag", "kind": "in",
+     "hint": "Open it and take them"},
+]
+
+
+# ---------- present_perfect (B1, 2026-12-16) ----------
+
+# kind "finished": the sentence has a finished time, so the past simple is right. kind "first_time": "this is the first
+# time" + present perfect, where Portuguese uses the present. Already, just, yet and ever are not here: American
+# English also uses the past simple with them, so that trap is not always wrong.
+PRESENT_PERFECT_WHY_TEMPLATES = {
+    "finished": "\"{time}\" is a finished time, so English uses the past simple: \"{answer}\", not \"{trap}\".",
+    "first_time": "After this is the first (second, third...) time, English uses the present perfect: \"{answer}\", "
+                  "not \"{trap}\". Portuguese uses the present here ({portuguese}).",
+}
+
+PRESENT_PERFECT_BANK = [
+    {"sentence": "I ___ (see) Marta at the supermarket yesterday.", "answer": "saw", "trap": "have seen",
+     "kind": "finished", "time": "yesterday", "hint": "She was buying bread"},
+    {"sentence": "This is the first time I ___ (eat) sushi.", "answer": "have eaten", "trap": "eat",
+     "kind": "first_time", "portuguese": "é a primeira vez que como", "hint": "A new kind of food for me",
+     "accepted": ["'ve eaten"]},
+    {"sentence": "We ___ (buy) this house in 2010.", "answer": "bought", "trap": "have bought",
+     "kind": "finished", "time": "in 2010", "hint": "It was cheaper then"},
+    {"sentence": "She ___ (finish) the report two hours ago.", "answer": "finished", "trap": "has finished",
+     "kind": "finished", "time": "two hours ago", "hint": "Her work is ready"},
+    {"sentence": "It is the third time he ___ (call) me today.", "answer": "has called", "trap": "calls",
+     "kind": "first_time", "portuguese": "é a terceira vez que ele me liga", "hint": "He really wants to talk",
+     "accepted": ["'s called"]},
+    {"sentence": "My parents ___ (visit) us last weekend.", "answer": "visited", "trap": "have visited",
+     "kind": "finished", "time": "last weekend", "hint": "We had lunch together on Sunday"},
+    {"sentence": "When I was a child, I ___ (break) my arm.", "answer": "broke", "trap": "have broken",
+     "kind": "finished", "time": "when I was a child", "hint": "I fell from a tree"},
+    {"sentence": "This is the first time we ___ (travel) by plane.", "answer": "have travelled",
+     "trap": "travel", "kind": "first_time", "portuguese": "é a primeira vez que viajamos",
+     "hint": "We are a little afraid", "accepted": ["'ve travelled", "have traveled", "'ve traveled"]},
+    {"sentence": "He ___ (lose) his wallet last night.", "answer": "lost", "trap": "has lost",
+     "kind": "finished", "time": "last night", "hint": "All his cards were inside"},
+    {"sentence": "You ___ (arrive) very late yesterday.", "answer": "arrived", "trap": "have arrived",
+     "kind": "finished", "time": "yesterday", "hint": "I was already asleep"},
+    {"sentence": "The company ___ (open) a new office in March last year.", "answer": "opened",
+     "trap": "has opened", "kind": "finished", "time": "in March last year", "hint": "Now it has two"},
+    {"sentence": "This is the second time she ___ (forget) my name.", "answer": "has forgotten",
+     "trap": "forgets", "kind": "first_time", "portuguese": "é a segunda vez que ela se esquece",
+     "hint": "I told her twice who I am", "accepted": ["'s forgotten"]},
+    {"sentence": "I ___ (meet) my husband in 2008.", "answer": "met", "trap": "have met", "kind": "finished",
+     "time": "in 2008", "hint": "We were both students"},
+    {"sentence": "The rain ___ (stop) ten minutes ago.", "answer": "stopped", "trap": "has stopped",
+     "kind": "finished", "time": "ten minutes ago", "hint": "We can go out now"},
+    {"sentence": "This is the first time I ___ (drive) in London.", "answer": "have driven", "trap": "drive",
+     "kind": "first_time", "portuguese": "é a primeira vez que conduzo",
+     "hint": "Everyone goes on the other side of the road", "accepted": ["'ve driven"]},
+    {"sentence": "They ___ (get) married on 12 June last year.", "answer": "got", "trap": "have got",
+     "kind": "finished", "time": "on 12 June last year", "hint": "A wedding on a sunny day"},
+    {"sentence": "We ___ (have) dinner at a great restaurant last Friday.", "answer": "had", "trap": "have had",
+     "kind": "finished", "time": "last Friday", "hint": "The fish was very good"},
+    {"sentence": "It is the first time my son ___ (fail) an exam.", "answer": "has failed", "trap": "fails",
+     "kind": "first_time", "portuguese": "é a primeira vez que ele chumba num exame",
+     "hint": "He usually gets good marks", "accepted": ["'s failed"]},
+    {"sentence": "I ___ (send) you the email on Monday morning.", "answer": "sent", "trap": "have sent",
+     "kind": "finished", "time": "on Monday morning", "hint": "Please look at your messages again"},
+    {"sentence": "Shakespeare ___ (write) many plays in the 1590s.", "answer": "wrote", "trap": "has written",
+     "kind": "finished", "time": "in the 1590s", "hint": "One of them is about Romeo and Juliet"},
+    {"sentence": "This is the fourth time I ___ (watch) this film.", "answer": "have watched", "trap": "watch",
+     "kind": "first_time", "portuguese": "é a quarta vez que vejo este filme", "hint": "I really love the story",
+     "accepted": ["'ve watched"]},
+    {"sentence": "Ana ___ (start) her new job last Monday.", "answer": "started", "trap": "has started",
+     "kind": "finished", "time": "last Monday", "hint": "She likes her new boss"},
+    {"sentence": "My grandfather ___ (die) five years ago.", "answer": "died", "trap": "has died",
+     "kind": "finished", "time": "five years ago", "hint": "We still miss him"},
+    {"sentence": "It is the first time they ___ (win) a match this year.", "answer": "have won", "trap": "win",
+     "kind": "first_time", "portuguese": "é a primeira vez que ganham", "hint": "The whole team is very happy",
+     "accepted": ["'ve won"]},
+    {"sentence": "I ___ (wake) up at five this morning, and now it is nearly midnight.", "answer": "woke",
+     "trap": "have woken", "kind": "finished", "time": "at five this morning", "hint": "A very long day"},
+    {"sentence": "The film ___ (begin) half an hour ago.", "answer": "began", "trap": "has begun",
+     "kind": "finished", "time": "half an hour ago", "hint": "We are too late for the cinema"},
+    {"sentence": "This is the first time you ___ (make) dinner for us.", "answer": "have made", "trap": "make",
+     "kind": "first_time", "portuguese": "é a primeira vez que nos fazes o jantar", "hint": "And it is very good",
+     "accepted": ["'ve made"]},
+    {"sentence": "Somebody ___ (steal) my bike last week.", "answer": "stole", "trap": "has stolen",
+     "kind": "finished", "time": "last week", "hint": "Now I have to walk"},
+    {"sentence": "We ___ (live) in Madrid from 2005 to 2009.", "answer": "lived", "trap": "have lived",
+     "kind": "finished", "time": "from 2005 to 2009", "hint": "Four years in Spain"},
+    {"sentence": "He ___ (leave) the office at six yesterday.", "answer": "left", "trap": "has left",
+     "kind": "finished", "time": "yesterday", "hint": "His desk was empty after that"},
 ]

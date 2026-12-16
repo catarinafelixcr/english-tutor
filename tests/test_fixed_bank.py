@@ -57,7 +57,7 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "comparatives_superlatives": 30, "present_perfect_for_since": 30,
               "conditional_second": 30, "common_collocations": 30, "prepositions_time": 30, "make_do": 30,
               "articles_a_an": 30, "relative_pronouns": 30, "present_continuous": 30,
-              "articles_no_article": 30}
+              "articles_no_article": 30, "prepositions_place": 30, "present_perfect": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -459,7 +459,8 @@ def test_a_trap_of_the_new_banks_is_never_also_accepted():
                      "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
                      "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
                      "common_collocations", "prepositions_time", "make_do", "articles_a_an",
-                     "relative_pronouns", "present_continuous", "articles_no_article"]:
+                     "relative_pronouns", "present_continuous", "articles_no_article",
+                     "prepositions_place", "present_perfect"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -766,3 +767,28 @@ def test_the_is_the_trap_except_for_the_seven_items_that_need_it():
         assert item["answer"] == clue_words and item["trap"] == "the " + clue_words, item["sentence"]
 
     assert len(items_with_the) == 7
+
+
+# ---------- prepositions_place and present_perfect (2026-12-16) ----------
+
+def test_every_place_answer_and_trap_end_with_the_words_in_the_brackets():
+    expected_prepositions = {"on": "on ", "at": "at ", "in": "in ", "fixed_in": "in ", "none": ""}
+
+    for item in fixed_bank.PLACE_BANK:
+        place_words = item["sentence"].split("(")[1].split(")")[0]
+
+        assert item["answer"] == expected_prepositions[item["kind"]] + place_words, item["sentence"]
+        assert item["trap"].endswith(" " + place_words), item["sentence"]
+
+
+def test_a_finished_time_takes_the_past_simple_and_first_time_the_present_perfect():
+    for item in fixed_bank.PRESENT_PERFECT_BANK:
+        if item["kind"] == "finished":
+            assert item["trap"].split(" ")[0] in ["have", "has"], item["sentence"]
+            assert " " not in item["answer"], item["sentence"]
+            assert item["time"].lower() in item["sentence"].lower(), item["sentence"]
+            continue
+
+        assert " time " in item["sentence"], item["sentence"]
+        assert item["answer"].split(" ")[0] in ["have", "has"], item["sentence"]
+        assert item["portuguese"], item["sentence"]

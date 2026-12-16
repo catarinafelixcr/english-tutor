@@ -48,6 +48,9 @@ Newest entry at the top. One entry per work session.
 - Next "continue", same day: reviewed banks for **present_continuous** and **articles_no_article** (30 + 30), no Gemini.
   One subagent reviewed them: 10 items changed. Decision: some sentences need the opposite answer ("I know", not "I am
   knowing"; "the Netherlands"), because a bank where every answer follows one pattern teaches the pattern, not the rule.
+- Next "continue", same day: reviewed banks for **prepositions_place** and **present_perfect** (30 + 30), no Gemini. One
+  subagent reviewed them: 8 items changed. Decision: no sentences with already, just, yet or ever, because American
+  English also uses the past simple there, so the trap would not always be wrong.
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")

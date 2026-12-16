@@ -198,11 +198,12 @@ def test_at_b1_the_b1_skills_come_first_and_the_a2_skills_show_their_level(datab
 
 def test_a_skill_above_the_new_level_goes_back_to_any_skill(database_path, monkeypatch):
     # No B1 sentence in the stock and a busy AI: the page shows the error with "Try again", never a crash.
+    # passive_voice: a B1 skill that still uses Gemini (present_perfect has a fixed bank since 2026-12-16).
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
     page.segmented_control(key="practice_level").set_value("B1").run()
-    page.selectbox(key="practice_skill_id").set_value("present_perfect").run()
+    page.selectbox(key="practice_skill_id").set_value("passive_voice").run()
 
     assert len(page.exception) == 0
     assert "busy" in get_page_text(page)

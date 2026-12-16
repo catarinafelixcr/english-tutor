@@ -45,8 +45,12 @@ from tutor.fixed_bank_more import (
     OBLIGATION_WHY_TEMPLATES,
     PHRASAL_BANK,
     PHRASAL_WHY,
+    PLACE_BANK,
+    PLACE_WHY_TEMPLATES,
     PREPOSITION_BANK,
     PREPOSITION_WHY,
+    PRESENT_PERFECT_BANK,
+    PRESENT_PERFECT_WHY_TEMPLATES,
     RELATIVE_BANK,
     RELATIVE_WHY_TEMPLATES,
     REPORTING_BANK,
@@ -66,7 +70,8 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
                         "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
                         "common_collocations", "prepositions_time", "make_do", "articles_a_an",
-                        "relative_pronouns", "present_continuous", "articles_no_article"]
+                        "relative_pronouns", "present_continuous", "articles_no_article",
+                        "prepositions_place", "present_perfect"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -1037,6 +1042,18 @@ def get_bank_exercises(skill_id):
     if skill_id == "articles_no_article":
         for item in NO_ARTICLE_BANK:
             trap_why = NO_ARTICLE_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "prepositions_place":
+        for item in PLACE_BANK:
+            trap_why = PLACE_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "present_perfect":
+        for item in PRESENT_PERFECT_BANK:
+            why_template = PRESENT_PERFECT_WHY_TEMPLATES[item["kind"]]
+            trap_why = why_template.format(answer=item["answer"], trap=item["trap"], time=item.get("time", ""),
+                                           portuguese=item.get("portuguese", ""))
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises
