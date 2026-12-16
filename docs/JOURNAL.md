@@ -5,6 +5,28 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-16 - Step 4: Writing (Claude alone; I asked for it)
+
+- I said: write all your doubts down, we look at them later, and go to Writing. The doubts are now in one file,
+  `docs/review/OPEN_QUESTIONS.md`.
+- Built: the Writing page (`pages/writing.py`, `tutor/writing.py`), 48 writing prompts by topic and level
+  (`tutor/writing_prompts.py`), a test of 20 texts (`eval/gold_writing.json`, `python -m eval.run_writing_eval`). No
+  change in the database tables: the "detected" rows were planned for this since Step 1.
+- Decision: the AI only LISTS the mistakes, with my exact words; the code finds them, marks them and builds the corrected
+  text. So the verdict, the marks and the explanations can never disagree (different from the plan, where the AI also
+  gave the verdict and the corrected text).
+- Decision: the writing prompts are a fixed list, not AI, so the button works when Gemini is busy.
+- A mistake the code cannot find in my text is asked again once, then dropped. If nothing is left, nothing is saved: a
+  text is never called correct by accident.
+- Problem (the important one): the numbers of the first test looked good (20 of 23 mistakes found, none invented), but
+  reading the answers showed that 2 of the 3 missed mistakes were in the list "correct, but more natural": the app told
+  me that a wrong sentence was correct. A stricter rule in the prompt was not enough. What we tried next: Gemini writes
+  the natural version FIRST, compares it with my text, and lists every difference. Lesson: an AI writes its answer in the
+  order of the fields, so the order is part of the prompt.
+- Not finished: with the final prompt, 10 of 20 texts checked (all right); the others wait, because Gemini was busy. The
+  texts with the problem above (w06, w08, w18) are among them, so we do not know yet if it is solved.
+- Details: `docs/review/2026-12-16-session.md`.
+
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")
 
 - 30 sentences for to_be, for Fill the gap and Fix the error, with no Gemini (`docs/review/fixed_bank_to_be.md`). Why: the

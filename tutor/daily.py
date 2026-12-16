@@ -43,7 +43,9 @@ def save_daily_goal(goal, database_path=db.DEFAULT_DATABASE_PATH):
 
 def count_answers_by_day(attempts):
     # {"2026-12-04": 12, ...}: finished exercises per Lisbon day (the targeted row of the first try).
-    first_tries = attempts[(attempts["source"] == "targeted") & (attempts["try_number"] == 1)]
+    # A checked text in Writing is one answer too; with mistakes it has only detected rows (Step 4).
+    is_an_answer = (attempts["source"] == "targeted") | (attempts["section"] == "writing")
+    first_tries = attempts[is_an_answer & (attempts["try_number"] == 1)]
     answers_by_day = {}
 
     for answered_at in first_tries.drop_duplicates("submission_id")["created_at"]:

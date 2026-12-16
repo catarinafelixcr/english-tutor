@@ -9,7 +9,7 @@ from datetime import date, datetime, timezone
 
 import pandas as pd
 
-from tutor import db, mastery, skills, style
+from tutor import db, mastery, skills, style, writing
 
 LESSON_SENTENCE_COUNT = 5
 RECENT_MISTAKE_COUNT = 5
@@ -170,8 +170,14 @@ def get_recent_mistakes(skill_id, database_path=db.DEFAULT_DATABASE_PATH, count=
     for mistake_row in mistakes.to_dict("records"):
         exercise = db.get_exercise(mistake_row["exercise_id"], database_path)
         mistake_text = text_or_default(mistake_row["mistake_text"], mistake_row["your_answer"])
+        sentence, your_answer = exercise.prompt_text, mistake_row["your_answer"]
+
+        # Writing (Step 4): my answer is a whole text, so only the sentence with the mistake is shown.
+        if mistake_row["section"] == "writing":
+            sentence, your_answer = "___", writing.find_sentence_around(your_answer, mistake_text)
+
         correction = text_or_default(mistake_row["correction"], "")
-        recent_mistakes.append({"sentence": exercise.prompt_text, "your_answer": mistake_row["your_answer"],
+        recent_mistakes.append({"sentence": sentence, "your_answer": your_answer,
                                 "mistake_text": mistake_text, "correction": correction,
                                 "created_at": mistake_row["created_at"]})
 

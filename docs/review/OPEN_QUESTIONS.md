@@ -1,0 +1,30 @@
+# Open questions for Catarina
+
+Everything Claude is not sure about, in one place (your request of 2026-12-16). We go through it together later. Nothing
+here stops the work: "Until then" says what the app does now.
+
+## Decisions
+
+| # | Question | Claude's suggestion | Until then |
+| --- | --- | --- | --- |
+| 1 | May one subagent label the 10 Fix the error test answers (`eval/gold_fix_error.csv`)? | Yes: the plan asks for a second, blind opinion | AI grades in Fix the error do not count for your score |
+| 2 | The same for Writing: the 20 test texts (`eval/gold_writing.json`) have only Claude's labels. May one subagent check them? | Yes | The numbers are "against Claude's design" |
+| 3 | Word order made by Gemini is on for 3 skills (indirect_questions, adverb_position, phrasal_verbs_separable). Keep it? | Keep it (under 30% bad) | On |
+| 4 | The 4 rules of Fix the error (sentences from confirmed traps; the box starts with the wrong sentence; a change outside the mistake saves nothing; AI grades count only after 10 gold rows at 90%). Do you agree? | Agree | Built like this |
+| 5 | DESIGN.md Q3 (level colours), Q5 (exercise types not built yet), Q6 (the status words "needs work"...) | Decide after your browser test | Claude's choices |
+| 6 | Verb to be has a Portuguese clue now: "I ___ (ter) 32 years old". Do you like it, or is it too much help? | Keep it: without it many sentences had two right answers | Clue on |
+| 7 | Writing: a text with mistakes counts as 1 answer of the daily goal. Is 1 fair for a long text? | Keep 1 for now | 1 answer |
+| 8 | Writing: the writing prompts are a fixed list (48, written by Claude), not made by the AI. OK? | Keep: it works when Gemini is busy and costs nothing | Fixed list |
+| 9 | Do you want learning notes about: the order of the fields in an AI answer (why it changed the result), and building the corrected text in code? | Yes, both are useful | Not written |
+
+## Things only you can do
+
+- Your browser test on the test copy (`python -m scripts.run_test_app`): Steps 2, 3 and 3b, and now Writing. The
+  checklist is in `docs/review/2026-12-04-look-and-feel.md`.
+
+## Not done, on purpose
+
+- The trap explanations in European Portuguese (PLAN.md, Step 4): 65 texts, and you review them. Say when.
+- `word_choice` mistakes found in Writing as new trap candidates (PLAN.md, Part 3b, "later").
+- 28 skills have only 1 to 4 unused Gemini sentences. Suggestion: reviewed banks, first phrasal_verbs_common and
+  false_friends.

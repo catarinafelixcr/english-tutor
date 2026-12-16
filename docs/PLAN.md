@@ -395,17 +395,20 @@ The app works, but it is not intuitive and it does not help memory enough. It mu
 
 Here you write freely and the AI finds every mistake, so one text can create several rows in the database. (Swapped with the Tutor brain on 2026-11-19. Older notes in docs/JOURNAL.md call this step "Step 3".)
 
-- [ ] Add a text box and a "Check" button. Limit the text to about 150 words to keep answers fast.
-- [ ] Write the schema `WritingCheck`: verdict, corrected text, more natural version, praise, and a list of mistakes. Each mistake has the wrong part, the fix, the reason, the skill id and the error type.
-- [ ] Write the prompt. The AI must keep your meaning, correct only real errors, and choose skill ids from your list.
-- [ ] Show your text with the wrong parts in red and the fixes in green.
-- [ ] Show the corrected text and the more natural version below.
-- [ ] Naturalness: when a sentence is correct but a native speaker would say it differently, save it with error type `naturalness`, verdict correct, source detected, and the closest skill (if nothing fits, `word_choice`). It never lowers the mastery score. Save my sentence + the natural version, so Review (Step 7) can bring these "expressions to learn" back.
-- [ ] Each checked text creates one row in `exercises` (section writing, prompt text = the writing prompt or your text, expected answer empty), so every attempt has an exercise\_id.
-- [ ] Save one attempt per mistake, verdict wrong, with its skill id and source "detected". For a text with no mistakes, save one correct attempt with the skill `writing_general`. All rows of one text share the same submission\_id.
-- [ ] Add a "Give me a writing prompt" button that uses your level and topic.
-- [ ] Add a "Try again" button: you rewrite the text without looking at the fix, and the AI checks it again.
-- [ ] Add 15 rows to the gold file for writing. Include 5 correct texts, to check that the AI does not invent mistakes.
+(Built 2026-12-16. Different from the list: the code, not the AI, makes the verdict and the corrected text; "praise" is a
+neutral line "What works"; the writing prompts are a fixed list; 20 gold texts, 7 of them correct.)
+
+- [x] Add a text box and a "Check" button. Limit the text to about 150 words to keep answers fast.
+- [x] Write the schema `WritingCheck`: verdict, corrected text, more natural version, praise, and a list of mistakes. Each mistake has the wrong part, the fix, the reason, the skill id and the error type.
+- [x] Write the prompt. The AI must keep your meaning, correct only real errors, and choose skill ids from your list.
+- [x] Show your text with the wrong parts in red and the fixes in green.
+- [x] Show the corrected text and the more natural version below.
+- [x] Naturalness: when a sentence is correct but a native speaker would say it differently, save it with error type `naturalness`, verdict correct, source detected, and the closest skill (if nothing fits, `word_choice`). It never lowers the mastery score. Save my sentence + the natural version, so Review (Step 7) can bring these "expressions to learn" back.
+- [x] Each checked text creates one row in `exercises` (section writing, prompt text = the writing prompt or your text, expected answer empty), so every attempt has an exercise\_id.
+- [x] Save one attempt per mistake, verdict wrong, with its skill id and source "detected". For a text with no mistakes, save one correct attempt with the skill `writing_general`. All rows of one text share the same submission\_id.
+- [x] Add a "Give me a writing prompt" button that uses your level and topic.
+- [x] Add a "Try again" button: you rewrite the text without looking at the fix, and the AI checks it again.
+- [x] Add 15 rows to the gold file for writing. Include 5 correct texts, to check that the AI does not invent mistakes.
 - [ ] Trap whys in European Portuguese (2026-11-19, do not build before): each pair in `skills.WORD_TRAPS` has a reviewed English `why`. It needs a pt-PT version too, so the trap explanation follows the explanation language setting (Step 3). Reviewed by me, like the English texts.
 
 **Done when:** a text with 3 mistakes creates 3 attempts with correct skill tags, and a perfect text gets no invented mistakes.

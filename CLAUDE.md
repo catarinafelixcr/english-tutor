@@ -74,6 +74,7 @@ tutor/lessons.py, daily.py  Learn and Home logic (lessons, goal, streak)
 tutor/style.py, practice_view.py  shared text styles and the Practice page texts
 tutor/backup.py, database_copy.py  database backups and the test copy
 tutor/evaluation.py, judging.py, review_export.py  the grader test (Step 2, Part 4)
+tutor/writing.py, writing_prompts.py, writing_eval.py  Writing (Step 4): check a text, the writing prompts, the test
 tutor/good_examples.py  good example sentences (written by a script, never edit)
 data/             tutor.db (never in git)
 tests/            pytest tests

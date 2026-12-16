@@ -149,12 +149,13 @@ def get_status(answer_count, score):
 
 
 def count_recent_detected_mistakes(attempts, now):
-    # {skill id: detected mistakes (counted by submission) in the last 14 days}. Never naturalness.
+    # {skill id: detected mistakes in the last 14 days}. Never naturalness. Counted once per exercise on screen
+    # (first_submission_id): the same slip in a rewrite of the same text (Step 4) is not a second mistake.
     since = now - timedelta(days=WARNING_DAYS)
     detected_mistakes = attempts[(attempts["source"] == "detected") & (attempts["verdict"] != "correct")
                                  & (attempts["error_type"] != "naturalness") & (attempts["created_at"] >= since)]
 
-    return detected_mistakes.groupby("skill_id")["submission_id"].nunique().to_dict()
+    return detected_mistakes.groupby("skill_id")["first_submission_id"].nunique().to_dict()
 
 
 def find_warning_skill_ids(attempts, now):

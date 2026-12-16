@@ -75,7 +75,16 @@ Done when: no emoji, no exclamation mark, no colour used for anything other than
 
 ## Step 4 - Writing
 
-Not started.
+Started 2026-12-16, at my request (my browser test of Steps 2 and 3 is still open).
+
+- [x] The check: schema, prompt, quotes checked in code, corrected text built in code (`tutor/writing.py`)
+- [x] The Writing page: marks, explanations, rewrite, writing prompts, report a problem
+- [x] 20 gold texts (7 perfect) and `python -m eval.run_writing_eval`
+- [ ] The test with the final prompt: 10 of 20 texts done, all right (Gemini was busy)
+- [ ] My browser test of Writing
+- [ ] Trap whys in European Portuguese (I review them)
+
+Done when: a text with 3 mistakes creates 3 attempts with correct skill tags, and a perfect text gets no invented mistakes.
 
 ## Step 5 – Listening
 

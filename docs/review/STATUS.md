@@ -4,10 +4,16 @@
 
 ## Now
 
+**2026-12-16: Step 4 (Writing) is built** (your request; your browser test of Step 3 is still open). Write a text, see
+the mistakes marked and explained, write it again. The test with Gemini is NOT finished: 10 of 20 texts checked with the
+final prompt (10 right, no invented mistake), the other 10 wait because Gemini was busy.
+**Next task:** `python -m eval.run_writing_eval --max-requests 40 --resume`. Look first at w06, w08 and w18: the older
+prompts missed one mistake in each.
+
 **2026-12-16: verb to be has a reviewed bank** (30 sentences, no Gemini, `docs/review/fixed_bank_to_be.md`), so your
 browser test can start: answer verb to be wrong 6 times (for example "have"), then open the lesson.
 **Refill, same day:** Gemini busy, 47 requests for 6 good sentences; 28 skills still have only 1 to 4 unused ones.
-**Next task:** reviewed banks for phrasal_verbs_common and false_friends (1 sentence each), with no Gemini.
+**After Writing:** reviewed banks for phrasal_verbs_common and false_friends (1 sentence each), with no Gemini.
 
 **2026-12-15, whole journey tested by a script:** each exercise type now offers only skills with sentences.
 **New banks:** modals_obligation (30) and have_something_done (24), in Fill the gap and Fix the error, no Gemini
@@ -51,23 +57,10 @@ Step 3's "Done when" and Step 4 wait for your browser test.
 
 ## Gemini requests used by Claude today
 
-2026-12-16: 47 (of 150): two refills.
+2026-12-16: 145 (of 150): 47 two refills, 98 the Writing test (59 of them busy or too slow).
 2026-12-15: 65 (of 150): the refills.
 2026-12-14: 108 (of 150): 73 word-order experiment, 25 fix-the-error check, 10 fix-the-error gold rows.
 
 ## Open questions for Catarina
 
-- Fix the error, 10 gold rows (`eval/gold_fix_error.csv`): the plan says a judge A (one Claude subagent) labels them
-  blind before they become gold. CLAUDE.md allows a subagent only for a new bank. May I use one subagent for these
-  10 rows? (Gemini today: 8 of 10 with my design labels, so the AI grades of fix the error do not count yet anyway.)
-
-- Word order with Gemini is ON for 3 skills by the 30% rule (Claude's choice while you were away). To turn a skill off:
-  remove it from `GEMINI_WORD_ORDER_SKILL_IDS` in `tutor/word_order_ai.py`.
-
-- If you do NOT agree with the 4 recommendations of the plan (fix the error from confirmed traps; the box starts with
-  the wrong sentence; a change outside the mistake / wrong words saves nothing; AI grading of the new types counts
-  only after 10 gold rows at 90%), say so before part 1b.
-
-## Next, with no answer needed
-
-- Next day: task 3 experiments (54 requests, cap 108), then Part 4 prompt work on the dev rows (about 35 per run).
+All in one file: `docs/review/OPEN_QUESTIONS.md`.

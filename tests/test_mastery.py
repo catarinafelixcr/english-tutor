@@ -11,7 +11,7 @@ from tutor.schemas import Attempt, Exercise, ProblemReport
 NOW = datetime(2026, 12, 20, 12, 0, 0, tzinfo=timezone.utc)
 
 ATTEMPT_COLUMNS = ["id", "submission_id", "exercise_id", "skill_id", "source", "verdict", "error_type", "help_level",
-                   "try_number", "created_at", "graded_by"]
+                   "try_number", "first_submission_id", "created_at", "graded_by"]
 
 
 class FakeAttempts:
@@ -36,6 +36,7 @@ class FakeAttempts:
         self.rows.append({"id": row_number, "submission_id": submission_id, "exercise_id": exercise_id,
                           "skill_id": skill_id, "source": source, "verdict": verdict, "error_type": error_type,
                           "help_level": help_level, "try_number": try_number, "graded_by": graded_by,
+                          "first_submission_id": submission_id,
                           "created_at": NOW - timedelta(days=days_ago)})
 
         return submission_id

@@ -944,3 +944,79 @@ class WordOrderBatch(BaseModel):
             raise ValueError("the batch has no sentence")
 
         return self
+
+
+# ---------- AI answers: checking a free text (Step 4, Writing, 2026-12-16) ----------
+
+class WritingMistake(BaseModel):
+    """One mistake in my text. The code finds sentence and mistake_text in the text (tutor/writing.py)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sentence: str = Field(min_length=1)
+    mistake_text: str = Field(min_length=1)
+    correction: str = Field(min_length=1)
+    why_wrong: str = Field(min_length=1)
+    rule: str = Field(min_length=1)
+    # make_writing_check_schema() replaces this str with an enum of the learning skills, for the AI.
+    skill_id: str
+    error_type: Literal["grammar", "vocabulary", "spelling", "word_order"]
+
+    @field_validator("sentence", "mistake_text", "correction", "why_wrong", "rule")
+    @classmethod
+    def remove_spaces_at_the_ends(cls, text):
+        return strip_text(text)
+
+
+class NaturalTip(BaseModel):
+    """A correct sentence that a native speaker would say differently. Never a mistake, never in the score."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sentence: str = Field(min_length=1)
+    natural_version: str = Field(min_length=1)
+    reason: str = Field(min_length=1)
+    skill_id: str
+
+    @field_validator("sentence", "natural_version", "reason")
+    @classmethod
+    def remove_spaces_at_the_ends(cls, text):
+        return strip_text(text)
+
+
+class WritingCheck(BaseModel):
+    """The AI's check of one text. No verdict and no corrected text: the code makes both from the mistakes, so they
+    can never disagree with the list I see."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # First on purpose: the AI writes the fields in this order, so it compares my text with its own good version and
+    # then lists every difference. With natural_text last, it fixed mistakes there and never listed them (2026-12-16).
+    natural_text: str = Field(min_length=1)
+    mistakes: list[WritingMistake]
+    natural_tips: list[NaturalTip]
+    # The code checks that good_words are in my text and have no mistake (tutor/writing.py).
+    good_words: str
+    good_point: str
+
+
+def make_writing_check_schema():
+    # The skill ids become an enum of the active learning skills, so the AI cannot invent one (CLAUDE.md, rule 2).
+    learning_skill_ids = []
+
+    for skill in skills.get_learning_skills():
+        learning_skill_ids.append(skill["id"])
+
+    allowed_skill_ids = Literal[tuple(learning_skill_ids)]
+
+    class NewWritingMistake(WritingMistake):
+        skill_id: allowed_skill_ids
+
+    class NewNaturalTip(NaturalTip):
+        skill_id: allowed_skill_ids
+
+    class NewWritingCheck(WritingCheck):
+        mistakes: list[NewWritingMistake]
+        natural_tips: list[NewNaturalTip]
+
+    return NewWritingCheck
