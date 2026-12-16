@@ -1,15 +1,16 @@
-"""Fifteen more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1), passive_reporting (C1),
-all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
+"""Seventeen more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
-conditional_second (B1), common_collocations (B2), prepositions_time (A2) and make_do (B1), 2026-12-16.
+conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
+articles_a_an (A2) and relative_pronouns (B1), 2026-12-16.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
 Written by Claude, reviewed by one subagent. Review files: docs/review/fixed_bank_obligation_have_done.md,
 docs/review/fixed_bank_used_to_reporting.md, docs/review/fixed_bank_to_be.md,
 docs/review/fixed_bank_phrasal_false_friends.md, docs/review/fixed_bank_irregular_prepositions.md,
-docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditional_collocations.md and
-docs/review/fixed_bank_time_make_do.md.
+docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditional_collocations.md,
+docs/review/fixed_bank_time_make_do.md and docs/review/fixed_bank_articles_relatives.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -1349,4 +1350,161 @@ MAKE_DO_BANK = [
      "trap": "did", "thing": "exception", "hint": "They opened the door only for us"},
     {"sentence": "The neighbours ___ (fazer) so much noise last night that I couldn't sleep.", "answer": "made",
      "trap": "did", "thing": "noise", "hint": "A loud party next door", "accepted": ["were making"]},
+]
+
+
+# ---------- articles_a_an (A2, 2026-12-16) ----------
+
+ARTICLE_WHY_TEMPLATES = {
+    "missing": "One person, one job or one thing needs a or an in English: \"{answer}\", not only \"{trap}\". "
+               "Portuguese often leaves the article out, for example with jobs (é professora).",
+    "an_sound": "Before a vowel sound, use an: \"{answer}\", not \"{trap}\". The sound decides, not the letter.",
+    "a_sound": "This word starts with the sound of \"you\", which is not a vowel sound, so it takes a: \"{answer}\", "
+               "not \"{trap}\".",
+}
+
+ARTICLE_BANK = [
+    {"sentence": "My sister is ___ (teacher).", "answer": "a teacher", "trap": "teacher", "kind": "missing",
+     "hint": "Her job at the school"},
+    {"sentence": "I waited for ___ (hour) at the station.", "answer": "an hour", "trap": "a hour",
+     "kind": "an_sound", "hint": "Sixty minutes in the cold"},
+    {"sentence": "Do you have ___ (car)?", "answer": "a car", "trap": "car", "kind": "missing",
+     "hint": "Maybe you always take the bus"},
+    {"sentence": "He wants to be ___ (doctor) when he grows up.", "answer": "a doctor", "trap": "doctor",
+     "kind": "missing", "hint": "His dream is to help ill people"},
+    {"sentence": "There is ___ (university) in my town.", "answer": "a university", "trap": "an university",
+     "kind": "a_sound", "hint": "Many students live here"},
+    {"sentence": "My brother is ___ (engineer).", "answer": "an engineer", "trap": "engineer", "kind": "missing",
+     "hint": "He builds bridges"},
+    {"sentence": "I have ___ (headache), so I am going to bed.", "answer": "a headache", "trap": "headache",
+     "kind": "missing", "hint": "Too much noise today"},
+    {"sentence": "He eats ___ (apple) every morning.", "answer": "an apple", "trap": "a apple",
+     "kind": "an_sound", "hint": "Some fruit with his breakfast"},
+    {"sentence": "She works as ___ (waitress) at weekends.", "answer": "a waitress", "trap": "waitress",
+     "kind": "missing", "hint": "She brings the food to the tables"},
+    {"sentence": "The film starts in half ___ (hour).", "answer": "an hour", "trap": "hour", "kind": "missing",
+     "hint": "Thirty minutes from now"},
+    {"sentence": "Portugal is ___ (European country).", "answer": "a European country",
+     "trap": "an European country", "kind": "a_sound", "hint": "It is next to Spain"},
+    {"sentence": "Her father was ___ (police officer) for thirty years.", "answer": "a police officer",
+     "trap": "police officer", "kind": "missing", "hint": "He looked for thieves"},
+    {"sentence": "It is ___ (interesting book): I read it in two days.", "answer": "an interesting book",
+     "trap": "a interesting book", "kind": "an_sound", "hint": "The story is very good"},
+    {"sentence": "It is raining, and she went out without ___ (umbrella).", "answer": "an umbrella",
+     "trap": "umbrella", "kind": "missing", "hint": "She is going to get wet",
+     "accepted": ["her umbrella", "the umbrella"]},
+    {"sentence": "I am ___ (student) at the University of Porto.", "answer": "a student", "trap": "student",
+     "kind": "missing", "hint": "I have classes every day"},
+    {"sentence": "We live in ___ (small flat) in the centre.", "answer": "a small flat", "trap": "small flat",
+     "kind": "missing", "hint": "Only two rooms"},
+    {"sentence": "She is ___ (honest person): she never lies.", "answer": "an honest person",
+     "trap": "a honest person", "kind": "an_sound", "hint": "You can believe her"},
+    {"sentence": "Is your husband ___ (lawyer)?", "answer": "a lawyer", "trap": "lawyer", "kind": "missing",
+     "hint": "He knows all the laws"},
+    {"sentence": "Can I ask you ___ (question)?", "answer": "a question", "trap": "question", "kind": "missing",
+     "hint": "I don't understand something"},
+    {"sentence": "She bought ___ (uniform) for her new job.", "answer": "a uniform", "trap": "an uniform",
+     "kind": "a_sound", "hint": "White clothes for the hospital", "accepted": ["her uniform", "the uniform"]},
+    {"sentence": "My grandmother lives in ___ (old house) near the river.", "answer": "an old house",
+     "trap": "a old house", "kind": "an_sound", "hint": "The building is from 1890",
+     "accepted": ["the old house"]},
+    {"sentence": "My uncle is ___ (actor), and he is on TV every week.", "answer": "an actor", "trap": "actor",
+     "kind": "missing", "hint": "Many people know his face"},
+    {"sentence": "They are looking for ___ (new house).", "answer": "a new house", "trap": "new house",
+     "kind": "missing", "hint": "Their family is bigger now"},
+    {"sentence": "I got ___ (email) from my boss this morning.", "answer": "an email", "trap": "a email",
+     "kind": "an_sound", "hint": "Some news on my computer", "accepted": ["the email"]},
+    {"sentence": "Ana is ___ (nurse) at the hospital.", "answer": "a nurse", "trap": "nurse", "kind": "missing",
+     "hint": "She takes care of ill people"},
+    {"sentence": "She has ___ (good job) in a bank.", "answer": "a good job", "trap": "good job",
+     "kind": "missing", "hint": "She likes her work"},
+    {"sentence": "This is ___ (useful app) for learning English.", "answer": "a useful app",
+     "trap": "an useful app", "kind": "a_sound", "hint": "It helps me every day"},
+    {"sentence": "He is training to become ___ (pilot).", "answer": "a pilot", "trap": "pilot", "kind": "missing",
+     "hint": "He wants to fly planes"},
+    {"sentence": "Is there ___ (supermarket) near here?", "answer": "a supermarket", "trap": "supermarket",
+     "kind": "missing", "hint": "I need some milk"},
+    {"sentence": "We had ___ (great time) at the party.", "answer": "a great time", "trap": "great time",
+     "kind": "missing", "hint": "Good music and old friends"},
+]
+
+
+# ---------- relative_pronouns (B1, 2026-12-16) ----------
+
+RELATIVE_WHY_TEMPLATES = {
+    "person": "For people, English uses who (or that), not which. Here it is \"{answer}\", not \"{trap}\".",
+    "thing": "After a thing, English uses that or which, not what. Here it is \"{answer}\", not \"{trap}\".",
+    "all": "After all, everything and nothing, English uses that, not what. Here it is \"{answer}\", not \"{trap}\".",
+    "whose": "Whose shows that something belongs to a person (cujo / cuja in Portuguese), and the thing comes next. "
+             "Here it is \"{answer}\", not \"{trap}\".",
+    "comma": "When the extra information is between commas, use who for people and which for things, never that. Here "
+             "it is \"{answer}\", not \"{trap}\".",
+    "comment": "To say something about the whole idea before the comma (\"o que\" in Portuguese), use which. Here it "
+               "is \"{answer}\", not \"{trap}\".",
+}
+
+# "only_gap" here: the word can be left out ("the book I am reading"). In Fix the error, deleting the wrong word would
+# be a right correction, but the code cannot grade an empty gap.
+RELATIVE_BANK = [
+    {"sentence": "The man ___ called you yesterday is my boss.", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "Someone on the phone", "accepted": ["that"]},
+    {"sentence": "The book ___ I am reading is very funny.", "answer": "that", "trap": "what", "kind": "thing",
+     "hint": "Three hundred pages of jokes", "accepted": ["which"], "only_gap": True},
+    {"sentence": "The man ___ car was stolen called the police.", "answer": "whose", "trap": "who",
+     "kind": "whose", "hint": "A crime in our street"},
+    {"sentence": "I have a friend ___ speaks five languages.", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "This person travels a lot", "accepted": ["that"]},
+    {"sentence": "My sister Ana, ___ lives in Paris, is coming home for Christmas.", "answer": "who",
+     "trap": "that", "kind": "comma", "hint": "The family will be together"},
+    {"sentence": "This is the key ___ opens the front door.", "answer": "that", "trap": "what", "kind": "thing",
+     "hint": "Don't lose it", "accepted": ["which"]},
+    {"sentence": "The lift is broken, ___ means we have to take the stairs.", "answer": "which",
+     "trap": "what", "kind": "comment", "hint": "Five floors on foot"},
+    {"sentence": "The woman ___ lives next door is from Brazil.", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "My neighbour", "accepted": ["that"]},
+    {"sentence": "Everything ___ is in this box is for you.", "answer": "that", "trap": "what", "kind": "all",
+     "hint": "Some presents from your friends"},
+    {"sentence": "I have a friend ___ mother is a famous singer.", "answer": "whose", "trap": "who",
+     "kind": "whose", "hint": "There is always music in their house"},
+    {"sentence": "Do you know anyone ___ can repair computers?", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "My laptop is broken", "accepted": ["that"]},
+    {"sentence": "The new museum, ___ opened last month, is free on Sundays.", "answer": "which", "trap": "that",
+     "kind": "comma", "hint": "A place with beautiful paintings"},
+    {"sentence": "Where is the cake ___ I bought this morning?", "answer": "that", "trap": "what",
+     "kind": "thing", "hint": "Someone was hungry", "accepted": ["which"], "only_gap": True},
+    {"sentence": "The people ___ work here are very friendly.", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "It is a nice office", "accepted": ["that"]},
+    {"sentence": "The girl ___ phone is ringing is not in the room.", "answer": "whose", "trap": "who",
+     "kind": "whose", "hint": "Nobody can answer the call"},
+    {"sentence": "I like films ___ make me laugh.", "answer": "that", "trap": "what", "kind": "thing",
+     "hint": "Comedies are the best", "accepted": ["which"]},
+    {"sentence": "She is the teacher ___ helped me with my exams.", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "I passed thanks to her", "accepted": ["that"]},
+    {"sentence": "All ___ I need is a good night's sleep.", "answer": "that", "trap": "what", "kind": "all",
+     "hint": "I am very tired", "only_gap": True},
+    {"sentence": "Mr Lopes, ___ taught me maths, is eighty years old now.", "answer": "who", "trap": "that",
+     "kind": "comma", "hint": "My old teacher"},
+    {"sentence": "The doctor ___ I saw on Monday was very kind.", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "My appointment at the hospital", "accepted": ["that", "whom"],
+     "only_gap": True},
+    {"sentence": "The train ___ goes to Faro leaves at ten.", "answer": "that", "trap": "what", "kind": "thing",
+     "hint": "A trip to the south", "accepted": ["which"]},
+    {"sentence": "We helped a woman ___ bag was very heavy.", "answer": "whose", "trap": "who", "kind": "whose",
+     "hint": "We carried it up the stairs"},
+    {"sentence": "The children ___ are playing in the garden are my cousins.", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "A family party", "accepted": ["that"]},
+    {"sentence": "It rained all week, ___ was bad for the hotels on the beach.", "answer": "which",
+     "trap": "what", "kind": "comment", "hint": "The tourists stayed at home"},
+    {"sentence": "The car ___ he wants is too expensive.", "answer": "that", "trap": "what", "kind": "thing",
+     "hint": "He needs more money", "accepted": ["which"], "only_gap": True},
+    {"sentence": "The police are looking for a man ___ stole three cars.", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "A dangerous thief", "accepted": ["that"]},
+    {"sentence": "There is nothing ___ frightens her.", "answer": "that", "trap": "what", "kind": "all",
+     "hint": "She is very brave"},
+    {"sentence": "My old car, ___ I bought in 2005, still works well.", "answer": "which", "trap": "that",
+     "kind": "comma", "hint": "I don't need a new one"},
+    {"sentence": "That is the boy ___ parents own the restaurant.", "answer": "whose", "trap": "who",
+     "kind": "whose", "hint": "He often eats there for free"},
+    {"sentence": "He is the actor ___ won the prize last year.", "answer": "who", "trap": "which",
+     "kind": "person", "hint": "He is famous now", "accepted": ["that"]},
 ]

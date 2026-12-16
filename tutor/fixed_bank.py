@@ -17,6 +17,8 @@ import json
 
 from tutor import db, help_ladder, prompts, skills
 from tutor.fixed_bank_more import (
+    ARTICLE_BANK,
+    ARTICLE_WHY_TEMPLATES,
     COLLOCATION_BANK,
     COLLOCATION_WHY,
     COMPARATIVE_BANK,
@@ -41,6 +43,8 @@ from tutor.fixed_bank_more import (
     PHRASAL_WHY,
     PREPOSITION_BANK,
     PREPOSITION_WHY,
+    RELATIVE_BANK,
+    RELATIVE_WHY_TEMPLATES,
     REPORTING_BANK,
     REPORTING_WHY_TEMPLATES,
     TIME_BANK,
@@ -57,7 +61,8 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "have_something_done", "used_to", "passive_reporting", "to_be",
                         "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
                         "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
-                        "common_collocations", "prepositions_time", "make_do"]
+                        "common_collocations", "prepositions_time", "make_do", "articles_a_an",
+                        "relative_pronouns"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -863,10 +868,11 @@ def make_make_do_why(item):
 
 
 def get_gap_only_sentences():
-    # Sentences where the trap is still possible English, so they never go to Fix the error (no clue there).
+    # Sentences that never go to Fix the error: the trap is still possible English (no clue there), or the wrong word
+    # can simply be deleted (relative_pronouns).
     gap_only_sentences = []
 
-    for item in FALSE_FRIENDS_BANK + COLLOCATION_BANK:
+    for item in FALSE_FRIENDS_BANK + COLLOCATION_BANK + RELATIVE_BANK:
         if item.get("only_gap"):
             gap_only_sentences.append(item["sentence"])
 
@@ -1008,6 +1014,16 @@ def get_bank_exercises(skill_id):
     if skill_id == "make_do":
         for item in MAKE_DO_BANK:
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], make_make_do_why(item)))
+
+    if skill_id == "articles_a_an":
+        for item in ARTICLE_BANK:
+            trap_why = ARTICLE_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "relative_pronouns":
+        for item in RELATIVE_BANK:
+            trap_why = RELATIVE_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises
 

@@ -55,7 +55,8 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "used_to": 30, "passive_reporting": 24, "to_be": 30,
               "phrasal_verbs_common": 30, "false_friends": 30, "irregular_verbs": 30, "dependent_prepositions": 30,
               "comparatives_superlatives": 30, "present_perfect_for_since": 30,
-              "conditional_second": 30, "common_collocations": 30, "prepositions_time": 30, "make_do": 30}
+              "conditional_second": 30, "common_collocations": 30, "prepositions_time": 30, "make_do": 30,
+              "articles_a_an": 30, "relative_pronouns": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -456,7 +457,8 @@ def test_a_trap_of_the_new_banks_is_never_also_accepted():
     for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting", "to_be",
                      "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
                      "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
-                     "common_collocations", "prepositions_time", "make_do"]:
+                     "common_collocations", "prepositions_time", "make_do", "articles_a_an",
+                     "relative_pronouns"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -586,7 +588,7 @@ def test_a_gap_only_sentence_never_goes_to_fix_the_error():
     for exercise in fix_error.get_bank_sources():
         source_sentences.append(exercise.prompt_text)
 
-    assert len(gap_only_sentences) == 6
+    assert len(gap_only_sentences) == 11
 
     for gap_only_sentence in gap_only_sentences:
         assert gap_only_sentence not in source_sentences
@@ -702,3 +704,36 @@ def test_every_make_do_item_names_the_word_that_decides():
             assert item["trap"] == do_forms[make_forms.index(item["answer"])], item["sentence"]
         else:
             assert item["trap"] == make_forms[do_forms.index(item["answer"])], item["sentence"]
+
+
+# ---------- articles_a_an and relative_pronouns (2026-12-16) ----------
+
+def test_every_article_item_fits_its_kind():
+    for item in fixed_bank.ARTICLE_BANK:
+        clue_words = item["sentence"].split("(")[1].split(")")[0]
+
+        assert item["answer"] in ["a " + clue_words, "an " + clue_words], item["sentence"]
+
+        if item["kind"] == "missing":
+            assert item["trap"] == clue_words, item["sentence"]
+
+        if item["kind"] == "an_sound":
+            assert item["answer"].startswith("an ") and item["trap"] == "a " + clue_words, item["sentence"]
+
+        if item["kind"] == "a_sound":
+            assert item["answer"].startswith("a ") and item["trap"] == "an " + clue_words, item["sentence"]
+
+
+def test_every_relative_item_has_the_answer_and_trap_of_its_kind():
+    answers_and_traps = {"person": ("who", "which"), "thing": ("that", "what"), "all": ("that", "what"),
+                         "whose": ("whose", "who"), "comment": ("which", "what")}
+
+    for item in fixed_bank.RELATIVE_BANK:
+        assert "(" not in item["sentence"], item["sentence"]
+
+        # Between commas "that" is the trap, so it is never accepted there.
+        if item["kind"] == "comma":
+            assert item["answer"] in ["who", "which"] and item["trap"] == "that", item["sentence"]
+            continue
+
+        assert (item["answer"], item["trap"]) == answers_and_traps[item["kind"]], item["sentence"]

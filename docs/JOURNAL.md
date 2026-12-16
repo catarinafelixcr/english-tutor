@@ -42,6 +42,9 @@ Newest entry at the top. One entry per work session.
 - Next "continue", same day: reviewed banks for **prepositions_time** and **make_do** (30 + 30), no Gemini. Make / do
   uses my reviewed explanations again. One subagent reviewed them: 17 items changed. Lesson: informal British English
   says "do a cake" and "do a quick call", so only words where "do" is never right are in the bank.
+- Next "continue", same day: reviewed banks for **articles_a_an** and **relative_pronouns** (30 + 30), no Gemini. One
+  subagent reviewed them: 7 items changed. Problem: in "The book what I am reading", deleting "what" is right too, but
+  Fix the error cannot grade a deleted word. Solution: 5 sentences like this are only in Fill the gap.
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")
