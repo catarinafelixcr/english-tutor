@@ -114,6 +114,7 @@ Not started.
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-16: reviewed banks for conditional_first and too_enough (30 + 30), no Gemini (`docs/review/fixed_bank_first_conditional_too_enough.md`).
 - 2026-12-16: reviewed banks for phrasal_verbs_separable and wish (30 + 30), no Gemini (`docs/review/fixed_bank_separable_wish.md`).
 - 2026-12-16: reviewed banks for prepositions_place and present_perfect (30 + 30), no Gemini (`docs/review/fixed_bank_place_perfect.md`).
 - 2026-12-16: reviewed banks for present_continuous and articles_no_article (30 + 30), no Gemini (`docs/review/fixed_bank_continuous_no_article.md`).

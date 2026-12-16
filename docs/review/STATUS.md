@@ -17,7 +17,7 @@ browser test can start: answer verb to be wrong 6 times (for example "have"), th
 dependent_prepositions, comparatives_superlatives, present_perfect_for_since,
 conditional_second, common_collocations, prepositions_time, make_do, articles_a_an,
 relative_pronouns, present_continuous, articles_no_article, prepositions_place,
-present_perfect, phrasal_verbs_separable and wish (30 each), with no Gemini. 10 skills still have only 2 to 4 unused sentences.
+present_perfect, phrasal_verbs_separable, wish, conditional_first and too_enough (30 each), with no Gemini. 8 skills still have only 2 to 4 unused sentences.
 
 **2026-12-15, whole journey tested by a script:** each exercise type now offers only skills with sentences.
 **New banks:** modals_obligation (30) and have_something_done (24), in Fill the gap and Fix the error, no Gemini

@@ -1,9 +1,10 @@
-"""Twenty-three more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+"""Twenty-five more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
 passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
 conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
 articles_a_an (A2), relative_pronouns (B1), present_continuous (A2), articles_no_article (B1),
-prepositions_place (A2), present_perfect (B1), phrasal_verbs_separable (B2) and wish (B2), 2026-12-16.
+prepositions_place (A2), present_perfect (B1), phrasal_verbs_separable (B2), wish (B2),
+conditional_first (B1) and too_enough (B1), 2026-12-16.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
@@ -12,8 +13,8 @@ docs/review/fixed_bank_used_to_reporting.md, docs/review/fixed_bank_to_be.md,
 docs/review/fixed_bank_phrasal_false_friends.md, docs/review/fixed_bank_irregular_prepositions.md,
 docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditional_collocations.md,
 docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relatives.md,
-docs/review/fixed_bank_continuous_no_article.md, docs/review/fixed_bank_place_perfect.md and
-docs/review/fixed_bank_separable_wish.md.
+docs/review/fixed_bank_continuous_no_article.md, docs/review/fixed_bank_place_perfect.md,
+docs/review/fixed_bank_separable_wish.md and docs/review/fixed_bank_first_conditional_too_enough.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -1979,4 +1980,175 @@ WISH_BANK = [
      "accepted": ["had learnt", "'d learned", "'d learnt"]},
     {"sentence": "They wish they ___ (take) more photos at their wedding last year.", "answer": "had taken",
      "trap": "have taken", "kind": "past", "hint": "They only have three pictures", "accepted": ["'d taken"]},
+]
+
+
+# ---------- conditional_first (B1, 2026-12-16) ----------
+
+# kind "if": the gap is after if or unless (the trap has will). kind "main": the gap is in the other part (the trap
+# has would, which belongs to the second conditional).
+FIRST_CONDITIONAL_WHY_TEMPLATES = {
+    "if": "After if and unless, English uses the present simple, also for the future: \"{answer}\", not \"{trap}\". "
+          "Will goes in the other part of the sentence.",
+    "main": "The part with if is in the present, for something possible, so here the other part uses will + verb: "
+            "\"{answer}\", not \"{trap}\". Would goes with if + the past.",
+}
+
+FIRST_CONDITIONAL_BANK = [
+    {"sentence": "If it ___ (rain) tomorrow, we will stay at home.", "answer": "rains", "trap": "will rain",
+     "kind": "if", "hint": "A plan for bad weather", "accepted": ["is raining", "'s raining"]},
+    {"sentence": "If you don't hurry, you ___ (miss) the train.", "answer": "will miss", "trap": "would miss",
+     "kind": "main", "hint": "It leaves in five minutes",
+     "accepted": ["'ll miss", "are going to miss", "'re going to miss"]},
+    {"sentence": "We will miss the start of the film if the bus ___ (be) late.", "answer": "is",
+     "trap": "will be", "kind": "if", "hint": "We can't walk to the cinema"},
+    {"sentence": "If I ___ (find) your keys, I will call you.", "answer": "find", "trap": "will find",
+     "kind": "if", "hint": "Maybe they are in my car"},
+    {"sentence": "If she studies tonight, she ___ (pass) the exam tomorrow.", "answer": "will pass",
+     "trap": "would pass", "kind": "main", "hint": "The questions are not difficult", "accepted": ["'ll pass"]},
+    {"sentence": "She will be sad if you ___ (forget) her birthday.", "answer": "forget", "trap": "will forget",
+     "kind": "if", "hint": "Write the date in your calendar"},
+    {"sentence": "Unless the rain ___ (stop), we will cancel the match.", "answer": "stops",
+     "trap": "will stop", "kind": "if", "hint": "The grass is very wet"},
+    {"sentence": "If you touch that pan, you ___ (burn) your hand.", "answer": "will burn",
+     "trap": "would burn", "kind": "main", "hint": "It is very hot",
+     "accepted": ["'ll burn", "are going to burn", "'re going to burn"]},
+    {"sentence": "If the weather ___ (be) good on Saturday, we will have a picnic.", "answer": "is",
+     "trap": "will be", "kind": "if", "hint": "Lunch in the park"},
+    {"sentence": "If we leave now, we ___ (arrive) before dinner.", "answer": "will arrive",
+     "trap": "would arrive", "kind": "main", "hint": "A trip of two hours", "accepted": ["'ll arrive"]},
+    {"sentence": "If my team ___ (lose) tonight, I will be very sad.", "answer": "loses", "trap": "will lose",
+     "kind": "if", "hint": "It is an important match"},
+    {"sentence": "If we ___ (hear) any news, we will call you.", "answer": "hear", "trap": "will hear",
+     "kind": "if", "hint": "Please leave your phone number"},
+    {"sentence": "If you eat all that cake, you ___ (feel) ill.", "answer": "will feel", "trap": "would feel",
+     "kind": "main", "hint": "That is too much sugar",
+     "accepted": ["'ll feel", "are going to feel", "'re going to feel"]},
+    {"sentence": "I will tell him the news if I ___ (see) him tomorrow.", "answer": "see", "trap": "will see",
+     "kind": "if", "hint": "We work in the same building"},
+    {"sentence": "If she ___ (get) the job, she will move to Paris.", "answer": "gets", "trap": "will get",
+     "kind": "if", "hint": "The interview was yesterday"},
+    {"sentence": "If you don't wear a coat, you ___ (be) cold.", "answer": "will be", "trap": "would be",
+     "kind": "main", "hint": "It is five degrees outside",
+     "accepted": ["'ll be", "are going to be", "'re going to be"]},
+    {"sentence": "If we ___ (miss) the last train, we will take a taxi.", "answer": "miss", "trap": "will miss",
+     "kind": "if", "hint": "It leaves at midnight"},
+    {"sentence": "If I see Ana tomorrow, I ___ (tell) her about the party.", "answer": "will tell",
+     "trap": "would tell", "kind": "main", "hint": "She does not know yet", "accepted": ["'ll tell"]},
+    {"sentence": "The plants will die if the temperature ___ (fall) below zero.", "answer": "falls",
+     "trap": "will fall", "kind": "if", "hint": "The nights are very cold now"},
+    {"sentence": "If the baby ___ (wake) up, I will give her some milk.", "answer": "wakes",
+     "trap": "will wake", "kind": "if", "hint": "She is in her bed now"},
+    {"sentence": "If you keep driving so fast, you ___ (have) an accident.", "answer": "will have",
+     "trap": "would have", "kind": "main", "hint": "Please slow down",
+     "accepted": ["'ll have", "are going to have", "'re going to have"]},
+    {"sentence": "We won't go to the beach unless it ___ (get) warmer.", "answer": "gets", "trap": "will get",
+     "kind": "if", "hint": "Only fifteen degrees today"},
+    {"sentence": "If you ___ (feel) worse tomorrow, I will call the doctor.", "answer": "feel",
+     "trap": "will feel", "kind": "if", "hint": "Stay in bed today", "accepted": ["are feeling", "'re feeling"]},
+    {"sentence": "If I finish early today, I ___ (help) you with dinner.", "answer": "will help",
+     "trap": "would help", "kind": "main", "hint": "I only have one more meeting", "accepted": ["'ll help"]},
+    {"sentence": "If Tom ___ (break) his phone again, he will buy a cheaper one.", "answer": "breaks",
+     "trap": "will break", "kind": "if", "hint": "It is his third one this year"},
+    {"sentence": "If you lend me ten euros, I ___ (pay) you back on Friday.", "answer": "will pay",
+     "trap": "would pay", "kind": "main", "hint": "A promise to a friend", "accepted": ["'ll pay"]},
+    {"sentence": "What will you do if you ___ (lose) your passport?", "answer": "lose", "trap": "will lose",
+     "kind": "if", "hint": "You are going to travel alone"},
+    {"sentence": "If you don't call your mother tonight, she ___ (worry).", "answer": "will worry",
+     "trap": "would worry", "kind": "main", "hint": "She always waits for the phone",
+     "accepted": ["'ll worry", "is going to worry", "'s going to worry"]},
+    {"sentence": "You will get wet if it ___ (start) to rain.", "answer": "starts", "trap": "will start",
+     "kind": "if", "hint": "You don't have an umbrella"},
+    {"sentence": "If you open the window, the cat ___ (jump) out.", "answer": "will jump", "trap": "would jump",
+     "kind": "main", "hint": "He loves the garden", "accepted": ["is going to jump"]},
+]
+
+
+# ---------- too_enough (B1, 2026-12-16) ----------
+
+TOO_ENOUGH_WHY_TEMPLATES = {
+    "enough": "Enough goes after an adjective or an adverb: \"{answer}\", not \"{trap}\". It goes before a noun "
+              "(enough money).",
+    "too": "Before an adjective or an adverb alone, use too, not too much: \"{answer}\", not \"{trap}\". Too much goes "
+           "before a noun (too much noise).",
+    "as_as": "To say that two things are equal (or, with not, that they are not equal), use as ... as: \"{answer}\", "
+             "not \"{trap}\". Than goes with comparatives (taller than).",
+}
+
+# "as_as" items are "only_gap": with no clue, "My brother is taller than me" is also a good correction of "as tall than
+# me".
+TOO_ENOUGH_BANK = [
+    {"sentence": "He is only fifteen, so he isn't ___ (enough / old) to drive.", "answer": "old enough",
+     "trap": "enough old", "kind": "enough", "hint": "He must wait three years"},
+    {"sentence": "I can't buy this car: it is ___ (too / expensive).", "answer": "too expensive",
+     "trap": "too much expensive", "kind": "too", "hint": "It costs sixty thousand euros",
+     "accepted": ["much too expensive", "far too expensive", "way too expensive"]},
+    {"sentence": "My brother is ___ (as / tall) me.", "answer": "as tall as", "trap": "as tall than",
+     "kind": "as_as", "hint": "We are both 1.80 m", "only_gap": True},
+    {"sentence": "This coffee isn't ___ (enough / hot): can you warm it up?", "answer": "hot enough",
+     "trap": "enough hot", "kind": "enough", "hint": "It was on the table for an hour"},
+    {"sentence": "It is ___ (too / cold) to swim today.", "answer": "too cold", "trap": "too much cold",
+     "kind": "too", "hint": "The water is ten degrees",
+     "accepted": ["much too cold", "far too cold", "way too cold"]},
+    {"sentence": "Are you ___ (enough / tall) to reach that shelf?", "answer": "tall enough",
+     "trap": "enough tall", "kind": "enough", "hint": "I need the box at the top"},
+    {"sentence": "This film is not ___ (as / good) the first one.", "answer": "as good as",
+     "trap": "as good than", "kind": "as_as", "hint": "I liked the old one more", "accepted": ["so good as"],
+     "only_gap": True},
+    {"sentence": "My English isn't ___ (enough / good) for this job.", "answer": "good enough",
+     "trap": "enough good", "kind": "enough", "hint": "I need more lessons"},
+    {"sentence": "This exercise is ___ (too / difficult) for young children.", "answer": "too difficult",
+     "trap": "too much difficult", "kind": "too", "hint": "They can't do it alone",
+     "accepted": ["much too difficult", "far too difficult", "way too difficult"]},
+    {"sentence": "You didn't study ___ (enough / hard) for the exam.", "answer": "hard enough",
+     "trap": "enough hard", "kind": "enough", "hint": "Only one hour the night before"},
+    {"sentence": "She speaks English ___ (as / well) her teacher.", "answer": "as well as",
+     "trap": "as well than", "kind": "as_as", "hint": "She lived in London for ten years", "only_gap": True},
+    {"sentence": "You are driving ___ (too / fast): slow down, please.", "answer": "too fast",
+     "trap": "too much fast", "kind": "too", "hint": "I am afraid in this car",
+     "accepted": ["much too fast", "far too fast", "way too fast"]},
+    {"sentence": "The bag is not ___ (enough / big) for all these books.", "answer": "big enough",
+     "trap": "enough big", "kind": "enough", "hint": "We need another one"},
+    {"sentence": "I was ___ (too / tired) to cook last night.", "answer": "too tired",
+     "trap": "too much tired", "kind": "too", "hint": "We ordered a pizza",
+     "accepted": ["much too tired", "far too tired", "way too tired"]},
+    {"sentence": "Today isn't ___ (as / cold) yesterday.", "answer": "as cold as", "trap": "as cold than",
+     "kind": "as_as", "hint": "I don't need my coat now", "accepted": ["so cold as"],
+     "only_gap": True},
+    {"sentence": "Is the room ___ (enough / warm) for the baby?", "answer": "warm enough",
+     "trap": "enough warm", "kind": "enough", "hint": "I can turn on the heating"},
+    {"sentence": "These shoes are ___ (too / small) for me.", "answer": "too small", "trap": "too much small",
+     "kind": "too", "hint": "My feet hurt", "accepted": ["much too small", "far too small", "way too small"]},
+    {"sentence": "He didn't run ___ (enough / fast) to catch the bus.", "answer": "fast enough",
+     "trap": "enough fast", "kind": "enough", "hint": "Now he must wait for the next one"},
+    {"sentence": "My new job is ___ (as / interesting) my old one.", "answer": "as interesting as",
+     "trap": "as interesting than", "kind": "as_as", "hint": "I like both of them", "only_gap": True},
+    {"sentence": "The music is ___ (too / loud): I can't hear you.", "answer": "too loud",
+     "trap": "too much loud", "kind": "too", "hint": "Let's talk outside",
+     "accepted": ["much too loud", "far too loud", "way too loud"]},
+    {"sentence": "The table is ___ (enough / long) for ten people.", "answer": "long enough",
+     "trap": "enough long", "kind": "enough", "hint": "The whole family can sit here"},
+    {"sentence": "He is twelve, so he is ___ (too / young) to vote.", "answer": "too young",
+     "trap": "too much young", "kind": "too", "hint": "The election is for adults",
+     "accepted": ["much too young", "far too young", "way too young"]},
+    {"sentence": "Madrid is not ___ (as / big) London.", "answer": "as big as", "trap": "as big than",
+     "kind": "as_as", "hint": "London has many more people", "accepted": ["so big as"],
+     "only_gap": True},
+    {"sentence": "I am not ___ (enough / strong) to carry this box.", "answer": "strong enough",
+     "trap": "enough strong", "kind": "enough", "hint": "Can you help me?"},
+    {"sentence": "We arrived ___ (too / late) to see the start of the film.", "answer": "too late",
+     "trap": "too much late", "kind": "too", "hint": "There was a lot of traffic",
+     "accepted": ["much too late", "far too late", "way too late"]},
+    {"sentence": "I can't run ___ (as / far) you.", "answer": "as far as", "trap": "as far than",
+     "kind": "as_as", "hint": "I stop after one kilometre", "accepted": ["so far as"],
+     "only_gap": True},
+    {"sentence": "The flat was ___ (enough / cheap) for us, so we bought it.", "answer": "cheap enough",
+     "trap": "enough cheap", "kind": "enough", "hint": "We had the money"},
+    {"sentence": "That box is ___ (too / heavy) for one person.", "answer": "too heavy",
+     "trap": "too much heavy", "kind": "too", "hint": "Let's carry it together",
+     "accepted": ["much too heavy", "far too heavy", "way too heavy"]},
+    {"sentence": "She didn't speak ___ (enough / slowly) for us to understand.", "answer": "slowly enough",
+     "trap": "enough slowly", "kind": "enough", "hint": "Her words came very fast"},
+    {"sentence": "Going by train is ___ (as / fast) going by car.", "answer": "as fast as",
+     "trap": "as fast than", "kind": "as_as", "hint": "Both take two hours", "only_gap": True},
 ]

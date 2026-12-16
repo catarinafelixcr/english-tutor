@@ -58,7 +58,7 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "conditional_second": 30, "common_collocations": 30, "prepositions_time": 30, "make_do": 30,
               "articles_a_an": 30, "relative_pronouns": 30, "present_continuous": 30,
               "articles_no_article": 30, "prepositions_place": 30, "present_perfect": 30,
-              "phrasal_verbs_separable": 30, "wish": 30}
+              "phrasal_verbs_separable": 30, "wish": 30, "conditional_first": 30, "too_enough": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -461,7 +461,8 @@ def test_a_trap_of_the_new_banks_is_never_also_accepted():
                      "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
                      "common_collocations", "prepositions_time", "make_do", "articles_a_an",
                      "relative_pronouns", "present_continuous", "articles_no_article",
-                     "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish"]:
+                     "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish",
+                     "conditional_first", "too_enough"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -591,7 +592,7 @@ def test_a_gap_only_sentence_never_goes_to_fix_the_error():
     for exercise in fix_error.get_bank_sources():
         source_sentences.append(exercise.prompt_text)
 
-    assert len(gap_only_sentences) == 12
+    assert len(gap_only_sentences) == 20
 
     for gap_only_sentence in gap_only_sentences:
         assert gap_only_sentence not in source_sentences
@@ -828,3 +829,29 @@ def test_every_wish_item_fits_its_kind():
 
         if item["kind"] == "now":
             assert " " not in item["answer"] and " " not in item["trap"], item["sentence"]
+
+
+# ---------- conditional_first and too_enough (2026-12-16) ----------
+
+def test_will_is_the_trap_after_if_and_would_is_the_trap_in_the_other_part():
+    for item in fixed_bank.FIRST_CONDITIONAL_BANK:
+        if item["kind"] == "if":
+            assert item["trap"].startswith("will ") and "will" not in item["answer"], item["sentence"]
+            continue
+
+        assert item["kind"] == "main"
+        assert item["answer"].startswith("will "), item["sentence"]
+        assert item["trap"] == item["answer"].replace("will ", "would "), item["sentence"]
+
+
+def test_every_too_enough_item_fits_its_kind():
+    for item in fixed_bank.TOO_ENOUGH_BANK:
+        clue_words = item["sentence"].split("(")[1].split(")")[0]
+        small_word, adjective = clue_words.split(" / ")
+        expected_forms = {"enough": (adjective + " enough", "enough " + adjective),
+                          "too": ("too " + adjective, "too much " + adjective),
+                          "as_as": ("as " + adjective + " as", "as " + adjective + " than")}
+
+        assert small_word == item["kind"].split("_")[0], item["sentence"]
+        assert (item["answer"], item["trap"]) == expected_forms[item["kind"]], item["sentence"]
+        assert item.get("only_gap", False) == (item["kind"] == "as_as"), item["sentence"]
