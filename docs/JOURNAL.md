@@ -15,6 +15,9 @@ Newest entry at the top. One entry per work session.
 - Problem: 74 tests failed, because they used to_be as an example of a Gemini skill. They use there_is_are now.
 - One subagent reviewed the bank: 5 items and 2 explanation texts changed. The best catch: "So it is is, not has".
 - A new test plays the Step 3 "Done when" with no AI. 1288 tests, 0 Gemini requests.
+- Next "continue": refill, 47 requests in two runs, Gemini busy: 8 new sentences, 6 kept after reading them (#929 and #930
+  reported: "stored" / "removed" fit too). I stopped, because failed requests use the daily limit too. Suggestion: write
+  reviewed banks for the skills with the fewest sentences (phrasal_verbs_common, false_friends) instead of waiting.
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-15 - word order for too / enough and have something done (Claude alone, "continue")
