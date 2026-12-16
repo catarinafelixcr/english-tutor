@@ -209,7 +209,7 @@ GAP_CLUE_TYPES = ["base_word", "words", "portuguese", "add_words", "none"]
 # Every fill-the-gap skill, and only those (a test checks it). A new skill must be added here too.
 GAP_CLUES = {
     # verbs
-    "to_be": "none", "there_is_are": "none", "present_simple": "base_word", "present_continuous": "base_word",
+    "to_be": "portuguese", "there_is_are": "none", "present_simple": "base_word", "present_continuous": "base_word",
     "past_simple": "base_word", "irregular_verbs": "base_word", "past_continuous": "base_word",
     "present_perfect": "base_word", "present_perfect_for_since": "base_word", "future_forms": "base_word",
     "used_to": "words", "gerund_infinitive": "base_word", "past_perfect": "base_word",

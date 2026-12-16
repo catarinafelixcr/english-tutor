@@ -5,6 +5,18 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")
+
+- 30 sentences for to_be, for Fill the gap and Fix the error, with no Gemini (`docs/review/fixed_bank_to_be.md`). Why: the
+  browser test of Step 3 needs about 11 sentences and the stock had 6; 2 refills on 2026-12-15 gave only 1.
+- Decision: the clue is the Portuguese verb ("I ___ (ter) 32 years old"), because with no clue "became" was right too.
+- Problem: "Write the Portuguese word in brackets in English" asks for "have" when the clue is "(ter)". The instruction
+  now says that the Portuguese shows the meaning (for every skill with a Portuguese clue).
+- Problem: 74 tests failed, because they used to_be as an example of a Gemini skill. They use there_is_are now.
+- One subagent reviewed the bank: 5 items and 2 explanation texts changed. The best catch: "So it is is, not has".
+- A new test plays the Step 3 "Done when" with no AI. 1288 tests, 0 Gemini requests.
+- Details: `docs/review/2026-12-16-session.md`.
+
 ## 2026-12-15 - word order for too / enough and have something done (Claude alone, "continue")
 
 - 32 sentences written by hand (16 per skill, `tutor/word_order_bank.py`), because Gemini's were bad too often

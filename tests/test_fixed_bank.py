@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from tutor import db, exercises, fixed_bank, llm, skills
+from tutor import db, exercises, fixed_bank, grading, lessons, llm, mastery, skills
 from tutor.answers import answers_match
 from tutor.schemas import Attempt, ProblemReport, contains_whole_words
 
@@ -52,7 +52,7 @@ def make_date(day, hour):
 BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40, "subject_pronouns": 30,
               "uncountable_nouns": 30, "future_forms": 30,
               "past_perfect": 30, "spelling": 30, "modals_obligation": 30, "have_something_done": 24,
-              "used_to": 30, "passive_reporting": 24}
+              "used_to": 30, "passive_reporting": 24, "to_be": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -387,9 +387,10 @@ def test_practice_takes_a_bank_skill_from_the_bank_with_no_ai(database_path, mon
 def test_a_bank_skill_is_never_paused_even_by_hand(database_path, monkeypatch):
     from tutor import quality
 
-    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"possessive_pronouns": "old reason", "to_be": "reason"})
+    paused_skills = {"possessive_pronouns": "old reason", "there_is_are": "reason"}
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", paused_skills)
 
-    assert quality.find_paused_skill_ids(database_path) == ["to_be"]
+    assert quality.find_paused_skill_ids(database_path) == ["there_is_are"]
 
 
 def test_old_gemini_sentences_of_a_bank_skill_leave_the_stock(database_path):
@@ -449,7 +450,7 @@ def test_no_hint_gives_the_answer_or_do_does_did():
 # ---------- modals_obligation and have_something_done (tutor/fixed_bank_more.py, 2026-12-15) ----------
 
 def test_a_trap_of_the_new_banks_is_never_also_accepted():
-    for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting"]:
+    for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting", "to_be"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -506,3 +507,52 @@ def test_the_whys_of_used_to_and_passive_reporting_name_the_trap():
     for skill_id in ["used_to", "passive_reporting"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             assert exercise.trap in exercise.trap_why, exercise.prompt_text
+
+
+# ---------- to_be (2026-12-16) ----------
+
+def test_every_to_be_item_has_a_portuguese_clue_that_fits_its_kind():
+    assert skills.get_gap_clue("to_be") == "portuguese"
+
+    clues = {"ter": ["ter", "não ter", "fazer"], "agreement": ["ser", "estar"], "born": ["nascer"]}
+
+    for item in fixed_bank.TO_BE_BANK:
+        clue = item["sentence"].split("(")[1].split(")")[0]
+
+        assert clue in clues[item["kind"]], item["sentence"]
+
+
+def test_every_to_be_answer_is_a_form_of_be_and_its_why_names_the_trap():
+    forms_of_be = ["am", "is", "are", "was", "were", "be", "isn't"]
+
+    for exercise in fixed_bank.get_bank_exercises("to_be"):
+        assert exercise.expected_answer.split(" ")[0] in forms_of_be, exercise.prompt_text
+        assert exercise.trap in exercise.trap_why, exercise.prompt_text
+
+
+def test_six_wrong_to_be_answers_make_it_weak_and_new_sentences_are_left(database_path, monkeypatch):
+    # The Step 3 "Done when", with no AI at all: every wrong answer is the trap.
+    def fail_if_the_ai_is_called(*arguments, **named_arguments):
+        raise AssertionError("the AI was called")
+
+    monkeypatch.setattr(llm, "ask", fail_if_the_ai_is_called)
+    seen_exercise_ids = []
+
+    for answer_number in range(11):
+        exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "to_be", None, database_path)
+        seen_exercise_ids.append(exercise_id)
+        answer, expected_state = exercise.trap, "wrong"
+
+        if answer_number >= 6:
+            answer, expected_state = exercise.expected_answer, "correct"
+
+        result = grading.grade_gap_answer(exercise_id, exercise, answer, 1, 10, database_path=database_path)
+        assert result.state == expected_state, exercise.prompt_text
+
+        if answer_number == 5:
+            stats = mastery.load_skill_stats(database_path)
+            assert mastery.get_skill_status(stats, "to_be") == "weak"
+            assert mastery.recommend(stats, "A2") == ["to_be"]
+            assert len(lessons.get_recent_mistakes("to_be", database_path)) == 5
+
+    assert len(set(seen_exercise_ids)) == 11

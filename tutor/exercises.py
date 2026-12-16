@@ -78,7 +78,7 @@ def choose_random_sub_topic(topic):
 GAP_INSTRUCTIONS = {
     "base_word": "Write the word in brackets in the correct form. Add other words if the sentence needs them.",
     "words": "Use the words in brackets, in the correct order and form.",
-    "portuguese": "Write the Portuguese word in brackets in English.",
+    "portuguese": "Write the missing word or words in English. The Portuguese in brackets shows the meaning.",
     "add_words": "Write the words in brackets with the word they need before them, or alone if they need none.",
     "none": "Write the missing word or words.",
 }

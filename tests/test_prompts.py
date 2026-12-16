@@ -164,7 +164,7 @@ def test_the_batch_prompt_no_longer_speaks_about_time_words_or_verb_forms():
 
 @pytest.mark.parametrize("skill_id, gap_clue", [("past_simple", "base_word"), ("questions_negatives", "words"),
                                                 ("word_choice", "portuguese"), ("articles_a_an", "add_words"),
-                                                ("to_be", "none")])
+                                                ("there_is_are", "none")])
 def test_the_batch_prompt_has_only_the_clue_rules_of_the_skill(skill_id, gap_clue):
     prompt_text, prompt_version = build_batch_prompt_for(skill_id, [])
 

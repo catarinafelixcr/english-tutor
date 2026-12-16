@@ -1,7 +1,7 @@
 """Refill the exercise stock of the REAL database, with a request cap (2026-12-05).
 
     python -m scripts.refill_stock --max-requests 80
-    python -m scripts.refill_stock --max-requests 20 --skills to_be used_to    (only these skills)
+    python -m scripts.refill_stock --max-requests 20 --skills past_simple wish    (only these skills)
 
 It uses the normal Practice path, exercises.refill_stock(): one create request for a batch of 5, then the blind
 solver; only the sentences the code and the solver keep are saved. Not an experiment: nothing is compared, the

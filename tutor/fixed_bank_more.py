@@ -1,10 +1,10 @@
-"""Four more reviewed banks (2026-12-15): modals_obligation (B1), have_something_done (B2), used_to (B1) and
-passive_reporting (C1).
+"""Five more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1), passive_reporting (C1),
+all of 2026-12-15, and to_be (A2, 2026-12-16).
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
-Written by Claude, reviewed by one subagent. Review files: docs/review/fixed_bank_obligation_have_done.md
-and docs/review/fixed_bank_used_to_reporting.md.
+Written by Claude, reviewed by one subagent. Review files: docs/review/fixed_bank_obligation_have_done.md,
+docs/review/fixed_bank_used_to_reporting.md and docs/review/fixed_bank_to_be.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -410,4 +410,112 @@ REPORTING_BANK = [
     {"sentence": "The two ministers ___ (report / meet) in secret last week.",
      "answer": "are reported to have met", "trap": "are reported to meet", "kind": "past",
      "hint": "A story in the newspapers", "accepted": ["were reported to have met"]},
+]
+
+# ---------- to_be (2026-12-16) ----------
+
+# The clue is the Portuguese verb: "(ter)" leads to the typical mistake ("I have 32 years old"), and it says which
+# meaning is needed, so "became" or "looks" do not fit. "feel" is natural with hungry or cold, so it is accepted.
+# The short forms ('m, 's, 're) are accepted after a pronoun; after a noun the AI grades them.
+TO_BE_WHY_TEMPLATES = {
+    "ter": ("Portuguese says \"{portuguese}\", but English says \"{english}\", with the verb be. So the right "
+            "form here is \"{answer}\", not \"{trap}\"."),
+    "agreement": "{subject} = {pronoun}, so we say \"{answer}\" here, not \"{trap}\".",
+    "born": ("Portuguese has one verb, nascer. English says \"be born\", with was or were: \"{answer}\", not "
+             "only \"{trap}\"."),
+}
+
+TO_BE_BANK = [
+    {"sentence": "My sister ___ (ter) 25 years old, and she still lives with our parents.",
+     "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter 25 anos", "english": "be 25 years old",
+     "hint": "The number of candles on her cake"},
+    {"sentence": "I ___ (ter) very hungry: can we have lunch now?",
+     "answer": "am", "trap": "have", "kind": "ter", "portuguese": "ter fome", "english": "be hungry",
+     "hint": "Time to eat", "accepted": ["'m", "feel"]},
+    {"sentence": "My parents ___ (estar) on holiday this week, so their house is empty.",
+     "answer": "are", "trap": "is", "kind": "agreement", "subject": "My parents", "pronoun": "they",
+     "hint": "Nobody will open the door"},
+    {"sentence": "I ___ (ter) 32 years old, and my birthday is in May.",
+     "answer": "am", "trap": "have", "kind": "ter", "portuguese": "ter 32 anos", "english": "be 32 years old",
+     "hint": "The number of candles on my last cake", "accepted": ["'m"]},
+    {"sentence": "My son ___ (ter) afraid of dogs, so we never go to that park.",
+     "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter medo", "english": "be afraid",
+     "hint": "Big animals make him cry"},
+    {"sentence": "I ___ (nascer) in Lisbon, but I grew up in Faro.",
+     "answer": "was born", "trap": "born", "kind": "born", "hint": "The first day of my life"},
+    {"sentence": "How old ___ (ter) your daughter? She looks very young.",
+     "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter ... anos", "english": "be ... years old",
+     "hint": "A question about a child's age"},
+    {"sentence": "I ___ (ter) very cold, so please close the window.",
+     "answer": "am", "trap": "have", "kind": "ter", "portuguese": "ter frio", "english": "be cold",
+     "hint": "A jacket would help", "accepted": ["'m", "feel"]},
+    {"sentence": "You ___ (ter) right about the price: it is cheaper online.",
+     "answer": "are", "trap": "have", "kind": "ter", "portuguese": "ter razão", "english": "be right",
+     "hint": "I agree with you", "accepted": ["'re", "were"]},
+    {"sentence": "My brother and I ___ (ser) very different: he loves sport, but I hate it.",
+     "answer": "are", "trap": "am", "kind": "agreement", "subject": "My brother and I", "pronoun": "we",
+     "hint": "Two people with opposite tastes"},
+    {"sentence": "The children ___ (ter) thirsty: can you give them some water?",
+     "answer": "are", "trap": "have", "kind": "ter", "portuguese": "ter sede", "english": "be thirsty",
+     "hint": "They played in the sun all morning", "accepted": ["feel"]},
+    {"sentence": "The tower ___ (ter) 50 metres high, and you can see the sea from the top.",
+     "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter 50 metros de altura",
+     "english": "be 50 metres high", "hint": "A lot of stairs"},
+    {"sentence": "I can't talk now because I ___ (ter) in a hurry.",
+     "answer": "am", "trap": "have", "kind": "ter", "portuguese": "ter pressa", "english": "be in a hurry",
+     "hint": "The train leaves in five minutes", "accepted": ["'m"]},
+    {"sentence": "Where ___ (estar) my glasses? I can't read the menu without them.",
+     "answer": "are", "trap": "is", "kind": "agreement", "subject": "My glasses", "pronoun": "they",
+     "hint": "Maybe on your head"},
+    {"sentence": "I ___ (não ter) hungry, thank you: I had a big lunch.",
+     "answer": "am not", "trap": "don't have", "kind": "ter", "portuguese": "não ter fome",
+     "english": "not be hungry", "hint": "A polite no to more food",
+     "accepted": ["'m not", "don't feel", "do not feel"]},
+    {"sentence": "I ___ (ter) only 18 years old when I left home.",
+     "answer": "was", "trap": "had", "kind": "ter", "portuguese": "ter 18 anos", "english": "be 18 years old",
+     "hint": "Living alone very early"},
+    {"sentence": "It ___ (fazer) very cold today, so take your coat.",
+     "answer": "is", "trap": "makes", "kind": "ter", "hint": "Winter weather", "accepted": ["'s"],
+     "why": "Portuguese can say \"faz frio\", but English uses the verb be for the weather: \"it is cold\", not \"it "
+            "makes cold\"."},
+    {"sentence": "It is late, and the baby ___ (ter) sleepy.",
+     "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter sono", "english": "be sleepy",
+     "hint": "Time for bed", "accepted": ["feels"]},
+    {"sentence": "My parents ___ (nascer) in Angola, but now they live in Portugal.",
+     "answer": "were born", "trap": "born", "kind": "born", "hint": "Their first country"},
+    {"sentence": "My grandparents ___ (ter) both 80 years old, and they still dance every Saturday.",
+     "answer": "are", "trap": "have", "kind": "ter", "portuguese": "ter 80 anos", "english": "be 80 years old",
+     "hint": "An active old couple"},
+    {"sentence": "You ___ (ter) lucky: this is the last ticket.",
+     "answer": "are", "trap": "have", "kind": "ter", "portuguese": "ter sorte", "english": "be lucky",
+     "hint": "One minute later, and no concert", "accepted": ["'re", "were"]},
+    {"sentence": "Everybody ___ (estar) here now, so we can start the meeting.",
+     "answer": "is", "trap": "are", "kind": "agreement", "hint": "No empty chairs", "accepted": ["'s"],
+     "why": "Everybody means many people, but in English it takes a singular verb, like he or she: everybody is, "
+            "not \"everybody are\"."},
+    {"sentence": "She ___ (não ter) afraid of flying: she takes a plane every month.",
+     "answer": "isn't", "trap": "doesn't have", "kind": "ter", "portuguese": "não ter medo",
+     "english": "not be afraid", "hint": "A relaxed traveller", "accepted": ["is not", "'s not"]},
+    {"sentence": "Please ___ (ter) careful: the floor is wet.",
+     "answer": "be", "trap": "have", "kind": "ter", "portuguese": "ter cuidado", "english": "be careful",
+     "hint": "A sign in a supermarket"},
+    {"sentence": "How old ___ (ter) you when you got your first job?",
+     "answer": "were", "trap": "had", "kind": "ter", "portuguese": "ter ... anos", "english": "be ... years old",
+     "hint": "A question about the past"},
+    {"sentence": "Our new table ___ (ter) two metres long, so eight people can sit at it.",
+     "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter dois metros de comprimento",
+     "english": "be two metres long", "hint": "Big dinners at home"},
+    {"sentence": "She explains everything twice: she ___ (ter) very patient.",
+     "answer": "is", "trap": "has", "kind": "ter", "hint": "A good teacher never gets angry", "accepted": ["'s"],
+     "why": "\"Patient\" is an adjective, so it needs the verb be: \"she is patient\". With \"has\", English needs the "
+            "noun: \"she has patience\"."},
+    {"sentence": "This house ___ (ter) 200 years old, so the walls are very thick.",
+     "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter 200 anos", "english": "be 200 years old",
+     "hint": "A place with a long history"},
+    {"sentence": "He never shares his toys: he ___ (ter) jealous of his new baby sister.",
+     "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter ciúmes", "english": "be jealous",
+     "hint": "A small boy who wants all the attention", "accepted": ["'s", "feels"]},
+    {"sentence": "Her shop ___ (ter) very successful: there is always a queue at the door.",
+     "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter sucesso", "english": "be successful",
+     "hint": "A lot of happy customers", "accepted": ["has been"]},
 ]

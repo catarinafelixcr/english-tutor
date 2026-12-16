@@ -24,6 +24,8 @@ from tutor.fixed_bank_more import (
     OBLIGATION_WHY_TEMPLATES,
     REPORTING_BANK,
     REPORTING_WHY_TEMPLATES,
+    TO_BE_BANK,
+    TO_BE_WHY_TEMPLATES,
     USED_TO_BANK,
     USED_TO_WHY_TEMPLATES,
 )
@@ -31,7 +33,7 @@ from tutor.schemas import Exercise
 
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
                         "uncountable_nouns", "future_forms", "past_perfect", "spelling", "modals_obligation",
-                        "have_something_done", "used_to", "passive_reporting"]
+                        "have_something_done", "used_to", "passive_reporting", "to_be"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -790,6 +792,23 @@ def make_have_done_why(item):
     return HAVE_DONE_WHY_TEMPLATES[item["kind"]].format(trap=item["trap"], answer=item["answer"])
 
 
+def make_to_be_why(item):
+    if "why" in item:
+        return item["why"]
+
+    why_template = TO_BE_WHY_TEMPLATES[item["kind"]]
+
+    if item["kind"] == "ter":
+        return why_template.format(portuguese=item["portuguese"], english=item["english"], answer=item["answer"],
+                                   trap=item["trap"])
+
+    if item["kind"] == "agreement":
+        return why_template.format(subject=item["subject"], pronoun=item["pronoun"], answer=item["answer"],
+                                   trap=item["trap"])
+
+    return why_template.format(answer=item["answer"], trap=item["trap"])
+
+
 def make_bank_exercise(skill_id, item, trap, trap_why):
     accepted_answers = item.get("accepted", [])
     exercise_fields = {"skill_id": skill_id, "sentence": item["sentence"], "answer": item["answer"],
@@ -867,6 +886,10 @@ def get_bank_exercises(skill_id):
         for item in REPORTING_BANK:
             trap_why = REPORTING_WHY_TEMPLATES[item["kind"]].format(trap=item["trap"], answer=item["answer"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "to_be":
+        for item in TO_BE_BANK:
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], make_to_be_why(item)))
 
     return bank_exercises
 

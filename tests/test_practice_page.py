@@ -76,8 +76,8 @@ def database_path(tmp_path, monkeypatch):
     monkeypatch.setattr(grading, "GRADING_PROBLEMS_LOG_PATH", tmp_path / "grading_problems.jsonl")
 
     for sentence in STOCK_SENTENCES:
-        exercise = Exercise(section="practice", exercise_type="gap", skill_id="to_be", level="A2", topic="travel",
-                            prompt_text=sentence, expected_answer="am", accepted_answers=["'m"],
+        exercise = Exercise(section="practice", exercise_type="gap", skill_id="there_is_are", level="A2",
+                            topic="travel", prompt_text=sentence, expected_answer="am", accepted_answers=["'m"],
                             hint="How do you feel?")
         db.save_exercise(exercise, temporary_database_path)
 
@@ -147,7 +147,7 @@ def test_the_page_opens_with_a_sentence_from_the_stock_and_no_ai_call(database_p
 
 def test_any_skill_hides_the_skill_name_until_i_answer(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    skill_name = skills.get_skill("to_be")["name"]
+    skill_name = skills.get_skill("there_is_are")["name"]
     page = open_page()
 
     assert skill_name not in get_caption_text(page)
@@ -175,7 +175,7 @@ def test_the_level_selector_comes_first_and_a2_shows_only_a2_skills(database_pat
     assert page.segmented_control(key="practice_level").options == ["A2", "B1", "B2", "C1"]
     assert skill_labels[0] == "Any skill"
     # A2 skills, all of the chosen level: no "(A2)" in any label, and no B1 skill.
-    assert "Verbs · " + skills.get_skill("to_be")["name"] in skill_labels
+    assert "Verbs · " + skills.get_skill("there_is_are")["name"] in skill_labels
     assert len(skill_labels) == 1 + len(skills.get_fill_the_gap_skills_for_level("A2"))
 
     for skill_label in skill_labels:
@@ -189,11 +189,11 @@ def test_at_b1_the_b1_skills_come_first_and_the_a2_skills_show_their_level(datab
     page.segmented_control(key="practice_level").set_value("B1").run()
     skill_labels = page.selectbox(key="practice_skill_id").options
     present_perfect_label = "Verbs · " + skills.get_skill("present_perfect")["name"]
-    to_be_label = "Verbs · " + skills.get_skill("to_be")["name"] + " (A2)"
+    there_is_are_label = "Verbs · " + skills.get_skill("there_is_are")["name"] + " (A2)"
 
     assert present_perfect_label in skill_labels
-    assert to_be_label in skill_labels
-    assert skill_labels.index(present_perfect_label) < skill_labels.index(to_be_label)
+    assert there_is_are_label in skill_labels
+    assert skill_labels.index(present_perfect_label) < skill_labels.index(there_is_are_label)
 
 
 def test_a_skill_above_the_new_level_goes_back_to_any_skill(database_path, monkeypatch):
@@ -219,10 +219,10 @@ def test_an_a2_skill_stays_chosen_when_the_level_goes_up(database_path, monkeypa
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
-    page.selectbox(key="practice_skill_id").set_value("to_be").run()
+    page.selectbox(key="practice_skill_id").set_value("there_is_are").run()
     page.segmented_control(key="practice_level").set_value("B1").run()
 
-    assert page.selectbox(key="practice_skill_id").value == "to_be"
+    assert page.selectbox(key="practice_skill_id").value == "there_is_are"
     assert len(page.exception) == 0
 
 
@@ -238,7 +238,7 @@ def get_markdown_text(page):
 
 
 def test_the_instruction_line_is_above_the_answer_box(database_path, monkeypatch):
-    # The stock sentences are to_be with "(be)": an old shape, so the general bracket instruction.
+    # The stock sentences are there_is_are with "(be)": an old shape, so the general bracket instruction.
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
@@ -268,7 +268,7 @@ def test_an_exact_answer_is_green_and_saved_once(database_path, monkeypatch):
     assert ":material/check: **Correct.**" in get_page_text(page)
     assert fake_ask.request_count == 0
     assert len(saved_attempts) == 1
-    assert saved_attempts.loc[0, "skill_id"] == "to_be"
+    assert saved_attempts.loc[0, "skill_id"] == "there_is_are"
     assert saved_attempts.loc[0, "submission_id"] == page.session_state["practice_submission_id"]
     assert not saved_attempts.loc[0, "hint_used"]
     assert saved_attempts.loc[0, "seconds_taken"] >= 0
@@ -292,7 +292,7 @@ def test_the_hint_is_shown_and_saved_with_the_answer(database_path, monkeypatch)
 
 # ---------- the help ladder (Step 2, Part 3c) ----------
 
-FAKE_TO_BE_CARD = {
+FAKE_CARD = {
     "en": {"what": "Be links the subject to a description.", "when": "For age and feelings: I am 32.",
            "examples": ["I am 32 years old.", "We are tired."], "portuguese": "Portuguese uses ter for age.",
            "mistake": "I have 25 years. → I am 25 years old."},
@@ -303,7 +303,7 @@ FAKE_TO_BE_CARD = {
 
 
 def confirm_a_trap_on_every_exercise(database_path):
-    # The stock exercises (to_be, expected "am") get the confirmed trap "is": graded by code, with no AI.
+    # The stock exercises (there_is_are, expected "am") get the confirmed trap "is": graded by code, with no AI.
     with db.connect(database_path) as connection:
         connection.execute("UPDATE exercises SET trap = 'is', trap_why = 'With I, be is am.', trap_confirmed = 1")
 
@@ -325,14 +325,14 @@ def test_the_help_button_names_the_next_step(database_path, monkeypatch):
 
 def test_a_skill_with_no_card_shows_its_name_and_not_written_yet(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    # to_be has a real card since 2026-11-22: take it out for this test.
-    monkeypatch.delitem(rule_cards.RULE_CARDS, "to_be")
+    # there_is_are has a real card since 2026-11-22: take it out for this test.
+    monkeypatch.delitem(rule_cards.RULE_CARDS, "there_is_are")
     page = open_page()
 
     click_more_help(page)
     click_more_help(page)
 
-    assert "**Verb to be**" in get_markdown_text(page)
+    assert "**There is / there are**" in get_markdown_text(page)
     assert "The rule card for this skill is not written yet." in get_caption_text(page)
     # The hint stays on the screen at step 3.
     assert "How do you feel?" in get_page_text(page)
@@ -340,7 +340,7 @@ def test_a_skill_with_no_card_shows_its_name_and_not_written_yet(database_path, 
 
 def test_a_reviewed_card_shows_its_start_at_step_3(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    monkeypatch.setitem(rule_cards.RULE_CARDS, "to_be", FAKE_TO_BE_CARD)
+    monkeypatch.setitem(rule_cards.RULE_CARDS, "there_is_are", FAKE_CARD)
     page = open_page()
 
     click_more_help(page)
@@ -352,7 +352,7 @@ def test_a_reviewed_card_shows_its_start_at_step_3(database_path, monkeypatch):
     assert "not written yet" not in get_caption_text(page)
 
 
-def test_the_real_to_be_card_shows_at_step_3(database_path, monkeypatch):
+def test_the_real_card_shows_at_step_3(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     page = open_page()
 
@@ -360,7 +360,7 @@ def test_the_real_to_be_card_shows_at_step_3(database_path, monkeypatch):
     click_more_help(page)
 
     # The card has bold key words (Q7): the text without the ** is the reviewed one.
-    assert "The verb be (am, is, are) links the subject to a description" in get_markdown_text(page).replace("**", "")
+    assert "There is / there are says that something exists" in get_markdown_text(page).replace("**", "")
     assert "not written yet" not in get_caption_text(page)
 
 
@@ -757,7 +757,7 @@ def test_a_wrong_answer_shows_the_reviewed_card_of_the_tested_skill(database_pat
     caption_text = get_caption_text(page)
 
     assert len(card_expanders) == 1
-    assert card_expanders[0].label == "The rule (reviewed): " + skills.get_skill("to_be")["name"]
+    assert card_expanders[0].label == "The rule (reviewed): " + skills.get_skill("there_is_are")["name"]
     assert "If the explanation above disagrees with it, the card is right." in caption_text
     assert "The grade is wrong" in caption_text
 
@@ -787,14 +787,15 @@ def save_first_answer(database_path, exercise_id, skill_id, verdict, answered_at
 
 
 def test_the_fifth_wrong_answer_shows_the_study_box(database_path, monkeypatch):
-    # 4 wrong answers saved before (to_be is still "new"), then a 5th wrong one on the page: new → weak.
+    # 4 wrong answers saved before (there_is_are is still "new"), then a 5th wrong one on the page: new → weak.
     earlier = datetime.now(timezone.utc) - timedelta(hours=3)
 
     for answer_number in range(4):
-        old_exercise = Exercise(section="practice", exercise_type="gap", skill_id="to_be", level="A2",
+        old_exercise = Exercise(section="practice", exercise_type="gap", skill_id="there_is_are", level="A2",
                                 prompt_text="Old sentence " + str(answer_number) + " ___ (be).", expected_answer="am")
         old_exercise_id = db.save_exercise(old_exercise, database_path)
-        save_first_answer(database_path, old_exercise_id, "to_be", "wrong", earlier + timedelta(minutes=answer_number))
+        answered_at = earlier + timedelta(minutes=answer_number)
+        save_first_answer(database_path, old_exercise_id, "there_is_are", "wrong", answered_at)
 
     install_fake_ask(monkeypatch, [WRONG_GRADE])
     page = open_page_with_one_try()
@@ -803,9 +804,9 @@ def test_the_fifth_wrong_answer_shows_the_study_box(database_path, monkeypatch):
 
     page_text = get_page_text(page)
 
-    assert "**Verb to be** needs work: 0 of your last 5 answers were right." in page_text
+    assert "**There is / there are** needs work: 0 of your last 5 answers were right." in page_text
     # The plain line of the status change (DESIGN.md, section 8).
-    assert "Verb to be: not practised yet → needs work" in page_text
+    assert "There is / there are: not practised yet → needs work" in page_text
     assert page.button(key="practice_study_now").label == "Open the lesson"
 
 
@@ -831,11 +832,11 @@ def test_a_bank_item_seen_2_days_ago_shows_the_seen_line(database_path, monkeypa
 def test_a_lesson_gives_5_sentences_of_its_skill_then_the_summary(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     page = AppTest.from_file(PAGE_PATH, default_timeout=15)
-    page.session_state["practice_lesson"] = lessons.start_lesson("to_be", "new")
+    page.session_state["practice_lesson"] = lessons.start_lesson("there_is_are", "new")
     page.run()
 
-    assert page.selectbox(key="practice_skill_id").value == "to_be"
-    assert page.expander(key="practice_choices").label == "Lesson: Verb to be · sentence 1 of 5"
+    assert page.selectbox(key="practice_skill_id").value == "there_is_are"
+    assert page.expander(key="practice_choices").label == "Lesson: There is / there are · sentence 1 of 5"
 
     for sentence_number in range(5):
         answer(page, "am")
@@ -846,8 +847,8 @@ def test_a_lesson_gives_5_sentences_of_its_skill_then_the_summary(database_path,
 
     page_text = get_page_text(page)
 
-    assert "**End of the lesson.** Verb to be: not practised yet → learning · 5 of your last 5 answers were right." \
-        in page_text
+    assert "**End of the lesson.** There is / there are: not practised yet → learning" in page_text
+    assert "learning · 5 of your last 5 answers were right." in page_text
     assert page.button(key="practice_back_to_learn").label == "Back to Learn"
 
     # "Next" after the 5th sentence ends the lesson mode.
@@ -860,7 +861,7 @@ def test_a_lesson_gives_5_sentences_of_its_skill_then_the_summary(database_path,
 def test_choosing_another_skill_ends_the_lesson(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     page = AppTest.from_file(PAGE_PATH, default_timeout=15)
-    page.session_state["practice_lesson"] = lessons.start_lesson("to_be", "new")
+    page.session_state["practice_lesson"] = lessons.start_lesson("there_is_are", "new")
     page.run()
 
     page.selectbox(key="practice_skill_id").set_value(None).run()
@@ -1022,7 +1023,7 @@ def test_word_order_offers_only_skills_with_sentences(database_path, monkeypatch
 
     page.segmented_control(key="practice_exercise_type").set_value("word_order").run()
 
-    # A2: "Any skill" and the two bank skills. "Verb to be" has no word-order sentence.
+    # A2: "Any skill" and the two bank skills. "There is / there are" has no word-order sentence.
     assert gap_option_count > 3
     assert len(page.selectbox(key="practice_skill_id").options) == 3
 
@@ -1030,7 +1031,7 @@ def test_word_order_offers_only_skills_with_sentences(database_path, monkeypatch
 def test_a_skill_with_no_sentences_of_the_new_type_goes_back_to_any_skill(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     page = open_page()
-    page.selectbox(key="practice_skill_id").set_value("to_be").run()
+    page.selectbox(key="practice_skill_id").set_value("there_is_are").run()
 
     page.segmented_control(key="practice_exercise_type").set_value("word_order").run()
 
@@ -1043,11 +1044,11 @@ def test_a_lesson_is_always_fill_the_gap(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     page = AppTest.from_file(PAGE_PATH, default_timeout=15)
     page.session_state["practice_exercise_type"] = "word_order"
-    page.session_state["practice_lesson"] = lessons.start_lesson("to_be", "new")
+    page.session_state["practice_lesson"] = lessons.start_lesson("there_is_are", "new")
     page.run()
 
     assert page.session_state["practice_lesson"] is not None
-    assert page.selectbox(key="practice_skill_id").value == "to_be"
+    assert page.selectbox(key="practice_skill_id").value == "there_is_are"
     assert page.session_state["practice_exercise"].exercise_type == "gap"
 
 

@@ -87,9 +87,9 @@ def test_every_topic_has_enough_sub_topics_for_one_batch():
 def test_create_gap_exercise_saves_one_exercise_with_the_skill_chosen_by_the_code(database_path, monkeypatch):
     install_fake_ask(monkeypatch, "I ___ tired after the flight.")
 
-    exercise, exercise_id = exercises.create_gap_exercise("to_be", "A2", "travel", database_path)
+    exercise, exercise_id = exercises.create_gap_exercise("there_is_are", "A2", "travel", database_path)
 
-    assert exercise.skill_id == "to_be"
+    assert exercise.skill_id == "there_is_are"
     assert exercise.level == "A2"
     assert exercise.topic == "travel"
     assert exercise.sub_topic in exercises.TOPICS["travel"]
@@ -97,16 +97,16 @@ def test_create_gap_exercise_saves_one_exercise_with_the_skill_chosen_by_the_cod
     assert exercise.hint == "the verb for how you feel"
     assert exercise.model == "fake-test-model"
     assert exercise.prompt_version.startswith("gap_exercise@")
-    assert db.get_exercise_sentences("to_be", database_path) == ["I ___ tired after the flight."]
+    assert db.get_exercise_sentences("there_is_are", database_path) == ["I ___ tired after the flight."]
     assert exercise_id == 1
 
 
 def test_create_gap_exercise_sends_the_saved_sentences_to_avoid(database_path, monkeypatch):
     install_fake_ask(monkeypatch, "I ___ tired after the flight.")
-    exercises.create_gap_exercise("to_be", "A2", "travel", database_path)
+    exercises.create_gap_exercise("there_is_are", "A2", "travel", database_path)
 
     fake_ask = install_fake_ask(monkeypatch, "We ___ late for the meeting.")
-    exercises.create_gap_exercise("to_be", "A2", "meetings", database_path)
+    exercises.create_gap_exercise("there_is_are", "A2", "meetings", database_path)
 
     assert "- I ___ tired after the flight." in fake_ask.prompts_received[0]
 
@@ -114,19 +114,19 @@ def test_create_gap_exercise_sends_the_saved_sentences_to_avoid(database_path, m
 def test_a_sentence_already_saved_for_the_skill_is_an_invalid_answer(database_path, monkeypatch):
     # In the real app, llm.ask() catches this ValidationError and retries once (tests/test_llm.py).
     install_fake_ask(monkeypatch, "I ___ tired after the flight.")
-    exercises.create_gap_exercise("to_be", "A2", "travel", database_path)
+    exercises.create_gap_exercise("there_is_are", "A2", "travel", database_path)
 
     install_fake_ask(monkeypatch, "i ___ TIRED after  the flight.")
 
     with pytest.raises(ValidationError, match="already used"):
-        exercises.create_gap_exercise("to_be", "A2", "travel", database_path)
+        exercises.create_gap_exercise("there_is_are", "A2", "travel", database_path)
 
-    assert len(db.get_exercise_sentences("to_be", database_path)) == 1
+    assert len(db.get_exercise_sentences("there_is_are", database_path)) == 1
 
 
 def test_the_same_sentence_for_another_skill_is_allowed(database_path, monkeypatch):
     install_fake_ask(monkeypatch, "I ___ tired after the flight.")
-    exercises.create_gap_exercise("to_be", "A2", "travel", database_path)
+    exercises.create_gap_exercise("there_is_are", "A2", "travel", database_path)
 
     exercise, exercise_id = exercises.create_gap_exercise("present_simple", "A2", "travel", database_path)
 
@@ -155,7 +155,7 @@ def test_create_gap_exercise_refuses_a_skill_above_the_level(database_path, monk
 def test_create_gap_exercise_saves_the_exercise_type_gap(database_path, monkeypatch):
     install_fake_ask(monkeypatch, "I ___ tired after the flight.")
 
-    exercise, exercise_id = exercises.create_gap_exercise("to_be", "A2", "travel", database_path)
+    exercise, exercise_id = exercises.create_gap_exercise("there_is_are", "A2", "travel", database_path)
 
     assert exercise.exercise_type == "gap"
 
@@ -204,7 +204,7 @@ def read_log_lines(log_path):
 def test_create_gap_exercises_saves_five_exercises_from_one_request(database_path, monkeypatch, dropped_log_path):
     fake_ask = install_fake_batch_ask(monkeypatch, FIVE_GOOD_SENTENCES)
 
-    saved_exercises = exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+    saved_exercises = exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
 
     assert len(fake_ask.prompts_received) == 1
     assert fake_ask.tasks_received == ["create"]
@@ -213,7 +213,7 @@ def test_create_gap_exercises_saves_five_exercises_from_one_request(database_pat
     sub_topics = set()
 
     for exercise, exercise_id in saved_exercises:
-        assert exercise.skill_id == "to_be"
+        assert exercise.skill_id == "there_is_are"
         assert exercise.level == "A2"
         assert exercise.exercise_type == "gap"
         assert exercise.prompt_version.startswith("gap_exercise_batch@")
@@ -221,7 +221,7 @@ def test_create_gap_exercises_saves_five_exercises_from_one_request(database_pat
         sub_topics.add(exercise.sub_topic)
 
     assert len(sub_topics) == 5
-    assert len(db.get_exercise_sentences("to_be", database_path)) == 5
+    assert len(db.get_exercise_sentences("there_is_are", database_path)) == 5
     assert not dropped_log_path.exists()
 
 
@@ -231,7 +231,7 @@ def test_each_exercise_keeps_the_sub_topic_of_its_position(database_path, monkey
     sentences[1] = "No gap in this sentence."
     fake_ask = install_fake_batch_ask(monkeypatch, sentences)
 
-    saved_exercises = exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+    saved_exercises = exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
     third_exercise = saved_exercises[1][0]
 
     assert third_exercise.prompt_text == "I ___ ready to check in."
@@ -243,23 +243,23 @@ def test_a_bad_item_is_dropped_and_logged_and_the_others_are_saved(database_path
     sentences[3] = "No gap in this sentence."
     install_fake_batch_ask(monkeypatch, sentences)
 
-    saved_exercises = exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+    saved_exercises = exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
     log_lines = read_log_lines(dropped_log_path)
 
     assert len(saved_exercises) == 4
     assert len(log_lines) == 1
     assert log_lines[0]["position"] == 3
-    assert log_lines[0]["skill_id"] == "to_be"
+    assert log_lines[0]["skill_id"] == "there_is_are"
     assert "exactly one gap" in log_lines[0]["reason"]
     assert log_lines[0]["item"]["sentence"] == "No gap in this sentence."
 
 
 def test_a_sentence_already_saved_is_dropped_from_the_batch(database_path, monkeypatch, dropped_log_path):
     install_fake_ask(monkeypatch, "I ___ tired after the flight.")
-    exercises.create_gap_exercise("to_be", "A2", "travel", database_path)
+    exercises.create_gap_exercise("there_is_are", "A2", "travel", database_path)
 
     fake_ask = install_fake_batch_ask(monkeypatch, FIVE_GOOD_SENTENCES)
-    saved_exercises = exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+    saved_exercises = exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
 
     assert len(saved_exercises) == 4
     assert "- I ___ tired after the flight." in fake_ask.prompts_received[0]
@@ -269,7 +269,7 @@ def test_a_sentence_already_saved_is_dropped_from_the_batch(database_path, monke
 def test_extra_items_beyond_the_batch_size_are_dropped(database_path, monkeypatch, dropped_log_path):
     install_fake_batch_ask(monkeypatch, FIVE_GOOD_SENTENCES + ["I ___ hungry after the trip."])
 
-    saved_exercises = exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+    saved_exercises = exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
     log_lines = read_log_lines(dropped_log_path)
 
     assert len(saved_exercises) == 5
@@ -281,17 +281,17 @@ def test_a_batch_with_no_valid_item_saves_nothing(database_path, monkeypatch, dr
     install_fake_batch_ask(monkeypatch, ["No gap here.", "No gap there either."])
 
     with pytest.raises(ValidationError, match="no valid exercise"):
-        exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+        exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
 
-    assert db.get_exercise_sentences("to_be", database_path) == []
+    assert db.get_exercise_sentences("there_is_are", database_path) == []
 
 
 def test_create_gap_exercises_saves_the_trap_and_its_reason(database_path, monkeypatch, dropped_log_path):
     install_fake_batch_ask(monkeypatch, FIVE_GOOD_SENTENCES)
 
-    exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+    exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
     # A list of (exercise id, Exercise): [0] is the first exercise, [1] its Exercise model.
-    saved_exercise = db.get_unanswered_exercises("gap", "A2", "to_be", None, database_path)[0][1]
+    saved_exercise = db.get_unanswered_exercises("gap", "A2", "there_is_are", None, database_path)[0][1]
 
     assert saved_exercise.trap == "have"
     assert saved_exercise.trap_why == TO_BE_TRAP_WHY
@@ -300,8 +300,8 @@ def test_create_gap_exercises_saves_the_trap_and_its_reason(database_path, monke
 def test_a_trap_gemini_invented_is_saved_unconfirmed(database_path, monkeypatch, dropped_log_path):
     install_fake_batch_ask(monkeypatch, FIVE_GOOD_SENTENCES)
 
-    exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
-    saved_exercise = db.get_unanswered_exercises("gap", "A2", "to_be", None, database_path)[0][1]
+    exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
+    saved_exercise = db.get_unanswered_exercises("gap", "A2", "there_is_are", None, database_path)[0][1]
 
     assert saved_exercise.trap_confirmed is False
 
@@ -334,10 +334,10 @@ def test_a_sentence_without_brackets_gets_the_no_clue_instruction():
 
 
 def test_an_old_sentence_with_brackets_for_a_no_clue_skill_gets_the_general_instruction():
-    # to_be has no clue today, but the Step 1 sentences have "(be)".
-    exercise = make_gap_exercise("to_be", "I ___ (be) tired today.")
+    # there_is_are has no clue today, but the Step 1 sentences have "(be)".
+    exercise = make_gap_exercise("there_is_are", "I ___ (be) tired today.")
 
-    assert skills.get_gap_clue("to_be") == "none"
+    assert skills.get_gap_clue("there_is_are") == "none"
     assert exercises.choose_gap_instruction(exercise) == exercises.GENERAL_BRACKET_INSTRUCTION
 
 
@@ -667,12 +667,12 @@ def test_an_old_exercise_with_a_trap_from_no_pair_gives_none():
 
 
 def test_create_gap_exercises_checks_the_clue_of_the_skill(database_path, monkeypatch, dropped_log_path):
-    # to_be has no clue: an item with a verb in brackets is dropped, the 4 others are saved.
+    # there_is_are has no clue: an item with a verb in brackets is dropped, the 4 others are saved.
     sentences = list(FIVE_GOOD_SENTENCES)
     sentences[2] = "I ___ (be) ready to check in."
     install_fake_batch_ask(monkeypatch, sentences)
 
-    saved_exercises = exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+    saved_exercises = exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
     log_lines = read_log_lines(dropped_log_path)
 
     assert len(saved_exercises) == 4
@@ -726,9 +726,9 @@ def fill_stock(database_path, skill_id, topic, sentence_count):
 
 def test_a_full_stock_gives_the_oldest_exercise_with_no_ai_call(database_path, monkeypatch):
     busy_ask = install_busy_ask(monkeypatch)
-    exercise_ids = fill_stock(database_path, "to_be", "travel", 3)
+    exercise_ids = fill_stock(database_path, "there_is_are", "travel", 3)
 
-    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "to_be", "travel", database_path)
+    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "there_is_are", "travel", database_path)
 
     assert exercise_id == exercise_ids[0]
     assert notice == ""
@@ -738,31 +738,31 @@ def test_a_full_stock_gives_the_oldest_exercise_with_no_ai_call(database_path, m
 def test_an_empty_stock_is_refilled_with_a_normal_budget(database_path, monkeypatch, dropped_log_path):
     fake_ask = install_fake_batch_ask(monkeypatch, FIVE_GOOD_SENTENCES)
 
-    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "to_be", "travel", database_path)
+    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "there_is_are", "travel", database_path)
 
     assert exercise.prompt_text == FIVE_GOOD_SENTENCES[0]
     assert notice == ""
     assert fake_ask.budgets_received[0].busy_retries is True
-    assert len(db.get_unanswered_exercises("gap", "A2", "to_be", "travel", database_path)) == 5
+    assert len(db.get_unanswered_exercises("gap", "A2", "there_is_are", "travel", database_path)) == 5
 
 
 def test_a_low_stock_is_refilled_fail_fast_and_the_oldest_comes_first(database_path, monkeypatch, dropped_log_path):
     fake_ask = install_fake_batch_ask(monkeypatch, FIVE_GOOD_SENTENCES)
-    exercise_ids = fill_stock(database_path, "to_be", "travel", 2)
+    exercise_ids = fill_stock(database_path, "there_is_are", "travel", 2)
 
-    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "to_be", "travel", database_path)
+    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "there_is_are", "travel", database_path)
 
     assert exercise_id == exercise_ids[0]
     assert notice == ""
     assert fake_ask.budgets_received[0].busy_retries is False
-    assert len(db.get_unanswered_exercises("gap", "A2", "to_be", "travel", database_path)) == 7
+    assert len(db.get_unanswered_exercises("gap", "A2", "there_is_are", "travel", database_path)) == 7
 
 
 def test_a_busy_ai_with_a_low_stock_gives_a_notice_not_an_error(database_path, monkeypatch):
     busy_ask = install_busy_ask(monkeypatch)
-    exercise_ids = fill_stock(database_path, "to_be", "travel", 1)
+    exercise_ids = fill_stock(database_path, "there_is_are", "travel", 1)
 
-    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "to_be", "travel", database_path)
+    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "there_is_are", "travel", database_path)
 
     assert exercise_id == exercise_ids[0]
     assert notice == exercises.BUSY_STOCK_NOTICE
@@ -773,7 +773,7 @@ def test_a_busy_ai_with_an_empty_stock_raises_the_error(database_path, monkeypat
     busy_ask = install_busy_ask(monkeypatch)
 
     with pytest.raises(llm.AIUnavailableError):
-        exercises.get_next_gap_exercise("A2", "to_be", "travel", database_path)
+        exercises.get_next_gap_exercise("A2", "there_is_are", "travel", database_path)
 
     assert busy_ask.budgets_received[0].busy_retries is True
 
@@ -781,9 +781,9 @@ def test_a_busy_ai_with_an_empty_stock_raises_the_error(database_path, monkeypat
 def test_the_topic_is_a_filter(database_path, monkeypatch, dropped_log_path):
     # Travel exercises in the stock do not count for "meetings": the stock is empty, so a meetings batch is made.
     fake_ask = install_fake_batch_ask(monkeypatch, FIVE_GOOD_SENTENCES)
-    fill_stock(database_path, "to_be", "travel", 3)
+    fill_stock(database_path, "there_is_are", "travel", 3)
 
-    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "to_be", "meetings", database_path)
+    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "there_is_are", "meetings", database_path)
 
     assert exercise.topic == "meetings"
     assert "Topic: meetings" in fake_ask.prompts_received[0]
@@ -795,7 +795,7 @@ def pick_the_last_item(items):
 
 def test_any_skill_picks_a_random_exercise_not_the_oldest(database_path, monkeypatch):
     install_busy_ask(monkeypatch)
-    fill_stock(database_path, "to_be", "travel", 2)
+    fill_stock(database_path, "there_is_are", "travel", 2)
     newest_exercise_ids = fill_stock(database_path, "present_simple", "travel", 2)
     monkeypatch.setattr(exercises.random, "choice", pick_the_last_item)
 
@@ -811,13 +811,13 @@ def test_any_skill_and_any_topic_refill_one_random_skill_and_topic(database_path
 
     exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", None, None, database_path)
 
-    assert exercise.skill_id == "to_be"
+    assert exercise.skill_id == "there_is_are"
     assert exercise.topic == "travel"
     assert len(fake_ask.prompts_received) == 1
 
 
 def return_the_to_be_skill(level, excluded_skill_ids=()):
-    return skills.get_skill("to_be")
+    return skills.get_skill("there_is_are")
 
 
 def return_the_travel_topic():
@@ -877,7 +877,7 @@ def install_solver_test(monkeypatch, tmp_path, solver_answers, item_count=3):
 def test_the_solver_drops_an_ambiguous_item_and_keeps_the_others(database_path, monkeypatch, tmp_path):
     fake_ask = install_solver_test(monkeypatch, tmp_path, [["am"], ["am", "was"], ["'m", "am"]])
 
-    saved_exercises = exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+    saved_exercises = exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
 
     saved_sentences = []
 
@@ -897,7 +897,7 @@ def test_the_solver_drops_an_ambiguous_item_and_keeps_the_others(database_path, 
 def test_the_solver_listing_the_trap_drops_the_item(database_path, monkeypatch, tmp_path):
     install_solver_test(monkeypatch, tmp_path, [["am", "have"]], 1)
 
-    assert exercises.create_gap_exercises("to_be", "A2", "travel", database_path) == []
+    assert exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path) == []
 
 
 @pytest.mark.real_blind_solver
@@ -905,9 +905,9 @@ def test_a_failed_solver_saves_nothing_and_raises(database_path, monkeypatch, tm
     install_solver_test(monkeypatch, tmp_path, None)
 
     with pytest.raises(llm.AIUnavailableError):
-        exercises.create_gap_exercises("to_be", "A2", "travel", database_path)
+        exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path)
 
-    assert db.get_exercise_sentences("to_be", database_path) == []
+    assert db.get_exercise_sentences("there_is_are", database_path) == []
 
 
 @pytest.mark.real_blind_solver
@@ -915,7 +915,7 @@ def test_the_solver_shares_the_budget_of_the_batch(database_path, monkeypatch, t
     fake_ask = install_solver_test(monkeypatch, tmp_path, [["am"]], 1)
     budget = llm.make_fail_fast_budget()
 
-    exercises.create_gap_exercises("to_be", "A2", "travel", database_path, budget)
+    exercises.create_gap_exercises("there_is_are", "A2", "travel", database_path, budget)
 
     assert fake_ask.budgets_received == [budget, budget]
 
@@ -936,4 +936,4 @@ def test_an_empty_stock_whose_new_items_were_all_dropped_raises_a_clear_error(da
     install_solver_test(monkeypatch, tmp_path, [["was"]], 1)
 
     with pytest.raises(llm.AIInvalidAnswerError, match="no good sentence"):
-        exercises.get_next_gap_exercise("A2", "to_be", "travel", database_path)
+        exercises.get_next_gap_exercise("A2", "there_is_are", "travel", database_path)

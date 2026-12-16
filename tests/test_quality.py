@@ -68,13 +68,13 @@ def test_only_the_current_prompt_version_counts():
     rows = []
 
     for number in range(3):
-        rows.append([number, "to_be", "old@111111", "2026-12-03T10:00:00+00:00", 1])
+        rows.append([number, "there_is_are", "old@111111", "2026-12-03T10:00:00+00:00", 1])
 
-    rows.append([100, "to_be", "new@222222", "2026-12-04T10:00:00+00:00", 0])
+    rows.append([100, "there_is_are", "new@222222", "2026-12-04T10:00:00+00:00", 0])
 
     skill_table = quality.compute_skill_quality(make_quality_table(rows), same_version("new@222222"), {})
 
-    assert list(skill_table["skill_id"]) == ["to_be"]
+    assert list(skill_table["skill_id"]) == ["there_is_are"]
     assert skill_table.loc[0, "exercises"] == 1
     assert bool(skill_table.loc[0, "paused"]) is False
 
@@ -83,64 +83,64 @@ def test_a_checked_date_starts_the_skill_from_zero():
     rows = []
 
     for number in range(8):
-        rows.append([number, "to_be", "v@1", "2026-12-03T10:00:00+00:00", 1])
+        rows.append([number, "there_is_are", "v@1", "2026-12-03T10:00:00+00:00", 1])
 
     paused_before = quality.compute_skill_quality(make_quality_table(rows), same_version("v@1"), {})
     paused_after = quality.compute_skill_quality(make_quality_table(rows), same_version("v@1"),
-                                                {"to_be": "2026-12-04"})
+                                                {"there_is_are": "2026-12-04"})
 
     assert bool(paused_before.loc[0, "paused"]) is True
     assert len(paused_after) == 0
 
 
 def test_worst_skill_first():
-    rows = [[1, "to_be", "v@1", "2026-12-03", 0], [2, "much_many", "v@1", "2026-12-03", 1]]
+    rows = [[1, "there_is_are", "v@1", "2026-12-03", 0], [2, "much_many", "v@1", "2026-12-03", 1]]
 
     skill_table = quality.compute_skill_quality(make_quality_table(rows), same_version("v@1"), {})
 
-    assert list(skill_table["skill_id"]) == ["much_many", "to_be"]
+    assert list(skill_table["skill_id"]) == ["much_many", "there_is_are"]
 
 
 def test_a_framed_skill_counts_only_its_own_new_version():
     # 2026-12-03: frames give a skill a new version. Its 5 old bad exercises stop counting (a fresh start for the
-    # new prompt), while to_be keeps the common version. (much_many since 2026-12-07: the other framed skills use
+    # new prompt), while there_is_are keeps the common version. (much_many since 2026-12-07: the other framed skills use
     # the fixed bank now.)
     rows = []
 
     for number in range(5):
         rows.append([number, "much_many", prompts.get_gap_exercise_batch_prompt_version(), "2026-12-03", 1])
 
-    rows.append([10, "to_be", prompts.get_gap_exercise_batch_prompt_version(), "2026-12-03", 0])
+    rows.append([10, "there_is_are", prompts.get_gap_exercise_batch_prompt_version(), "2026-12-03", 0])
 
     skill_table = quality.compute_skill_quality(make_quality_table(rows), prompts.get_gap_exercise_batch_prompt_version,
                                                 {})
 
-    assert list(skill_table["skill_id"]) == ["to_be"]
+    assert list(skill_table["skill_id"]) == ["there_is_are"]
 
 
 # ---------- with a real (temporary) database ----------
 
 def test_a_skill_with_3_bad_of_8_is_paused(database_path, monkeypatch):
     monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {})
-    save_exercises(database_path, "to_be", 8, 3)
+    save_exercises(database_path, "there_is_are", 8, 3)
     save_exercises(database_path, "much_many", 8, 2)
 
-    assert quality.find_paused_skill_ids(database_path) == ["to_be"]
+    assert quality.find_paused_skill_ids(database_path) == ["there_is_are"]
 
 
 def test_bad_sentences_of_an_old_prompt_do_not_pause(database_path, monkeypatch):
     monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {})
-    save_exercises(database_path, "to_be", 8, 8, "gap_exercise_batch@oldold")
+    save_exercises(database_path, "there_is_are", 8, 8, "gap_exercise_batch@oldold")
 
     assert quality.find_paused_skill_ids(database_path) == []
 
 
 def test_the_pause_message_has_the_numbers(database_path):
-    save_exercises(database_path, "to_be", 8, 3)
+    save_exercises(database_path, "there_is_are", 8, 3)
 
-    message = quality.describe_pause("to_be", database_path)
+    message = quality.describe_pause("there_is_are", database_path)
 
-    assert "to_be" in message
+    assert "there_is_are" in message
     assert "3 of its 8" in message
 
 
@@ -153,26 +153,26 @@ def test_no_skill_is_paused_by_hand_now():
 
 def test_a_skill_paused_by_hand_stays_paused_with_no_exercise_at_all(database_path, monkeypatch):
     # The new prompt version of a framed skill counts no exercise yet: without the list it would be un-paused.
-    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"to_be": "a reason"})
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"there_is_are": "a reason"})
 
-    assert "to_be" in quality.find_paused_skill_ids(database_path)
+    assert "there_is_are" in quality.find_paused_skill_ids(database_path)
 
 
 def test_a_skill_paused_by_hand_is_listed_once_and_shows_its_reason(database_path, monkeypatch):
-    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"to_be": "a reason"})
-    save_exercises(database_path, "to_be", 8, 3)
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"there_is_are": "a reason"})
+    save_exercises(database_path, "there_is_are", 8, 3)
 
-    assert quality.find_paused_skill_ids(database_path) == ["to_be"]
-    assert quality.describe_pause("to_be", database_path) == ("New sentences for to_be are paused: a reason. "
-                                                              "Choose another skill.")
+    assert quality.find_paused_skill_ids(database_path) == ["there_is_are"]
+    pause_text = "New sentences for there_is_are are paused: a reason. Choose another skill."
+    assert quality.describe_pause("there_is_are", database_path) == pause_text
 
 
 def test_refill_of_a_skill_paused_by_hand_spends_no_request(database_path, monkeypatch):
     monkeypatch.setattr(exercises, "create_gap_exercises", fail_if_called)
-    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"to_be": "its sentences are bad"})
+    monkeypatch.setattr(quality, "MANUALLY_PAUSED_SKILLS", {"there_is_are": "its sentences are bad"})
 
     with pytest.raises(quality.SkillPausedError, match="its sentences are bad"):
-        exercises.refill_stock("to_be", "A2", "travel", True, database_path)
+        exercises.refill_stock("there_is_are", "A2", "travel", True, database_path)
 
 
 def test_refill_of_a_fixed_bank_skill_spends_no_request(database_path, monkeypatch):
@@ -190,17 +190,17 @@ def fail_if_called(*arguments):
 
 def test_refill_of_a_paused_skill_raises_and_spends_no_request(database_path, monkeypatch):
     monkeypatch.setattr(exercises, "create_gap_exercises", fail_if_called)
-    save_exercises(database_path, "to_be", 8, 3)
+    save_exercises(database_path, "there_is_are", 8, 3)
 
     with pytest.raises(quality.SkillPausedError, match="paused"):
-        exercises.refill_stock("to_be", "A2", "travel", True, database_path)
+        exercises.refill_stock("there_is_are", "A2", "travel", True, database_path)
 
 
 def test_a_paused_skill_with_saved_sentences_still_gives_one_with_a_notice(database_path, monkeypatch):
     monkeypatch.setattr(exercises, "create_gap_exercises", fail_if_called)
-    exercise_ids = save_exercises(database_path, "to_be", 9, 3)
+    exercise_ids = save_exercises(database_path, "there_is_are", 9, 3)
 
-    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "to_be", None, database_path)
+    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "there_is_are", None, database_path)
 
     # The 3 reported ones left the stock. 6 saved sentences remain (3 or more), so no refill is even tried.
     assert exercise_id in exercise_ids[3:]
@@ -209,9 +209,9 @@ def test_a_paused_skill_with_saved_sentences_still_gives_one_with_a_notice(datab
 
 def test_a_paused_skill_with_a_small_stock_shows_the_pause_as_a_notice(database_path, monkeypatch):
     monkeypatch.setattr(exercises, "create_gap_exercises", fail_if_called)
-    exercise_ids = save_exercises(database_path, "to_be", 8, 7)
+    exercise_ids = save_exercises(database_path, "there_is_are", 8, 7)
 
-    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "to_be", None, database_path)
+    exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", "there_is_are", None, database_path)
 
     assert exercise_id == exercise_ids[7]
     assert "paused" in notice
@@ -219,17 +219,17 @@ def test_a_paused_skill_with_a_small_stock_shows_the_pause_as_a_notice(database_
 
 def test_a_paused_skill_with_an_empty_stock_raises(database_path, monkeypatch):
     monkeypatch.setattr(exercises, "create_gap_exercises", fail_if_called)
-    save_exercises(database_path, "to_be", 8, 8)
+    save_exercises(database_path, "there_is_are", 8, 8)
 
     with pytest.raises(quality.SkillPausedError):
-        exercises.get_next_gap_exercise("A2", "to_be", None, database_path)
+        exercises.get_next_gap_exercise("A2", "there_is_are", None, database_path)
 
 
 def test_any_skill_never_chooses_a_paused_one():
     for attempt_number in range(200):
-        chosen_skill = exercises.choose_random_skill("A2", ["to_be", "much_many"])
+        chosen_skill = exercises.choose_random_skill("A2", ["there_is_are", "much_many"])
 
-        assert chosen_skill["id"] not in ["to_be", "much_many"]
+        assert chosen_skill["id"] not in ["there_is_are", "much_many"]
 
 
 def test_every_skill_paused_raises():
