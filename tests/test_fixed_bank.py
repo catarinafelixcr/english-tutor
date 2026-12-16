@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from tutor import db, exercises, fixed_bank, grading, lessons, llm, mastery, skills
+from tutor import db, exercises, fix_error, fixed_bank, grading, lessons, llm, mastery, skills
 from tutor.answers import answers_match
 from tutor.schemas import Attempt, ProblemReport, contains_whole_words
 
@@ -52,7 +52,8 @@ def make_date(day, hour):
 BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_negatives": 40, "subject_pronouns": 30,
               "uncountable_nouns": 30, "future_forms": 30,
               "past_perfect": 30, "spelling": 30, "modals_obligation": 30, "have_something_done": 24,
-              "used_to": 30, "passive_reporting": 24, "to_be": 30}
+              "used_to": 30, "passive_reporting": 24, "to_be": 30,
+              "phrasal_verbs_common": 30, "false_friends": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -450,7 +451,8 @@ def test_no_hint_gives_the_answer_or_do_does_did():
 # ---------- modals_obligation and have_something_done (tutor/fixed_bank_more.py, 2026-12-15) ----------
 
 def test_a_trap_of_the_new_banks_is_never_also_accepted():
-    for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting", "to_be"]:
+    for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting", "to_be",
+                     "phrasal_verbs_common", "false_friends"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -556,3 +558,33 @@ def test_six_wrong_to_be_answers_make_it_weak_and_new_sentences_are_left(databas
             assert len(lessons.get_recent_mistakes("to_be", database_path)) == 5
 
     assert len(set(seen_exercise_ids)) == 11
+
+
+# ---------- phrasal_verbs_common and false_friends (2026-12-16) ----------
+
+def test_a_phrasal_verb_answer_is_the_trap_plus_a_small_word():
+    assert skills.get_gap_clue("phrasal_verbs_common") == "base_word"
+
+    for exercise in fixed_bank.get_bank_exercises("phrasal_verbs_common"):
+        assert exercise.expected_answer.startswith(exercise.trap + " "), exercise.prompt_text
+
+
+def test_every_false_friend_shows_the_portuguese_word_of_its_pair():
+    for item in fixed_bank.FALSE_FRIENDS_BANK:
+        assert "(" + item["pair"][0] + ")" in item["sentence"], item["sentence"]
+
+
+def test_a_gap_only_sentence_never_goes_to_fix_the_error():
+    # "She is actually working as a nurse" is right English: without the clue, nothing shows the mistake.
+    gap_only_sentences = fixed_bank.get_gap_only_sentences()
+    source_sentences = []
+
+    for exercise in fix_error.get_bank_sources():
+        source_sentences.append(exercise.prompt_text)
+
+    assert len(gap_only_sentences) == 5
+
+    for gap_only_sentence in gap_only_sentences:
+        assert gap_only_sentence not in source_sentences
+
+    assert "She works in a ___ (fábrica) that makes shoes." in source_sentences

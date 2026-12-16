@@ -25,6 +25,11 @@ Newest entry at the top. One entry per work session.
   order of the fields, so the order is part of the prompt.
 - Not finished: with the final prompt, 10 of 20 texts checked (all right); the others wait, because Gemini was busy. The
   texts with the problem above (w06, w08, w18) are among them, so we do not know yet if it is solved.
+- Next "continue", same day (no requests left for the Writing test): reviewed banks for **phrasal_verbs_common** and
+  **false_friends** (30 + 30), with no Gemini. The phrasal verbs show the English verb as the clue ("(fill)"), because
+  with "(preencher)" the answer "complete" was right too. New idea: "gap only" sentences. "She is actually working" is
+  right English, so without the Portuguese clue nobody can see the mistake: those never go to Fix the error. One
+  subagent reviewed them: 14 items changed (the best catch: a library can also sell books).
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")

@@ -17,11 +17,16 @@ import json
 
 from tutor import db, help_ladder, prompts, skills
 from tutor.fixed_bank_more import (
+    FALSE_FRIENDS_BANK,
+    FALSE_FRIENDS_FORM,
     HAVE_DONE_BANK,
     HAVE_DONE_WHY_TEMPLATES,
+    NEW_FALSE_FRIEND_WHYS,
     OBLIGATION_BANK,
     OBLIGATION_TRAPS,
     OBLIGATION_WHY_TEMPLATES,
+    PHRASAL_BANK,
+    PHRASAL_WHY,
     REPORTING_BANK,
     REPORTING_WHY_TEMPLATES,
     TO_BE_BANK,
@@ -33,7 +38,8 @@ from tutor.schemas import Exercise
 
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
                         "uncountable_nouns", "future_forms", "past_perfect", "spelling", "modals_obligation",
-                        "have_something_done", "used_to", "passive_reporting", "to_be"]
+                        "have_something_done", "used_to", "passive_reporting", "to_be",
+                        "phrasal_verbs_common", "false_friends"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -809,6 +815,32 @@ def make_to_be_why(item):
     return why_template.format(answer=item["answer"], trap=item["trap"])
 
 
+def make_false_friend_why(item):
+    # The reviewed why of the pair (skills.WORD_TRAPS) + the exact form of this sentence ("attended").
+    portuguese, pair_answer = item["pair"]
+    pair_why = NEW_FALSE_FRIEND_WHYS.get(portuguese)
+
+    for word_trap in skills.WORD_TRAPS["false_friends"]:
+        if word_trap["portuguese"] == portuguese and word_trap["answer"] == pair_answer:
+            pair_why = word_trap["why"]
+
+    if pair_why is None:
+        raise ValueError("no reviewed why for the pair: " + portuguese + " / " + pair_answer)
+
+    return pair_why + FALSE_FRIENDS_FORM.format(answer=item["answer"], trap=item["trap"])
+
+
+def get_gap_only_sentences():
+    # Sentences where the trap is still possible English, so they never go to Fix the error (no clue there).
+    gap_only_sentences = []
+
+    for item in FALSE_FRIENDS_BANK:
+        if item.get("only_gap"):
+            gap_only_sentences.append(item["sentence"])
+
+    return gap_only_sentences
+
+
 def make_bank_exercise(skill_id, item, trap, trap_why):
     accepted_answers = item.get("accepted", [])
     exercise_fields = {"skill_id": skill_id, "sentence": item["sentence"], "answer": item["answer"],
@@ -890,6 +922,15 @@ def get_bank_exercises(skill_id):
     if skill_id == "to_be":
         for item in TO_BE_BANK:
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], make_to_be_why(item)))
+
+    if skill_id == "phrasal_verbs_common":
+        for item in PHRASAL_BANK:
+            trap_why = PHRASAL_WHY.format(portuguese=item["portuguese"], answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "false_friends":
+        for item in FALSE_FRIENDS_BANK:
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], make_false_friend_why(item)))
 
     return bank_exercises
 

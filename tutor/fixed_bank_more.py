@@ -1,10 +1,11 @@
-"""Five more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1), passive_reporting (C1),
-all of 2026-12-15, and to_be (A2, 2026-12-16).
+"""Seven more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1), passive_reporting (C1),
+all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1) and false_friends (B1), 2026-12-16.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
 Written by Claude, reviewed by one subagent. Review files: docs/review/fixed_bank_obligation_have_done.md,
-docs/review/fixed_bank_used_to_reporting.md and docs/review/fixed_bank_to_be.md.
+docs/review/fixed_bank_used_to_reporting.md, docs/review/fixed_bank_to_be.md and
+docs/review/fixed_bank_phrasal_false_friends.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -518,4 +519,175 @@ TO_BE_BANK = [
     {"sentence": "Her shop ___ (ter) very successful: there is always a queue at the door.",
      "answer": "is", "trap": "has", "kind": "ter", "portuguese": "ter sucesso", "english": "be successful",
      "hint": "A lot of happy customers", "accepted": ["has been"]},
+]
+
+# ---------- phrasal_verbs_common (2026-12-16) ----------
+
+# The clue is the English verb ("(fill)"), so the learner writes the small word: that is what the skill tests. With the
+# Portuguese verb ("(preencher)"), the one-word verb "complete" was right too. The trap is the verb alone, and every
+# sentence is one where the verb alone is wrong ("He woke at five" is right, so wake up is not here).
+PHRASAL_WHY = ("To say \"{portuguese}\", English needs the verb and its small word (or words) together: "
+               "\"{answer}\", not only \"{trap}\".")
+
+PHRASAL_BANK = [
+    {"sentence": "Please ___ (fill) your name and address at the top of the form.", "answer": "fill in", "trap": "fill",
+     "portuguese": "preencher", "hint": "The receptionist needs your details"},
+    {"sentence": "My father ___ (give) smoking ten years ago.", "answer": "gave up", "trap": "gave",
+     "portuguese": "deixar de", "hint": "A healthy decision"},
+    {"sentence": "I am ___ (look) my keys: I can't find them anywhere.", "answer": "looking for", "trap": "looking",
+     "portuguese": "procurar", "hint": "Maybe they are under the sofa"},
+    {"sentence": "She ___ (get) at six every morning to go running.", "answer": "gets up", "trap": "gets",
+     "portuguese": "levantar-se", "hint": "An early start"},
+    {"sentence": "It is very cold in here: please ___ (turn) the heating.", "answer": "turn on", "trap": "turn",
+     "portuguese": "ligar", "hint": "Everyone is wearing a coat", "accepted": ["turn up"]},
+    {"sentence": "My neighbour ___ (look) my cat when I was on holiday last week.", "answer": "looked after",
+     "trap": "looked", "portuguese": "tomar conta de", "hint": "Food and water every day",
+     "accepted": ["was looking after"]},
+    {"sentence": "Nobody told me about the party: I ___ (find) about it on Facebook.", "answer": "found out",
+     "trap": "found", "portuguese": "descobrir", "hint": "It was no longer a secret"},
+    {"sentence": "The plane ___ (take) at ten, so we must be at the airport at eight.", "answer": "takes off",
+     "trap": "takes", "portuguese": "descolar", "hint": "The start of a flight",
+     "accepted": ["is taking off", "will take off"]},
+    {"sentence": "Can you ___ (pick) the children from school at four?", "answer": "pick up", "trap": "pick",
+     "portuguese": "ir buscar", "hint": "Someone needs to drive there"},
+    {"sentence": "My son wants to be a pilot when he ___ (grow).", "answer": "grows up",
+     "trap": "grows", "portuguese": "crescer", "hint": "The dream of a child"},
+    {"sentence": "Please ___ (turn) your phones before the film starts.", "answer": "turn off", "trap": "turn",
+     "portuguese": "desligar", "hint": "No calls in the cinema"},
+    {"sentence": "We ___ (run) milk, so I went to the shop this morning.", "answer": "ran out of", "trap": "ran",
+     "portuguese": "ficar sem", "hint": "The bottle in the fridge was empty",
+     "accepted": ["had run out of", "'d run out of"]},
+    {"sentence": "It is cold outside, so ___ (put) your coat before you go.", "answer": "put on", "trap": "put",
+     "portuguese": "vestir", "hint": "Warm clothes"},
+    {"sentence": "The meeting was ___ (put) until Friday because the director was ill.", "answer": "put off",
+     "trap": "put", "portuguese": "adiar", "hint": "A new date", "accepted": ["put back"]},
+    {"sentence": "I ___ (get) well with my new boss: we laugh a lot.", "answer": "get on", "trap": "get",
+     "portuguese": "dar-se bem", "hint": "A friendly relationship at work",
+     "accepted": ["get along", "am getting on", "'m getting on", "am getting along", "'m getting along"]},
+    {"sentence": "The company ___ (set) a new office in Braga last year.", "answer": "set up", "trap": "set",
+     "portuguese": "abrir", "hint": "The business is growing"},
+    {"sentence": "Prices ___ (go) every year, but my salary stays the same.", "answer": "go up", "trap": "go",
+     "portuguese": "subir", "hint": "Everything costs more", "accepted": ["are going up"]},
+    {"sentence": "They had to ___ (call) the wedding because the groom was ill.", "answer": "call off",
+     "trap": "call", "portuguese": "cancelar", "hint": "No party that day"},
+    {"sentence": "We ___ (check) of the hotel at eleven and took a taxi to the airport.", "answer": "checked out",
+     "trap": "checked", "portuguese": "sair (do hotel)", "hint": "The last morning: pay and give back the key"},
+    {"sentence": "I have to ___ (catch) with my work after two weeks of holiday.", "answer": "catch up",
+     "trap": "catch", "portuguese": "pôr em dia", "hint": "Hundreds of emails to read"},
+    {"sentence": "Sorry, I am late. Please ___ (carry) with your presentation.", "answer": "carry on",
+     "trap": "carry", "portuguese": "continuar", "hint": "Do not stop because of me"},
+    {"sentence": "We need to ___ (deal) this problem before the client calls.", "answer": "deal with",
+     "trap": "deal", "portuguese": "tratar de", "hint": "Find a solution quickly"},
+    {"sentence": "He ___ (turn) an hour late, and the film was almost over.", "answer": "turned up",
+     "trap": "turned", "portuguese": "aparecer", "hint": "His friends were already inside"},
+    {"sentence": "My colleague ___ (point) that the total in the table was wrong.", "answer": "pointed out",
+     "trap": "pointed", "portuguese": "chamar a atenção para", "hint": "A useful comment about a mistake"},
+    {"sentence": "I ___ (run) an old friend at the supermarket yesterday.", "answer": "ran into", "trap": "ran",
+     "portuguese": "encontrar por acaso", "hint": "A nice surprise", "accepted": ["ran across"]},
+    {"sentence": "You should ___ (cut) on sugar: you eat too many cakes.", "answer": "cut down", "trap": "cut",
+     "portuguese": "reduzir", "hint": "Advice from a dentist", "accepted": ["cut back"]},
+    {"sentence": "She ___ (log) the system with her new password this morning.", "answer": "logged into",
+     "trap": "logged", "portuguese": "entrar em", "hint": "The first step at the computer",
+     "accepted": ["logged in to", "logged on to", "logged onto"]},
+    {"sentence": "I can't ___ (work) how much we spent last month.", "answer": "work out", "trap": "work",
+     "portuguese": "calcular", "hint": "A lot of receipts and a calculator"},
+    {"sentence": "The teacher couldn't ___ (put) the noise any longer.",
+     "answer": "put up with", "trap": "put", "portuguese": "aguentar", "hint": "She lost her patience"},
+    {"sentence": "I ___ (come) an interesting article while I was looking for something else.",
+     "answer": "came across", "trap": "came", "portuguese": "encontrar por acaso",
+     "hint": "A lucky discovery on the internet", "accepted": ["came upon"]},
+]
+
+# ---------- false_friends (2026-12-16) ----------
+
+# The why of each pair is the reviewed one of skills.WORD_TRAPS; only novela is new (NEW_FALSE_FRIEND_WHYS).
+# "only_gap": the sentence with the trap is still possible English ("She is actually working as a nurse"), so without
+# the Portuguese clue nothing shows the mistake: the item is never copied to Fix the error (fix_error.py).
+FALSE_FRIENDS_FORM = " Here the right form is \"{answer}\", not \"{trap}\"."
+
+NEW_FALSE_FRIEND_WHYS = {
+    "novela": ("A novel is a long story in a book (in Portuguese, \"um romance\"). A story on TV with many episodes is "
+               "a soap opera."),
+}
+
+FALSE_FRIENDS_BANK = [
+    {"sentence": "More than two hundred people ___ (assistir a) the concert, so there were no free seats.",
+     "answer": "attended",
+     "trap": "assisted", "pair": ("assistir a", "attend"), "hint": "A popular band",
+     "accepted": ["went to", "came to", "were at"]},
+    {"sentence": "To open this door, you have to ___ (puxar) it towards you.", "answer": "pull", "trap": "push",
+     "pair": ("puxar", "pull"), "hint": "The door comes in your direction"},
+    {"sentence": "You can't borrow books from a ___ (livraria): you have to buy them.", "answer": "bookshop",
+     "trap": "library", "pair": ("livraria", "bookshop"), "hint": "You pay, and the book is yours",
+     "accepted": ["bookstore", "book shop"]},
+    {"sentence": "Next year I ___ (pretender) to buy a house near the beach.", "answer": "intend",
+     "trap": "pretend", "pair": ("pretender", "intend"), "hint": "A plan for the future",
+     "accepted": ["plan", "want", "hope", "am planning", "'m planning", "am hoping", "'m hoping"]},
+    {"sentence": "I caught a ___ (constipação) last week, and I still have a cough.", "answer": "cold",
+     "trap": "constipation", "pair": ("constipação", "cold"), "hint": "Tissues and hot tea"},
+    {"sentence": "My brother ___ (atualmente) lives in Madrid, but next year he is moving to Rome.",
+     "answer": "currently", "trap": "actually", "pair": ("atualmente", "currently"), "hint": "His address today",
+     "accepted": ["now", "presently"], "only_gap": True},
+    {"sentence": "Most of my ___ (parentes), like my uncles and cousins, live in Brazil.", "answer": "relatives",
+     "trap": "parents", "pair": ("parentes", "relatives"), "hint": "The people you see at a big family party",
+     "accepted": ["family", "relations"]},
+    {"sentence": "The phone is ringing: can you ___ (atender) it, please?", "answer": "answer", "trap": "attend",
+     "pair": ("atender", "answer"), "hint": "Someone is calling", "accepted": ["get"]},
+    {"sentence": "The team ___ (realizar) a survey of two hundred clients last month.", "answer": "carried out",
+     "trap": "realized", "pair": ("realizar", "carry out"), "hint": "They asked many questions",
+     "accepted": ["conducted", "did", "ran", "completed"]},
+    {"sentence": "This cream is good for ___ (sensível) skin.", "answer": "sensitive", "trap": "sensible",
+     "pair": ("sensível", "sensitive"), "hint": "Skin that goes red easily", "accepted": ["delicate"]},
+    {"sentence": "Save the file in the ___ (pasta) called Reports.", "answer": "folder", "trap": "pasta",
+     "pair": ("pasta", "folder"), "hint": "A place on the computer", "accepted": ["directory"]},
+    {"sentence": "She works in a ___ (fábrica) that makes shoes.", "answer": "factory", "trap": "fabric",
+     "pair": ("fábrica", "factory"), "hint": "A big building with machines", "accepted": ["plant"]},
+    {"sentence": "We stayed at home and ___ (assistir a) the football match on TV.", "answer": "watched",
+     "trap": "assisted", "pair": ("assistir a", "watch"), "hint": "An evening on the sofa", "accepted": ["saw"]},
+    {"sentence": "Can you ___ (resumir) the report in two or three sentences?", "answer": "summarize",
+     "trap": "resume", "pair": ("resumir", "summarize"), "hint": "Only the main points",
+     "accepted": ["summarise", "sum up"]},
+    {"sentence": "I have another ___ (compromisso) at three, so we can meet at five.", "answer": "appointment",
+     "trap": "compromise", "pair": ("compromisso", "appointment"), "hint": "Something in my calendar",
+     "accepted": ["meeting", "commitment", "engagement"]},
+    {"sentence": "Please write the ___ (data) at the top of the letter: 5 May 2026.", "answer": "date",
+     "trap": "data", "pair": ("data", "date"), "hint": "The day, the month and the year"},
+    {"sentence": "He has a bad ___ (costume): he looks at his phone during dinner.", "answer": "habit",
+     "trap": "costume", "pair": ("costume", "habit"), "hint": "Something he does every day"},
+    {"sentence": "The car is making some ___ (esquisito) noises: we should call a mechanic.", "answer": "strange",
+     "trap": "exquisite", "pair": ("esquisito", "strange"), "hint": "Something is not right",
+     "accepted": ["weird", "odd", "funny", "peculiar", "unusual"]},
+    {"sentence": "I can't have lunch with you because I have to ___ (assistir a) a meeting at one.",
+     "answer": "attend", "trap": "assist", "pair": ("assistir a", "attend"), "hint": "My manager expects me there",
+     "accepted": ["go to", "be at", "be in", "join"]},
+    {"sentence": "My grandmother watches a Brazilian ___ (novela) every evening after dinner.",
+     "answer": "soap opera", "trap": "novel", "pair": ("novela", "soap opera"),
+     "hint": "A love story with two hundred episodes", "accepted": ["soap", "telenovela"]},
+    {"sentence": "The little boy sat on the sledge, and his father ___ (puxar) it up the hill with a rope.",
+     "answer": "pulled", "trap": "pushed", "pair": ("puxar", "pull"), "hint": "The father walked in front",
+     "accepted": ["dragged"]},
+    {"sentence": "What do you ___ (pretender) to do after the course?", "answer": "intend", "trap": "pretend",
+     "pair": ("pretender", "intend"), "hint": "A question about the future",
+     "accepted": ["plan", "want", "hope"], "only_gap": True},
+    {"sentence": "The doctors will ___ (realizar) more tests tomorrow morning.", "answer": "carry out",
+     "trap": "realize", "pair": ("realizar", "carry out"), "hint": "They need more information about the illness",
+     "accepted": ["do", "run", "perform", "conduct"]},
+    {"sentence": "Nobody ___ (atender) the phone when I called the restaurant.", "answer": "answered",
+     "trap": "attended", "pair": ("atender", "answer"), "hint": "It rang for two minutes",
+     "accepted": ["picked up"]},
+    {"sentence": "Be kind when you correct him: he is very ___ (sensível) and cries easily.", "answer": "sensitive",
+     "trap": "sensible", "pair": ("sensível", "sensitive"), "hint": "Hard words hurt him"},
+    {"sentence": "The ___ (livraria) sells books, maps and birthday cards.", "answer": "bookshop",
+     "trap": "library", "pair": ("livraria", "bookshop"), "hint": "A good place to buy a present for a reader",
+     "accepted": ["bookstore", "book shop"], "only_gap": True},
+    {"sentence": "Take a tissue: you have a ___ (constipação), and your nose is red.", "answer": "cold",
+     "trap": "constipation", "pair": ("constipação", "cold"), "hint": "A common illness in winter"},
+    {"sentence": "She was a teacher before, but she is ___ (atualmente) working as a nurse.",
+     "answer": "currently", "trap": "actually", "pair": ("atualmente", "currently"), "hint": "Her job today",
+     "accepted": ["now", "presently"], "only_gap": True},
+    {"sentence": "On Sundays my children ___ (assistir a) cartoons before breakfast.", "answer": "watch",
+     "trap": "assist", "pair": ("assistir a", "watch"), "hint": "The TV is on very early"},
+    {"sentence": "I am not sure yet, but I will ___ (eventualmente) need your help tomorrow.",
+     "answer": "possibly", "trap": "eventually", "pair": ("eventualmente", "possibly"), "hint": "Maybe yes, maybe no",
+     "accepted": ["perhaps", "maybe"], "only_gap": True},
 ]

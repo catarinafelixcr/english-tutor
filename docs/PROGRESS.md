@@ -114,6 +114,7 @@ Not started.
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-16: reviewed banks for phrasal_verbs_common and false_friends (30 + 30), no Gemini (`docs/review/fixed_bank_phrasal_false_friends.md`).
 - 2026-12-16: a reviewed bank for to_be (30), no Gemini, with a Portuguese clue: "(ter)". Enough sentences now for the Step 3 browser test. 1288 tests. Refill: 47 requests, Gemini busy, 6 good new sentences; 28 Gemini skills still have only 1 to 4.
 - 2026-12-15: 4 more reviewed banks, no Gemini: modals_obligation (30), have_something_done (24), used_to (30), passive_reporting (24), `tutor/fixed_bank_more.py`. The stock of the Gemini skills is low: 29 of them have only 1 to 4 unused sentences at their own level.
 - 2026-12-03: new stock in the new database (119 exercises, 27 reported, 9 traps dropped by Claude's hand review; MD1 batch done; subir still has no good exercise). Details: `docs/review/2026-12-03-session.md`.

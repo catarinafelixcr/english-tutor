@@ -163,10 +163,12 @@ def get_gemini_sources(database_path):
 
 def get_bank_sources():
     sources = []
+    gap_only_sentences = fixed_bank.get_gap_only_sentences()
 
     for skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
-            sources.append(exercise)
+            if exercise.prompt_text not in gap_only_sentences:
+                sources.append(exercise)
 
     # Capitalization exists only in fix the error (never in fill the gap), so its bank is separate.
     for exercise in capitalization_bank.get_capitalization_exercises():

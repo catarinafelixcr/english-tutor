@@ -13,7 +13,7 @@ prompts missed one mistake in each.
 **2026-12-16: verb to be has a reviewed bank** (30 sentences, no Gemini, `docs/review/fixed_bank_to_be.md`), so your
 browser test can start: answer verb to be wrong 6 times (for example "have"), then open the lesson.
 **Refill, same day:** Gemini busy, 47 requests for 6 good sentences; 28 skills still have only 1 to 4 unused ones.
-**After Writing:** reviewed banks for phrasal_verbs_common and false_friends (1 sentence each), with no Gemini.
+**Done, same day:** reviewed banks for phrasal_verbs_common and false_friends (30 + 30), with no Gemini.
 
 **2026-12-15, whole journey tested by a script:** each exercise type now offers only skills with sentences.
 **New banks:** modals_obligation (30) and have_something_done (24), in Fill the gap and Fix the error, no Gemini

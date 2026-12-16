@@ -238,7 +238,7 @@ GAP_CLUES = {
     "indirect_questions": "words", "inversion": "words",
 
     # phrasal verbs, collocations, vocabulary and spelling
-    "phrasal_verbs_common": "portuguese", "phrasal_verbs_separable": "words",
+    "phrasal_verbs_common": "base_word", "phrasal_verbs_separable": "words",
     "make_do": "portuguese", "common_collocations": "portuguese",
     "word_choice": "portuguese", "false_friends": "portuguese", "spelling": "portuguese",
 }
