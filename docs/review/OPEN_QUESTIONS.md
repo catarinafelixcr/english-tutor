@@ -26,5 +26,7 @@ here stops the work: "Until then" says what the app does now.
 
 - The trap explanations in European Portuguese (PLAN.md, Step 4): 65 texts, and you review them. Say when.
 - `word_choice` mistakes found in Writing as new trap candidates (PLAN.md, Part 3b, "later").
-- 20 skills have only 2 to 4 unused Gemini sentences. Suggestion: more reviewed banks (8 more skills have one since
+- 18 skills have only 2 to 4 unused Gemini sentences. Suggestion: more reviewed banks (10 more skills have one since
   2026-12-16).
+- The explanation you reviewed for do + exercise says "With exercise and sport, English uses do". It is not true for ball
+  sports (play football). Suggestion: "With exercise and yoga". Not changed, because it is your reviewed text.

@@ -31,7 +31,9 @@ from tutor.fixed_bank_more import (
     HAVE_DONE_WHY_TEMPLATES,
     IRREGULAR_BANK,
     IRREGULAR_WHY_TEMPLATES,
+    MAKE_DO_BANK,
     NEW_FALSE_FRIEND_WHYS,
+    NEW_MAKE_DO_WHYS,
     OBLIGATION_BANK,
     OBLIGATION_TRAPS,
     OBLIGATION_WHY_TEMPLATES,
@@ -41,6 +43,8 @@ from tutor.fixed_bank_more import (
     PREPOSITION_WHY,
     REPORTING_BANK,
     REPORTING_WHY_TEMPLATES,
+    TIME_BANK,
+    TIME_WHY_TEMPLATES,
     TO_BE_BANK,
     TO_BE_WHY_TEMPLATES,
     USED_TO_BANK,
@@ -53,7 +57,7 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "have_something_done", "used_to", "passive_reporting", "to_be",
                         "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
                         "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
-                        "common_collocations"]
+                        "common_collocations", "prepositions_time", "make_do"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -844,6 +848,20 @@ def make_false_friend_why(item):
     return pair_why + FALSE_FRIENDS_FORM.format(answer=item["answer"], trap=item["trap"])
 
 
+def make_make_do_why(item):
+    # The reviewed why of the word that decides make or do (skills.WORD_TRAPS) + the exact form of this sentence.
+    thing_why = NEW_MAKE_DO_WHYS.get(item["thing"])
+
+    for word_trap in skills.WORD_TRAPS["make_do"]:
+        if item["thing"] in word_trap["sentence_words"]:
+            thing_why = word_trap["why"]
+
+    if thing_why is None:
+        raise ValueError("no reviewed why for make / do with: " + item["thing"])
+
+    return thing_why + FALSE_FRIENDS_FORM.format(answer=item["answer"], trap=item["trap"])
+
+
 def get_gap_only_sentences():
     # Sentences where the trap is still possible English, so they never go to Fix the error (no clue there).
     gap_only_sentences = []
@@ -981,6 +999,15 @@ def get_bank_exercises(skill_id):
             trap_why = COLLOCATION_WHY.format(english=item["english"], portuguese=item["portuguese"],
                                               answer=item["answer"], trap=item["trap"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "prepositions_time":
+        for item in TIME_BANK:
+            trap_why = TIME_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "make_do":
+        for item in MAKE_DO_BANK:
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], make_make_do_why(item)))
 
     return bank_exercises
 

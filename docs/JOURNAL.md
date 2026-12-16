@@ -39,6 +39,9 @@ Newest entry at the top. One entry per work session.
 - Next "continue", same day: reviewed banks for **conditional_second** and **common_collocations** (30 + 30), no
   Gemini. One subagent reviewed them: 13 items changed. Lesson: "If they had a car, they visited us" is right English for
   a past habit, so a second conditional needs a word like "now" to make only "would visit" right.
+- Next "continue", same day: reviewed banks for **prepositions_time** and **make_do** (30 + 30), no Gemini. Make / do
+  uses my reviewed explanations again. One subagent reviewed them: 17 items changed. Lesson: informal British English
+  says "do a cake" and "do a quick call", so only words where "do" is never right are in the bank.
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")

@@ -55,7 +55,7 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "used_to": 30, "passive_reporting": 24, "to_be": 30,
               "phrasal_verbs_common": 30, "false_friends": 30, "irregular_verbs": 30, "dependent_prepositions": 30,
               "comparatives_superlatives": 30, "present_perfect_for_since": 30,
-              "conditional_second": 30, "common_collocations": 30}
+              "conditional_second": 30, "common_collocations": 30, "prepositions_time": 30, "make_do": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -456,7 +456,7 @@ def test_a_trap_of_the_new_banks_is_never_also_accepted():
     for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting", "to_be",
                      "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
                      "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
-                     "common_collocations"]:
+                     "common_collocations", "prepositions_time", "make_do"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -674,3 +674,31 @@ def test_would_is_in_the_trap_of_the_if_part_and_in_the_answer_of_the_main_part(
 def test_every_collocation_shows_a_portuguese_clue():
     for item in fixed_bank.COLLOCATION_BANK:
         assert "___ (" in item["sentence"], item["sentence"]
+
+
+# ---------- prepositions_time and make_do (2026-12-16) ----------
+
+def test_every_time_answer_and_trap_end_with_the_words_in_the_brackets():
+    expected_prepositions = {"day": "on ", "day_part": "on ", "clock": "at ", "long": "in ", "part": "in ",
+                             "fixed": "at ", "none": ""}
+
+    for item in fixed_bank.TIME_BANK:
+        time_words = item["sentence"].split("(")[1].split(")")[0]
+
+        assert item["answer"] == expected_prepositions[item["kind"]] + time_words, item["sentence"]
+        assert item["trap"].endswith(" " + time_words), item["sentence"]
+
+
+def test_every_make_do_item_names_the_word_that_decides():
+    make_forms = ["make", "makes", "made", "making"]
+    do_forms = ["do", "does", "did", "doing"]
+
+    for item in fixed_bank.MAKE_DO_BANK:
+        assert "___ (fazer)" in item["sentence"], item["sentence"]
+        assert contains_whole_words(item["sentence"], item["thing"]), item["sentence"]
+
+        # The same form of the other verb: made / did, never made / do.
+        if item["answer"] in make_forms:
+            assert item["trap"] == do_forms[make_forms.index(item["answer"])], item["sentence"]
+        else:
+            assert item["trap"] == make_forms[do_forms.index(item["answer"])], item["sentence"]
