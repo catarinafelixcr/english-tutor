@@ -14,7 +14,8 @@ prompts missed one mistake in each.
 browser test can start: answer verb to be wrong 6 times (for example "have"), then open the lesson.
 **Refill, same day:** Gemini busy, 47 requests for 6 good sentences; 28 skills still have only 1 to 4 unused ones.
 **Done, same day:** reviewed banks for phrasal_verbs_common, false_friends, irregular_verbs,
-dependent_prepositions, comparatives_superlatives and present_perfect_for_since (30 each), with no Gemini. 22 skills still have only 2 to 4 unused sentences.
+dependent_prepositions, comparatives_superlatives, present_perfect_for_since,
+conditional_second and common_collocations (30 each), with no Gemini. 20 skills still have only 2 to 4 unused sentences.
 
 **2026-12-15, whole journey tested by a script:** each exercise type now offers only skills with sentences.
 **New banks:** modals_obligation (30) and have_something_done (24), in Fill the gap and Fix the error, no Gemini

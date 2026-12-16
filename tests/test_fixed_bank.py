@@ -54,7 +54,8 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "past_perfect": 30, "spelling": 30, "modals_obligation": 30, "have_something_done": 24,
               "used_to": 30, "passive_reporting": 24, "to_be": 30,
               "phrasal_verbs_common": 30, "false_friends": 30, "irregular_verbs": 30, "dependent_prepositions": 30,
-              "comparatives_superlatives": 30, "present_perfect_for_since": 30}
+              "comparatives_superlatives": 30, "present_perfect_for_since": 30,
+              "conditional_second": 30, "common_collocations": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -454,7 +455,8 @@ def test_no_hint_gives_the_answer_or_do_does_did():
 def test_a_trap_of_the_new_banks_is_never_also_accepted():
     for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting", "to_be",
                      "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
-                     "comparatives_superlatives", "present_perfect_for_since"]:
+                     "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
+                     "common_collocations"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -584,7 +586,7 @@ def test_a_gap_only_sentence_never_goes_to_fix_the_error():
     for exercise in fix_error.get_bank_sources():
         source_sentences.append(exercise.prompt_text)
 
-    assert len(gap_only_sentences) == 5
+    assert len(gap_only_sentences) == 6
 
     for gap_only_sentence in gap_only_sentences:
         assert gap_only_sentence not in source_sentences
@@ -646,3 +648,29 @@ def test_every_for_since_item_has_one_signal_and_a_have_or_has_answer():
 
         assert has_since or has_for_now, item["sentence"]
         assert item["answer"].split(" ")[0] in ["have", "has"], item["sentence"]
+
+
+# ---------- conditional_second and common_collocations (2026-12-16) ----------
+
+def test_would_is_in_the_trap_of_the_if_part_and_in_the_answer_of_the_main_part():
+    kinds = []
+
+    for item in fixed_bank.CONDITIONAL_BANK:
+        kinds.append(item["kind"])
+
+        if item["kind"] == "if":
+            assert item["trap"].startswith("would "), item["sentence"]
+            assert "would" not in item["answer"], item["sentence"]
+            continue
+
+        assert item["answer"].startswith("would "), item["sentence"]
+        assert "would" not in item["trap"], item["sentence"]
+        assert item["portuguese"], item["sentence"]
+
+    assert kinds.count("if") == 15
+    assert kinds.count("main") == 15
+
+
+def test_every_collocation_shows_a_portuguese_clue():
+    for item in fixed_bank.COLLOCATION_BANK:
+        assert "___ (" in item["sentence"], item["sentence"]

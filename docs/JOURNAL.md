@@ -36,6 +36,9 @@ Newest entry at the top. One entry per work session.
 - Next "continue", same day: reviewed banks for **comparatives_superlatives** and **present_perfect_for_since**
   (30 + 30), no Gemini. One subagent reviewed them: 5 items and 3 explanation texts changed. With "for", the sentence
   must show that the action continues ("for six years now"); without it, the past simple is right too.
+- Next "continue", same day: reviewed banks for **conditional_second** and **common_collocations** (30 + 30), no
+  Gemini. One subagent reviewed them: 13 items changed. Lesson: "If they had a car, they visited us" is right English for
+  a past habit, so a second conditional needs a word like "now" to make only "would visit" right.
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")

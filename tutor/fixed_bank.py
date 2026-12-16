@@ -17,8 +17,12 @@ import json
 
 from tutor import db, help_ladder, prompts, skills
 from tutor.fixed_bank_more import (
+    COLLOCATION_BANK,
+    COLLOCATION_WHY,
     COMPARATIVE_BANK,
     COMPARATIVE_WHY_TEMPLATES,
+    CONDITIONAL_BANK,
+    CONDITIONAL_WHY_TEMPLATES,
     FALSE_FRIENDS_BANK,
     FALSE_FRIENDS_FORM,
     FOR_SINCE_BANK,
@@ -48,7 +52,8 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "uncountable_nouns", "future_forms", "past_perfect", "spelling", "modals_obligation",
                         "have_something_done", "used_to", "passive_reporting", "to_be",
                         "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
-                        "comparatives_superlatives", "present_perfect_for_since"]
+                        "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
+                        "common_collocations"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -843,7 +848,7 @@ def get_gap_only_sentences():
     # Sentences where the trap is still possible English, so they never go to Fix the error (no clue there).
     gap_only_sentences = []
 
-    for item in FALSE_FRIENDS_BANK:
+    for item in FALSE_FRIENDS_BANK + COLLOCATION_BANK:
         if item.get("only_gap"):
             gap_only_sentences.append(item["sentence"])
 
@@ -962,6 +967,19 @@ def get_bank_exercises(skill_id):
     if skill_id == "present_perfect_for_since":
         for item in FOR_SINCE_BANK:
             trap_why = FOR_SINCE_WHY.format(answer=item["answer"], trap=item["trap"], portuguese=item["portuguese"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "conditional_second":
+        for item in CONDITIONAL_BANK:
+            why_template = CONDITIONAL_WHY_TEMPLATES[item["kind"]]
+            trap_why = why_template.format(answer=item["answer"], trap=item["trap"],
+                                           portuguese=item.get("portuguese", ""))
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "common_collocations":
+        for item in COLLOCATION_BANK:
+            trap_why = COLLOCATION_WHY.format(english=item["english"], portuguese=item["portuguese"],
+                                              answer=item["answer"], trap=item["trap"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises

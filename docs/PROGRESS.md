@@ -114,6 +114,7 @@ Not started.
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-16: reviewed banks for conditional_second and common_collocations (30 + 30), no Gemini (`docs/review/fixed_bank_conditional_collocations.md`).
 - 2026-12-16: reviewed banks for comparatives_superlatives and present_perfect_for_since (30 + 30), no Gemini (`docs/review/fixed_bank_comparatives_for_since.md`).
 - 2026-12-16: reviewed banks for irregular_verbs and dependent_prepositions (30 + 30), no Gemini (`docs/review/fixed_bank_irregular_prepositions.md`).
 - 2026-12-16: reviewed banks for phrasal_verbs_common and false_friends (30 + 30), no Gemini (`docs/review/fixed_bank_phrasal_false_friends.md`).
