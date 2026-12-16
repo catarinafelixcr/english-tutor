@@ -17,8 +17,12 @@ import json
 
 from tutor import db, help_ladder, prompts, skills
 from tutor.fixed_bank_more import (
+    COMPARATIVE_BANK,
+    COMPARATIVE_WHY_TEMPLATES,
     FALSE_FRIENDS_BANK,
     FALSE_FRIENDS_FORM,
+    FOR_SINCE_BANK,
+    FOR_SINCE_WHY,
     HAVE_DONE_BANK,
     HAVE_DONE_WHY_TEMPLATES,
     IRREGULAR_BANK,
@@ -43,7 +47,8 @@ from tutor.schemas import Exercise
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
                         "uncountable_nouns", "future_forms", "past_perfect", "spelling", "modals_obligation",
                         "have_something_done", "used_to", "passive_reporting", "to_be",
-                        "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions"]
+                        "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
+                        "comparatives_superlatives", "present_perfect_for_since"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -946,6 +951,17 @@ def get_bank_exercises(skill_id):
         for item in PREPOSITION_BANK:
             trap_why = PREPOSITION_WHY.format(portuguese=item["portuguese"], english=item["english"],
                                               answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "comparatives_superlatives":
+        for item in COMPARATIVE_BANK:
+            why_template = COMPARATIVE_WHY_TEMPLATES[item["kind"]]
+            trap_why = why_template.format(answer=item["answer"], trap=item["trap"], forms=item.get("forms", ""))
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "present_perfect_for_since":
+        for item in FOR_SINCE_BANK:
+            trap_why = FOR_SINCE_WHY.format(answer=item["answer"], trap=item["trap"], portuguese=item["portuguese"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises

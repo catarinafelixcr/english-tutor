@@ -33,6 +33,9 @@ Newest entry at the top. One entry per work session.
 - Next "continue", same day: reviewed banks for **irregular_verbs** and **dependent_prepositions** (30 + 30), no Gemini.
   The traps are "writed", "have went", "depend of". One subagent reviewed them: 7 items and both explanation texts
   changed ("We arrived from Lisbon late at night" was right English too).
+- Next "continue", same day: reviewed banks for **comparatives_superlatives** and **present_perfect_for_since**
+  (30 + 30), no Gemini. One subagent reviewed them: 5 items and 3 explanation texts changed. With "for", the sentence
+  must show that the action continues ("for six years now"); without it, the past simple is right too.
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")

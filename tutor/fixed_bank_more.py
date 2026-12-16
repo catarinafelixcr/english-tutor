@@ -1,12 +1,14 @@
-"""Nine more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1), passive_reporting (C1),
+"""Eleven more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1), passive_reporting (C1),
 all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
-irregular_verbs (A2) and dependent_prepositions (B1), 2026-12-16.
+irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2) and present_perfect_for_since (B1),
+2026-12-16.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
 Written by Claude, reviewed by one subagent. Review files: docs/review/fixed_bank_obligation_have_done.md,
 docs/review/fixed_bank_used_to_reporting.md, docs/review/fixed_bank_to_be.md,
-docs/review/fixed_bank_phrasal_false_friends.md and docs/review/fixed_bank_irregular_prepositions.md.
+docs/review/fixed_bank_phrasal_false_friends.md, docs/review/fixed_bank_irregular_prepositions.md and
+docs/review/fixed_bank_comparatives_for_since.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -842,4 +844,161 @@ PREPOSITION_BANK = [
     {"sentence": "Last night I dreamed ___ my grandmother.", "answer": "about", "trap": "with",
      "portuguese": "sonhar com", "english": "dream about, dream of", "hint": "She was young again",
      "accepted": ["of"]},
+]
+
+
+# ---------- comparatives_superlatives (A2, 2026-12-16) ----------
+
+COMPARATIVE_WHY_TEMPLATES = {
+    "er": "Adjectives with one syllable, or ending in -y, take -er, with no \"more\": \"{answer}\", not \"{trap}\". "
+          "Portuguese uses \"mais\" with most adjectives, but English does not.",
+    "est": "Adjectives with one syllable, or ending in -y, take -est, with no \"most\": \"{answer}\", not "
+           "\"{trap}\".",
+    "most": "Here one is compared with the whole group, so English uses \"most\": \"{answer}\". \"{trap}\" compares "
+            "only two. Portuguese uses \"mais\" for both.",
+    "irregular": "This adjective is irregular: {forms}. Here the right form is \"{answer}\", not \"{trap}\".",
+}
+
+COMPARATIVE_BANK = [
+    {"sentence": "This exam was ___ (easy) than the last one.", "answer": "easier", "trap": "more easy",
+     "kind": "er", "hint": "Everyone passed"},
+    {"sentence": "It is the ___ (expensive) hotel in the city.", "answer": "most expensive",
+     "trap": "more expensive", "kind": "most", "hint": "Only very rich people sleep there"},
+    {"sentence": "Your idea is ___ (good) than mine.", "answer": "better", "trap": "more good", "kind": "irregular",
+     "forms": "good, better, best", "hint": "Let's do what you say"},
+    {"sentence": "My brother is ___ (tall) than me.", "answer": "taller", "trap": "more tall", "kind": "er",
+     "hint": "He can reach the top shelf"},
+    {"sentence": "August is the ___ (hot) month of the year here.", "answer": "hottest", "trap": "most hot",
+     "kind": "est", "hint": "Everyone goes to the beach"},
+    {"sentence": "Lisbon is ___ (big) than Porto.", "answer": "bigger", "trap": "more big", "kind": "er",
+     "hint": "Two cities in Portugal"},
+    {"sentence": "This is the ___ (beautiful) beach in the country.", "answer": "most beautiful",
+     "trap": "more beautiful", "kind": "most", "hint": "People take photos of it all day"},
+    {"sentence": "The traffic today is ___ (bad) than yesterday.", "answer": "worse", "trap": "more bad",
+     "kind": "irregular", "forms": "bad, worse, worst", "hint": "We are going to be very late"},
+    {"sentence": "Today is ___ (cold) than yesterday.", "answer": "colder", "trap": "more cold", "kind": "er",
+     "hint": "Wear a coat"},
+    {"sentence": "She is the ___ (young) person in the office.", "answer": "youngest", "trap": "most young",
+     "kind": "est", "hint": "She is only twenty"},
+    {"sentence": "The train is ___ (fast) than the bus.", "answer": "faster", "trap": "more fast", "kind": "er",
+     "hint": "It takes only one hour"},
+    {"sentence": "That was the ___ (boring) film of the year.", "answer": "most boring", "trap": "more boring",
+     "kind": "most", "hint": "Many people fell asleep"},
+    {"sentence": "He is the ___ (good) player in the team.", "answer": "best", "trap": "most good",
+     "kind": "irregular", "forms": "good, better, best", "hint": "He scores in every match"},
+    {"sentence": "My new bag is ___ (heavy) than the old one.", "answer": "heavier", "trap": "more heavy",
+     "kind": "er", "hint": "There are many books inside"},
+    {"sentence": "Monday is my ___ (busy) day of the week.", "answer": "busiest", "trap": "most busy",
+     "kind": "est", "hint": "Six meetings before lunch"},
+    {"sentence": "It was the ___ (difficult) question of the whole exam.", "answer": "most difficult",
+     "trap": "more difficult", "kind": "most", "hint": "Nobody knew the answer"},
+    {"sentence": "A kilo of apples is ___ (cheap) than a kilo of cherries.", "answer": "cheaper",
+     "trap": "more cheap", "kind": "er", "hint": "Two prices at the market"},
+    {"sentence": "The station is ___ (far) than I thought.", "answer": "further", "trap": "more far",
+     "kind": "irregular", "forms": "far, further (or farther), furthest (or farthest)",
+     "hint": "A walk of forty minutes",
+     "accepted": ["farther", "further away", "farther away"]},
+    {"sentence": "This is the ___ (long) bridge in the country.", "answer": "longest", "trap": "most long",
+     "kind": "est", "hint": "It takes ten minutes to cross it"},
+    {"sentence": "Our new flat is ___ (small) than the old one.", "answer": "smaller", "trap": "more small",
+     "kind": "er", "hint": "We sold some furniture"},
+    {"sentence": "She is the ___ (famous) singer in Portugal.", "answer": "most famous", "trap": "more famous",
+     "kind": "most", "hint": "Everyone knows her name"},
+    {"sentence": "It was the ___ (bad) meal of my life.", "answer": "worst", "trap": "most bad",
+     "kind": "irregular", "forms": "bad, worse, worst", "hint": "Cold soup and old bread"},
+    {"sentence": "My grandmother is ___ (old) than my grandfather.", "answer": "older", "trap": "more old",
+     "kind": "er", "hint": "She was born in 1940, and he was born in 1943"},
+    {"sentence": "It was the ___ (happy) day of my life.", "answer": "happiest", "trap": "most happy",
+     "kind": "est", "hint": "My daughter was born"},
+    {"sentence": "This street is ___ (noisy) than ours.", "answer": "noisier", "trap": "more noisy", "kind": "er",
+     "hint": "Cars all night"},
+    {"sentence": "Health is the ___ (important) thing in life.", "answer": "most important",
+     "trap": "more important", "kind": "most", "hint": "Money comes second"},
+    {"sentence": "Your hair is ___ (short) than last month.", "answer": "shorter", "trap": "more short",
+     "kind": "er", "hint": "A visit to the hairdresser"},
+    {"sentence": "The second film was ___ (funny) than the first.", "answer": "funnier", "trap": "more funny",
+     "kind": "er", "hint": "We laughed all the time"},
+    {"sentence": "This is the ___ (interesting) book I have ever read.", "answer": "most interesting",
+     "trap": "more interesting", "kind": "most", "hint": "I finished it in two days"},
+    {"sentence": "My coffee is ___ (strong) than yours.", "answer": "stronger", "trap": "more strong",
+     "kind": "er", "hint": "Yours has a lot of milk"},
+]
+
+
+# ---------- present_perfect_for_since (B1, 2026-12-16) ----------
+
+FOR_SINCE_WHY = ("This started in the past and continues now, so with since or for English uses the present "
+                 "perfect (have / has + past participle): \"{answer}\". Portuguese uses the present ({portuguese}), so "
+                 "\"{trap}\" feels right, but it is wrong here.")
+
+# Sentences with "for" also show that it continues ("now", "for the last ten years, and it still works"): without it,
+# the past simple is possible ("We had this car for ten years").
+FOR_SINCE_BANK = [
+    {"sentence": "My parents ___ (live) in this house since 1990.", "answer": "have lived", "trap": "live",
+     "portuguese": "vivem", "hint": "A home with many memories", "accepted": ["have been living"]},
+    {"sentence": "I ___ (know) Marta since primary school.", "answer": "have known", "trap": "know",
+     "portuguese": "conheço", "hint": "An old friendship", "accepted": ["'ve known"]},
+    {"sentence": "Our teacher ___ (be) ill since Monday.", "answer": "has been", "trap": "is",
+     "portuguese": "está", "hint": "There are no lessons this week"},
+    {"sentence": "My sister ___ (work) at the hospital since 2015.", "answer": "has worked", "trap": "works",
+     "portuguese": "trabalha", "hint": "She is a nurse", "accepted": ["has been working"]},
+    {"sentence": "It ___ (rain) since six o'clock this morning.", "answer": "has been raining",
+     "trap": "is raining", "portuguese": "está a chover", "hint": "Take an umbrella",
+     "accepted": ["'s been raining", "has rained", "'s rained"]},
+    {"sentence": "We ___ (have) this car for the last ten years, and it still works.", "answer": "have had",
+     "trap": "have",
+     "portuguese": "temos", "hint": "It is old, but we like it", "accepted": ["'ve had"]},
+    {"sentence": "Pedro ___ (play) the guitar since he was eight.", "answer": "has played", "trap": "plays",
+     "portuguese": "toca", "hint": "Music from a young age", "accepted": ["has been playing"]},
+    {"sentence": "I ___ (wait) for you since three o'clock.", "answer": "have been waiting", "trap": "am waiting",
+     "portuguese": "estou à espera", "hint": "You are very late",
+     "accepted": ["'ve been waiting", "have waited", "'ve waited"]},
+    {"sentence": "My grandparents ___ (be) married since 1970.", "answer": "have been", "trap": "are",
+     "portuguese": "estão casados", "hint": "A very long love story"},
+    {"sentence": "I ___ (want) to visit Japan since I was a child.", "answer": "have wanted", "trap": "want",
+     "portuguese": "quero", "hint": "An old dream", "accepted": ["'ve wanted", "have been wanting"]},
+    {"sentence": "She ___ (be) a vegetarian since 2018.", "answer": "has been", "trap": "is",
+     "portuguese": "é", "hint": "No meat for her", "accepted": ["'s been"]},
+    {"sentence": "My brother ___ (learn) German since January.", "answer": "has been learning",
+     "trap": "is learning", "portuguese": "está a aprender", "hint": "One lesson every week"},
+    {"sentence": "My boss ___ (use) this program since last year.", "answer": "has used", "trap": "uses",
+     "portuguese": "usa", "hint": "The same tool every day", "accepted": ["has been using"]},
+    {"sentence": "My uncle ___ (have) a small restaurant since 2010.", "answer": "has had", "trap": "has",
+     "portuguese": "tem", "hint": "You can eat good fish there"},
+    {"sentence": "My father ___ (drive) the same bus for fifteen years now.", "answer": "has driven",
+     "trap": "drives", "portuguese": "conduz", "hint": "His job in the city", "accepted": ["has been driving"]},
+    {"sentence": "We ___ (be) friends since the first day of school.", "answer": "have been", "trap": "are",
+     "portuguese": "somos", "hint": "Two people who like each other a lot", "accepted": ["'ve been"]},
+    {"sentence": "Rita ___ (study) at this university since September.", "answer": "has been studying",
+     "trap": "is studying", "portuguese": "está a estudar", "hint": "Her first year there",
+     "accepted": ["has studied"]},
+    {"sentence": "Nobody ___ (live) in that old house since the fire.", "answer": "has lived", "trap": "lives",
+     "portuguese": "vive", "hint": "It is empty now", "accepted": ["has been living"]},
+    {"sentence": "The shop ___ (be) closed since last Friday.", "answer": "has been", "trap": "is",
+     "portuguese": "está fechada", "hint": "You can't buy anything there"},
+    {"sentence": "Ana ___ (teach) at this school for six years now.", "answer": "has taught", "trap": "teaches",
+     "portuguese": "ensina", "hint": "The children like her lessons", "accepted": ["has been teaching"]},
+    {"sentence": "My daughter ___ (love) dinosaurs since she was three.", "answer": "has loved", "trap": "loves",
+     "portuguese": "adora", "hint": "Her favourite animals"},
+    {"sentence": "The baby ___ (sleep) since two o'clock.", "answer": "has been sleeping", "trap": "is sleeping",
+     "portuguese": "está a dormir", "hint": "Please be quiet", "accepted": ["has slept"]},
+    {"sentence": "You ___ (be) on the phone since lunch.", "answer": "have been", "trap": "are",
+     "portuguese": "estás", "hint": "A very long call", "accepted": ["'ve been"]},
+    {"sentence": "My neighbours ___ (have) a dog since last summer.", "answer": "have had", "trap": "have",
+     "portuguese": "têm", "hint": "It barks every morning"},
+    {"sentence": "Carlos ___ (be) in London since Tuesday.", "answer": "has been", "trap": "is",
+     "portuguese": "está", "hint": "A work trip"},
+    {"sentence": "My cousin ___ (collect) stamps since he was a boy.", "answer": "has collected",
+     "trap": "collects", "portuguese": "coleciona", "hint": "Hundreds of small pictures from letters",
+     "accepted": ["has been collecting"]},
+    {"sentence": "I ___ (go) to the same dentist since 2012.", "answer": "have been going", "trap": "go",
+     "portuguese": "vou", "hint": "I am very happy with her work",
+     "accepted": ["'ve been going", "have gone", "'ve gone"]},
+    {"sentence": "Sofia ___ (speak) English since she was five.", "answer": "has spoken", "trap": "speaks",
+     "portuguese": "fala", "hint": "Her mother is from Dublin", "accepted": ["has been speaking"]},
+    {"sentence": "The museum ___ (be) open since 1985.", "answer": "has been", "trap": "is",
+     "portuguese": "está aberto", "hint": "Thousands of people visit it"},
+    {"sentence": "We ___ (look) for a new flat since March.", "answer": "have been looking", "trap": "are looking",
+     "portuguese": "estamos à procura", "hint": "Everything is too expensive",
+     "accepted": ["'ve been looking", "have looked", "'ve looked"]},
 ]

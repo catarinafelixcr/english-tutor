@@ -53,7 +53,8 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "uncountable_nouns": 30, "future_forms": 30,
               "past_perfect": 30, "spelling": 30, "modals_obligation": 30, "have_something_done": 24,
               "used_to": 30, "passive_reporting": 24, "to_be": 30,
-              "phrasal_verbs_common": 30, "false_friends": 30, "irregular_verbs": 30, "dependent_prepositions": 30}
+              "phrasal_verbs_common": 30, "false_friends": 30, "irregular_verbs": 30, "dependent_prepositions": 30,
+              "comparatives_superlatives": 30, "present_perfect_for_since": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -452,7 +453,8 @@ def test_no_hint_gives_the_answer_or_do_does_did():
 
 def test_a_trap_of_the_new_banks_is_never_also_accepted():
     for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting", "to_be",
-                     "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions"]:
+                     "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions",
+                     "comparatives_superlatives", "present_perfect_for_since"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -613,3 +615,34 @@ def test_every_preposition_item_has_no_clue_and_its_why_shows_the_english_pair()
     for item in fixed_bank.PREPOSITION_BANK:
         assert "(" not in item["sentence"], item["sentence"]
         assert contains_whole_words(item["english"], item["answer"]), item["sentence"]
+
+
+# ---------- comparatives_superlatives and present_perfect_for_since (2026-12-16) ----------
+
+def test_every_comparative_item_fits_its_kind():
+    for item in fixed_bank.COMPARATIVE_BANK:
+        adjective = item["sentence"].split("(")[1].split(")")[0]
+        is_comparative = " than " in item["sentence"]
+
+        assert item["trap"] in ["more " + adjective, "most " + adjective], item["sentence"]
+
+        if item["kind"] == "er":
+            assert is_comparative and item["answer"].endswith("er"), item["sentence"]
+
+        if item["kind"] == "est":
+            assert not is_comparative and item["answer"].endswith("est"), item["sentence"]
+
+        if item["kind"] == "most":
+            assert not is_comparative and item["answer"] == "most " + adjective, item["sentence"]
+
+        if item["kind"] == "irregular":
+            assert contains_whole_words(item["forms"], item["answer"]), item["sentence"]
+
+
+def test_every_for_since_item_has_one_signal_and_a_have_or_has_answer():
+    for item in fixed_bank.FOR_SINCE_BANK:
+        has_since = " since " in item["sentence"]
+        has_for_now = " for " in item["sentence"] and item["sentence"].endswith((" now.", " still works."))
+
+        assert has_since or has_for_now, item["sentence"]
+        assert item["answer"].split(" ")[0] in ["have", "has"], item["sentence"]

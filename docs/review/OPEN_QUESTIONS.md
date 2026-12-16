@@ -26,5 +26,5 @@ here stops the work: "Until then" says what the app does now.
 
 - The trap explanations in European Portuguese (PLAN.md, Step 4): 65 texts, and you review them. Say when.
 - `word_choice` mistakes found in Writing as new trap candidates (PLAN.md, Part 3b, "later").
-- 24 skills have only 2 to 4 unused Gemini sentences. Suggestion: more reviewed banks (phrasal_verbs_common,
-  false_friends, irregular_verbs and dependent_prepositions have one since 2026-12-16).
+- 22 skills have only 2 to 4 unused Gemini sentences. Suggestion: more reviewed banks (6 more skills have one since
+  2026-12-16).
