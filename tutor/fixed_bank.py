@@ -55,12 +55,16 @@ from tutor.fixed_bank_more import (
     RELATIVE_WHY_TEMPLATES,
     REPORTING_BANK,
     REPORTING_WHY_TEMPLATES,
+    SEPARABLE_BANK,
+    SEPARABLE_WHY_TEMPLATES,
     TIME_BANK,
     TIME_WHY_TEMPLATES,
     TO_BE_BANK,
     TO_BE_WHY_TEMPLATES,
     USED_TO_BANK,
     USED_TO_WHY_TEMPLATES,
+    WISH_BANK,
+    WISH_WHY_TEMPLATES,
 )
 from tutor.schemas import Exercise
 
@@ -71,7 +75,7 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
                         "common_collocations", "prepositions_time", "make_do", "articles_a_an",
                         "relative_pronouns", "present_continuous", "articles_no_article",
-                        "prepositions_place", "present_perfect"]
+                        "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -881,7 +885,7 @@ def get_gap_only_sentences():
     # can simply be deleted (relative_pronouns).
     gap_only_sentences = []
 
-    for item in FALSE_FRIENDS_BANK + COLLOCATION_BANK + RELATIVE_BANK:
+    for item in FALSE_FRIENDS_BANK + COLLOCATION_BANK + RELATIVE_BANK + SEPARABLE_BANK:
         if item.get("only_gap"):
             gap_only_sentences.append(item["sentence"])
 
@@ -1054,6 +1058,16 @@ def get_bank_exercises(skill_id):
             why_template = PRESENT_PERFECT_WHY_TEMPLATES[item["kind"]]
             trap_why = why_template.format(answer=item["answer"], trap=item["trap"], time=item.get("time", ""),
                                            portuguese=item.get("portuguese", ""))
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "phrasal_verbs_separable":
+        for item in SEPARABLE_BANK:
+            trap_why = SEPARABLE_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "wish":
+        for item in WISH_BANK:
+            trap_why = WISH_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises

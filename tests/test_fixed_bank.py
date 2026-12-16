@@ -57,7 +57,8 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "comparatives_superlatives": 30, "present_perfect_for_since": 30,
               "conditional_second": 30, "common_collocations": 30, "prepositions_time": 30, "make_do": 30,
               "articles_a_an": 30, "relative_pronouns": 30, "present_continuous": 30,
-              "articles_no_article": 30, "prepositions_place": 30, "present_perfect": 30}
+              "articles_no_article": 30, "prepositions_place": 30, "present_perfect": 30,
+              "phrasal_verbs_separable": 30, "wish": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -460,7 +461,7 @@ def test_a_trap_of_the_new_banks_is_never_also_accepted():
                      "comparatives_superlatives", "present_perfect_for_since", "conditional_second",
                      "common_collocations", "prepositions_time", "make_do", "articles_a_an",
                      "relative_pronouns", "present_continuous", "articles_no_article",
-                     "prepositions_place", "present_perfect"]:
+                     "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -590,7 +591,7 @@ def test_a_gap_only_sentence_never_goes_to_fix_the_error():
     for exercise in fix_error.get_bank_sources():
         source_sentences.append(exercise.prompt_text)
 
-    assert len(gap_only_sentences) == 11
+    assert len(gap_only_sentences) == 12
 
     for gap_only_sentence in gap_only_sentences:
         assert gap_only_sentence not in source_sentences
@@ -792,3 +793,38 @@ def test_a_finished_time_takes_the_past_simple_and_first_time_the_present_perfec
         assert " time " in item["sentence"], item["sentence"]
         assert item["answer"].split(" ")[0] in ["have", "has"], item["sentence"]
         assert item["portuguese"], item["sentence"]
+
+
+# ---------- phrasal_verbs_separable and wish (2026-12-16) ----------
+
+def test_the_pronoun_is_in_the_middle_only_when_the_verb_splits():
+    for item in fixed_bank.SEPARABLE_BANK:
+        clue = item["sentence"].split("(")[1].split(")")[0]
+        phrasal_verb, pronoun = clue.split(" / ")
+        answer_words = item["answer"].split(" ")
+        trap_words = item["trap"].split(" ")
+
+        # The same three words in another order.
+        assert sorted(answer_words) == sorted(trap_words), item["sentence"]
+        assert phrasal_verb.split(" ")[1] in answer_words, item["sentence"]
+
+        if item["kind"] == "split":
+            assert answer_words[1] == pronoun and trap_words[2] == pronoun, item["sentence"]
+            continue
+
+        assert item["kind"] == "together"
+        assert answer_words[2] == pronoun and trap_words[1] == pronoun, item["sentence"]
+
+
+def test_every_wish_item_fits_its_kind():
+    for item in fixed_bank.WISH_BANK:
+        assert " wish" in item["sentence"] or item["sentence"].startswith("If only "), item["sentence"]
+
+        if item["kind"] == "past":
+            assert item["answer"].startswith("had ") and item["trap"].split(" ")[0] in ["have", "has"], item["sentence"]
+
+        if item["kind"] == "would":
+            assert item["trap"] == item["answer"].replace("would ", "will "), item["sentence"]
+
+        if item["kind"] == "now":
+            assert " " not in item["answer"] and " " not in item["trap"], item["sentence"]

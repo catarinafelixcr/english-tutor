@@ -1,9 +1,9 @@
-"""Twenty-one more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+"""Twenty-three more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
 passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
 conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
 articles_a_an (A2), relative_pronouns (B1), present_continuous (A2), articles_no_article (B1),
-prepositions_place (A2) and present_perfect (B1), 2026-12-16.
+prepositions_place (A2), present_perfect (B1), phrasal_verbs_separable (B2) and wish (B2), 2026-12-16.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
@@ -12,7 +12,8 @@ docs/review/fixed_bank_used_to_reporting.md, docs/review/fixed_bank_to_be.md,
 docs/review/fixed_bank_phrasal_false_friends.md, docs/review/fixed_bank_irregular_prepositions.md,
 docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditional_collocations.md,
 docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relatives.md,
-docs/review/fixed_bank_continuous_no_article.md and docs/review/fixed_bank_place_perfect.md.
+docs/review/fixed_bank_continuous_no_article.md, docs/review/fixed_bank_place_perfect.md and
+docs/review/fixed_bank_separable_wish.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -1822,4 +1823,160 @@ PRESENT_PERFECT_BANK = [
      "kind": "finished", "time": "from 2005 to 2009", "hint": "Four years in Spain"},
     {"sentence": "He ___ (leave) the office at six yesterday.", "answer": "left", "trap": "has left",
      "kind": "finished", "time": "yesterday", "hint": "His desk was empty after that"},
+]
+
+
+# ---------- phrasal_verbs_separable (B2, 2026-12-16) ----------
+
+# The clue is "(phrasal verb / pronoun)". kind "split": the pronoun goes in the middle. kind "together": a verb that
+# never splits, so "always in the middle" is not enough.
+SEPARABLE_WHY_TEMPLATES = {
+    "split": "With this phrasal verb, a pronoun (it, them, me...) goes in the middle: \"{answer}\", not \"{trap}\". A "
+             "noun can go in the middle or at the end.",
+    "together": "The two parts of this verb always stay together, so the pronoun goes at the end: \"{answer}\", not "
+                "\"{trap}\".",
+}
+
+SEPARABLE_BANK = [
+    {"sentence": "The TV is too loud: can you ___ (turn down / it)?", "answer": "turn it down",
+     "trap": "turn down it", "kind": "split", "hint": "The baby is asleep"},
+    {"sentence": "The light is still on: please ___ (turn off / it).", "answer": "turn it off",
+     "trap": "turn off it", "kind": "split", "hint": "Nobody is in the room"},
+    {"sentence": "My grandmother is ill, so I am going to ___ (look after / her).", "answer": "look after her",
+     "trap": "look her after", "kind": "together", "hint": "She can't cook or clean now"},
+    {"sentence": "This word is new to me, so I will ___ (look up / it) in the dictionary.",
+     "answer": "look it up", "trap": "look up it", "kind": "split", "hint": "I don't know the meaning"},
+    {"sentence": "Your shoes are dirty: please ___ (take off / them).", "answer": "take them off",
+     "trap": "take off them", "kind": "split", "hint": "I have just cleaned the floor"},
+    {"sentence": "I don't need these old papers, so I am going to ___ (throw away / them).",
+     "answer": "throw them away", "trap": "throw away them", "kind": "split", "hint": "My desk is too full"},
+    {"sentence": "I lost my keys, and now I am ___ (look for / them).", "answer": "looking for them",
+     "trap": "looking them for", "kind": "together", "hint": "Maybe they are under the sofa"},
+    {"sentence": "Ana's train arrives at six, and I will ___ (pick up / her) at the station.",
+     "answer": "pick her up", "trap": "pick up her", "kind": "split", "hint": "A short trip in my car"},
+    {"sentence": "The form is on the table: please ___ (fill in / it).", "answer": "fill it in",
+     "trap": "fill in it", "kind": "split", "hint": "We need your name and address"},
+    {"sentence": "I can't hear the radio: can you ___ (turn up / it)?", "answer": "turn it up",
+     "trap": "turn up it", "kind": "split", "hint": "They are playing my favourite song"},
+    {"sentence": "He is a good friend, and you can always ___ (count on / him).", "answer": "count on him",
+     "trap": "count him on", "kind": "together", "hint": "He helps when there is a problem"},
+    {"sentence": "He wanted the job, but they ___ (turn down / him).", "answer": "turned him down",
+     "trap": "turned down him", "kind": "split", "hint": "They chose another person",
+     "accepted": ["have turned him down", "'ve turned him down"]},
+    {"sentence": "The meeting is not today: the boss ___ (put off / it) until Friday.", "answer": "put it off",
+     "trap": "put off it", "kind": "split", "hint": "She has no time this week",
+     "accepted": ["has put it off", "is putting it off"]},
+    {"sentence": "I lent him a book last year, but he never ___ (give back / it).", "answer": "gave it back",
+     "trap": "gave back it", "kind": "split", "hint": "I think that he lost my book"},
+    {"sentence": "Pedro is late again, and I don't want to ___ (wait for / him).", "answer": "wait for him",
+     "trap": "wait him for", "kind": "together", "hint": "The film starts in five minutes"},
+    {"sentence": "These jeans may be too small: can I ___ (try on / them)?", "answer": "try them on",
+     "trap": "try on them", "kind": "split", "hint": "A question in a clothes shop"},
+    {"sentence": "My mother still ___ (wake up / me) at seven every morning.", "answer": "wakes me up",
+     "trap": "wakes up me", "kind": "split", "hint": "I never hear my alarm"},
+    {"sentence": "His story is not true: I think that he ___ (make up / it).", "answer": "made it up",
+     "trap": "made up it", "kind": "split", "hint": "He has a lot of imagination",
+     "accepted": ["'s made it up", "has made it up", "is making it up", "'s making it up"]},
+    {"sentence": "I had a bad cold, but I ___ (get over / it) in a week.", "answer": "got over it",
+     "trap": "got it over", "kind": "together", "hint": "Now I feel well again", "only_gap": True},
+    {"sentence": "We didn't see our mistakes, but the teacher ___ (point out / them).",
+     "answer": "pointed them out", "trap": "pointed out them", "kind": "split",
+     "hint": "She showed us every wrong word"},
+    {"sentence": "Smoking is bad for him, so he wants to ___ (give up / it).", "answer": "give it up",
+     "trap": "give up it", "kind": "split", "hint": "This packet will be his last one"},
+    {"sentence": "I always forget her number, so I am going to ___ (write down / it).", "answer": "write it down",
+     "trap": "write down it", "kind": "split", "hint": "Have you got a pen?"},
+    {"sentence": "We don't know the reason yet, but we will ___ (look into / it) tomorrow.",
+     "answer": "look into it", "trap": "look it into", "kind": "together", "hint": "We need to study the problem"},
+    {"sentence": "There was a small fire, but we ___ (put out / it) quickly.", "answer": "put it out",
+     "trap": "put out it", "kind": "split", "hint": "We used a lot of water"},
+    {"sentence": "The computer is not working: ___ (switch off / it) and try again.", "answer": "switch it off",
+     "trap": "switch off it", "kind": "split", "hint": "Sometimes a new start helps"},
+    {"sentence": "Marta was at the market yesterday, and I ___ (run into / her) by chance.",
+     "answer": "ran into her", "trap": "ran her into", "kind": "together", "hint": "A nice surprise"},
+    {"sentence": "That box is too heavy for you: please ___ (put down / it).", "answer": "put it down",
+     "trap": "put down it", "kind": "split", "hint": "Your back will hurt"},
+    {"sentence": "It is cold outside: take your coat and ___ (put on / it).", "answer": "put it on",
+     "trap": "put on it", "kind": "split", "hint": "You will be warm"},
+    {"sentence": "The dog is running away: we must ___ (run after / it).", "answer": "run after it",
+     "trap": "run it after", "kind": "together", "hint": "The street is dangerous for a dog"},
+    {"sentence": "Your toys are all over the floor: please ___ (pick up / them).", "answer": "pick them up",
+     "trap": "pick up them", "kind": "split", "hint": "Someone could fall"},
+]
+
+
+# ---------- wish (B2, 2026-12-16) ----------
+
+WISH_WHY_TEMPLATES = {
+    "now": "After wish or if only, something that is not true now goes in the past: \"{answer}\", not \"{trap}\".",
+    "past": "To say that you are sorry about something in the past, use wish or if only with had + the third form: "
+            "\"{answer}\", not \"{trap}\".",
+    "would": "To say that you want someone or something to change, use wish + would: \"{answer}\", not \"{trap}\". "
+             "Will is never used after wish.",
+}
+
+WISH_BANK = [
+    {"sentence": "I wish I ___ (have) more free time.", "answer": "had", "trap": "have", "kind": "now",
+     "hint": "I work every day", "accepted": ["could have"]},
+    {"sentence": "I wish I ___ (study) harder for last week's exam.", "answer": "had studied",
+     "trap": "have studied", "kind": "past", "hint": "My mark was terrible", "accepted": ["'d studied"]},
+    {"sentence": "I wish you ___ (stop) making that noise.", "answer": "would stop", "trap": "will stop",
+     "kind": "would", "hint": "I can't think", "accepted": ["'d stop"]},
+    {"sentence": "I wish I ___ (can) speak German.", "answer": "could", "trap": "can", "kind": "now",
+     "hint": "My new boss is from Berlin"},
+    {"sentence": "She wishes she ___ (buy) that coat last week.", "answer": "had bought", "trap": "has bought",
+     "kind": "past", "hint": "There are no more in the shop", "accepted": ["'d bought", "could have bought"]},
+    {"sentence": "She wishes she ___ (know) the answer.", "answer": "knew", "trap": "knows", "kind": "now",
+     "hint": "It is a very difficult question"},
+    {"sentence": "I wish it ___ (stop) raining.", "answer": "would stop", "trap": "will stop", "kind": "would",
+     "hint": "We want to go out", "accepted": ["'d stop"]},
+    {"sentence": "I wish I ___ (be) taller.", "answer": "were", "trap": "am", "kind": "now",
+     "hint": "I can't reach the top shelf", "accepted": ["was"]},
+    {"sentence": "I wish I ___ (tell) him the truth yesterday.", "answer": "had told", "trap": "have told",
+     "kind": "past", "hint": "I lied, and now I feel bad", "accepted": ["'d told"]},
+    {"sentence": "If only I ___ (have) a car: the buses are always late.", "answer": "had", "trap": "have",
+     "kind": "now", "hint": "I am waiting at the bus stop again"},
+    {"sentence": "I wish my neighbours ___ (turn) down the music.", "answer": "would turn", "trap": "will turn",
+     "kind": "would", "hint": "It is two in the morning"},
+    {"sentence": "I wish we ___ (live) nearer the sea.", "answer": "lived", "trap": "live", "kind": "now",
+     "hint": "Our house is far from any beach", "accepted": ["could live"]},
+    {"sentence": "If only we ___ (leave) home earlier this morning.", "answer": "had left", "trap": "have left",
+     "kind": "past", "hint": "We missed the plane", "accepted": ["'d left", "could have left"]},
+    {"sentence": "I wish today ___ (be) Sunday.", "answer": "were", "trap": "is", "kind": "now",
+     "hint": "I don't want to go to work", "accepted": ["was"]},
+    {"sentence": "I wish the bus ___ (come): I am freezing.", "answer": "would come", "trap": "will come",
+     "kind": "would", "hint": "Twenty minutes at the stop"},
+    {"sentence": "I wish I ___ (bring) my umbrella this morning.", "answer": "had brought",
+     "trap": "have brought", "kind": "past", "hint": "Now I am wet", "accepted": ["'d brought"]},
+    {"sentence": "My son wishes he ___ (can) fly.", "answer": "could", "trap": "can", "kind": "now",
+     "hint": "He loves birds and planes"},
+    {"sentence": "I wish you ___ (listen) to me when I talk to you.", "answer": "would listen",
+     "trap": "will listen", "kind": "would", "hint": "You always look at your phone",
+     "accepted": ["'d listen", "listened"]},
+    {"sentence": "I wish I ___ (remember) her name.", "answer": "remembered", "trap": "remember", "kind": "now",
+     "hint": "I only know her face", "accepted": ["could remember"]},
+    {"sentence": "He wishes he ___ (listen) to his father years ago.", "answer": "had listened",
+     "trap": "has listened", "kind": "past", "hint": "His father was right", "accepted": ["'d listened"]},
+    {"sentence": "I wish the waiter ___ (bring) the menu: I am hungry.", "answer": "would bring",
+     "trap": "will bring", "kind": "would", "hint": "Nobody comes to our table"},
+    {"sentence": "I wish my flat ___ (have) a balcony.", "answer": "had", "trap": "has", "kind": "now",
+     "hint": "I would like to sit in the sun"},
+    {"sentence": "If only I ___ (see) that email before the meeting yesterday.", "answer": "had seen",
+     "trap": "have seen", "kind": "past", "hint": "I was not ready for their questions",
+     "accepted": ["'d seen", "could have seen"]},
+    {"sentence": "If only it ___ (be) that easy.", "answer": "were", "trap": "is", "kind": "now",
+     "hint": "This problem has no quick answer", "accepted": ["was"]},
+    {"sentence": "I wish he ___ (help) me with the housework more often.", "answer": "would help",
+     "trap": "will help", "kind": "would", "hint": "I always clean alone", "accepted": ["'d help", "helped"]},
+    {"sentence": "I wish you ___ (be) at the party last night.", "answer": "had been", "trap": "have been",
+     "kind": "past", "hint": "We danced until three", "accepted": ["'d been", "could have been"]},
+    {"sentence": "They wish they ___ (speak) better English.", "answer": "spoke", "trap": "speak", "kind": "now",
+     "hint": "They don't understand the tourists", "accepted": ["could speak"]},
+    {"sentence": "I wish the children ___ (go) to sleep: it is eleven o'clock.", "answer": "would go",
+     "trap": "will go", "kind": "would", "hint": "They are still playing"},
+    {"sentence": "I wish I ___ (learn) the piano when I was young.", "answer": "had learned",
+     "trap": "have learned", "kind": "past", "hint": "It is more difficult at my age",
+     "accepted": ["had learnt", "'d learned", "'d learnt"]},
+    {"sentence": "They wish they ___ (take) more photos at their wedding last year.", "answer": "had taken",
+     "trap": "have taken", "kind": "past", "hint": "They only have three pictures", "accepted": ["'d taken"]},
 ]

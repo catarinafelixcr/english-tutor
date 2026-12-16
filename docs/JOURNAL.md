@@ -51,6 +51,9 @@ Newest entry at the top. One entry per work session.
 - Next "continue", same day: reviewed banks for **prepositions_place** and **present_perfect** (30 + 30), no Gemini. One
   subagent reviewed them: 8 items changed. Decision: no sentences with already, just, yet or ever, because American
   English also uses the past simple there, so the trap would not always be wrong.
+- Next "continue", same day: reviewed banks for **phrasal_verbs_separable** and **wish** (30 + 30), no Gemini. One
+  subagent reviewed them: 14 items changed, most of them with more right answers ("I wish you could have been there").
+  Found: bank sentences have no topic, so "any skill" with a topic chosen uses only the Gemini skills. Not changed.
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")

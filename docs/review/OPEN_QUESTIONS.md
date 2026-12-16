@@ -26,8 +26,11 @@ here stops the work: "Until then" says what the app does now.
 
 - The trap explanations in European Portuguese (PLAN.md, Step 4): 65 texts, and you review them. Say when.
 - `word_choice` mistakes found in Writing as new trap candidates (PLAN.md, Part 3b, "later").
-- 12 skills have only 2 to 4 unused Gemini sentences. Suggestion: more reviewed banks (16 more skills have one since
+- 10 skills have only 2 to 4 unused Gemini sentences. Suggestion: more reviewed banks (18 more skills have one since
   2026-12-16).
+- Bank sentences have no topic. So with "any skill" and a topic chosen (for example travel), Practice uses only the
+  skills that still come from Gemini, and needs more requests. With more banks this matters more. Suggestion: give each
+  bank sentence a topic, or let "any skill" use the banks also when a topic is chosen. You decide.
 - Many native speakers say "This is the first time I'm eating sushi". The bank teaches "I have eaten" and sends "am
   eating" to the AI grader. Not checked yet: does the grader call it clearly wrong?
 - The explanation you reviewed for do + exercise says "With exercise and sport, English uses do". It is not true for ball
