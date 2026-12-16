@@ -30,6 +30,9 @@ Newest entry at the top. One entry per work session.
   with "(preencher)" the answer "complete" was right too. New idea: "gap only" sentences. "She is actually working" is
   right English, so without the Portuguese clue nobody can see the mistake: those never go to Fix the error. One
   subagent reviewed them: 14 items changed (the best catch: a library can also sell books).
+- Next "continue", same day: reviewed banks for **irregular_verbs** and **dependent_prepositions** (30 + 30), no Gemini.
+  The traps are "writed", "have went", "depend of". One subagent reviewed them: 7 items and both explanation texts
+  changed ("We arrived from Lisbon late at night" was right English too).
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")

@@ -21,12 +21,16 @@ from tutor.fixed_bank_more import (
     FALSE_FRIENDS_FORM,
     HAVE_DONE_BANK,
     HAVE_DONE_WHY_TEMPLATES,
+    IRREGULAR_BANK,
+    IRREGULAR_WHY_TEMPLATES,
     NEW_FALSE_FRIEND_WHYS,
     OBLIGATION_BANK,
     OBLIGATION_TRAPS,
     OBLIGATION_WHY_TEMPLATES,
     PHRASAL_BANK,
     PHRASAL_WHY,
+    PREPOSITION_BANK,
+    PREPOSITION_WHY,
     REPORTING_BANK,
     REPORTING_WHY_TEMPLATES,
     TO_BE_BANK,
@@ -39,7 +43,7 @@ from tutor.schemas import Exercise
 FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_negatives", "subject_pronouns",
                         "uncountable_nouns", "future_forms", "past_perfect", "spelling", "modals_obligation",
                         "have_something_done", "used_to", "passive_reporting", "to_be",
-                        "phrasal_verbs_common", "false_friends"]
+                        "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -931,6 +935,18 @@ def get_bank_exercises(skill_id):
     if skill_id == "false_friends":
         for item in FALSE_FRIENDS_BANK:
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], make_false_friend_why(item)))
+
+    if skill_id == "irregular_verbs":
+        for item in IRREGULAR_BANK:
+            why_template = IRREGULAR_WHY_TEMPLATES[item["kind"]]
+            trap_why = why_template.format(forms=item["forms"], answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "dependent_prepositions":
+        for item in PREPOSITION_BANK:
+            trap_why = PREPOSITION_WHY.format(portuguese=item["portuguese"], english=item["english"],
+                                              answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises
 

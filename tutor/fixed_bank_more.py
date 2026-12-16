@@ -1,11 +1,12 @@
-"""Seven more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1), passive_reporting (C1),
-all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1) and false_friends (B1), 2026-12-16.
+"""Nine more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1), passive_reporting (C1),
+all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
+irregular_verbs (A2) and dependent_prepositions (B1), 2026-12-16.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
 Written by Claude, reviewed by one subagent. Review files: docs/review/fixed_bank_obligation_have_done.md,
-docs/review/fixed_bank_used_to_reporting.md, docs/review/fixed_bank_to_be.md and
-docs/review/fixed_bank_phrasal_false_friends.md.
+docs/review/fixed_bank_used_to_reporting.md, docs/review/fixed_bank_to_be.md,
+docs/review/fixed_bank_phrasal_false_friends.md and docs/review/fixed_bank_irregular_prepositions.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -690,4 +691,155 @@ FALSE_FRIENDS_BANK = [
     {"sentence": "I am not sure yet, but I will ___ (eventualmente) need your help tomorrow.",
      "answer": "possibly", "trap": "eventually", "pair": ("eventualmente", "possibly"), "hint": "Maybe yes, maybe no",
      "accepted": ["perhaps", "maybe"], "only_gap": True},
+]
+
+
+# ---------- irregular_verbs (A2, 2026-12-16) ----------
+
+# kind "ed": the trap adds -ed to an irregular verb ("writed"). kind "third_form": the trap is the second form where
+# English needs the third one ("have went"). "forms" = the three forms of the verb.
+IRREGULAR_WHY_TEMPLATES = {
+    "ed": "This verb is irregular, so it does not take -ed: {forms}. Here the right form is \"{answer}\", not "
+          "\"{trap}\".",
+    "third_form": "After have or has, and in the passive (\"was made by\"), use the third form of the verb: {forms}. "
+                  "Here the right form is \"{answer}\", not \"{trap}\".",
+}
+
+IRREGULAR_BANK = [
+    {"sentence": "Yesterday I ___ (write) a long email to my manager.", "answer": "wrote", "trap": "writed",
+     "kind": "ed", "forms": "write, wrote, written", "hint": "A message at work"},
+    {"sentence": "I have never ___ (see) snow in my life.", "answer": "seen", "trap": "saw",
+     "kind": "third_form", "forms": "see, saw, seen", "hint": "Someone from a very hot country"},
+    {"sentence": "My mother ___ (buy) a new phone last week.", "answer": "bought", "trap": "buyed",
+     "kind": "ed", "forms": "buy, bought, bought", "hint": "The old one was broken"},
+    {"sentence": "My uncle ___ (teach) me to swim when I was six.", "answer": "taught", "trap": "teached",
+     "kind": "ed", "forms": "teach, taught, taught", "hint": "Summer days at the pool"},
+    {"sentence": "She has ___ (go) to the supermarket, but she will be back soon.", "answer": "gone", "trap": "went",
+     "kind": "third_form", "forms": "go, went, gone", "hint": "She is not at home now"},
+    {"sentence": "The police ___ (catch) the thief two hours ago.", "answer": "caught", "trap": "catched",
+     "kind": "ed", "forms": "catch, caught, caught", "hint": "He is at the police station now"},
+    {"sentence": "Our friends ___ (bring) a chocolate cake to the party last night.", "answer": "brought",
+     "trap": "bringed", "kind": "ed", "forms": "bring, brought, brought", "hint": "Something sweet for everyone"},
+    {"sentence": "Have you ever ___ (eat) Japanese food?", "answer": "eaten", "trap": "ate",
+     "kind": "third_form", "forms": "eat, ate, eaten", "hint": "Sushi, for example"},
+    {"sentence": "I was so tired that I ___ (sleep) for ten hours last night.", "answer": "slept",
+     "trap": "sleeped", "kind": "ed", "forms": "sleep, slept, slept", "hint": "A very long night in bed"},
+    {"sentence": "She ___ (send) me a photo of the beach yesterday.", "answer": "sent", "trap": "sended",
+     "kind": "ed", "forms": "send, sent, sent", "hint": "A message from a friend on holiday"},
+    {"sentence": "This letter was ___ (write) by my grandfather in 1950.", "answer": "written", "trap": "wrote",
+     "kind": "third_form", "forms": "write, wrote, written", "hint": "An old piece of paper from the family"},
+    {"sentence": "We ___ (spend) too much money last Saturday.", "answer": "spent", "trap": "spended",
+     "kind": "ed", "forms": "spend, spent, spent", "hint": "A day in the shops"},
+    {"sentence": "I ___ (lose) my keys on the bus yesterday.", "answer": "lost", "trap": "losed",
+     "kind": "ed", "forms": "lose, lost, lost", "hint": "Now I can't open my door"},
+    {"sentence": "Someone has ___ (break) the kitchen window.", "answer": "broken", "trap": "broke",
+     "kind": "third_form", "forms": "break, broke, broken", "hint": "There is glass on the floor"},
+    {"sentence": "He ___ (tell) me his name at the party, but I don't remember it.", "answer": "told", "trap": "telled",
+     "kind": "ed", "forms": "tell, told, told", "hint": "We met last weekend"},
+    {"sentence": "Last night I ___ (find) an old photo under the bed.", "answer": "found", "trap": "finded",
+     "kind": "ed", "forms": "find, found, found", "hint": "A nice surprise while cleaning"},
+    {"sentence": "My sister has already ___ (do) her homework.", "answer": "done", "trap": "did",
+     "kind": "third_form", "forms": "do, did, done", "hint": "Now she can play"},
+    {"sentence": "We ___ (eat) fish at a small restaurant last night.", "answer": "ate", "trap": "eated",
+     "kind": "ed", "forms": "eat, ate, eaten", "hint": "Dinner near the sea"},
+    {"sentence": "Yesterday the children ___ (drink) all the orange juice.", "answer": "drank", "trap": "drinked",
+     "kind": "ed", "forms": "drink, drank, drunk", "hint": "The bottle is empty"},
+    {"sentence": "He has never ___ (drive) a car at night.", "answer": "driven", "trap": "drove",
+     "kind": "third_form", "forms": "drive, drove, driven", "hint": "He is afraid of dark roads"},
+    {"sentence": "Our team ___ (win) the match three days ago.", "answer": "won", "trap": "winned",
+     "kind": "ed", "forms": "win, won, won", "hint": "The score was 3-0"},
+    {"sentence": "I ___ (meet) my best friend at school in 2005.", "answer": "met", "trap": "meeted",
+     "kind": "ed", "forms": "meet, met, met", "hint": "The start of a long friendship"},
+    {"sentence": "I have ___ (speak) to her twice this week.", "answer": "spoken", "trap": "spoke",
+     "kind": "third_form", "forms": "speak, spoke, spoken", "hint": "Two phone calls"},
+    {"sentence": "They ___ (sell) their old car to a neighbour last month.", "answer": "sold", "trap": "selled",
+     "kind": "ed", "forms": "sell, sold, sold", "hint": "Now they go everywhere by bus"},
+    {"sentence": "The little girl ___ (fall) off her bike yesterday, but she is fine.", "answer": "fell",
+     "trap": "falled", "kind": "ed", "forms": "fall, fell, fallen", "hint": "A small accident in the park"},
+    {"sentence": "Somebody has ___ (take) my umbrella by mistake.", "answer": "taken", "trap": "took",
+     "kind": "third_form", "forms": "take, took, taken", "hint": "It looks like many others"},
+    {"sentence": "I ___ (forget) my sister's birthday last year, and she was sad.", "answer": "forgot",
+     "trap": "forgetted", "kind": "ed", "forms": "forget, forgot, forgotten", "hint": "No card and no present"},
+    {"sentence": "He ___ (feel) ill last night, so he went to bed early.", "answer": "felt", "trap": "feeled",
+     "kind": "ed", "forms": "feel, felt, felt", "hint": "He had a bad headache", "accepted": ["was feeling"]},
+    {"sentence": "I have ___ (know) him since we were children.", "answer": "known", "trap": "knew",
+     "kind": "third_form", "forms": "know, knew, known", "hint": "A friendship of many years"},
+    {"sentence": "Last summer we ___ (go) to Italy by train.", "answer": "went", "trap": "goed",
+     "kind": "ed", "forms": "go, went, gone", "hint": "A family holiday"},
+]
+
+
+# ---------- dependent_prepositions (B1, 2026-12-16) ----------
+
+PREPOSITION_WHY = ("In Portuguese: {portuguese}. In English: {english}. Learn the small word together with the whole "
+                   "expression: here it is \"{answer}\", not \"{trap}\".")
+
+PREPOSITION_BANK = [
+    {"sentence": "We may have lunch in the garden: it depends ___ the weather.", "answer": "on", "trap": "of",
+     "portuguese": "depender de", "english": "depend on", "hint": "Not possible if it rains", "accepted": ["upon"]},
+    {"sentence": "My sister is married ___ a doctor.", "answer": "to", "trap": "with",
+     "portuguese": "casado com", "english": "married to", "hint": "Her husband works at a hospital"},
+    {"sentence": "My brother is very good ___ playing the piano.", "answer": "at", "trap": "in",
+     "portuguese": "bom em", "english": "good at", "hint": "Everyone loves his music"},
+    {"sentence": "I am interested ___ learning Italian.", "answer": "in", "trap": "on",
+     "portuguese": "interessado em", "english": "interested in", "hint": "A new language"},
+    {"sentence": "Many children dream ___ becoming football players.", "answer": "of", "trap": "in",
+     "portuguese": "sonhar em ser", "english": "dream of, dream about", "hint": "A big wish", "accepted": ["about"]},
+    {"sentence": "We arrived ___ the airport two hours before the flight.", "answer": "at", "trap": "to",
+     "portuguese": "chegar a", "english": "arrive at (a building), arrive in (a city)", "hint": "We were very early"},
+    {"sentence": "She thanked me ___ my help.", "answer": "for", "trap": "by",
+     "portuguese": "obrigado por", "english": "thank someone for, thank you for", "hint": "A polite person"},
+    {"sentence": "Don't laugh ___ him: he is doing his best.", "answer": "at", "trap": "of",
+     "portuguese": "rir de", "english": "laugh at", "hint": "Be kind"},
+    {"sentence": "The exam consists ___ two parts.", "answer": "of", "trap": "in",
+     "portuguese": "consistir em", "english": "consist of", "hint": "First reading, then writing"},
+    {"sentence": "My little cousin still believes ___ ghosts.", "answer": "in", "trap": "on",
+     "portuguese": "acreditar em", "english": "believe in", "hint": "The dark is scary"},
+    {"sentence": "I was thinking ___ you yesterday, so I decided to call.", "answer": "about", "trap": "in",
+     "portuguese": "pensar em", "english": "think about, think of", "hint": "Two friends on the phone",
+     "accepted": ["of"]},
+    {"sentence": "She is responsible ___ the website of the company.", "answer": "for", "trap": "by",
+     "portuguese": "responsável por", "english": "responsible for", "hint": "Her main job"},
+    {"sentence": "This town is famous ___ its cheese.", "answer": "for", "trap": "by",
+     "portuguese": "famoso por", "english": "famous for", "hint": "Tourists always buy some"},
+    {"sentence": "The neighbours apologized ___ the noise.", "answer": "for", "trap": "by",
+     "portuguese": "pedir desculpa por", "english": "apologize for", "hint": "They had a loud party",
+     "accepted": ["about"]},
+    {"sentence": "This song is very similar ___ an old one by the Beatles.", "answer": "to", "trap": "with",
+     "portuguese": "parecido com", "english": "similar to", "hint": "Almost the same music"},
+    {"sentence": "Twenty students participated ___ the competition.", "answer": "in", "trap": "on",
+     "portuguese": "participar em", "english": "participate in", "hint": "Only one could win"},
+    {"sentence": "He is worried ___ his exam tomorrow.", "answer": "about", "trap": "with",
+     "portuguese": "preocupado com", "english": "worried about", "hint": "He can't sleep"},
+    {"sentence": "The film is based ___ a true story.", "answer": "on", "trap": "in",
+     "portuguese": "baseado em", "english": "based on", "hint": "It really happened", "accepted": ["upon"]},
+    {"sentence": "I spent a lot of money ___ clothes last month.", "answer": "on", "trap": "in",
+     "portuguese": "gastar em", "english": "spend money on", "hint": "Three jackets and two pairs of jeans"},
+    {"sentence": "He insisted ___ paying for dinner.", "answer": "on", "trap": "in",
+     "portuguese": "insistir em", "english": "insist on", "hint": "A generous friend", "accepted": ["upon"]},
+    {"sentence": "I can't concentrate ___ my work with this noise.", "answer": "on", "trap": "in",
+     "portuguese": "concentrar-se em", "english": "concentrate on", "hint": "The office is too loud"},
+    {"sentence": "My son is addicted ___ video games.", "answer": "to", "trap": "in",
+     "portuguese": "viciado em", "english": "addicted to", "hint": "He plays all day"},
+    {"sentence": "Everyone congratulated her ___ her new job.", "answer": "on", "trap": "by",
+     "portuguese": "dar os parabéns por", "english": "congratulate someone on", "hint": "Good news at the office",
+     "accepted": ["for", "upon"]},
+    {"sentence": "I prefer tea ___ coffee.", "answer": "to", "trap": "than",
+     "portuguese": "preferir chá a café", "english": "prefer tea to coffee", "hint": "My favourite hot drink",
+     "accepted": ["over"]},
+    {"sentence": "She translated the text from Portuguese ___ English.", "answer": "into", "trap": "for",
+     "portuguese": "traduzir para", "english": "translate into", "hint": "The same text in another language",
+     "accepted": ["to"]},
+    {"sentence": "I made a mistake, and my boss shouted ___ me.", "answer": "at", "trap": "with",
+     "portuguese": "gritar com", "english": "shout at", "hint": "An angry person"},
+    {"sentence": "He fell in love ___ a girl from Madrid.", "answer": "with", "trap": "by",
+     "portuguese": "apaixonar-se por", "english": "fall in love with", "hint": "A holiday romance"},
+    {"sentence": "Come here and look ___ this photo.", "answer": "at", "trap": "to",
+     "portuguese": "olhar para", "english": "look at", "hint": "I want to show you something"},
+    {"sentence": "We left Porto at six and arrived ___ Lisbon at nine.", "answer": "in", "trap": "to",
+     "portuguese": "chegar a", "english": "arrive in (a city), arrive at (a building)",
+     "hint": "A trip of three hours"},
+    {"sentence": "Last night I dreamed ___ my grandmother.", "answer": "about", "trap": "with",
+     "portuguese": "sonhar com", "english": "dream about, dream of", "hint": "She was young again",
+     "accepted": ["of"]},
 ]

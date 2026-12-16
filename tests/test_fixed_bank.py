@@ -53,7 +53,7 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "uncountable_nouns": 30, "future_forms": 30,
               "past_perfect": 30, "spelling": 30, "modals_obligation": 30, "have_something_done": 24,
               "used_to": 30, "passive_reporting": 24, "to_be": 30,
-              "phrasal_verbs_common": 30, "false_friends": 30}
+              "phrasal_verbs_common": 30, "false_friends": 30, "irregular_verbs": 30, "dependent_prepositions": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -452,7 +452,7 @@ def test_no_hint_gives_the_answer_or_do_does_did():
 
 def test_a_trap_of_the_new_banks_is_never_also_accepted():
     for skill_id in ["modals_obligation", "have_something_done", "used_to", "passive_reporting", "to_be",
-                     "phrasal_verbs_common", "false_friends"]:
+                     "phrasal_verbs_common", "false_friends", "irregular_verbs", "dependent_prepositions"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -588,3 +588,28 @@ def test_a_gap_only_sentence_never_goes_to_fix_the_error():
         assert gap_only_sentence not in source_sentences
 
     assert "She works in a ___ (fábrica) that makes shoes." in source_sentences
+
+
+# ---------- irregular_verbs and dependent_prepositions (2026-12-16) ----------
+
+def test_every_irregular_verb_item_fits_its_three_forms():
+    for item in fixed_bank.IRREGULAR_BANK:
+        base_form, second_form, third_form = item["forms"].split(", ")
+
+        assert "___ (" + base_form + ")" in item["sentence"], item["sentence"]
+
+        if item["kind"] == "ed":
+            assert item["answer"] == second_form
+            assert item["trap"].endswith("ed")
+            assert item["trap"] not in [second_form, third_form]
+            continue
+
+        assert item["kind"] == "third_form"
+        assert item["answer"] == third_form
+        assert item["trap"] == second_form
+
+
+def test_every_preposition_item_has_no_clue_and_its_why_shows_the_english_pair():
+    for item in fixed_bank.PREPOSITION_BANK:
+        assert "(" not in item["sentence"], item["sentence"]
+        assert contains_whole_words(item["english"], item["answer"]), item["sentence"]
