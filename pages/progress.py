@@ -3,4 +3,4 @@
 import streamlit as st
 
 st.title("Progress")
-st.info("Coming in Step 8: charts of your accuracy and a weekly report.")
+st.info("Not available yet: charts of your accuracy and a weekly report.")

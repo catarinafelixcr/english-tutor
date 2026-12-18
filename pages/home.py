@@ -55,7 +55,7 @@ def draw_study_first(stats):
         st.caption(lessons.describe_status(status, score, answers))
 
     with button_column:
-        if st.button("Open the lesson", type="primary", key="home_study_now"):
+        if st.button("Open the lesson", key="home_study_now"):
             open_lesson(skill_id)
 
 
@@ -113,8 +113,12 @@ stats = mastery.load_skill_stats(db.DEFAULT_DATABASE_PATH)
 
 draw_goal_and_streak(today_numbers)
 
+# The one clear way in (browser test, 2026-12-19): the only primary button of the page.
+if st.button("Start practice", type="primary", key="home_start_practice", icon=":material/edit:"):
+    st.switch_page("pages/practice.py")
+
 st.subheader("Reviews due")
-st.caption("Review comes in Step 7: your wrong sentences will come back here on a schedule.")
+st.caption("Not available yet. Your wrong sentences will come back here on a schedule.")
 
 draw_study_first(stats)
 draw_warnings(stats)

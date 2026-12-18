@@ -286,3 +286,15 @@ def test_home_shows_the_small_mistakes_with_their_count(home_database):
 @pytest.mark.parametrize("streak, text", [(0, "Streak: 0 days"), (1, "Streak: 1 day"), (4, "Streak: 4 days")])
 def test_the_streak_text(streak, text):
     assert daily.make_streak_text(streak) == text
+
+
+def test_home_has_a_start_practice_button_and_no_step_numbers(database_path):
+    # Browser test, 2026-12-19: one clear way in, and no developer text like "Review comes in Step 7".
+    page = open_home_page()
+    captions = []
+
+    for caption in page.caption:
+        captions.append(caption.value)
+
+    assert page.button(key="home_start_practice").label == "Start practice"
+    assert "Step " not in " ".join(captions) + get_home_markdown(page)

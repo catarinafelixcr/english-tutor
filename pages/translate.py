@@ -4,4 +4,4 @@ import streamlit as st
 
 st.title("Translate")
 
-st.info("Coming in Step 6: translate from Portuguese, judged by meaning.")
+st.info("Not available yet: translate from Portuguese, judged by meaning.")

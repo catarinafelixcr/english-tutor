@@ -3,4 +3,4 @@
 import streamlit as st
 
 st.title("Review")
-st.info("Coming in Step 7: your mistakes come back after 1, 3, 7, 14 and 30 days.")
+st.info("Not available yet: your mistakes will come back after 1, 3, 7, 14 and 30 days.")

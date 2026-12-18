@@ -3,4 +3,4 @@
 import streamlit as st
 
 st.title("Speaking")
-st.info("Coming in Step 9: read aloud and conversation role-play.")
+st.info("Not available yet: read aloud and conversation role-play.")
