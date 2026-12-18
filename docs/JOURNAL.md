@@ -57,6 +57,8 @@ Newest entry at the top. One entry per work session.
 - Next "continue", same day: reviewed banks for **conditional_first** and **too_enough** (30 + 30), no Gemini. One
   subagent reviewed them: 9 sentences are new. Lesson: "if you will ..." is right English when will means "want to", so
   the trap "if + will" is safe only with things nobody decides (rain, news, a lost passport).
+- Next "continue", same day: reviewed banks for **present_simple** and **indirect_questions** (30 + 30), no Gemini. One
+  subagent reviewed them: 9 items changed. 10 tests used present_simple as a Gemini skill; now they use past_simple.
 - Details: `docs/review/2026-12-16-session.md`.
 
 ## 2026-12-16 - a reviewed bank for verb to be (Claude alone, "continue")

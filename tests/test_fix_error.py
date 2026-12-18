@@ -16,7 +16,7 @@ def database_path(tmp_path):
     return temporary_database_path
 
 
-def make_gap_exercise(trap_confirmed=True, skill_id="present_simple", prompt_text="She ___ (go) to work by bus.",
+def make_gap_exercise(trap_confirmed=True, skill_id="past_simple", prompt_text="She ___ (go) to work by bus.",
                       expected_answer="goes", trap="go"):
     return Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level="A2", prompt_text=prompt_text,
                     expected_answer=expected_answer, trap=trap, trap_why="She needs -s: she goes.",
@@ -148,7 +148,7 @@ def test_a_confirmed_gemini_exercise_gets_a_copy(database_path):
     db.save_exercise(make_gap_exercise(), database_path)
     fix_error.save_missing_fix_error_exercises(database_path)
 
-    copies = db.get_unanswered_exercises("fix_error", "A2", "present_simple", database_path=database_path)
+    copies = db.get_unanswered_exercises("fix_error", "A2", "past_simple", database_path=database_path)
 
     assert len(copies) == 1
 
@@ -159,7 +159,7 @@ def test_a_gemini_exercise_reported_as_bad_gets_no_copy(database_path):
                            database_path)
     fix_error.save_missing_fix_error_exercises(database_path)
 
-    assert db.get_unanswered_exercises("fix_error", "A2", "present_simple", database_path=database_path) == []
+    assert db.get_unanswered_exercises("fix_error", "A2", "past_simple", database_path=database_path) == []
 
 
 def test_an_old_gemini_sentence_of_a_bank_skill_gets_no_copy(database_path):

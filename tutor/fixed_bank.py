@@ -35,6 +35,8 @@ from tutor.fixed_bank_more import (
     FOR_SINCE_WHY,
     HAVE_DONE_BANK,
     HAVE_DONE_WHY_TEMPLATES,
+    INDIRECT_BANK,
+    INDIRECT_WHY_TEMPLATES,
     IRREGULAR_BANK,
     IRREGULAR_WHY_TEMPLATES,
     MAKE_DO_BANK,
@@ -53,6 +55,8 @@ from tutor.fixed_bank_more import (
     PREPOSITION_WHY,
     PRESENT_PERFECT_BANK,
     PRESENT_PERFECT_WHY_TEMPLATES,
+    PRESENT_SIMPLE_BANK,
+    PRESENT_SIMPLE_WHY_TEMPLATES,
     RELATIVE_BANK,
     RELATIVE_WHY_TEMPLATES,
     REPORTING_BANK,
@@ -80,7 +84,7 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "common_collocations", "prepositions_time", "make_do", "articles_a_an",
                         "relative_pronouns", "present_continuous", "articles_no_article",
                         "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish",
-                        "conditional_first", "too_enough"]
+                        "conditional_first", "too_enough", "present_simple", "indirect_questions"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -1084,6 +1088,17 @@ def get_bank_exercises(skill_id):
     if skill_id == "too_enough":
         for item in TOO_ENOUGH_BANK:
             trap_why = TOO_ENOUGH_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "present_simple":
+        for item in PRESENT_SIMPLE_BANK:
+            why_template = PRESENT_SIMPLE_WHY_TEMPLATES[item["kind"]]
+            trap_why = why_template.format(subject=item["subject"], answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "indirect_questions":
+        for item in INDIRECT_BANK:
+            trap_why = INDIRECT_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises

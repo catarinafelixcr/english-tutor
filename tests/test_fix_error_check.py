@@ -15,7 +15,7 @@ def database_path(tmp_path):
 
 
 def make_gap_exercise(prompt_text="She ___ (go) to work by bus.", expected_answer="goes", trap="go",
-                      skill_id="present_simple", accepted_answers=(), trap_confirmed=False):
+                      skill_id="past_simple", accepted_answers=(), trap_confirmed=False):
     return Exercise(section="practice", exercise_type="gap", skill_id=skill_id, level="A2", prompt_text=prompt_text,
                     expected_answer=expected_answer, accepted_answers=list(accepted_answers), trap=trap,
                     trap_why="She needs -s: she goes.", trap_confirmed=trap_confirmed, model="gemini-test",
@@ -112,7 +112,7 @@ def test_a_kept_copy_is_a_fix_error_exercise_for_practice(database_path, monkeyp
     monkeypatch.setattr(llm, "ask", FakeFixer({1: ["She goes to work by bus."]}))
     fix_error_check.check_one_batch(sources, database_path)
 
-    exercise_id, exercise = fix_error.get_next_fix_error_exercise("A2", "present_simple", database_path)
+    exercise_id, exercise = fix_error.get_next_fix_error_exercise("A2", "past_simple", database_path)
 
     assert exercise.model == fix_error_check.CHECKED_MODEL
     assert fix_error.make_wrong_sentence(exercise) == "She go to work by bus."
@@ -158,9 +158,9 @@ def test_apply_saves_only_kept_sentences_labelled_good(database_path, tmp_path):
                      database_path)
     results_path = tmp_path / "results.csv"
     results_path.write_text("arm,skill_id,sentence,hand_verdict,hand_reason\n"
-                            "kept,present_simple,She go to work by bus.,good,ok\n"
-                            "kept,present_simple,He like tea.,bad,two fixes\n"
-                            "dropped,present_simple,It rain a lot.,good,ok\n", encoding="utf-8")
+                            "kept,past_simple,She go to work by bus.,good,ok\n"
+                            "kept,past_simple,He like tea.,bad,two fixes\n"
+                            "dropped,past_simple,It rain a lot.,good,ok\n", encoding="utf-8")
 
     saved_count, dropped_count = fix_error_check_experiment.apply_labels(results_path, database_path)
 

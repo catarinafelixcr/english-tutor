@@ -1,10 +1,10 @@
-"""Twenty-five more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+"""Twenty-seven more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
 passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
 conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
 articles_a_an (A2), relative_pronouns (B1), present_continuous (A2), articles_no_article (B1),
 prepositions_place (A2), present_perfect (B1), phrasal_verbs_separable (B2), wish (B2),
-conditional_first (B1) and too_enough (B1), 2026-12-16.
+conditional_first (B1), too_enough (B1), present_simple (A2) and indirect_questions (B2), 2026-12-16.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
@@ -14,7 +14,8 @@ docs/review/fixed_bank_phrasal_false_friends.md, docs/review/fixed_bank_irregula
 docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditional_collocations.md,
 docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relatives.md,
 docs/review/fixed_bank_continuous_no_article.md, docs/review/fixed_bank_place_perfect.md,
-docs/review/fixed_bank_separable_wish.md and docs/review/fixed_bank_first_conditional_too_enough.md.
+docs/review/fixed_bank_separable_wish.md, docs/review/fixed_bank_first_conditional_too_enough.md and
+docs/review/fixed_bank_present_indirect.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -2151,4 +2152,152 @@ TOO_ENOUGH_BANK = [
      "trap": "enough slowly", "kind": "enough", "hint": "Her words came very fast"},
     {"sentence": "Going by train is ___ (as / fast) going by car.", "answer": "as fast as",
      "trap": "as fast than", "kind": "as_as", "hint": "Both take two hours", "only_gap": True},
+]
+
+
+# ---------- present_simple (A2, 2026-12-16) ----------
+
+# kind "one": he, she, it or one person (the trap has no -s). kind "many": I, you, we, they or more than one (the trap
+# has -s, so "always add -s" is not enough).
+PRESENT_SIMPLE_WHY_TEMPLATES = {
+    "one": "{subject} = he, she or it, so the verb takes -s in the present simple: \"{answer}\", not \"{trap}\".",
+    "many": "{subject} = I, you, we or they, so the verb takes no -s: \"{answer}\", not \"{trap}\".",
+}
+
+PRESENT_SIMPLE_BANK = [
+    {"sentence": "My sister ___ (work) in a bank from Monday to Friday.", "answer": "works", "trap": "work",
+     "kind": "one", "subject": "My sister", "hint": "Her job"},
+    {"sentence": "He always ___ (go) to school by bus.", "answer": "goes", "trap": "go", "kind": "one",
+     "subject": "He", "hint": "The same trip every day"},
+    {"sentence": "My parents still ___ (live) in the house where I was born.", "answer": "live",
+     "trap": "lives", "kind": "many", "subject": "My parents", "hint": "They have never moved"},
+    {"sentence": "My father ___ (watch) the news every evening.", "answer": "watches", "trap": "watch",
+     "kind": "one", "subject": "My father", "hint": "An hour in front of the TV"},
+    {"sentence": "Ana ___ (study) English every night after dinner.", "answer": "studies", "trap": "study",
+     "kind": "one", "subject": "Ana", "hint": "She wants to live in London"},
+    {"sentence": "People in Portugal ___ (eat) a lot of fish.", "answer": "eat", "trap": "eats", "kind": "many",
+     "subject": "People", "hint": "A typical food there"},
+    {"sentence": "The shop ___ (close) at six every evening.", "answer": "closes", "trap": "close", "kind": "one",
+     "subject": "The shop", "hint": "Come back tomorrow morning"},
+    {"sentence": "My son ___ (like) chocolate more than anything.", "answer": "likes", "trap": "like",
+     "kind": "one", "subject": "My son", "hint": "His favourite food"},
+    {"sentence": "The children ___ (have) lunch at school every day.", "answer": "have", "trap": "has",
+     "kind": "many", "subject": "The children", "hint": "They don't come home at noon"},
+    {"sentence": "Our teacher ___ (have) two cats at home.", "answer": "has", "trap": "have", "kind": "one",
+     "subject": "Our teacher", "hint": "She loves animals"},
+    {"sentence": "The sun ___ (rise) in the east.", "answer": "rises", "trap": "rise", "kind": "one",
+     "subject": "The sun", "hint": "The start of every day"},
+    {"sentence": "I ___ (get) up at seven every morning.", "answer": "get", "trap": "gets", "kind": "many",
+     "subject": "I", "hint": "My alarm is very loud"},
+    {"sentence": "Everyone ___ (know) that Paris is in France.", "answer": "knows", "trap": "know",
+     "kind": "one", "subject": "Everyone", "hint": "A very easy question"},
+    {"sentence": "She ___ (live) in Porto, but her parents live in Faro.", "answer": "lives", "trap": "live",
+     "kind": "one", "subject": "She", "hint": "They see each other at Christmas"},
+    {"sentence": "My brother and my sister ___ (go) to the same school.", "answer": "go", "trap": "goes",
+     "kind": "many", "subject": "My brother and my sister", "hint": "They walk there together"},
+    {"sentence": "My brother never ___ (eat) fish.", "answer": "eats", "trap": "eat", "kind": "one",
+     "subject": "My brother", "hint": "He hates the smell"},
+    {"sentence": "The number 12 bus ___ (come) every ten minutes.", "answer": "comes", "trap": "come",
+     "kind": "one", "subject": "The number 12 bus", "hint": "I never wait for long"},
+    {"sentence": "We always ___ (watch) a film on Friday nights.", "answer": "watch", "trap": "watches",
+     "kind": "many", "subject": "We", "hint": "The whole family on the sofa"},
+    {"sentence": "In my house, nobody ever ___ (want) to clean the kitchen.", "answer": "wants", "trap": "want",
+     "kind": "one", "subject": "Nobody", "hint": "It is always dirty"},
+    {"sentence": "Pedro ___ (play) football every Saturday.", "answer": "plays", "trap": "play", "kind": "one",
+     "subject": "Pedro", "hint": "His favourite sport"},
+    {"sentence": "Cats ___ (sleep) for many hours every day.", "answer": "sleep", "trap": "sleeps",
+     "kind": "many", "subject": "Cats", "hint": "They love a warm sofa"},
+    {"sentence": "My mother ___ (drink) two coffees every morning.", "answer": "drinks", "trap": "drink",
+     "kind": "one", "subject": "My mother", "hint": "Her breakfast"},
+    {"sentence": "The train to Lisbon ___ (leave) at seven every day.", "answer": "leaves", "trap": "leave",
+     "kind": "one", "subject": "The train", "hint": "Be at the station ten minutes before"},
+    {"sentence": "My friends ___ (play) cards every Sunday.", "answer": "play", "trap": "plays", "kind": "many",
+     "subject": "My friends", "hint": "A quiet afternoon together"},
+    {"sentence": "Each student ___ (get) a new book every September.", "answer": "gets", "trap": "get",
+     "kind": "one", "subject": "Each student", "hint": "The start of the school year"},
+    {"sentence": "It often ___ (rain) here in November.", "answer": "rains", "trap": "rain", "kind": "one",
+     "subject": "It", "hint": "Bring an umbrella"},
+    {"sentence": "You always ___ (say) the same thing.", "answer": "say", "trap": "says", "kind": "many",
+     "subject": "You", "hint": "I know your answer already"},
+    {"sentence": "My grandfather ___ (take) his medicine every night.", "answer": "takes", "trap": "take",
+     "kind": "one", "subject": "My grandfather", "hint": "Two small pills before bed"},
+    {"sentence": "Water ___ (boil) at 100 degrees.", "answer": "boils", "trap": "boil", "kind": "one",
+     "subject": "Water", "hint": "A fact from science class"},
+    {"sentence": "These shoes ___ (cost) fifty euros.", "answer": "cost", "trap": "costs", "kind": "many",
+     "subject": "These shoes", "hint": "The price is on the box"},
+]
+
+
+# ---------- indirect_questions (B2, 2026-12-16) ----------
+
+INDIRECT_WHY_TEMPLATES = {
+    "be": "This is a question inside another sentence, so the order is the normal one, subject + verb: \"{answer}\", "
+          "not \"{trap}\".",
+    "do": "This is a question inside another sentence, so the order is the normal one, subject + verb, with no extra "
+          "do, does or did: \"{answer}\", not \"{trap}\". Only a negative needs them (why she doesn't call).",
+}
+
+INDIRECT_BANK = [
+    {"sentence": "Can you tell me where ___ (the station / be)?", "answer": "the station is",
+     "trap": "is the station", "kind": "be", "hint": "I have to catch a train"},
+    {"sentence": "Do you know what time ___ (the shop / open) on Sundays?", "answer": "the shop opens",
+     "trap": "does the shop open", "kind": "do", "hint": "I need some bread"},
+    {"sentence": "I don't know where ___ (she / go) yesterday.", "answer": "she went", "trap": "did she go",
+     "kind": "do", "hint": "Her phone was off all day"},
+    {"sentence": "Do you know how old ___ (he / be)?", "answer": "he is", "trap": "is he", "kind": "be",
+     "hint": "Maybe forty or forty-five"},
+    {"sentence": "Can you tell me how much ___ (this bag / cost)?", "answer": "this bag costs",
+     "trap": "does this bag cost", "kind": "do", "hint": "I can't see the price"},
+    {"sentence": "I don't know who ___ (that woman / be).", "answer": "that woman is", "trap": "is that woman",
+     "kind": "be", "hint": "I have never seen her before", "accepted": ["that woman was"]},
+    {"sentence": "Do you remember what ___ (he / say) at the meeting yesterday?", "answer": "he said",
+     "trap": "did he say", "kind": "do", "hint": "I forgot to write it down"},
+    {"sentence": "Could you tell me what time ___ (it / be)?", "answer": "it is", "trap": "is it", "kind": "be",
+     "hint": "My phone has no battery"},
+    {"sentence": "I don't know where ___ (she / live) now.", "answer": "she lives", "trap": "does she live",
+     "kind": "do", "hint": "I lost her address",
+     "accepted": ["she is living", "she's living"]},
+    {"sentence": "I wonder why ___ (she / be) so angry today.", "answer": "she is", "trap": "is she",
+     "kind": "be", "hint": "Nobody knows the reason", "accepted": ["she's", "she was", "she has been", "she's been"]},
+    {"sentence": "Can you tell me why ___ (you / leave) so early last night?", "answer": "you left",
+     "trap": "did you leave", "kind": "do", "hint": "The party was still fun"},
+    {"sentence": "Do you know where ___ (my keys / be)?", "answer": "my keys are", "trap": "are my keys",
+     "kind": "be", "hint": "I can't open the door"},
+    {"sentence": "Could you tell me how often ___ (the bus / come)?", "answer": "the bus comes",
+     "trap": "does the bus come", "kind": "do", "hint": "I have been here for twenty minutes"},
+    {"sentence": "Can you tell me how much ___ (these shoes / be)?", "answer": "these shoes are",
+     "trap": "are these shoes", "kind": "be", "hint": "A question in a shop"},
+    {"sentence": "I wonder how ___ (the thief / get) into the house last night.", "answer": "the thief got",
+     "trap": "did the thief get", "kind": "do", "hint": "Every door was closed"},
+    {"sentence": "I would like to know what ___ (this word / mean).", "answer": "this word means",
+     "trap": "does this word mean", "kind": "do", "hint": "It is not in my dictionary"},
+    {"sentence": "I would like to know where ___ (the toilets / be).", "answer": "the toilets are",
+     "trap": "are the toilets", "kind": "be", "hint": "A polite question in a restaurant"},
+    {"sentence": "Nobody knows when ___ (they / arrive) yesterday.", "answer": "they arrived",
+     "trap": "did they arrive", "kind": "do", "hint": "We were all asleep"},
+    {"sentence": "Nobody knows where ___ (the boss / be) at the moment.", "answer": "the boss is",
+     "trap": "is the boss", "kind": "be", "hint": "Her office looks empty"},
+    {"sentence": "Can you show me how ___ (this machine / work)?", "answer": "this machine works",
+     "trap": "does this machine work", "kind": "do", "hint": "There are too many buttons"},
+    {"sentence": "Could you tell me how much ___ (you / pay) for the tickets last week?", "answer": "you paid",
+     "trap": "did you pay", "kind": "do", "hint": "I want to buy two"},
+    {"sentence": "Do you have any idea how far ___ (the airport / be) from here?", "answer": "the airport is",
+     "trap": "is the airport", "kind": "be", "hint": "Maybe we need a taxi"},
+    {"sentence": "I wonder what ___ (he / want) for his birthday.", "answer": "he wants", "trap": "does he want",
+     "kind": "do", "hint": "I have no ideas for a present"},
+    {"sentence": "I can't remember where ___ (we / park) the car this morning.", "answer": "we parked",
+     "trap": "did we park", "kind": "do", "hint": "There are hundreds of them here"},
+    {"sentence": "I can't remember what ___ (his name / be).", "answer": "his name is", "trap": "is his name",
+     "kind": "be", "hint": "Pedro or Paulo, I think", "accepted": ["his name was"]},
+    {"sentence": "I have no idea what time ___ (the film / start) tonight.", "answer": "the film starts",
+     "trap": "does the film start", "kind": "do", "hint": "Can you look on your phone?",
+     "accepted": ["the film will start", "the film is starting"]},
+    {"sentence": "Do you know who ___ (she / call) last night?", "answer": "she called", "trap": "did she call",
+     "kind": "do", "hint": "It was a very long phone call", "accepted": ["she was calling"]},
+    {"sentence": "Do you know whose ___ (these glasses / be)?", "answer": "these glasses are",
+     "trap": "are these glasses", "kind": "be", "hint": "Someone left them on my desk"},
+    {"sentence": "Do you know where ___ (your parents / want) to have dinner?", "answer": "your parents want",
+     "trap": "do your parents want", "kind": "do", "hint": "I must book a table"},
+    {"sentence": "The doctor would like to know what ___ (you / eat) yesterday.", "answer": "you ate",
+     "trap": "did you eat", "kind": "do", "hint": "Maybe it was the fish"},
 ]

@@ -32,7 +32,7 @@ def test_the_bank_skills_and_the_paused_skills_are_never_refilled():
     for bank_skill_id in fixed_bank.FIXED_BANK_SKILL_IDS:
         assert bank_skill_id not in refill_skill_ids
 
-    assert "present_simple" in refill_skill_ids
+    assert "past_simple" in refill_skill_ids
 
 
 def test_the_skill_with_the_fewest_sentences_comes_first():

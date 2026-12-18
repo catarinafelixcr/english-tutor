@@ -174,7 +174,7 @@ def test_a_busy_ai_falls_back_to_the_other_saved_sentences(database_path, monkey
         raise llm.AIUnavailableError("busy")
 
     monkeypatch.setattr(exercises, "refill_stock", busy_refill)
-    monkeypatch.setattr(exercises, "choose_skill_for_any_skill", lambda level, topic, database_path: "present_simple")
+    monkeypatch.setattr(exercises, "choose_skill_for_any_skill", lambda level, topic, database_path: "past_simple")
 
     chosen_exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", None, None, database_path)
 
@@ -187,7 +187,7 @@ def test_a_busy_ai_with_no_saved_sentence_shows_the_error(database_path, monkeyp
         raise llm.AIUnavailableError("busy")
 
     monkeypatch.setattr(exercises, "refill_stock", busy_refill)
-    monkeypatch.setattr(exercises, "choose_skill_for_any_skill", lambda level, topic, database_path: "present_simple")
+    monkeypatch.setattr(exercises, "choose_skill_for_any_skill", lambda level, topic, database_path: "past_simple")
 
     with pytest.raises(llm.AIUnavailableError):
         exercises.get_next_gap_exercise("A2", None, "travel", database_path)

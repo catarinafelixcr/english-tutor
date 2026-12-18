@@ -796,7 +796,7 @@ def pick_the_last_item(items):
 def test_any_skill_picks_a_random_exercise_not_the_oldest(database_path, monkeypatch):
     install_busy_ask(monkeypatch)
     fill_stock(database_path, "there_is_are", "travel", 2)
-    newest_exercise_ids = fill_stock(database_path, "present_simple", "travel", 2)
+    newest_exercise_ids = fill_stock(database_path, "past_simple", "travel", 2)
     monkeypatch.setattr(exercises.random, "choice", pick_the_last_item)
 
     exercise_id, exercise, notice = exercises.get_next_gap_exercise("A2", None, None, database_path)
