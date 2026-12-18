@@ -12,7 +12,8 @@ Gemini.
 paused by rule d (all 12 sentences bad) and has no sentences now.
 **past_continuous is back:** a reviewed bank of 30 (unfinished actions and state verbs), no Gemini.
 **Same day:** a second refill (32 good sentences) and a reviewed bank for conditional_third (30): its Gemini trap
-was often correct English too. Only 8 skills still use Gemini for Fill the gap.
+was often correct English too. Only 8 skills still use Gemini for Fill the gap, and their 95
+unused sentences were all checked by Claude (0 more bad).
 **Step 5 started:** the Listen button (Listen / Slowly) under the result in Practice, under the texts in Writing and
 under the card examples in Learn; the voice (British or American) is on Home, Settings. Try it in your browser test.
 **For you:** 65 trap explanations in European Portuguese to review (`docs/review/trap_whys_pt.md`), and your
