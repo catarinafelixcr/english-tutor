@@ -18,6 +18,9 @@ Newest entry at the top. One entry per work session.
   clue gives the verb first, "(forget / always)", so copying the clue gives the mistake.
 - Same "continue": reviewed banks for **mixed_conditionals** and **modals_deduction** (30 + 30). Lesson: a time word
   in the same clause ("yesterday", "last night") makes a trap wrong in every reading; "during the night" was not enough.
+- Refill (57 Gemini requests, after a backup): 41 good sentences kept, 16 reported. Every past_continuous sentence was
+  bad, also the 3 older ones, so rule d paused the skill by itself. Lesson: the typical trap of a skill must be wrong
+  in every reading, or neither Gemini nor a bank can use it.
 - Left: there_is_are and past_continuous. past_continuous is hard: "I watched TV when she called" can also mean "after
   she called", so its typical trap is not always wrong.
 

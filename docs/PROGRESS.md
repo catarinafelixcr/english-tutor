@@ -115,6 +115,7 @@ Not started.
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-18: refill, 57 requests: 41 good, 16 reported; past_continuous paused by rule d (12 of 12 bad).
 - 2026-12-18: reviewed banks for mixed_conditionals and modals_deduction (30 + 30), no Gemini (`docs/review/fixed_bank_mixed_deduction.md`).
 - 2026-12-18: reviewed banks for adverb_position and inversion (30 + 30), no Gemini (`docs/review/fixed_bank_adverb_inversion.md`).
 - 2026-12-18: the Writing test finished: 19 of 20 texts right, 33 of 34 mistakes found, 0 invented (`docs/review/2026-12-18-session.md`).
