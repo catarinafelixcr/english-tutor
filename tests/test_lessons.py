@@ -127,6 +127,26 @@ def test_the_last_mistakes_newest_first_at_most_5(database_path):
     assert recent_mistakes[0]["sentence"] == "Sentence 20 ___ here."
 
 
+def test_the_last_mistakes_show_one_line_per_sentence_the_first_try(database_path):
+    # Browser test, 2026-12-19: three wrong tries on one sentence were three lines. Now one: the first try counts.
+    exercise_id, first_submission = save_answer(database_path, "to_be", "wrong", 30, your_answer="is",
+                                                mistake_text="I is", correction="I am")
+
+    for try_number, your_answer in [(2, "are"), (3, "be")]:
+        attempt = Attempt(submission_id=db.new_submission_id(), exercise_id=exercise_id, section="practice",
+                          skill_id="to_be", source="targeted", your_answer=your_answer, verdict="wrong",
+                          error_type="grammar", mistake_text="I " + your_answer, correction="I am",
+                          try_number=try_number, first_submission_id=first_submission, graded_by="code",
+                          created_at=NOW - timedelta(minutes=30 - try_number))
+        db.save_attempt(attempt, database_path)
+
+    save_answer(database_path, "to_be", "wrong", 10, mistake_text="they is", correction="they are")
+
+    recent_mistakes = lessons.get_recent_mistakes("to_be", database_path)
+
+    assert [mistake["mistake_text"] for mistake in recent_mistakes] == ["they is", "I is"]
+
+
 def test_the_last_mistakes_leave_out_reported_answers_and_naturalness(database_path):
     bad_exercise_id, bad_submission = save_answer(database_path, "to_be", "wrong", 40)
     wrong_grade_exercise_id, wrong_grade_submission = save_answer(database_path, "to_be", "wrong", 30)
@@ -318,6 +338,18 @@ def make_entries(statuses):
 ])
 def test_the_category_summary(statuses, summary):
     assert lessons.make_category_summary(make_entries(statuses)) == summary
+
+
+def test_a_category_with_a_started_skill_is_not_called_not_practised():
+    # Browser test, 2026-12-19: "not practised yet" on the category, "1 answer so far" on a skill inside.
+    entries = [{"status": "new", "answers": 1}, {"status": "new", "answers": 0}]
+
+    assert lessons.make_category_summary(entries) == "1 started"
+
+    entries.append({"status": "weak", "answers": 6})
+    entries.append({"status": "new", "answers": 3})
+
+    assert lessons.make_category_summary(entries) == "1 needs work · 2 started"
 
 
 def test_a_mistake_is_shown_in_the_result_marks():

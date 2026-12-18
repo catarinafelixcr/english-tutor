@@ -113,11 +113,16 @@ def read_skill_status(skill_id, stats):
 
 def make_category_summary(category_entries):
     # The short count on a category title: "2 need work · 1 strong", or "not practised yet" (DESIGN.md, section 7).
+    # A skill with answers but no score yet is "started" (browser test, 2026-12-19), so the category never says
+    # "not practised yet" while a skill inside says "1 answer so far".
     counts = {"weak": 0, "learning": 0, "strong": 0}
+    started_count = 0
 
     for entry in category_entries:
         if entry["status"] in counts:
             counts[entry["status"]] = counts[entry["status"]] + 1
+        elif entry.get("answers", 0) > 0:
+            started_count = started_count + 1
 
     summary_parts = []
 
@@ -131,6 +136,9 @@ def make_category_summary(category_entries):
 
     if counts["strong"] > 0:
         summary_parts.append(str(counts["strong"]) + " strong")
+
+    if started_count > 0:
+        summary_parts.append(str(started_count) + " started")
 
     if len(summary_parts) == 0:
         return style.status_words("new")
@@ -153,7 +161,8 @@ def text_or_default(value, default):
 
 
 def get_recent_mistakes(skill_id, database_path=db.DEFAULT_DATABASE_PATH, count=RECENT_MISTAKE_COUNT):
-    # My last wrong or partial answers on this skill (targeted or detected rows), newest first, one per answer.
+    # My last wrong or partial answers on this skill (targeted or detected rows), newest first, ONE PER SENTENCE
+    # (browser test, 2026-12-19: three wrong tries were three lines): the first wrong try, the one that counts.
     # Never a reported answer (a bad sentence or a wrong grade) and never a naturalness row.
     attempts = db.get_attempts(skill_id, database_path)
     reports = db.get_problem_reports(database_path)
@@ -162,8 +171,12 @@ def get_recent_mistakes(skill_id, database_path=db.DEFAULT_DATABASE_PATH, count=
     mistakes = attempts[(attempts["verdict"] != "correct") & (attempts["error_type"] != "naturalness")]
     mistakes = mistakes[~mistakes["exercise_id"].isin(bad_exercise_ids)]
     mistakes = mistakes[~mistakes["submission_id"].isin(wrong_grade_submission_ids)]
+    # The first wrong try of each answer (tries share first_submission_id), then the newest answer of each sentence
+    # (a bank sentence can come back on another day), newest first.
+    mistakes = mistakes.sort_values(["created_at", "id"])
+    mistakes = mistakes.drop_duplicates(["exercise_id", "first_submission_id"])
     mistakes = mistakes.sort_values(["created_at", "id"], ascending=False)
-    mistakes = mistakes.drop_duplicates("submission_id").head(count)
+    mistakes = mistakes.drop_duplicates("exercise_id").head(count)
 
     recent_mistakes = []
 
