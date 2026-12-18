@@ -80,7 +80,8 @@ Started 2026-12-16, at my request (my browser test of Steps 2 and 3 is still ope
 - [x] The check: schema, prompt, quotes checked in code, corrected text built in code (`tutor/writing.py`)
 - [x] The Writing page: marks, explanations, rewrite, writing prompts, report a problem
 - [x] 20 gold texts (7 perfect) and `python -m eval.run_writing_eval`
-- [ ] The test with the final prompt: 10 of 20 texts done, all right (Gemini was busy)
+- [x] The test with the final prompt: 19 of 20 texts right, 0 invented mistakes (2026-12-18; the miss: a mistake
+  given as "more natural")
 - [ ] My browser test of Writing
 - [ ] Trap whys in European Portuguese (I review them)
 
@@ -114,6 +115,7 @@ Not started.
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-18: the Writing test finished: 19 of 20 texts right, 33 of 34 mistakes found, 0 invented (`docs/review/2026-12-18-session.md`).
 - 2026-12-16: reviewed banks for present_simple and indirect_questions (30 + 30), no Gemini (`docs/review/fixed_bank_present_indirect.md`).
 - 2026-12-16: reviewed banks for conditional_first and too_enough (30 + 30), no Gemini (`docs/review/fixed_bank_first_conditional_too_enough.md`).
 - 2026-12-16: reviewed banks for phrasal_verbs_separable and wish (30 + 30), no Gemini (`docs/review/fixed_bank_separable_wish.md`).

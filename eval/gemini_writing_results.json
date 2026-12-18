@@ -299,5 +299,350 @@
   "natural_tips": [],
   "natural_text": "Had I known how difficult the project would be, I would have asked for more time. Not only did we lose two people, but the client also changed the goal halfway through.",
   "good_point": "You used the third conditional inversion structure correctly."
+ },
+ "w06": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 2,
+   "found": 2,
+   "right_skill": 2,
+   "invented": [],
+   "missed": [],
+   "wrong_skill": []
+  },
+  "mistakes": [
+   {
+    "sentence": "If I will have time tomorrow, I will call you.",
+    "mistake_text": "If I will have",
+    "correction": "If I have",
+    "why_wrong": "You wrote \"will\" after \"if\". In first conditional sentences, we use the present simple in the if-clause.",
+    "rule": "First conditional: if + present simple, will + verb. → If I have time, I will call you.",
+    "skill_id": "conditional_first",
+    "error_type": "grammar"
+   },
+   {
+    "sentence": "I am used to work late, but tomorrow I finish at six.",
+    "mistake_text": "to work",
+    "correction": "to working",
+    "why_wrong": "After the phrase \"be used to\", you must use a verb with \"-ing\", not the infinitive.",
+    "rule": "Be used to + verb-ing. → I am used to working.",
+    "skill_id": "used_to",
+    "error_type": "grammar"
+   }
+  ],
+  "natural_tips": [],
+  "natural_text": "If I have time tomorrow, I will call you. I am used to working late, but tomorrow I finish at six.",
+  "good_point": "You used the present simple correctly to talk about a fixed future schedule."
+ },
+ "w07": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 3,
+   "found": 2,
+   "right_skill": 2,
+   "invented": [],
+   "missed": [
+    "explained me the problem"
+   ],
+   "wrong_skill": []
+  },
+  "mistakes": [
+   {
+    "sentence": "I losed my suitcase at the airport and nobody could to help me.",
+    "mistake_text": "losed",
+    "correction": "lost",
+    "why_wrong": "You wrote losed, but the past simple form of lose is irregular.",
+    "rule": "Use the correct past simple form: lose becomes lost.",
+    "skill_id": "irregular_verbs",
+    "error_type": "grammar"
+   },
+   {
+    "sentence": "I losed my suitcase at the airport and nobody could to help me.",
+    "mistake_text": "could to help",
+    "correction": "could help",
+    "why_wrong": "You wrote to after the modal verb could, but modal verbs take the base form without to.",
+    "rule": "Modal verbs (can, could, should, must) are followed by the base verb without to.",
+    "skill_id": "modals_base_verb",
+    "error_type": "grammar"
+   }
+  ],
+  "natural_tips": [
+   {
+    "sentence": "until a woman explained me the problem.",
+    "natural_version": "until a woman explained the problem to me.",
+    "reason": "Explain takes the preposition to before the object person.",
+    "skill_id": "dependent_prepositions"
+   }
+  ],
+  "natural_text": "I lost my suitcase at the airport and nobody could help me. I waited there for three hours until a woman explained the problem to me.",
+  "good_point": "You used good vocabulary for travel situations."
+ },
+ "w08": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 3,
+   "found": 3,
+   "right_skill": 3,
+   "invented": [],
+   "missed": [],
+   "wrong_skill": []
+  },
+  "mistakes": [
+   {
+    "sentence": "I would like to know where is the nearest station.",
+    "mistake_text": "where is",
+    "correction": "where the nearest station is",
+    "why_wrong": "You wrote a direct question word order inside an indirect question. In indirect questions, the subject comes before the verb.",
+    "rule": "Use subject + verb in indirect questions: where the station is.",
+    "skill_id": "indirect_questions",
+    "error_type": "word_order"
+   },
+   {
+    "sentence": "If I would have more time, I would walk, but I need to arrive to the office before nine.",
+    "mistake_text": "would have",
+    "correction": "had",
+    "why_wrong": "You used 'would have' in the if-clause of a second conditional sentence. In English, we use the past simple tense in the if-clause.",
+    "rule": "Use past simple in the if-clause for second conditionals: If I had money.",
+    "skill_id": "conditional_second",
+    "error_type": "grammar"
+   },
+   {
+    "sentence": "If I would have more time, I would walk, but I need to arrive to the office before nine.",
+    "mistake_text": "arrive to",
+    "correction": "arrive at",
+    "why_wrong": "You used the preposition 'to' after arrive. With places like the office or buildings, we use 'at'.",
+    "rule": "Use arrive at for buildings and places: arrive at the office.",
+    "skill_id": "prepositions_place",
+    "error_type": "grammar"
+   }
+  ],
+  "natural_tips": [],
+  "natural_text": "I would like to know where the nearest station is. If I had more time, I would walk, but I need to arrive at the office before nine.",
+  "good_point": "You used a polite phrase correctly to start your request."
+ },
+ "w10": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 3,
+   "found": 3,
+   "right_skill": 3,
+   "invented": [],
+   "missed": [],
+   "wrong_skill": []
+  },
+  "mistakes": [
+   {
+    "sentence": "Not only we are late, but we also spent more than planned.",
+    "mistake_text": "we are",
+    "correction": "are we",
+    "why_wrong": "You wrote \"Not only we are\". After negative adverbials like \"not only\" at the start of a clause, you need subject-verb inversion.",
+    "rule": "Use inversion after negative adverbs: Not only are we...",
+    "skill_id": "inversion",
+    "error_type": "word_order"
+   },
+   {
+    "sentence": "If I had known this before, I would tell you last week.",
+    "mistake_text": "would tell",
+    "correction": "would have told",
+    "why_wrong": "You wrote \"would tell\" for a hypothetical past result. In a third conditional sentence referring to the past, use \"would have\" plus the past participle.",
+    "rule": "Use \"would have\" + past participle in the main clause of a third conditional: If I had known, I would have told.",
+    "skill_id": "conditional_third",
+    "error_type": "grammar"
+   },
+   {
+    "sentence": "The director insisted in seeing the numbers.",
+    "mistake_text": "in",
+    "correction": "on",
+    "why_wrong": "You wrote \"insisted in\". The verb \"insist\" is followed by the preposition \"on\", not \"in\".",
+    "rule": "Use the correct dependent preposition: insist on something.",
+    "skill_id": "dependent_prepositions",
+    "error_type": "grammar"
+   }
+  ],
+  "natural_tips": [],
+  "natural_text": "Not only are we late, but we also spent more than planned. If I had known this before, I would have told you last week. The director insisted on seeing the numbers.",
+  "good_point": "You used accurate phrasing to express quantities and plans."
+ },
+ "w12": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 0,
+   "found": 0,
+   "right_skill": 0,
+   "invented": [],
+   "missed": [],
+   "wrong_skill": []
+  },
+  "mistakes": [],
+  "natural_tips": [],
+  "natural_text": "Hi Tom!\nThanks for the invite. I can't come on Saturday because I'm working, but I'm free on Sunday if that works for you.\nSee you!",
+  "good_point": "You used correct prepositions for days and natural phrasing for declining an invitation."
+ },
+ "w16": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 3,
+   "found": 3,
+   "right_skill": 3,
+   "invented": [],
+   "missed": [],
+   "wrong_skill": []
+  },
+  "mistakes": [
+   {
+    "sentence": "I am interested on learning Spanish.",
+    "mistake_text": "interested on",
+    "correction": "interested in",
+    "why_wrong": "You wrote interested on, but the adjective interested always takes the preposition in.",
+    "rule": "Use the preposition in after interested: interested in.",
+    "skill_id": "dependent_prepositions",
+    "error_type": "grammar"
+   },
+   {
+    "sentence": "My teacher said me that the course starts on Monday.",
+    "mistake_text": "said me",
+    "correction": "told me",
+    "why_wrong": "You wrote said me. We use tell when we include the person we are speaking to, without the preposition to.",
+    "rule": "Use tell with an object pronoun: told me.",
+    "skill_id": "reported_speech",
+    "error_type": "grammar"
+   },
+   {
+    "sentence": "I am looking forward to meet the other students.",
+    "mistake_text": "to meet",
+    "correction": "to meeting",
+    "why_wrong": "You wrote to meet. After the phrasal verb look forward to, the next verb must end in -ing.",
+    "rule": "Use the gerund after look forward to: look forward to meeting.",
+    "skill_id": "gerund_infinitive",
+    "error_type": "grammar"
+   }
+  ],
+  "natural_tips": [],
+  "natural_text": "I am interested in learning Spanish. My teacher told me that the course starts on Monday. I am looking forward to meeting the other students.",
+  "good_point": "You used the present simple tense correctly for a scheduled future event."
+ },
+ "w17": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 3,
+   "found": 3,
+   "right_skill": 3,
+   "invented": [],
+   "missed": [],
+   "wrong_skill": []
+  },
+  "mistakes": [
+   {
+    "sentence": "There is many people in the office today.",
+    "mistake_text": "is many",
+    "correction": "are many",
+    "why_wrong": "You wrote \"is\" with \"people\", but \"people\" is plural. Use \"are\" with plural nouns.",
+    "rule": "Use \"There are\" with plural nouns. → There are many people.",
+    "skill_id": "there_is_are",
+    "error_type": "grammar"
+   },
+   {
+    "sentence": "I don't have much friends here, but my boss is more nice than the last one.",
+    "mistake_text": "much friends",
+    "correction": "many friends",
+    "why_wrong": "You wrote \"much\" with \"friends\", but \"friends\" is a countable noun. Use \"many\" with countable nouns.",
+    "rule": "Use \"many\" with countable plural nouns. → many friends",
+    "skill_id": "much_many",
+    "error_type": "grammar"
+   },
+   {
+    "sentence": "I don't have much friends here, but my boss is more nice than the last one.",
+    "mistake_text": "more nice",
+    "correction": "nicer",
+    "why_wrong": "You wrote \"more nice\", but short adjectives take \"-er\" to make the comparative form.",
+    "rule": "Add \"-er\" to short adjectives. → nicer",
+    "skill_id": "comparatives_superlatives",
+    "error_type": "grammar"
+   }
+  ],
+  "natural_tips": [],
+  "natural_text": "There are many people in the office today. I don't have many friends here, but my boss is nicer than the last one.",
+  "good_point": ""
+ },
+ "w18": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 2,
+   "found": 2,
+   "right_skill": 2,
+   "invented": [],
+   "missed": [],
+   "wrong_skill": []
+  },
+  "mistakes": [
+   {
+    "sentence": "The report was wrote by two interns.",
+    "mistake_text": "was wrote",
+    "correction": "was written",
+    "why_wrong": "You used the past simple form instead of the past participle after the verb to be in the passive voice.",
+    "rule": "Use the past participle form with the passive voice: was written.",
+    "skill_id": "irregular_verbs",
+    "error_type": "grammar"
+   },
+   {
+    "sentence": "I suggested to change the title, but they had already sent it to the client.",
+    "mistake_text": "to change",
+    "correction": "changing",
+    "why_wrong": "After the verb suggest, you must use a gerund (-ing) or a that-clause, not an infinitive with to.",
+    "rule": "Use the gerund form after suggest: suggested changing.",
+    "skill_id": "gerund_infinitive",
+    "error_type": "grammar"
+   }
+  ],
+  "natural_tips": [],
+  "natural_text": "The report was written by two interns. I suggested changing the title, but they had already sent it to the client.",
+  "good_point": "Correct use of past perfect with already."
+ },
+ "w19": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 0,
+   "found": 0,
+   "right_skill": 0,
+   "invented": [],
+   "missed": [],
+   "wrong_skill": []
+  },
+  "mistakes": [],
+  "natural_tips": [],
+  "natural_text": "It was raining when we left the museum, so we took a taxi. The driver didn't know the street, but he was very kind.",
+  "good_point": "You used the past continuous and past simple correctly together."
+ },
+ "w20": {
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "writing_check@86f3bf",
+  "score": {
+   "planned": 0,
+   "found": 0,
+   "right_skill": 0,
+   "invented": [],
+   "missed": [],
+   "wrong_skill": []
+  },
+  "mistakes": [],
+  "natural_tips": [
+   {
+    "sentence": "The meeting had a duration of two hours.",
+    "natural_version": "The meeting lasted for two hours.",
+    "reason": "Using the verb last is more natural than having a duration.",
+    "skill_id": "word_choice"
+   }
+  ],
+  "natural_text": "The meeting lasted for two hours. In my opinion, the discussion was not useful for me.",
+  "good_point": "You used good vocabulary and formed your sentences correctly."
  }
 }

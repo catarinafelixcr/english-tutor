@@ -5,7 +5,17 @@ Newest entry at the top. One entry per work session.
 
 ---
 
-## 2026-12-16 - Step 4: Writing (Claude alone; I asked for it)
+## 2026-12-18 - The Writing test finished (Claude alone, "continue")
+
+- First, the banks for present_simple and indirect_questions were committed (the run of 2026-12-16 stopped before it).
+- The Writing test with the final prompt is done: **19 of 20 texts right**, 33 of 34 mistakes found, 0 invented, the 7
+  perfect texts clean (14 Gemini requests). The 3 texts the older prompts missed are right now: writing the natural
+  version first worked.
+- The one miss: "explained me the problem" was given as "more natural", not as a mistake. Not changed: one text is not
+  a reason for a new prompt. In OPEN_QUESTIONS.md.
+- Step 4 is not ticked: its "Done when" also needs your browser test.
+
+: Writing (Claude alone; I asked for it)
 
 - I said: write all your doubts down, we look at them later, and go to Writing. The doubts are now in one file,
   `docs/review/OPEN_QUESTIONS.md`.

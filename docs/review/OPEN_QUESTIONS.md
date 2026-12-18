@@ -15,6 +15,7 @@ here stops the work: "Until then" says what the app does now.
 | 6 | Verb to be has a Portuguese clue now: "I ___ (ter) 32 years old". Do you like it, or is it too much help? | Keep it: without it many sentences had two right answers | Clue on |
 | 7 | Writing: a text with mistakes counts as 1 answer of the daily goal. Is 1 fair for a long text? | Keep 1 for now | 1 answer |
 | 8 | Writing: the writing prompts are a fixed list (48, written by Claude), not made by the AI. OK? | Keep: it works when Gemini is busy and costs nothing | Fixed list |
+| 10 | Writing test (2026-12-18): 19 of 20 right. In w07 Gemini gave "explained me the problem" as "more natural", not as a mistake, so it does not lower the score. Change the prompt for this? | Not now: 1 in 20; look again if it comes back in your real texts | Prompt unchanged |
 | 9 | Do you want learning notes about: the order of the fields in an AI answer (why it changed the result), and building the corrected text in code? | Yes, both are useful | Not written |
 
 ## Things only you can do
