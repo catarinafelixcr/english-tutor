@@ -56,16 +56,63 @@ def make_why_line(result):
     return "You wrote \"" + style.escape_markdown(result.mistake_text) + "\". " + why_text
 
 
+def make_why_and_rule_lines(result):
+    # A wrong or partial answer: the why, then the rule. A trap answer (graded in code) has the rule inside its why,
+    # so its rule line is empty.
+    if result.state not in ["partial", "wrong"]:
+        return []
+
+    why_and_rule_lines = [make_why_line(result)]
+
+    if result.rule != "":
+        why_and_rule_lines.append("Rule: " + style.escape_markdown(result.rule))
+
+    return why_and_rule_lines
+
+
 def make_explanation_lines(result):
     # The why and the rule, then the small extra lines. Each item is one Markdown paragraph.
+    return make_why_and_rule_lines(result) + make_extra_lines(result)
+
+
+def get_mistake_key(result):
+    # Two tries are "the same mistake" when they have the same rule (or, with no rule, the same why).
+    if result.rule != "":
+        return result.rule.strip().lower()
+
+    return result.why_wrong.strip().lower()
+
+
+def make_tries_explanation_lines(earlier_results, final_result):
+    # After several tries (browser test, 2026-12-19): the FIRST try is explained in full, because it is the one that
+    # counts (a trap shows its reviewed why). Each later wrong try gets one short line, only when its mistake is new.
+    # Then the small extra lines of the final result. With one try: the usual explanation.
+    if len(earlier_results) == 0:
+        return make_explanation_lines(final_result)
+
+    first_result = earlier_results[0]
+    lines = ["**Your first try, the one that counts:** \"" + style.escape_markdown(first_result.your_answer) + "\""]
+    lines = lines + make_why_and_rule_lines(first_result)
+    explained_mistakes = [get_mistake_key(first_result)]
+    later_results = earlier_results[1:] + [final_result]
+
+    for try_number, later_result in enumerate(later_results, start=2):
+        if later_result.state not in ["partial", "wrong"]:
+            continue
+
+        if get_mistake_key(later_result) in explained_mistakes:
+            continue
+
+        explained_mistakes.append(get_mistake_key(later_result))
+        lines.append("Try " + str(try_number) + ", \"" + style.escape_markdown(later_result.your_answer) + "\": "
+                     + style.escape_markdown(later_result.why_wrong))
+
+    return lines + make_extra_lines(final_result)
+
+
+def make_extra_lines(result):
+    # The small lines under the why: the slip of another skill, the note, the reminder, other answers, the tip.
     explanation_lines = []
-
-    if result.state in ["partial", "wrong"]:
-        explanation_lines.append(make_why_line(result))
-
-        # A trap answer (graded in code) has the rule inside its why, so its rule line is empty.
-        if result.rule != "":
-            explanation_lines.append("Rule: " + style.escape_markdown(result.rule))
 
     if result.state == "almost":
         explanation_lines.append("The tested grammar is right. The slip is about "

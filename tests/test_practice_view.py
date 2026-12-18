@@ -173,3 +173,43 @@ def test_the_quote_is_not_repeated_when_gemini_already_wrote_it():
                          why_wrong="You wrote \"I is\", but with I the verb be is am.")
 
     assert practice_view.make_explanation_lines(result) == ['You wrote "I is", but with I the verb be is am.']
+
+
+# ---------- the explanation after several tries (browser test, 2026-12-19) ----------
+
+def test_a_trap_on_the_first_try_shows_its_reviewed_why_after_a_right_second_try():
+    trap_why = "In a question, the order is do + subject + verb: \"do you start\", not \"you start\"."
+    first_try = make_result("wrong", "you start", "What time do you start work?", mistake_text="you start",
+                            why_wrong=trap_why)
+    final_try = make_result("correct", "do you start", "What time do you start work?")
+
+    lines = practice_view.make_tries_explanation_lines([first_try], final_try)
+
+    assert lines[0] == "**Your first try, the one that counts:** \"you start\""
+    assert "In a question, the order is do + subject + verb" in lines[1]
+
+
+def test_the_first_try_is_explained_and_a_different_later_mistake_gets_one_short_line():
+    first_try = make_result("wrong", "many", "I don't have a lot of time.", mistake_text="many",
+                            why_wrong="You wrote many, but time is uncountable.",
+                            rule="Use much with uncountable nouns.")
+    second_try = make_result("partial", "a lot of", "I don't have a lot of time.", mistake_text="a lot of",
+                             why_wrong="You wrote a lot of, but the clue asks for one word.",
+                             rule="One word: much.")
+    final_try = make_result("wrong", "lots", "I don't have much time.", mistake_text="lots",
+                            why_wrong="You wrote lots, but lots needs of.", rule="One word: much.")
+
+    lines = practice_view.make_tries_explanation_lines([first_try, second_try], final_try)
+    text = "\n".join(lines)
+
+    assert "time is uncountable" in text
+    assert "Rule: Use much with uncountable nouns." in text
+    assert "Try 2" in text and "the clue asks for one word" in text
+    assert "Try 3" not in text
+
+
+def test_with_one_try_the_lines_are_the_usual_explanation():
+    result = make_result("wrong", "many", "I don't have much time.", mistake_text="many",
+                         why_wrong="You wrote many, but time is uncountable.", rule="Use much.")
+
+    assert practice_view.make_tries_explanation_lines([], result) == practice_view.make_explanation_lines(result)

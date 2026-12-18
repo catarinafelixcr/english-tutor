@@ -614,7 +614,7 @@ def make_wrong_grade(your_answer):
     return wrong_grade
 
 
-def test_after_three_wrong_tries_the_full_explanation_is_shown(database_path, monkeypatch):
+def test_after_three_wrong_tries_the_first_try_is_explained(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [make_wrong_grade("is"), make_wrong_grade("are"),
                                               make_wrong_grade("be")])
     page = open_page()
@@ -625,8 +625,12 @@ def test_after_three_wrong_tries_the_full_explanation_is_shown(database_path, mo
 
     result_text = get_page_text(page)
 
+    # The first try counts, so it is the one explained (browser test, 2026-12-19). Tries 2 and 3 have the same
+    # mistake (the same rule), so they get no extra line.
     assert "**Not quite.**" in result_text
-    assert "You wrote \"I be\". With I, the verb be is am." in result_text
+    assert "Your first try, the one that counts:" in result_text
+    assert "You wrote \"I is\". With I, the verb be is am." in result_text
+    assert "Try 2" not in result_text and "Try 3" not in result_text
     assert "Your tries: is → are → be" in get_caption_text(page)
     assert count_attempts(database_path) == 3
     # One request per wrong try: 2 more than with the mode off.

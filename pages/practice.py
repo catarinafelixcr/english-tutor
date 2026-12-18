@@ -429,8 +429,9 @@ def check_answer(your_answer):
 
 def start_the_next_try(result):
     # Only a short message: no explanation, no hint, no answer. The new submission id gives a new, empty box.
+    # The whole result is kept: the final screen explains the FIRST try (browser test, 2026-12-19).
     st.session_state.practice_earlier_tries.append({"submission_id": result.submission_id,
-                                                    "your_answer": result.your_answer})
+                                                    "your_answer": result.your_answer, "result": result})
     st.session_state.practice_try_message = tries.make_try_again_message(result.state)
     st.session_state.practice_try_number = st.session_state.practice_try_number + 1
     st.session_state.practice_submission_id = db.new_submission_id()
@@ -626,10 +627,10 @@ def draw_result():
     st.markdown(practice_view.make_change_line(result, exercise.prompt_text))
     audio.listen_button(result.corrected_sentence, db.DEFAULT_DATABASE_PATH)
 
-    for explanation_line in practice_view.make_explanation_lines(result):
+    for explanation_line in practice_view.make_tries_explanation_lines(get_earlier_results(), result):
         st.markdown(explanation_line)
 
-    # After several tries: all of them, in order. The explanation above is about the last one.
+    # After several tries: all of them, in order.
     if len(st.session_state.practice_earlier_tries) > 0:
         all_answers = get_earlier_answers() + [result.your_answer]
         st.caption("Your tries: " + escape_markdown(" → ".join(all_answers)))
@@ -642,6 +643,17 @@ def draw_result():
 
     draw_after_answer()
     draw_result_rule_cards(result, exercise.skill_id)
+
+
+def get_earlier_results():
+    # The results of the tries before the last one (an entry with no result, from an older session, is skipped).
+    earlier_results = []
+
+    for earlier_try in st.session_state.practice_earlier_tries:
+        if "result" in earlier_try:
+            earlier_results.append(earlier_try["result"])
+
+    return earlier_results
 
 
 def draw_after_answer():
