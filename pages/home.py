@@ -7,7 +7,7 @@ page only draws.
 
 import streamlit as st
 
-from tutor import daily, db, lessons, mastery, skills, style
+from tutor import audio, daily, db, lessons, mastery, skills, style
 from tutor.style import escape_markdown
 
 
@@ -90,6 +90,19 @@ def draw_goal_setting(goal):
         if st.button("Save", key="home_save_goal"):
             daily.save_daily_goal(int(new_goal), db.DEFAULT_DATABASE_PATH)
             st.rerun()
+
+        draw_voice_setting()
+
+
+def draw_voice_setting():
+    # The voice of the Listen buttons (Step 5). Saved at once, no Save button needed.
+    voices = list(audio.VOICE_LANGUAGE_CODES)
+    saved_voice = audio.get_voice(db.DEFAULT_DATABASE_PATH)
+    chosen_voice = st.radio("Voice of the Listen buttons", voices, index=voices.index(saved_voice), horizontal=True,
+                            key="home_voice")
+
+    if chosen_voice != saved_voice:
+        audio.save_voice(chosen_voice, db.DEFAULT_DATABASE_PATH)
 
 
 # ---------- the page ----------

@@ -8,7 +8,7 @@ The logic lives in tutor/lessons.py, tutor/card_view.py and tutor/mastery.py; th
 
 import streamlit as st
 
-from tutor import card_view, db, help_ladder, lessons, mastery, matching, skills, sorting, style
+from tutor import audio, card_view, db, help_ladder, lessons, mastery, matching, skills, sorting, style
 from tutor.style import escape_markdown
 
 EXPLANATION_LANGUAGES = ["English", "Portuguese"]
@@ -97,11 +97,25 @@ def draw_card(skill_id, explanation_language):
     with st.container(border=True):
         st.markdown(":material/menu_book: **The rule** · reviewed")
 
+        language_key = help_ladder.CARD_LANGUAGE_KEYS.get(explanation_language, "en")
+        examples_heading = card_view.CARD_HEADINGS[language_key]["examples"]
+
         for heading, section_lines in card_view.make_card_sections(card_text, explanation_language, skill_id):
             st.caption(heading)
 
+            if heading == examples_heading:
+                draw_examples_with_listen(section_lines, card_text["examples"])
+                continue
+
             for section_line in section_lines:
                 st.markdown(section_line)
+
+
+def draw_examples_with_listen(section_lines, examples):
+    # Each example with its Listen button (Step 5): only the English part is read, not the Portuguese one.
+    for section_line, example in zip(section_lines, examples):
+        st.markdown(section_line)
+        audio.listen_button(audio.get_english_part(example), db.DEFAULT_DATABASE_PATH)
 
 
 def draw_recent_mistakes(skill_id):

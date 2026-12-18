@@ -419,10 +419,13 @@ You add a Listen button to every English sentence in the app, then a dictation e
 
 **Listen button (`tutor/audio.py`)**
 
-- [ ] Write `listen_button(text)`: a small HTML block (`st.components.v1.html`) with a button that calls the browser's `speechSynthesis` with an English voice.
-- [ ] Add a speed option: normal and slow (rate 0.7).
-- [ ] Add a voice option: American or British English, from the voices the browser offers.
-- [ ] Put the button on corrected sentences in Practice and Writing, and on lesson examples in Learn.
+- [x] Write `listen_button(text)`: a small HTML block (`st.components.v1.html`) with a button that calls the browser's `speechSynthesis` with an English voice.
+- [x] Add a speed option: normal and slow (rate 0.7). (2026-12-18: two buttons, "Listen" and "Slowly".)
+- [x] Add a voice option: American or British English, from the voices the browser offers. (2026-12-18: a setting on
+  Home, British by default; when the browser has no voice of that kind, another English voice reads.)
+- [x] Put the button on corrected sentences in Practice and Writing, and on lesson examples in Learn. (2026-12-18:
+  Practice under the result sentence, Writing in "The corrected text" and "A more natural version", Learn under each
+  English example of the card.)
 - [ ] Test in Chrome and in one other browser. Some browsers have few voices.
 
 **Dictation**

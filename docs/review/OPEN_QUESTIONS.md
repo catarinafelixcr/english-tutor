@@ -17,7 +17,8 @@ here stops the work: "Until then" says what the app does now.
 | 8 | Writing: the writing prompts are a fixed list (48, written by Claude), not made by the AI. OK? | Keep: it works when Gemini is busy and costs nothing | Fixed list |
 | 10 | Writing test (2026-12-18): 19 of 20 right. In w07 Gemini gave "explained me the problem" as "more natural", not as a mistake, so it does not lower the score. Change the prompt for this? | Not now: 1 in 20; look again if it comes back in your real texts | Prompt unchanged |
 | 11 | past_continuous is paused: Gemini's trap (the past simple) was correct English in all 12 sentences. Claude's idea: a reviewed bank where the past simple is impossible: an action still going on ("When I left, she ___ (still / sleep)") and verbs that never take -ing ("I ___ (know) the answer"). OK? | Yes, written by Claude and reviewed by one subagent like the other banks | Built 2026-12-18 (`docs/review/fixed_bank_past_continuous.md`): say if you do not want it |
-| 9 | Do you want learning notes about: the order of the fields in an AI answer (why it changed the result), and building the corrected text in code? | Yes, both are useful | Not written |
+| 12 | Dictation (Step 5, part 2): the plan counts how many times I press Play, but a button inside the voice frame cannot send a number back to Python. Count nothing, or try a Streamlit Play button (a browser may refuse to speak then)? | Count nothing for now; the score is enough | Not built |
+| 9 | Do you want learning notes about: the order of the fields in an AI answer (why it changed the result), building the corrected text in code, and the browser's voice in a Streamlit frame (Web Speech API, `components.html`)? | Yes, both are useful | Not written |
 
 ## Things only you can do
 

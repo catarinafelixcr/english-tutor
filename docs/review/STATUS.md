@@ -11,6 +11,8 @@ Gemini.
 **Refill, same day:** 57 requests, 41 good sentences kept (there_is_are has 9 more), 16 reported. past_continuous is
 paused by rule d (all 12 sentences bad) and has no sentences now.
 **past_continuous is back:** a reviewed bank of 30 (unfinished actions and state verbs), no Gemini.
+**Step 5 started:** the Listen button (Listen / Slowly) under the result in Practice, under the texts in Writing and
+under the card examples in Learn; the voice (British or American) is on Home, Settings. Try it in your browser test.
 **For you:** 65 trap explanations in European Portuguese to review (`docs/review/trap_whys_pt.md`), and your
 browser test (`python -m scripts.run_test_app`). Writing waits for your browser
 test. Details: `docs/review/2026-12-18-session.md`.

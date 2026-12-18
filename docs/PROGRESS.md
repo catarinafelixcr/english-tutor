@@ -89,7 +89,13 @@ Done when: a text with 3 mistakes creates 3 attempts with correct skill tags, an
 
 ## Step 5 – Listening
 
-Not started.
+Started 2026-12-18 (Claude alone, after "do everything you can"; my browser tests of Steps 2 to 4 are still open).
+
+- [x] Part 1: the Listen button (`tutor/audio.py`): Listen and Slowly, British or American voice (a setting on Home),
+  on Practice results, Writing texts and Learn examples. No library, no AI.
+- [ ] My test in Chrome and in one other browser
+- [ ] Part 2: dictation
+- [ ] Part 3: a short text with one question
 
 ## Step 6 - Translate
 

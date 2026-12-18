@@ -17,6 +17,7 @@ import time
 import streamlit as st
 
 from tutor import (
+    audio,
     card_view,
     daily,
     db,
@@ -623,6 +624,7 @@ def draw_result():
 
     st.markdown(practice_view.make_verdict_line(result.state))
     st.markdown(practice_view.make_change_line(result, exercise.prompt_text))
+    audio.listen_button(result.corrected_sentence, db.DEFAULT_DATABASE_PATH)
 
     for explanation_line in practice_view.make_explanation_lines(result):
         st.markdown(explanation_line)

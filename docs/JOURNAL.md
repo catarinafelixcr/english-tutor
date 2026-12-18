@@ -25,6 +25,8 @@ Newest entry at the top. One entry per work session.
   simple is impossible (an action that never ended, or a verb that never takes -ing). The skill is back in Practice.
 - The 65 trap explanations in European Portuguese, written for my review (`docs/review/trap_whys_pt.md`), not in the
   code yet: I can judge Portuguese, so this review is mine.
+- Step 5, part 1 (I said "do everything you can"): the Listen button on Practice, Writing and Learn, with the browser's
+  own voice, British or American (Home), normal or slow. No library, no AI. Not tested in a real browser yet.
 - Left: there_is_are and past_continuous. past_continuous is hard: "I watched TV when she called" can also mean "after
   she called", so its typical trap is not always wrong.
 

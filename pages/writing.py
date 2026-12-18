@@ -8,7 +8,7 @@ import time
 
 import streamlit as st
 
-from tutor import db, exercises, llm, skills, style, writing, writing_prompts
+from tutor import audio, db, exercises, llm, skills, style, writing, writing_prompts
 from tutor.schemas import ProblemReport
 
 # The memory of the text on screen. start_new_text() puts these values back.
@@ -179,10 +179,12 @@ def draw_whole_texts(result):
     if len(result.placed_mistakes) > 0:
         with st.expander("The corrected text"):
             st.markdown(writing.make_text_markdown(result.corrected_text))
+            audio.listen_button(result.corrected_text, db.DEFAULT_DATABASE_PATH)
 
     if not writing.changes_nothing(result.corrected_text, result.natural_text):
         with st.expander("A more natural version"):
             st.markdown(writing.make_text_markdown(result.natural_text))
+            audio.listen_button(result.natural_text, db.DEFAULT_DATABASE_PATH)
 
 
 def draw_next_buttons(result):

@@ -7,7 +7,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from tests.test_llm import set_fake_environment
-from tutor import daily, db, llm, mastery
+from tutor import audio, daily, db, llm, mastery
 from tutor.schemas import Attempt, Exercise
 
 # 2026-12-04 12:00 UTC = 12:00 in Lisbon (winter time).
@@ -238,6 +238,17 @@ def test_home_saves_a_new_daily_goal(home_database):
 
     assert daily.get_daily_goal(home_database) == 20
     assert get_daily_bar_text(page) == "Today 0 / 20"
+
+
+def test_home_saves_the_voice_of_the_listen_buttons(home_database):
+    page = open_home_page()
+
+    assert page.radio(key="home_voice").value == "British"
+
+    page.radio(key="home_voice").set_value("American")
+    page.run()
+
+    assert audio.get_voice(home_database) == "American"
 
 
 def save_wrong_answer(database_path, skill_id, answer_number):
