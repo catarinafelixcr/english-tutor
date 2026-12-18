@@ -16,6 +16,10 @@ check returns (the draft, maybe changed, "") or (None, the reason to drop it), l
   kept writing "as ... as" sentences, another skill (also #218 and #219 in the stock check of 2026-12-05).
 - irregular_verbs: the answer must be the past or the past participle of the verb in brackets, from the table below
   ("(be)" with the answer "brought" was #27).
+- every skill (browser test, 2026-12-19): the hint never says "the" + a person who is not in the sentence. #21 "Can
+  you speak louder? I ___ (listen) to your ideas" had the hint "You are paying attention to the manager". Measured on
+  the stock: 11 of 407 Gemini hints, 0 bank hints; about half of the 11 only use a synonym ("the boss" for "a
+  manager"), but "when in doubt, drop".
 """
 
 import re
@@ -25,6 +29,16 @@ from tutor.schemas import contains_whole_words, normalize_answer
 NEGATIVE_WORDS_IN_ANSWERS = ["not", "cannot"]
 
 CLUE_PATTERN = re.compile(r"\(([^)]*)\)")
+
+# The people a hint may name with "the" only when the sentence names them too (plural forms included).
+PEOPLE_WORDS = ["manager", "boss", "teacher", "doctor", "client", "colleague", "waiter", "waitress", "director",
+                "customer", "neighbour", "neighbor", "receptionist", "driver", "nurse", "dentist", "chef", "guide",
+                "student", "professor", "lawyer", "landlord", "pilot", "engineer", "analyst", "developer",
+                "interviewer"]
+
+THE_PERSON_PATTERN = re.compile(r"\bthe (" + "|".join(PEOPLE_WORDS) + r")s?\b", re.IGNORECASE)
+
+WORD_PATTERN = re.compile(r"[a-z]+")
 
 # base: (past simple, past participle). Plain data, no library (CLAUDE.md, rule 9).
 IRREGULAR_VERBS = {
@@ -198,8 +212,28 @@ def check_irregular_verb(draft):
     return None, "irregular_verbs: the answer is not a past form of (" + clue + "): " + draft.expected_answer
 
 
+def check_hint_people(draft):
+    # "the manager" in the hint, and no manager in the sentence: the hint is about another situation.
+    sentence_words = WORD_PATTERN.findall(draft.sentence.lower())
+
+    for person_match in THE_PERSON_PATTERN.finditer(draft.hint):
+        person_word = person_match.group(1).lower()
+
+        if person_word in sentence_words or person_word + "s" in sentence_words:
+            continue
+
+        return None, "the hint names a person who is not in the sentence: " + person_match.group(0)
+
+    return draft, ""
+
+
 def apply_skill_check(draft, skill_id):
     checked_draft, problem = check_negative_clue(draft)
+
+    if checked_draft is None:
+        return None, problem
+
+    checked_draft, problem = check_hint_people(checked_draft)
 
     if checked_draft is None:
         return None, problem

@@ -150,3 +150,24 @@ def test_too_enough_needs_too_or_enough_in_the_clue(sentence, expected_answer, k
     checked_draft, problem = skill_checks.apply_skill_check(make_draft(sentence, expected_answer), "too_enough")
 
     assert (checked_draft is not None) is kept
+
+
+# ---------- the hint check (every skill, browser test 2026-12-19) ----------
+
+@pytest.mark.parametrize("sentence, hint, kept", [
+    # #21: the hint talks about a manager who is not in the sentence.
+    ("Can you speak louder? I ___ (listen) to your ideas about the project.",
+     "You are paying attention to the manager right now.", False),
+    ("Last Monday, the dentist ___ (check) my teeth.", "Think about an appointment at the doctor's office.", False),
+    ("Our manager ___ (call) the clients every Monday.", "The manager talks to the clients on the phone.", True),
+    ("The waiters ___ (be) very busy tonight.", "The waiter has many tables.", True),
+    ("We ___ (need) more tasks for the next sprint.", "Ask if your team needs more work.", True),
+    ("I ___ (meet) Ana at six tonight.", "A plan with a friend", True),
+])
+def test_the_hint_never_names_a_person_who_is_not_in_the_sentence(sentence, hint, kept):
+    draft = make_draft(sentence, "right answer").model_copy(update={"hint": hint})
+
+    checked_draft, problem = skill_checks.apply_skill_check(draft, "present_simple")
+
+    assert (checked_draft is not None) == kept
+    assert (problem == "") == kept
