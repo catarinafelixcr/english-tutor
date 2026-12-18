@@ -192,8 +192,9 @@ def make_skill_options(exercise_type, level):
 
 def draw_choices():
     # Returns (skill id or None, level, topic or None). The order (DESIGN.md, section 6): the exercise type, then
-    # the level, then the skill. Everything in one box, closed after the first visit, titled with what is chosen,
-    # so the sentence is the first thing on the page. The key keeps the box open or closed when its title changes.
+    # the level, then the skill. Everything in one box, always closed at first (browser test, 2026-12-19: open on the
+    # first visit, it pushed the sentence off the screen), titled with what is chosen, so the sentence is the first
+    # thing on the page. The key keeps the box open or closed when its title changes.
     set_starting_choices()
     apply_lesson_filters()
 
@@ -201,9 +202,7 @@ def draw_choices():
     title = practice_view.make_choices_title(st.session_state.practice_exercise_type, st.session_state.practice_level,
                                              current_skill_id, st.session_state.get("practice_topic"),
                                              st.session_state.practice_lesson)
-    first_visit = st.session_state.practice_filters is None
-
-    with st.expander(title, expanded=first_visit, key="practice_choices"):
+    with st.expander(title, expanded=False, key="practice_choices"):
         st.segmented_control("Exercise", practice_view.EXERCISE_TYPES, required=True,
                              format_func=practice_view.EXERCISE_TYPE_NAMES.get, key="practice_exercise_type")
         level = st.segmented_control("Level", skills.VALID_LEVELS, required=True, key="practice_level")
