@@ -14,6 +14,8 @@ Newest entry at the top. One entry per work session.
 - The one miss: "explained me the problem" was given as "more natural", not as a mistake. Not changed: one text is not
   a reason for a new prompt. In OPEN_QUESTIONS.md.
 - Step 4 is not ticked: its "Done when" also needs your browser test.
+- Next "continue": reviewed banks for **adverb_position** and **inversion** (30 + 30), no Gemini. Trick: the adverb
+  clue gives the verb first, "(forget / always)", so copying the clue gives the mistake.
 
 : Writing (Claude alone; I asked for it)
 

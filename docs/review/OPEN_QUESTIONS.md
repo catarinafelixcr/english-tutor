@@ -27,7 +27,7 @@ here stops the work: "Until then" says what the app does now.
 
 - The trap explanations in European Portuguese (PLAN.md, Step 4): 65 texts, and you review them. Say when.
 - `word_choice` mistakes found in Writing as new trap candidates (PLAN.md, Part 3b, "later").
-- 6 skills have only 2 to 4 unused Gemini sentences. Suggestion: more reviewed banks (22 more skills have one since
+- 4 skills have only 2 to 4 unused Gemini sentences. Suggestion: more reviewed banks (24 more skills have one since
   2026-12-16). modals_deduction needs another idea: American English uses "must not" for deduction, so the typical
   trap is not always wrong.
 - Bank sentences have no topic. So with "any skill" and a topic chosen (for example travel), Practice uses only the

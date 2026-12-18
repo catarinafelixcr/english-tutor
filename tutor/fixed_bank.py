@@ -17,6 +17,8 @@ import json
 
 from tutor import db, help_ladder, prompts, skills
 from tutor.fixed_bank_more import (
+    ADVERB_BANK,
+    ADVERB_WHY_TEMPLATES,
     ARTICLE_BANK,
     ARTICLE_WHY_TEMPLATES,
     COLLOCATION_BANK,
@@ -37,6 +39,8 @@ from tutor.fixed_bank_more import (
     HAVE_DONE_WHY_TEMPLATES,
     INDIRECT_BANK,
     INDIRECT_WHY_TEMPLATES,
+    INVERSION_BANK,
+    INVERSION_WHY_TEMPLATES,
     IRREGULAR_BANK,
     IRREGULAR_WHY_TEMPLATES,
     MAKE_DO_BANK,
@@ -84,7 +88,8 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "common_collocations", "prepositions_time", "make_do", "articles_a_an",
                         "relative_pronouns", "present_continuous", "articles_no_article",
                         "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish",
-                        "conditional_first", "too_enough", "present_simple", "indirect_questions"]
+                        "conditional_first", "too_enough", "present_simple", "indirect_questions",
+                        "adverb_position", "inversion"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -894,7 +899,8 @@ def get_gap_only_sentences():
     # can simply be deleted (relative_pronouns).
     gap_only_sentences = []
 
-    for item in FALSE_FRIENDS_BANK + COLLOCATION_BANK + RELATIVE_BANK + SEPARABLE_BANK + TOO_ENOUGH_BANK:
+    for item in (FALSE_FRIENDS_BANK + COLLOCATION_BANK + RELATIVE_BANK + SEPARABLE_BANK + TOO_ENOUGH_BANK
+                 + ADVERB_BANK + INVERSION_BANK):
         if item.get("only_gap"):
             gap_only_sentences.append(item["sentence"])
 
@@ -1099,6 +1105,19 @@ def get_bank_exercises(skill_id):
     if skill_id == "indirect_questions":
         for item in INDIRECT_BANK:
             trap_why = INDIRECT_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "adverb_position":
+        for item in ADVERB_BANK:
+            adverb = item["sentence"].split(" / ")[1].split(")")[0]
+            why_template = ADVERB_WHY_TEMPLATES[item["kind"]]
+            trap_why = why_template.format(adverb=adverb, answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "inversion":
+        for item in INVERSION_BANK:
+            why_template = INVERSION_WHY_TEMPLATES[item["kind"]]
+            trap_why = why_template.format(opener=item.get("opener", ""), answer=item["answer"], trap=item["trap"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises

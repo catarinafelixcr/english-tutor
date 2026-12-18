@@ -59,7 +59,8 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "articles_a_an": 30, "relative_pronouns": 30, "present_continuous": 30,
               "articles_no_article": 30, "prepositions_place": 30, "present_perfect": 30,
               "phrasal_verbs_separable": 30, "wish": 30, "conditional_first": 30, "too_enough": 30,
-              "present_simple": 30, "indirect_questions": 30}
+              "present_simple": 30, "indirect_questions": 30,
+              "adverb_position": 30, "inversion": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -463,7 +464,8 @@ def test_a_trap_of_the_new_banks_is_never_also_accepted():
                      "common_collocations", "prepositions_time", "make_do", "articles_a_an",
                      "relative_pronouns", "present_continuous", "articles_no_article",
                      "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish",
-                     "conditional_first", "too_enough", "present_simple", "indirect_questions"]:
+                     "conditional_first", "too_enough", "present_simple", "indirect_questions",
+                     "adverb_position", "inversion"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -593,7 +595,7 @@ def test_a_gap_only_sentence_never_goes_to_fix_the_error():
     for exercise in fix_error.get_bank_sources():
         source_sentences.append(exercise.prompt_text)
 
-    assert len(gap_only_sentences) == 20
+    assert len(gap_only_sentences) == 62
 
     for gap_only_sentence in gap_only_sentences:
         assert gap_only_sentence not in source_sentences
@@ -883,3 +885,24 @@ def test_an_indirect_question_starts_with_its_subject_and_the_trap_with_the_verb
 
         if item["kind"] == "do":
             assert item["trap"].split(" ")[0] in ["do", "does", "did"], item["sentence"]
+
+
+# ---------- adverb_position and inversion (2026-12-18) ----------
+
+def test_the_adverb_clue_gives_the_trap_order_and_the_answer_moves_the_adverb_first():
+    for item in fixed_bank.ADVERB_BANK:
+        verb, adverb = item["sentence"].split("(")[1].split(")")[0].split(" / ")
+
+        assert item["answer"].startswith(adverb + " " + verb), item["sentence"]
+        assert item["trap"].startswith(verb) and item["trap"].endswith(" " + adverb), item["sentence"]
+        assert item.get("only_gap", False) == (item["kind"] == "flexible"), item["sentence"]
+
+
+def test_every_inversion_is_only_for_fill_the_gap_and_the_trap_keeps_the_normal_order():
+    for item in fixed_bank.INVERSION_BANK:
+        clue_words = item["sentence"].split("(")[1].split(")")[0].split(" / ")
+
+        assert item["only_gap"], item["sentence"]
+        assert item["trap"] == " ".join(clue_words), item["sentence"]
+        assert item["answer"] != item["trap"], item["sentence"]
+        assert (item["kind"] == "after") == ("opener" in item), item["sentence"]

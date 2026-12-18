@@ -1,10 +1,11 @@
-"""Twenty-seven more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+"""Twenty-nine more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
 passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
 conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
 articles_a_an (A2), relative_pronouns (B1), present_continuous (A2), articles_no_article (B1),
 prepositions_place (A2), present_perfect (B1), phrasal_verbs_separable (B2), wish (B2),
-conditional_first (B1), too_enough (B1), present_simple (A2) and indirect_questions (B2), 2026-12-16.
+conditional_first (B1), too_enough (B1), present_simple (A2) and indirect_questions (B2), 2026-12-16;
+adverb_position (A2) and inversion (C1), 2026-12-18.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
@@ -15,7 +16,7 @@ docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditi
 docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relatives.md,
 docs/review/fixed_bank_continuous_no_article.md, docs/review/fixed_bank_place_perfect.md,
 docs/review/fixed_bank_separable_wish.md, docs/review/fixed_bank_first_conditional_too_enough.md and
-docs/review/fixed_bank_present_indirect.md.
+docs/review/fixed_bank_present_indirect.md and docs/review/fixed_bank_adverb_inversion.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -2300,4 +2301,174 @@ INDIRECT_BANK = [
      "trap": "do your parents want", "kind": "do", "hint": "I must book a table"},
     {"sentence": "The doctor would like to know what ___ (you / eat) yesterday.", "answer": "you ate",
      "trap": "did you eat", "kind": "do", "hint": "Maybe it was the fish"},
+]
+
+
+# ---------- adverb_position (A2, 2026-12-18) ----------
+
+# The clue gives the verb first, "(forget / always)", so copying the clue gives the trap. kind "fixed": always, never,
+# hardly ever, which can only go before the verb. kind "flexible": usually, often, sometimes, rarely (also at the start
+# or the end) and still (also at the end), so "Usually I drink tea" is a second good correction: these are "only_gap".
+ADVERB_WHY_TEMPLATES = {
+    "fixed": "\"{adverb}\" goes before the main verb, never between the verb and its object: \"{answer}\", "
+             "not \"{trap}\".",
+    "flexible": "\"{adverb}\" normally goes before the main verb (it can also go at the start or the end of the "
+                "sentence), but never between the verb and its object: \"{answer}\", not \"{trap}\".",
+}
+
+ADVERB_BANK = [
+    {"sentence": "I ___ (forget / always) my keys.", "answer": "always forget", "trap": "forget always",
+     "kind": "fixed", "hint": "My bag is a mess"},
+    {"sentence": "My brother ___ (eat / never) vegetables.", "answer": "never eats", "trap": "eats never",
+     "kind": "fixed", "hint": "He only likes meat"},
+    {"sentence": "We ___ (watch / hardly ever) TV.", "answer": "hardly ever watch", "trap": "watch hardly ever",
+     "kind": "fixed", "hint": "Books are more fun for us"},
+    {"sentence": "She ___ (wear / always) a hat in summer.", "answer": "always wears", "trap": "wears always",
+     "kind": "fixed", "hint": "Her skin burns easily"},
+    {"sentence": "They ___ (drink / never) coffee after dinner.", "answer": "never drink", "trap": "drink never",
+     "kind": "fixed", "hint": "It keeps them awake"},
+    {"sentence": "I ___ (check / always) my emails before breakfast.", "answer": "always check",
+     "trap": "check always", "kind": "fixed", "hint": "The first thing in my day"},
+    {"sentence": "He ___ (tell / never) lies.", "answer": "never tells", "trap": "tells never", "kind": "fixed",
+     "hint": "A very honest man"},
+    {"sentence": "My parents ___ (take / always) the train to Porto.", "answer": "always take",
+     "trap": "take always", "kind": "fixed", "hint": "They don't like driving"},
+    {"sentence": "We ___ (eat / hardly ever) fast food.", "answer": "hardly ever eat", "trap": "eat hardly ever",
+     "kind": "fixed", "hint": "Healthy meals only"},
+    {"sentence": "You ___ (answer / never) my messages.", "answer": "never answer", "trap": "answer never",
+     "kind": "fixed", "hint": "Is your phone broken?"},
+    {"sentence": "Ana ___ (bring / always) her lunch to work.", "answer": "always brings",
+     "trap": "brings always", "kind": "fixed", "hint": "It is cheaper than a restaurant"},
+    {"sentence": "I ___ (make / never) the same mistake twice.", "answer": "never make", "trap": "make never",
+     "kind": "fixed", "hint": "I learn fast"},
+    {"sentence": "The children ___ (clean / hardly ever) their room.", "answer": "hardly ever clean",
+     "trap": "clean hardly ever", "kind": "fixed", "hint": "Toys everywhere"},
+    {"sentence": "My boss ___ (read / always) every report carefully.", "answer": "always reads",
+     "trap": "reads always", "kind": "fixed", "hint": "Nothing escapes her"},
+    {"sentence": "We ___ (lock / always) the door at night.", "answer": "always lock", "trap": "lock always",
+     "kind": "fixed", "hint": "Safety first"},
+    {"sentence": "He ___ (remember / never) my birthday.", "answer": "never remembers",
+     "trap": "remembers never", "kind": "fixed", "hint": "Every year it is the same story"},
+    {"sentence": "I ___ (get / hardly ever) letters these days.", "answer": "hardly ever get",
+     "trap": "get hardly ever", "kind": "fixed", "hint": "Everything comes by email now"},
+    {"sentence": "She ___ (lose / never) her temper.", "answer": "never loses", "trap": "loses never",
+     "kind": "fixed", "hint": "A very calm person"},
+    {"sentence": "I ___ (drink / usually) tea in the afternoon.", "answer": "usually drink",
+     "trap": "drink usually", "kind": "flexible", "hint": "Coffee only in the morning", "only_gap": True},
+    {"sentence": "We ___ (visit / often) our grandparents on Sundays.", "answer": "often visit",
+     "trap": "visit often", "kind": "flexible", "hint": "They live near us", "only_gap": True},
+    {"sentence": "My father ___ (cook / sometimes) dinner for the whole family.", "answer": "sometimes cooks",
+     "trap": "cooks sometimes", "kind": "flexible", "hint": "His fish is great", "only_gap": True},
+    {"sentence": "They ___ (play / usually) football after school.", "answer": "usually play",
+     "trap": "play usually", "kind": "flexible", "hint": "The park is next to it", "only_gap": True},
+    {"sentence": "I ___ (read / often) the news on my phone.", "answer": "often read", "trap": "read often",
+     "kind": "flexible", "hint": "On the bus to work", "only_gap": True},
+    {"sentence": "She ___ (take / sometimes) the bus to work.", "answer": "sometimes takes",
+     "trap": "takes sometimes", "kind": "flexible", "hint": "When it rains", "only_gap": True},
+    {"sentence": "We ___ (see / rarely) our cousins.", "answer": "rarely see", "trap": "see rarely",
+     "kind": "flexible", "hint": "They live in Brazil", "only_gap": True},
+    {"sentence": "He ___ (call / usually) his mother on Fridays.", "answer": "usually calls",
+     "trap": "calls usually", "kind": "flexible", "hint": "A long talk every week", "only_gap": True},
+    {"sentence": "I ___ (watch / often) films in English.", "answer": "often watch", "trap": "watch often",
+     "kind": "flexible", "hint": "Good for my listening", "only_gap": True},
+    {"sentence": "You ___ (leave / sometimes) the lights on.", "answer": "sometimes leave",
+     "trap": "leave sometimes", "kind": "flexible", "hint": "The electricity bill is high", "only_gap": True},
+    {"sentence": "My sister ___ (love / still) her old car.", "answer": "still loves", "trap": "loves still",
+     "kind": "flexible", "hint": "It is twenty years old", "only_gap": True},
+    {"sentence": "We ___ (have / usually) breakfast at eight.", "answer": "usually have", "trap": "have usually",
+     "kind": "flexible", "hint": "Before work and school", "only_gap": True},
+]
+
+
+# ---------- inversion (C1, 2026-12-18) ----------
+
+# The clue gives the words in the normal order, "(I / have / seen)"; the answer puts the verb before the subject. All
+# items are "only_gap": in Fix the error, "I have never seen such a sunset" is a second good correction.
+INVERSION_WHY_TEMPLATES = {
+    "after": "After \"{opener}\" at the start of a sentence, the verb (or do, does, did) comes before the subject, as "
+             "in a question: \"{answer}\", not \"{trap}\".",
+    "condition": "With no if, a condition starts with the verb (had, should, were) and then the subject: "
+                 "\"{answer}\", not \"{trap}\".",
+}
+
+INVERSION_BANK = [
+    {"sentence": "Never ___ (I / have / seen) such a beautiful sunset.", "answer": "have I seen",
+     "trap": "I have seen", "kind": "after", "opener": "Never", "hint": "The sky was orange and pink",
+     "only_gap": True},
+    {"sentence": "Not only ___ (she / speaks) five languages, but she also plays the piano.",
+     "answer": "does she speak", "trap": "she speaks", "kind": "after", "opener": "Not only",
+     "hint": "A very talented woman", "only_gap": True},
+    {"sentence": "Rarely ___ (we / go) to the cinema these days.", "answer": "do we go", "trap": "we go",
+     "kind": "after", "opener": "Rarely", "hint": "Films at home are cheaper", "only_gap": True},
+    {"sentence": "Hardly ___ (I / had / sat) down when the phone rang.", "answer": "had I sat",
+     "trap": "I had sat", "kind": "after", "opener": "Hardly", "hint": "No time to relax", "only_gap": True},
+    {"sentence": "No sooner ___ (we / had / left) the house than it started to rain.", "answer": "had we left",
+     "trap": "we had left", "kind": "after", "opener": "No sooner", "hint": "Of course nobody took an umbrella",
+     "only_gap": True},
+    {"sentence": "Little ___ (he / knew) that his life was about to change.", "answer": "did he know",
+     "trap": "he knew", "kind": "after", "opener": "Little", "hint": "A big surprise was waiting", "only_gap": True},
+    {"sentence": "Under no circumstances ___ (you / should / open) this door.", "answer": "should you open",
+     "trap": "you should open", "kind": "after", "opener": "Under no circumstances",
+     "hint": "It is very dangerous", "only_gap": True},
+    {"sentence": "Only then ___ (I / realised) my mistake.", "answer": "did I realise", "trap": "I realised",
+     "kind": "after", "opener": "Only then", "hint": "It was too late to change it",
+     "accepted": ["did I realize"], "only_gap": True},
+    {"sentence": "Not until the next morning ___ (we / found) out the truth.", "answer": "did we find",
+     "trap": "we found", "kind": "after", "opener": "Not until the next morning",
+     "hint": "Nobody told us anything that night", "only_gap": True},
+    {"sentence": "Seldom ___ (I / have / met) such a kind person.", "answer": "have I met", "trap": "I have met",
+     "kind": "after", "opener": "Seldom", "hint": "She helped everyone in the village", "only_gap": True},
+    {"sentence": "At no time ___ (the passengers / were) in danger.", "answer": "were the passengers",
+     "trap": "the passengers were", "kind": "after", "opener": "At no time", "hint": "A calm pilot and a safe landing",
+     "only_gap": True},
+    {"sentence": "Only when the lights went out ___ (we / noticed) the storm.", "answer": "did we notice",
+     "trap": "we noticed", "kind": "after", "opener": "Only when the lights went out",
+     "hint": "The music was very loud", "only_gap": True},
+    {"sentence": "Never again ___ (I / will / trust) him.", "answer": "will I trust", "trap": "I will trust",
+     "kind": "after", "opener": "Never again", "hint": "He lied to me twice", "only_gap": True},
+    {"sentence": "Not once ___ (he / said) thank you.", "answer": "did he say", "trap": "he said", "kind": "after",
+     "opener": "Not once", "hint": "So rude", "only_gap": True},
+    {"sentence": "I would have taken the bus ___ (I / had / known) about the train strike.", "answer": "had I known",
+     "trap": "I had known", "kind": "condition", "hint": "Nobody told me about it",
+     "accepted": ["if I had known", "if I'd known"], "only_gap": True},
+    {"sentence": "Please call me ___ (you / should / need) any help.", "answer": "should you need",
+     "trap": "you should need", "kind": "condition", "hint": "My number is on the card",
+     "accepted": ["if you need", "if you should need"], "only_gap": True},
+    {"sentence": "I would have helped ___ (you / had / asked) me.", "answer": "had you asked",
+     "trap": "you had asked", "kind": "condition", "hint": "Next time, just ask",
+     "accepted": ["if you had asked", "if you'd asked"], "only_gap": True},
+    {"sentence": "Only by working hard ___ (you / can / pass) this exam.", "answer": "can you pass",
+     "trap": "you can pass", "kind": "after", "opener": "Only by working hard", "hint": "It is very difficult",
+     "only_gap": True},
+    {"sentence": "Not once ___ (she / has / complained) about her job.", "answer": "has she complained",
+     "trap": "she has complained", "kind": "after", "opener": "Not once", "hint": "A very positive person",
+     "only_gap": True},
+    {"sentence": "Never before ___ (the city / had / seen) so much snow.", "answer": "had the city seen",
+     "trap": "the city had seen", "kind": "after", "opener": "Never before", "hint": "Schools were closed for days",
+     "only_gap": True},
+    {"sentence": "Not only ___ (he / was) late, but he also forgot the tickets.", "answer": "was he",
+     "trap": "he was", "kind": "after", "opener": "Not only", "hint": "A terrible evening", "only_gap": True},
+    {"sentence": "In no way ___ (this / is) your fault.", "answer": "is this", "trap": "this is", "kind": "after",
+     "opener": "In no way", "hint": "You did everything right", "only_gap": True},
+    {"sentence": "Only after the meeting ___ (I / understood) the problem.", "answer": "did I understand",
+     "trap": "I understood", "kind": "after", "opener": "Only after the meeting",
+     "hint": "My boss explained it slowly", "only_gap": True},
+    {"sentence": "No sooner ___ (she / had / arrived) than the meeting started.", "answer": "had she arrived",
+     "trap": "she had arrived", "kind": "after", "opener": "No sooner", "hint": "Perfect timing", "only_gap": True},
+    {"sentence": "Rarely ___ (it / snows) in Lisbon.", "answer": "does it snow", "trap": "it snows",
+     "kind": "after", "opener": "Rarely", "hint": "The winters are mild", "only_gap": True},
+    {"sentence": "Not since my childhood ___ (I / have / felt) so happy.", "answer": "have I felt",
+     "trap": "I have felt", "kind": "after", "opener": "Not since my childhood", "hint": "A perfect holiday",
+     "only_gap": True},
+    {"sentence": "Only in summer ___ (the museum / opens) on Sundays.", "answer": "does the museum open",
+     "trap": "the museum opens", "kind": "after", "opener": "Only in summer", "hint": "Many tourists come then",
+     "only_gap": True},
+    {"sentence": "Seldom ___ (we / see) such good results.", "answer": "do we see", "trap": "we see",
+     "kind": "after", "opener": "Seldom", "hint": "The team worked very hard this year", "only_gap": True},
+    {"sentence": "Little ___ (they / imagined) that the plan would fail.", "answer": "did they imagine",
+     "trap": "they imagined", "kind": "after", "opener": "Little", "hint": "Everyone was very confident",
+     "only_gap": True},
+    {"sentence": "Never ___ (I / have / felt) so tired as after that race.", "answer": "have I felt",
+     "trap": "I have felt", "kind": "after", "opener": "Never", "hint": "Forty-two kilometres in the heat",
+     "only_gap": True},
 ]

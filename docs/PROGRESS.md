@@ -115,6 +115,7 @@ Not started.
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-18: reviewed banks for adverb_position and inversion (30 + 30), no Gemini (`docs/review/fixed_bank_adverb_inversion.md`).
 - 2026-12-18: the Writing test finished: 19 of 20 texts right, 33 of 34 mistakes found, 0 invented (`docs/review/2026-12-18-session.md`).
 - 2026-12-16: reviewed banks for present_simple and indirect_questions (30 + 30), no Gemini (`docs/review/fixed_bank_present_indirect.md`).
 - 2026-12-16: reviewed banks for conditional_first and too_enough (30 + 30), no Gemini (`docs/review/fixed_bank_first_conditional_too_enough.md`).
