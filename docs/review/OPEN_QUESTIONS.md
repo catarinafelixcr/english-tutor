@@ -21,12 +21,13 @@ here stops the work: "Until then" says what the app does now.
 
 ## Things only you can do
 
+- Review the 65 trap explanations in European Portuguese: `docs/review/trap_whys_pt.md` (written 2026-12-18; you
+  can judge Portuguese). After your OK they go into the code.
 - Your browser test on the test copy (`python -m scripts.run_test_app`): Steps 2, 3 and 3b, and now Writing. The
   checklist is in `docs/review/2026-12-04-look-and-feel.md`.
 
 ## Not done, on purpose
 
-- The trap explanations in European Portuguese (PLAN.md, Step 4): 65 texts, and you review them. Say when.
 - `word_choice` mistakes found in Writing as new trap candidates (PLAN.md, Part 3b, "later").
 - 2 skills have only 2 to 4 unused Gemini sentences: there_is_are and past_continuous. 26 more skills have a reviewed
   bank since 2026-12-16. past_continuous is hard for a bank: "I watched TV when she called" can also mean "after she

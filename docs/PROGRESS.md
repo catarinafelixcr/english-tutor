@@ -83,7 +83,7 @@ Started 2026-12-16, at my request (my browser test of Steps 2 and 3 is still ope
 - [x] The test with the final prompt: 19 of 20 texts right, 0 invented mistakes (2026-12-18; the miss: a mistake
   given as "more natural")
 - [ ] My browser test of Writing
-- [ ] Trap whys in European Portuguese (I review them)
+- [ ] Trap whys in European Portuguese (I review them): 65 written 2026-12-18, `docs/review/trap_whys_pt.md`
 
 Done when: a text with 3 mistakes creates 3 attempts with correct skill tags, and a perfect text gets no invented mistakes.
 

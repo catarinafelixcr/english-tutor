@@ -23,6 +23,8 @@ Newest entry at the top. One entry per work session.
   in every reading, or neither Gemini nor a bank can use it.
 - Next "continue": a reviewed bank for **past_continuous** (30), with a new design: only sentences where the past
   simple is impossible (an action that never ended, or a verb that never takes -ing). The skill is back in Practice.
+- The 65 trap explanations in European Portuguese, written for my review (`docs/review/trap_whys_pt.md`), not in the
+  code yet: I can judge Portuguese, so this review is mine.
 - Left: there_is_are and past_continuous. past_continuous is hard: "I watched TV when she called" can also mean "after
   she called", so its typical trap is not always wrong.
 
