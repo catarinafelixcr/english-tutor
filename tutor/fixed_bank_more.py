@@ -1,12 +1,12 @@
-"""Thirty-two more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+"""Thirty-three more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
 passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
 conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
 articles_a_an (A2), relative_pronouns (B1), present_continuous (A2), articles_no_article (B1),
 prepositions_place (A2), present_perfect (B1), phrasal_verbs_separable (B2), wish (B2),
 conditional_first (B1), too_enough (B1), present_simple (A2) and indirect_questions (B2), 2026-12-16;
-adverb_position (A2), inversion (C1), mixed_conditionals (C1), modals_deduction (B2) and past_continuous
-(B1), 2026-12-18.
+adverb_position (A2), inversion (C1), mixed_conditionals (C1), modals_deduction (B2), past_continuous
+(B1) and conditional_third (B2), 2026-12-18.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
@@ -18,7 +18,8 @@ docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relative
 docs/review/fixed_bank_continuous_no_article.md, docs/review/fixed_bank_place_perfect.md,
 docs/review/fixed_bank_separable_wish.md, docs/review/fixed_bank_first_conditional_too_enough.md and
 docs/review/fixed_bank_present_indirect.md, docs/review/fixed_bank_adverb_inversion.md,
-docs/review/fixed_bank_mixed_deduction.md and docs/review/fixed_bank_past_continuous.md.
+docs/review/fixed_bank_mixed_deduction.md, docs/review/fixed_bank_past_continuous.md and
+docs/review/fixed_bank_third_conditional.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -2765,4 +2766,103 @@ PAST_CONTINUOUS_BANK = [
     {"sentence": "When I saw the photo, I ___ (recognise) my old house immediately.", "answer": "recognised",
      "trap": "was recognising", "kind": "state", "hint": "The blue door and the lemon tree",
      "accepted": ["recognized"]},
+]
+
+
+# ---------- conditional_third (B2, 2026-12-18) ----------
+
+# Gemini's trap "would + verb" was often a correct mixed conditional ("If I had bought fish this morning, I would cook
+# a seafood dinner" = tonight): 28 of its 29 sentences were reported. Here each part has its own past time word, so
+# the result cannot be now or later. kind "result": the gap is in the result ("would lend ... last weekend" is wrong).
+# kind "if": the gap is in the condition ("If I knew about the party last week" is wrong).
+THIRD_CONDITIONAL_WHY_TEMPLATES = {
+    "result": "Both parts are about the past, and the result did not happen, so it needs would have + past "
+              "participle: \"{answer}\", not \"{trap}\".",
+    "if": "The condition is about the past and did not happen, so it needs had + past participle: \"{answer}\", not "
+          "\"{trap}\".",
+}
+
+THIRD_CONDITIONAL_BANK = [
+    {"sentence": "If you had asked me, I ___ (lend) you my car last weekend.", "answer": "would have lent",
+     "trap": "would lend", "kind": "result", "hint": "You took the bus instead",
+     "accepted": ["'d have lent", "would've lent", "could have lent", "could've lent"]},
+    {"sentence": "If she had called earlier, we ___ (wait) for her at the station yesterday.",
+     "answer": "would have waited", "trap": "would wait", "kind": "result", "hint": "We left without her",
+     "accepted": ["'d have waited", "would've waited", "could have waited", "could've waited"]},
+    {"sentence": "If the bus had come on time, I ___ (arrive) at work before nine yesterday.",
+     "answer": "would have arrived", "trap": "would arrive", "kind": "result", "hint": "My boss was not happy",
+     "accepted": ["'d have arrived", "would've arrived", "could have arrived", "could've arrived"]},
+    {"sentence": "If they had trained harder, they ___ (win) the final last Sunday.", "answer": "would have won",
+     "trap": "would win", "kind": "result", "hint": "They lost by one goal",
+     "accepted": ["'d have won", "would've won", "could have won", "could've won"]},
+    {"sentence": "If I had seen you, I ___ (say) hello at the party last Saturday.", "answer": "would have said",
+     "trap": "would say", "kind": "result", "hint": "There were so many people there",
+     "accepted": ["'d have said", "would've said", "could have said", "could've said"]},
+    {"sentence": "If we had left earlier, we ___ (catch) the last train last night.", "answer": "would have caught",
+     "trap": "would catch", "kind": "result", "hint": "We slept at a friend's flat",
+     "accepted": ["'d have caught", "would've caught", "could have caught", "could've caught"]},
+    {"sentence": "If he had read the instructions, he ___ (build) the shelf correctly last Monday.",
+     "answer": "would have built", "trap": "would build", "kind": "result", "hint": "It fell down after an hour",
+     "accepted": ["'d have built", "would've built", "could have built", "could've built"]},
+    {"sentence": "If you had reminded me, I ___ (buy) milk on the way home yesterday.", "answer": "would have bought",
+     "trap": "would buy", "kind": "result", "hint": "No coffee with milk this morning",
+     "accepted": ["'d have bought", "would've bought", "could have bought", "could've bought"]},
+    {"sentence": "If it had stopped raining, we ___ (go) for a picnic in the park last Sunday.",
+     "answer": "would have gone", "trap": "would go", "kind": "result", "hint": "We watched films at home",
+     "accepted": ["'d have gone", "would've gone", "could have gone", "could've gone"]},
+    {"sentence": "If I had known your address, I ___ (send) you a postcard from Italy last summer.",
+     "answer": "would have sent", "trap": "would send", "kind": "result", "hint": "You never got a card from me",
+     "accepted": ["'d have sent", "would've sent", "could have sent", "could've sent"]},
+    {"sentence": "If the shop had been open, I ___ (get) you a present last Friday.", "answer": "would have got",
+     "trap": "would get", "kind": "result", "hint": "Sorry, it was a holiday",
+     "accepted": ["would have gotten", "'d have got", "'d have gotten", "would've got", "could have got",
+                  "could've got", "would've gotten", "could have gotten", "could've gotten"]},
+    {"sentence": "If she had practised more, she ___ (pass) her driving test last March.",
+     "answer": "would have passed", "trap": "would pass", "kind": "result", "hint": "Two mistakes at the roundabout",
+     "accepted": ["'d have passed", "would've passed", "could have passed", "could've passed"]},
+    {"sentence": "If my alarm had rung, I ___ (wake up) on time yesterday morning.", "answer": "would have woken up",
+     "trap": "would wake up", "kind": "result", "hint": "My phone's battery was dead",
+     "accepted": ["'d have woken up", "would've woken up", "could have woken up", "could've woken up"]},
+    {"sentence": "If we had booked a table, we ___ (eat) at that famous restaurant two weeks ago.",
+     "answer": "would have eaten", "trap": "would eat", "kind": "result", "hint": "It was full that night",
+     "accepted": ["'d have eaten", "would've eaten", "could have eaten", "could've eaten"]},
+    {"sentence": "If you had come with us, you ___ (enjoy) the concert last night.", "answer": "would have enjoyed",
+     "trap": "would enjoy", "kind": "result", "hint": "The band played for three hours",
+     "accepted": ["'d have enjoyed", "would've enjoyed", "could have enjoyed", "could've enjoyed"]},
+    {"sentence": "If I ___ (know) about the party last week, I would have come.", "answer": "had known",
+     "trap": "knew", "kind": "if", "hint": "Nobody told me about it", "accepted": ["'d known"]},
+    {"sentence": "If I ___ (leave) home ten minutes earlier yesterday, I wouldn't have missed the bus.",
+     "answer": "had left", "trap": "left", "kind": "if", "hint": "The bus drove away as I got to the stop",
+     "accepted": ["'d left"]},
+    {"sentence": "If we ___ (take) a taxi last night, we would have arrived on time.", "answer": "had taken",
+     "trap": "took", "kind": "if", "hint": "The metro was very slow", "accepted": ["'d taken"]},
+    {"sentence": "If you ___ (tell) me the truth last month, I would have helped you.", "answer": "had told",
+     "trap": "told", "kind": "if", "hint": "Now it is too late", "accepted": ["'d told"]},
+    {"sentence": "If he ___ (wear) a coat on Sunday, he wouldn't have caught a cold.", "answer": "had worn",
+     "trap": "wore", "kind": "if", "hint": "It was only five degrees", "accepted": ["'d worn"]},
+    {"sentence": "If we ___ (book) the hotel in January, we would have paid less.", "answer": "had booked",
+     "trap": "booked", "kind": "if", "hint": "Prices go up in summer", "accepted": ["'d booked"]},
+    {"sentence": "If I ___ (see) the sign yesterday, I wouldn't have parked there.", "answer": "had seen",
+     "trap": "saw", "kind": "if", "hint": "A big parking fine", "accepted": ["'d seen"]},
+    {"sentence": "If the weather ___ (be) better last weekend, we would have gone to the beach.",
+     "answer": "had been", "trap": "was", "kind": "if", "hint": "Cold and windy all Saturday",
+     "accepted": ["'d been"]},
+    {"sentence": "If you ___ (listen) to the teacher yesterday, you would have understood the homework.",
+     "answer": "had listened", "trap": "listened", "kind": "if", "hint": "You were on your phone in class",
+     "accepted": ["'d listened"]},
+    {"sentence": "If the train ___ (arrive) on time yesterday morning, I would have been at the meeting.",
+     "answer": "had arrived", "trap": "arrived", "kind": "if", "hint": "A forty-minute delay",
+     "accepted": ["'d arrived"]},
+    {"sentence": "If I ___ (save) more money last year, I would have bought that car.", "answer": "had saved",
+     "trap": "saved", "kind": "if", "hint": "Too many holidays", "accepted": ["'d saved"]},
+    {"sentence": "If we ___ (check) the map before yesterday's trip, we wouldn't have got lost.",
+     "answer": "had checked", "trap": "checked", "kind": "if", "hint": "Two hours on the wrong road",
+     "accepted": ["'d checked"]},
+    {"sentence": "If she ___ (go) to the doctor last week, she would have felt better sooner.", "answer": "had gone",
+     "trap": "went", "kind": "if", "hint": "Ten days in bed", "accepted": ["'d gone"]},
+    {"sentence": "If you ___ (bring) your passport to the airport last Monday, you would have flown with us.",
+     "answer": "had brought", "trap": "brought", "kind": "if", "hint": "Your ID card was not enough",
+     "accepted": ["'d brought"]},
+    {"sentence": "If they ___ (invite) me to the wedding last summer, I would have gone.", "answer": "had invited",
+     "trap": "invited", "kind": "if", "hint": "Nobody sent me an invitation", "accepted": ["'d invited"]},
 ]

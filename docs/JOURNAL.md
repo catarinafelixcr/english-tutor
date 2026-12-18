@@ -29,6 +29,9 @@ Newest entry at the top. One entry per work session.
   own voice, British or American (Home), normal or slow. No library, no AI. Not tested in a real browser yet.
 - Step 5, part 2, only the comparison (`tutor/dictation.py`, no AI): word by word, score, verdict, missed words. The
   page waits for two decisions (questions 12 and 13).
+- Second refill (27 requests): 32 good, 29 reported. conditional_third had the same problem as past_continuous: its
+  trap "would + verb" is a correct mixed conditional when the result can be now or later. So it got a reviewed bank
+  too (30), where each part with a gap has a past time word. Lesson again: a trap must be wrong in every reading.
 - Left: there_is_are and past_continuous. past_continuous is hard: "I watched TV when she called" can also mean "after
   she called", so its typical trap is not always wrong.
 

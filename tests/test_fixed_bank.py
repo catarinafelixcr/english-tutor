@@ -62,7 +62,7 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "present_simple": 30, "indirect_questions": 30,
               "adverb_position": 30, "inversion": 30,
               "mixed_conditionals": 30, "modals_deduction": 30,
-              "past_continuous": 30}
+              "past_continuous": 30, "conditional_third": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -469,7 +469,7 @@ def test_a_trap_of_the_new_banks_is_never_also_accepted():
                      "conditional_first", "too_enough", "present_simple", "indirect_questions",
                      "adverb_position", "inversion",
                      "mixed_conditionals", "modals_deduction",
-                     "past_continuous"]:
+                     "past_continuous", "conditional_third"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -950,3 +950,24 @@ def test_an_unfinished_action_is_was_ing_and_a_state_verb_never_takes_ing():
         assert item["kind"] == "state"
         assert item["trap"].split(" ")[0] in ["was", "were"] and item["trap"].endswith("ing"), item["sentence"]
         assert not item.get("only_gap", False), item["sentence"]
+
+
+# ---------- conditional_third (2026-12-18) ----------
+
+def test_a_third_conditional_has_a_past_time_word_in_the_part_with_the_gap():
+    past_time_words = ["last", "ago", "yesterday", "on Saturday", "on Monday", "on Sunday", "in January",
+                       "yesterday's"]
+
+    for item in fixed_bank.THIRD_CONDITIONAL_BANK:
+        if_part, result_part = item["sentence"].split(", ", 1)
+        part_with_gap = if_part if "___" in if_part else result_part
+
+        assert any(word in part_with_gap for word in past_time_words), item["sentence"]
+
+        if item["kind"] == "result":
+            assert "___" in result_part, item["sentence"]
+            assert item["answer"].startswith("would have ") and item["trap"].startswith("would "), item["sentence"]
+            continue
+
+        assert item["kind"] == "if" and "___" in if_part, item["sentence"]
+        assert item["answer"].startswith("had ") and " " not in item["trap"], item["sentence"]

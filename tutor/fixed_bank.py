@@ -73,6 +73,8 @@ from tutor.fixed_bank_more import (
     REPORTING_WHY_TEMPLATES,
     SEPARABLE_BANK,
     SEPARABLE_WHY_TEMPLATES,
+    THIRD_CONDITIONAL_BANK,
+    THIRD_CONDITIONAL_WHY_TEMPLATES,
     TIME_BANK,
     TIME_WHY_TEMPLATES,
     TO_BE_BANK,
@@ -96,7 +98,7 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish",
                         "conditional_first", "too_enough", "present_simple", "indirect_questions",
                         "adverb_position", "inversion", "mixed_conditionals", "modals_deduction",
-                        "past_continuous"]
+                        "past_continuous", "conditional_third"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -1146,6 +1148,11 @@ def get_bank_exercises(skill_id):
             verb = item["sentence"].split("(")[1].split(")")[0]
             why_template = PAST_CONTINUOUS_WHY_TEMPLATES[item["kind"]]
             trap_why = why_template.format(verb=verb, answer=item["answer"], trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "conditional_third":
+        for item in THIRD_CONDITIONAL_BANK:
+            trap_why = THIRD_CONDITIONAL_WHY_TEMPLATES[item["kind"]].format(answer=item["answer"], trap=item["trap"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises
