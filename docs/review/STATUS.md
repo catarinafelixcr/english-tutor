@@ -1,8 +1,13 @@
 # Where we are (updated by Claude after each task)
 
-**Last update:** 2026-12-18
+**Last update:** 2026-12-19
 
 ## Now
+
+**2026-12-19: the 9 fixes of the browser test are built** (`docs/review/2026-12-19-session.md`): try-again explains
+the first try (and a trap's reviewed why), Word order never uses gap-bank sentences, a hint check, a prompt shown in
+Writing, the Practice choices closed, Learn's counts and mistakes, "Start practice" on Home. Open: OPEN_QUESTIONS #14
+(Fix the error copies gap-bank sentences too) and #13 (where dictation sentences come from).
 
 **2026-12-18: the Writing test is finished:** 19 of 20 texts right, 33 of 34 mistakes found, no invented mistake, the 7
 perfect texts clean. The miss: "explained me the problem" was shown as "more natural", not as a mistake.

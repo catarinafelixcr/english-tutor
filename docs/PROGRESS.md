@@ -122,6 +122,7 @@ Not started.
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-19: the 9 fixes of the browser test (by my reviewer), no Gemini (`docs/review/2026-12-19-session.md`).
 - 2026-12-18: second refill (27 requests, 32 good, 29 reported) and a reviewed bank for conditional_third (30), `docs/review/fixed_bank_third_conditional.md`.
 - 2026-12-18: a reviewed bank for past_continuous (30), no Gemini; the skill is back (`docs/review/fixed_bank_past_continuous.md`).
 - 2026-12-18: refill, 57 requests: 41 good, 16 reported; past_continuous paused by rule d (12 of 12 bad).

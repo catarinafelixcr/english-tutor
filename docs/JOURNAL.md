@@ -5,6 +5,21 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-19 - Nine fixes from the browser test
+
+- The browser test (by my reviewer, on the test copy) found no app error, and 9 things to fix. All 9 are built, in my
+  order, test first where it was logic. Details: `docs/review/2026-12-19-session.md`.
+- The biggest one: in "try again" mode the final result explained only the last try. A trap on try 1 ("you start")
+  was never explained when try 2 was right. Now the first try, the one that counts for mastery, is always explained,
+  and later tries get a short line only when the mistake is new.
+- Word order no longer uses gap-bank sentences (I remember them). The old copies stay in the database, so no data is
+  deleted; the code just never chooses them. The same rule will hold for dictation.
+- A new code check for Gemini batches: the hint must not name a person ("the manager") who is not in the sentence.
+  Measured first: 11 of 407 Gemini hints, about half only a synonym. Kept anyway: "when in doubt, drop".
+- Small page fixes: a writing prompt is shown at once, the Practice choices start closed, Learn counts "started" skills
+  and shows one mistake per sentence, Home has "Start practice" and no "Step 7" texts.
+- Open question: Fix the error also copies gap-bank sentences (OPEN_QUESTIONS #14).
+
 ## 2026-12-18 - The Writing test finished (Claude alone, "continue")
 
 - First, the banks for present_simple and indirect_questions were committed (the run of 2026-12-16 stopped before it).
