@@ -302,13 +302,7 @@ def create_word_order_exercises(skill_id, level, topic, database_path=db.DEFAULT
 # ---------- Practice: the next exercise, with a refill for the AI skills ----------
 
 def count_stock(level, skill_id, database_path):
-    stock_count = 0
-
-    for candidate_level in fix_error.get_levels_up_to(level):
-        stock_count = stock_count + len(db.get_unanswered_exercises("word_order", candidate_level, skill_id,
-                                                                    database_path=database_path))
-
-    return stock_count
+    return len(word_order.get_unanswered_word_order_exercises(level, skill_id, database_path))
 
 
 def get_enabled_skill_ids(level):
@@ -325,7 +319,7 @@ def get_enabled_skill_ids(level):
 def get_offered_skill_ids(database_path=db.DEFAULT_DATABASE_PATH):
     # The skills the Practice selector shows for word order: the ones with sentences, and the AI skills (refilled).
     word_order.save_missing_word_order_exercises(database_path)
-    offered_skill_ids = db.get_skill_ids_by_type("word_order", database_path)
+    offered_skill_ids = word_order.get_skill_ids_with_sentences(database_path)
 
     for skill_id in GEMINI_WORD_ORDER_SKILL_IDS:
         if skill_id not in offered_skill_ids:

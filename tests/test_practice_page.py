@@ -948,10 +948,12 @@ def test_fix_error_with_no_sentences_left_shows_a_message(database_path, monkeyp
 # ---------- word order (part 3, 2026-12-13) ----------
 
 def open_word_order_page(skill_id, monkeypatch):
-    # One try, one skill: the sentences come from the reviewed bank of that skill (no AI skill: no request).
+    # One try, one skill: the sentences written for word order (no AI skill: no request). Never a gap-bank sentence
+    # (browser test, 2026-12-19), so the level of the skill is chosen first (too_enough is B1).
     monkeypatch.setattr(word_order_ai, "GEMINI_WORD_ORDER_SKILL_IDS", [])
     page = open_page_with_one_try()
     page.segmented_control(key="practice_exercise_type").set_value("word_order").run()
+    page.segmented_control(key="practice_level").set_value(skills.get_skill(skill_id)["level"]).run()
     page.selectbox(key="practice_skill_id").set_value(skill_id).run()
 
     return page
@@ -959,7 +961,7 @@ def open_word_order_page(skill_id, monkeypatch):
 
 def test_word_order_shows_the_mixed_words_and_an_empty_box(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("questions_negatives", monkeypatch)
+    page = open_word_order_page("too_enough", monkeypatch)
     exercise = page.session_state["practice_exercise"]
     words_text = word_order.make_words_text(exercise)
 
@@ -972,7 +974,7 @@ def test_word_order_shows_the_mixed_words_and_an_empty_box(database_path, monkey
 
 def test_word_order_the_right_sentence_is_correct_and_saved(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("adjective_position", monkeypatch)
+    page = open_word_order_page("too_enough", monkeypatch)
     exercise = page.session_state["practice_exercise"]
 
     answer(page, exercise.expected_answer)
@@ -983,7 +985,7 @@ def test_word_order_the_right_sentence_is_correct_and_saved(database_path, monke
 
 def test_word_order_the_mixed_words_are_wrong_by_code(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("adjective_position", monkeypatch)
+    page = open_word_order_page("too_enough", monkeypatch)
     exercise = page.session_state["practice_exercise"]
 
     answer(page, exercise.prompt_text.replace(word_order.WORD_SEPARATOR, " "))
@@ -996,7 +998,7 @@ def test_word_order_the_mixed_words_are_wrong_by_code(database_path, monkeypatch
 
 def test_word_order_other_words_save_nothing(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
-    page = open_word_order_page("adjective_position", monkeypatch)
+    page = open_word_order_page("too_enough", monkeypatch)
     exercise = page.session_state["practice_exercise"]
 
     answer(page, "Really " + exercise.expected_answer)
@@ -1012,7 +1014,7 @@ def raise_no_word_order_sentences(level, skill_id, database_path):
 def test_word_order_with_no_sentences_left_shows_a_message(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
     monkeypatch.setattr(word_order_ai, "get_next_word_order_exercise", raise_no_word_order_sentences)
-    page = open_word_order_page("adjective_position", monkeypatch)
+    page = open_word_order_page("too_enough", monkeypatch)
 
     assert len(page.exception) == 0
     assert word_order.NO_SENTENCES_MESSAGE in get_page_text(page)
@@ -1027,15 +1029,19 @@ def test_word_order_offers_only_skills_with_sentences(database_path, monkeypatch
     gap_option_count = len(page.selectbox(key="practice_skill_id").options)
 
     page.segmented_control(key="practice_exercise_type").set_value("word_order").run()
+    page.segmented_control(key="practice_level").set_value("B2").run()
 
-    # A2: "Any skill" and the two bank skills. "There is / there are" has no word-order sentence.
+    # B2: "Any skill" and the two skills with sentences written for word order. Fill the gap offers many more.
     assert gap_option_count > 3
     assert len(page.selectbox(key="practice_skill_id").options) == 3
 
 
 def test_a_skill_with_no_sentences_of_the_new_type_goes_back_to_any_skill(database_path, monkeypatch):
     install_fake_ask(monkeypatch, [])
+    monkeypatch.setattr(word_order_ai, "GEMINI_WORD_ORDER_SKILL_IDS", [])
     page = open_page()
+    # B1: too_enough has word-order sentences (A2 has none since 2026-12-19, without the AI skills).
+    page.segmented_control(key="practice_level").set_value("B1").run()
     page.selectbox(key="practice_skill_id").set_value("there_is_are").run()
 
     page.segmented_control(key="practice_exercise_type").set_value("word_order").run()

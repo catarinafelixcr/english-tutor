@@ -74,12 +74,14 @@ def get_all_right_bank_sentences():
     return right_sentences
 
 
-def test_every_listed_sentence_is_a_current_bank_sentence():
-    # A changed bank item must be checked again before it comes back.
+def test_no_sentence_written_for_word_order_is_a_gap_bank_sentence():
+    # Never a sentence I would remember from Fill the gap (browser test, 2026-12-19).
     right_bank_sentences = get_all_right_bank_sentences()
 
-    for right_sentence in word_order.OTHER_NATURAL_ORDERS:
-        assert right_sentence in right_bank_sentences, right_sentence
+    for orders_by_sentence in WORD_ORDER_BANK.values():
+        for right_sentence in orders_by_sentence:
+            assert right_sentence not in right_bank_sentences, right_sentence
+            assert right_sentence not in word_order.OTHER_NATURAL_ORDERS, right_sentence
 
 
 def test_every_other_order_uses_the_same_words_in_another_order():
@@ -253,18 +255,18 @@ def test_the_bank_sentences_are_saved_once(database_path):
     first_count = word_order.save_missing_word_order_exercises(database_path)
     second_count = word_order.save_missing_word_order_exercises(database_path)
 
-    assert first_count == len(get_all_listed_orders())
+    assert first_count == len(get_all_listed_orders()) - len(word_order.OTHER_NATURAL_ORDERS)
     assert second_count == 0
 
 
 def test_a_saved_exercise_has_the_right_sentence_and_no_hint_or_trap(database_path):
     word_order.save_missing_word_order_exercises(database_path)
-    exercise_id, exercise = word_order.get_next_word_order_exercise("A2", "adjective_position", database_path)
+    exercise_id, exercise = word_order.get_next_word_order_exercise("B1", "too_enough", database_path)
 
     assert exercise.exercise_type == "word_order"
     assert exercise.model == word_order.WORD_ORDER_MODEL
-    assert exercise.expected_answer in word_order.OTHER_NATURAL_ORDERS
-    assert exercise.accepted_answers == word_order.OTHER_NATURAL_ORDERS[exercise.expected_answer]
+    assert exercise.expected_answer in WORD_ORDER_BANK["too_enough"]
+    assert exercise.accepted_answers == WORD_ORDER_BANK["too_enough"][exercise.expected_answer]
     assert exercise.hint is None
     assert exercise.trap is None
     assert not exercise.trap_confirmed
@@ -278,6 +280,28 @@ def test_word_order_exercises_are_never_read_as_bank_gap_items(database_path):
             assert bank_exercise.exercise_type == "gap"
 
 
+def save_an_old_gap_bank_copy(database_path):
+    # A copy saved before 2026-12-19: "red / I / for / peppers..." (adjective bank item 1).
+    right_sentence = "I always buy red peppers for my salad."
+    old_copy = Exercise(section="practice", exercise_type="word_order", skill_id="adjective_position", level="A2",
+                        prompt_text="red / I / for / peppers / salad / always / buy / my",
+                        expected_answer=right_sentence,
+                        accepted_answers=word_order.OTHER_NATURAL_ORDERS[right_sentence],
+                        model=word_order.WORD_ORDER_MODEL)
+
+    return db.save_exercise(old_copy, database_path)
+
+
+def test_an_old_gap_bank_copy_is_never_chosen_and_its_skill_is_not_offered(database_path):
+    save_an_old_gap_bank_copy(database_path)
+
+    with pytest.raises(word_order.NoWordOrderSentencesError):
+        word_order.get_next_word_order_exercise("A2", "adjective_position", database_path)
+
+    # Choosing saved the sentences written for word order: only their skills are offered.
+    assert word_order.get_skill_ids_with_sentences(database_path) == ["have_something_done", "too_enough"]
+
+
 def test_a_skill_with_no_word_order_sentences_raises_a_clear_error(database_path):
     with pytest.raises(word_order.NoWordOrderSentencesError):
         word_order.get_next_word_order_exercise("C1", "inversion", database_path)
@@ -287,8 +311,8 @@ def test_any_skill_chooses_a_skill_at_random(database_path):
     chosen_skill_ids = set()
 
     for seed in range(20):
-        exercise_id, exercise = word_order.get_next_word_order_exercise("A2", None, database_path,
+        exercise_id, exercise = word_order.get_next_word_order_exercise("B2", None, database_path,
                                                                         random.Random(seed))
         chosen_skill_ids.add(exercise.skill_id)
 
-    assert chosen_skill_ids == {"adjective_position", "questions_negatives"}
+    assert chosen_skill_ids == {"too_enough", "have_something_done"}

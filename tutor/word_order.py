@@ -4,12 +4,10 @@ I see the words of a sentence in a mixed order and type the sentence:
     I see:     "coffee / every / do / you / morning / drink  ?"
     I type:    "Do you drink coffee every morning?"
 
-The sentences are the right sentences of two reviewed banks (adjective_position, questions_negatives). Many sentences
-have a second natural order ("In winter I wear warm clothes" = "I wear warm clothes in winter"), so ONLY the sentences
-in OTHER_NATURAL_ORDERS are used, each with every other natural order written by hand. A sentence with too many
-natural orders is simply not in the list ("when in doubt, drop").
-
-Two more skills have their own sentences, written only for word order: tutor/word_order_bank.py (2026-12-15).
+The sentences: tutor/word_order_bank.py (written only for word order, 2026-12-15) and the Gemini sentences of
+tutor/word_order_ai.py. Never a sentence of a gap bank (browser test, 2026-12-19): I would remember it from Fill the
+gap, so the exercise would test my memory, not the word order. Until then, the right sentences of two gap banks were
+copied here (OTHER_NATURAL_ORDERS); the copies already saved stay in the database and are never chosen again.
 
 Grading, all in code:
     the same words in the right order or in another listed order → correct
@@ -19,7 +17,7 @@ Grading, all in code:
 
 import random
 
-from tutor import db, fix_error, fixed_bank, grading, skills
+from tutor import db, fix_error, grading, skills
 from tutor.schemas import Attempt, Exercise
 from tutor.word_order_bank import WORD_ORDER_BANK
 
@@ -49,8 +47,8 @@ WRONG_ORDER_WHY = "The words are right, but they are not in the right order."
 NO_SENTENCES_MESSAGE = ("There are no word-order sentences left for these choices. Choose another skill or level, "
                         "or Fill the gap.")
 
-# Reviewed by Claude on 2026-12-13 (and by one reviewer subagent): every natural order of each sentence. The key is
-# the bank's right sentence, word for word; a changed bank item is no longer found, so it is never used unchecked.
+# The old copies of gap-bank sentences (2026-12-13 to 2026-12-19), each with every natural order. No longer offered:
+# the list only finds the copies already saved, so they are left out (is_a_gap_bank_copy).
 OTHER_NATURAL_ORDERS = {
     # adjective_position
     "I always buy red peppers for my salad.": ["For my salad I always buy red peppers."],
@@ -206,39 +204,43 @@ def choose_instruction(exercise):
     return INSTRUCTION
 
 
-def make_word_order_exercise(bank_exercise):
-    # A new exercise from a bank item: the right sentence is the expected answer, the mixed words are the prompt.
-    right_sentence = fix_error.make_right_sentence(bank_exercise)
-    accepted_orders = OTHER_NATURAL_ORDERS[right_sentence]
-    mixed_words = shuffle_words(right_sentence, accepted_orders)
-    word_order_exercise = bank_exercise.model_copy()
-    word_order_exercise.exercise_type = "word_order"
-    word_order_exercise.prompt_text = WORD_SEPARATOR.join(mixed_words)
-    word_order_exercise.expected_answer = right_sentence
-    word_order_exercise.accepted_answers = list(accepted_orders)
-    word_order_exercise.hint = None
-    word_order_exercise.trap_confirmed = False
-    word_order_exercise.trap = None
-    word_order_exercise.trap_why = None
-    word_order_exercise.model = WORD_ORDER_MODEL
-    word_order_exercise.created_at = None
-
-    return word_order_exercise
+def is_a_gap_bank_copy(exercise):
+    # An old copy of a gap-bank sentence: saved before 2026-12-19, never chosen again.
+    return exercise.model == WORD_ORDER_MODEL and exercise.expected_answer in OTHER_NATURAL_ORDERS
 
 
-def get_bank_sources():
-    # The bank items of the word-order skills whose right sentence is in the reviewed list.
-    sources = []
+def get_unanswered_word_order_exercises(level, skill_id, database_path):
+    # [(exercise id, Exercise)] never answered, at this level and below, without the old gap-bank copies.
+    unanswered_exercises = []
 
-    for skill_id in get_word_order_skill_ids():
-        if skill_id not in fixed_bank.FIXED_BANK_SKILL_IDS:
+    for candidate_level in fix_error.get_levels_up_to(level):
+        for exercise_id, exercise in db.get_unanswered_exercises("word_order", candidate_level, skill_id,
+                                                                 database_path=database_path):
+            if is_a_gap_bank_copy(exercise):
+                continue
+
+            unanswered_exercises.append((exercise_id, exercise))
+
+    return unanswered_exercises
+
+
+def get_skill_ids_with_sentences(database_path):
+    # The skills with at least one saved word-order exercise (answered or not) that is not an old gap-bank copy.
+    query = "SELECT DISTINCT skill_id, model, expected_answer FROM exercises WHERE exercise_type = 'word_order'"
+
+    with db.connect(database_path) as connection:
+        saved_rows = connection.execute(query).fetchall()
+
+    skill_ids = []
+
+    for skill_id, model, expected_answer in saved_rows:
+        if model == WORD_ORDER_MODEL and expected_answer in OTHER_NATURAL_ORDERS:
             continue
 
-        for bank_exercise in fixed_bank.get_bank_exercises(skill_id):
-            if fix_error.make_right_sentence(bank_exercise) in OTHER_NATURAL_ORDERS:
-                sources.append(bank_exercise)
+        if skill_id not in skill_ids:
+            skill_ids.append(skill_id)
 
-    return sources
+    return sorted(skill_ids)
 
 
 def make_written_exercises():
@@ -256,16 +258,6 @@ def make_written_exercises():
                                               model=WORD_ORDER_MODEL))
 
     return written_exercises
-
-
-def make_all_word_order_exercises():
-    # The copies of the gap bank items, then the sentences written only for word order.
-    word_order_exercises = []
-
-    for bank_exercise in get_bank_sources():
-        word_order_exercises.append(make_word_order_exercise(bank_exercise))
-
-    return word_order_exercises + make_written_exercises()
 
 
 def get_saved_keys(database_path):
@@ -288,7 +280,7 @@ def save_missing_word_order_exercises(database_path=db.DEFAULT_DATABASE_PATH):
     saved_keys = get_saved_keys(database_path)
     new_exercise_count = 0
 
-    for word_order_exercise in make_all_word_order_exercises():
+    for word_order_exercise in make_written_exercises():
         exercise_key = (word_order_exercise.skill_id, word_order_exercise.expected_answer)
 
         if exercise_key in saved_keys:
@@ -305,11 +297,7 @@ def get_next_word_order_exercise(level, skill_id=None, database_path=db.DEFAULT_
                                  random_generator=random):
     # Returns (exercise id, Exercise), like fix_error.get_next_fix_error_exercise(). The topic is not used.
     save_missing_word_order_exercises(database_path)
-    candidates = []
-
-    for candidate_level in fix_error.get_levels_up_to(level):
-        candidates = candidates + db.get_unanswered_exercises("word_order", candidate_level, skill_id,
-                                                              database_path=database_path)
+    candidates = get_unanswered_word_order_exercises(level, skill_id, database_path)
 
     if not candidates:
         raise NoWordOrderSentencesError(NO_SENTENCES_MESSAGE)
