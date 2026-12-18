@@ -27,9 +27,9 @@ here stops the work: "Until then" says what the app does now.
 
 - The trap explanations in European Portuguese (PLAN.md, Step 4): 65 texts, and you review them. Say when.
 - `word_choice` mistakes found in Writing as new trap candidates (PLAN.md, Part 3b, "later").
-- 4 skills have only 2 to 4 unused Gemini sentences. Suggestion: more reviewed banks (24 more skills have one since
-  2026-12-16). modals_deduction needs another idea: American English uses "must not" for deduction, so the typical
-  trap is not always wrong.
+- 2 skills have only 2 to 4 unused Gemini sentences: there_is_are and past_continuous. 26 more skills have a reviewed
+  bank since 2026-12-16. past_continuous is hard for a bank: "I watched TV when she called" can also mean "after she
+  called".
 - Bank sentences have no topic. So with "any skill" and a topic chosen (for example travel), Practice uses only the
   skills that still come from Gemini, and needs more requests. With more banks this matters more. Suggestion: give each
   bank sentence a topic, or let "any skill" use the banks also when a topic is chosen. You decide.

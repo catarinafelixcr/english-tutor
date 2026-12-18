@@ -1,11 +1,11 @@
-"""Twenty-nine more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+"""Thirty-one more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
 passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
 conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
 articles_a_an (A2), relative_pronouns (B1), present_continuous (A2), articles_no_article (B1),
 prepositions_place (A2), present_perfect (B1), phrasal_verbs_separable (B2), wish (B2),
 conditional_first (B1), too_enough (B1), present_simple (A2) and indirect_questions (B2), 2026-12-16;
-adverb_position (A2) and inversion (C1), 2026-12-18.
+adverb_position (A2), inversion (C1), mixed_conditionals (C1) and modals_deduction (B2), 2026-12-18.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
@@ -16,7 +16,8 @@ docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditi
 docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relatives.md,
 docs/review/fixed_bank_continuous_no_article.md, docs/review/fixed_bank_place_perfect.md,
 docs/review/fixed_bank_separable_wish.md, docs/review/fixed_bank_first_conditional_too_enough.md and
-docs/review/fixed_bank_present_indirect.md and docs/review/fixed_bank_adverb_inversion.md.
+docs/review/fixed_bank_present_indirect.md, docs/review/fixed_bank_adverb_inversion.md and
+docs/review/fixed_bank_mixed_deduction.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -2471,4 +2472,203 @@ INVERSION_BANK = [
     {"sentence": "Never ___ (I / have / felt) so tired as after that race.", "answer": "have I felt",
      "trap": "I have felt", "kind": "after", "opener": "Never", "hint": "Forty-two kilometres in the heat",
      "only_gap": True},
+]
+
+
+# ---------- mixed_conditionals (C1, 2026-12-18) ----------
+
+# kind "if_past": a finished past condition with a result now ("last year ... now"), so the trap is the past simple.
+# kind "result_past": a general, present condition with a result in the past ("If I were taller ... last year"), so
+# the trap is would + verb. Every item has a past time word, so no other reading is possible.
+MIXED_WHY_TEMPLATES = {
+    "if_past": "The condition is a finished event in the past, so it needs had + past participle: \"{answer}\", not "
+               "\"{trap}\". The result is now, so that part keeps would + verb.",
+    "result_past": "The condition is a present situation, but the result was in the past, so it needs would have + "
+                   "past participle: \"{answer}\", not \"{trap}\".",
+}
+
+MIXED_BANK = [
+    {"sentence": "If I ___ (take) that job last year, I would be rich now.", "answer": "had taken", "trap": "took",
+     "kind": "if_past", "hint": "The company is very successful today", "accepted": ["'d taken"]},
+    {"sentence": "If she ___ (study) medicine ten years ago, she would be a doctor now.", "answer": "had studied",
+     "trap": "studied", "kind": "if_past", "hint": "She chose law instead", "accepted": ["'d studied"]},
+    {"sentence": "If we ___ (leave) earlier this morning, we wouldn't be stuck in this traffic now.",
+     "answer": "had left", "trap": "left", "kind": "if_past", "hint": "Hundreds of cars in front of us",
+     "accepted": ["'d left"]},
+    {"sentence": "If you ___ (listen) to me yesterday, you wouldn't have this problem now.",
+     "answer": "had listened", "trap": "listened", "kind": "if_past", "hint": "My advice was good",
+     "accepted": ["'d listened"]},
+    {"sentence": "If he ___ (save) money last year, he would be able to buy a car now.", "answer": "had saved",
+     "trap": "saved", "kind": "if_past", "hint": "He spent everything on holidays", "accepted": ["'d saved"]},
+    {"sentence": "If I ___ (go) to bed earlier last night, I wouldn't be so tired now.", "answer": "had gone",
+     "trap": "went", "kind": "if_past", "hint": "A film until three in the morning", "accepted": ["'d gone"]},
+    {"sentence": "If they ___ (book) the hotel last month, they would have a room now.", "answer": "had booked",
+     "trap": "booked", "kind": "if_past", "hint": "Every hotel in town is full", "accepted": ["'d booked"]},
+    {"sentence": "If I ___ (learn) English as a child, my job would be easier now.", "answer": "had learned",
+     "trap": "learned", "kind": "if_past", "hint": "Many meetings with clients from London",
+     "accepted": ["had learnt", "'d learned", "'d learnt"]},
+    {"sentence": "If you ___ (bring) a map yesterday, we wouldn't be lost now.", "answer": "had brought",
+     "trap": "brought", "kind": "if_past", "hint": "No signal on our phones here", "accepted": ["'d brought"]},
+    {"sentence": "If he ___ (eat) breakfast this morning, he wouldn't be hungry now.", "answer": "had eaten",
+     "trap": "ate", "kind": "if_past", "hint": "Only a coffee before work", "accepted": ["'d eaten"]},
+    {"sentence": "If I ___ (buy) that flat in 2015, it would be worth twice as much now.", "answer": "had bought",
+     "trap": "bought", "kind": "if_past", "hint": "Prices in Lisbon went up a lot", "accepted": ["'d bought"]},
+    {"sentence": "If we ___ (win) the match on Sunday, we would be first in the league now.", "answer": "had won",
+     "trap": "won", "kind": "if_past", "hint": "We lost by one goal", "accepted": ["'d won"]},
+    {"sentence": "If she ___ (accept) his offer last year, she would live in Paris now.", "answer": "had accepted",
+     "trap": "accepted", "kind": "if_past", "hint": "She said no to the job",
+     "accepted": ["'d accepted"]},
+    {"sentence": "If you ___ (charge) your phone last night, it wouldn't be dead now.", "answer": "had charged",
+     "trap": "charged", "kind": "if_past", "hint": "Zero battery", "accepted": ["'d charged"]},
+    {"sentence": "If I ___ (become) a teacher after university, I would get long summer holidays now.",
+     "answer": "had become", "trap": "became", "kind": "if_past", "hint": "I work in an office all year",
+     "accepted": ["'d become"]},
+    {"sentence": "If they ___ (fix) the roof last summer, the kitchen wouldn't be wet now.", "answer": "had fixed",
+     "trap": "fixed", "kind": "if_past", "hint": "It rains inside", "accepted": ["'d fixed"]},
+    {"sentence": "If he ___ (tell) the truth at the start, he wouldn't be in trouble now.", "answer": "had told",
+     "trap": "told", "kind": "if_past", "hint": "His boss found out about the lie", "accepted": ["'d told"]},
+    {"sentence": "If we ___ (plant) those trees five years ago, the garden would be cooler now.",
+     "answer": "had planted", "trap": "planted", "kind": "if_past", "hint": "Full sun all afternoon",
+     "accepted": ["'d planted"]},
+    {"sentence": "If I were taller, I ___ (join) the basketball team last year.", "answer": "would have joined",
+     "trap": "would join", "kind": "result_past", "hint": "Everyone on it is very tall",
+     "accepted": ["'d have joined"]},
+    {"sentence": "If she weren't so shy, she ___ (speak) at the meeting yesterday.",
+     "answer": "would have spoken", "trap": "would speak", "kind": "result_past",
+     "hint": "She kept her good idea to herself", "accepted": ["'d have spoken"]},
+    {"sentence": "If he spoke French, he ___ (get) that job in Paris last month.", "answer": "would have got",
+     "trap": "would get", "kind": "result_past", "hint": "French was the main requirement",
+     "accepted": ["would have gotten", "'d have got", "'d have gotten"]},
+    {"sentence": "If I weren't so busy, I ___ (come) to your party last Saturday.", "answer": "would have come",
+     "trap": "would come", "kind": "result_past", "hint": "Too much work these days",
+     "accepted": ["'d have come"]},
+    {"sentence": "If you weren't afraid of flying, you ___ (visit) us in Brazil last summer.",
+     "answer": "would have visited", "trap": "would visit", "kind": "result_past", "hint": "A very long trip",
+     "accepted": ["'d have visited"]},
+    {"sentence": "If they were more careful drivers, they ___ (avoid) that accident last week.",
+     "answer": "would have avoided", "trap": "would avoid", "kind": "result_past",
+     "hint": "They always drive too fast", "accepted": ["'d have avoided"]},
+    {"sentence": "If I knew how to cook, I ___ (make) dinner for everyone last night.",
+     "answer": "would have made", "trap": "would make", "kind": "result_past", "hint": "We ordered pizza",
+     "accepted": ["'d have made"]},
+    {"sentence": "If she had a car, she ___ (drive) us to the airport yesterday.", "answer": "would have driven",
+     "trap": "would drive", "kind": "result_past", "hint": "We took a taxi", "accepted": ["'d have driven"]},
+    {"sentence": "If he were more organised, he ___ (finish) the report last Friday.",
+     "answer": "would have finished", "trap": "would finish", "kind": "result_past",
+     "hint": "His desk is a mess", "accepted": ["'d have finished"]},
+    {"sentence": "If we lived closer, we ___ (visit) you in hospital last week.", "answer": "would have visited",
+     "trap": "would visit", "kind": "result_past", "hint": "Three hours by train",
+     "accepted": ["'d have visited"]},
+    {"sentence": "If I liked football, I ___ (go) to the final with you last night.", "answer": "would have gone",
+     "trap": "would go", "kind": "result_past", "hint": "Sport is boring for me",
+     "accepted": ["'d have gone"]},
+    {"sentence": "If you were a better listener, you ___ (understand) the instructions this morning.",
+     "answer": "would have understood", "trap": "would understand", "kind": "result_past",
+     "hint": "The teacher explained everything twice", "accepted": ["'d have understood"]},
+]
+
+
+# ---------- modals_deduction (B2, 2026-12-18) ----------
+
+# All items are "only_gap": in Fix the error, deleting the modal ("Tom forgot the meeting yesterday") is also good
+# English.
+# Guesses about the PAST only, with a past time word in the same clause ("yesterday", "an hour ago"): then the trap
+# "must forget" is wrong in every reading. Present guesses are left out: "he must not be home" is American English, so
+# the trap "mustn't" is not always wrong.
+DEDUCTION_WHY_TEMPLATES = {
+    "past": "This is a guess about the past, so it needs {modal} + have + past participle: \"{answer}\", not "
+            "\"{trap}\". {modal_capital} + verb is about now or the future.",
+}
+
+DEDUCTION_BANK = [
+    {"sentence": "Tom ___ (must / forget) the meeting yesterday. His chair was empty all morning.",
+     "answer": "must have forgotten", "trap": "must forget", "kind": "past", "hint": "Nobody saw him at the office",
+     "only_gap": True},
+    {"sentence": "The streets are wet. It ___ (must / rain) last night.", "answer": "must have rained",
+     "trap": "must rain", "kind": "past", "hint": "There are puddles everywhere", "only_gap": True},
+    {"sentence": "She ___ (must / leave) an hour ago. Her car isn't here.", "answer": "must have left",
+     "trap": "must leave", "kind": "past", "hint": "Her office is empty too", "only_gap": True},
+    {"sentence": "They ___ (must / sell) their house last year. There are new people in it now.",
+     "answer": "must have sold", "trap": "must sell", "kind": "past", "hint": "A different name on the door",
+     "only_gap": True},
+    {"sentence": "I ___ (must / drop) my keys in the taxi last night. They aren't in my bag.",
+     "answer": "must have dropped", "trap": "must drop", "kind": "past", "hint": "Call the taxi company",
+     "only_gap": True},
+    {"sentence": "He ___ (must / study) a lot last year. His marks are much better now.",
+     "answer": "must have studied", "trap": "must study", "kind": "past", "hint": "From C to A in every subject",
+     "only_gap": True},
+    {"sentence": "The dog ___ (must / eat) the cake while we were out. There are crumbs everywhere.",
+     "answer": "must have eaten", "trap": "must eat", "kind": "past", "hint": "Chocolate on its nose",
+     "only_gap": True},
+    {"sentence": "Someone ___ (must / open) the window last night. The room is freezing.",
+     "answer": "must have opened", "trap": "must open", "kind": "past", "hint": "Cold air from outside",
+     "only_gap": True},
+    {"sentence": "You ___ (must / hear) the news yesterday. Everyone was talking about it.",
+     "answer": "must have heard", "trap": "must hear", "kind": "past", "hint": "It was on every TV channel",
+     "only_gap": True},
+    {"sentence": "The film ___ (must / start) ten minutes ago. Let's hurry.", "answer": "must have started",
+     "trap": "must start", "kind": "past", "hint": "We are late for the cinema", "only_gap": True},
+    {"sentence": "She ___ (must / practise) a lot before the concert last night. She played perfectly.",
+     "answer": "must have practised", "trap": "must practise", "kind": "past",
+     "hint": "Not one wrong note", "accepted": ["must have practiced"], "only_gap": True},
+    {"sentence": "The thieves ___ (must / come) in through the kitchen last night. The back door is broken.",
+     "answer": "must have come", "trap": "must come", "kind": "past", "hint": "The police found glass on the floor",
+     "only_gap": True},
+    {"sentence": "Paul ___ (can't / see) you at the party last Saturday. He was in Madrid all weekend.",
+     "answer": "can't have seen", "trap": "can't see", "kind": "past", "hint": "A business trip",
+     "accepted": ["couldn't have seen", "cannot have seen"], "only_gap": True},
+    {"sentence": "She ___ (can't / write) this email yesterday. She was in hospital all day.",
+     "answer": "can't have written", "trap": "can't write", "kind": "past", "hint": "No phone and no computer",
+     "accepted": ["couldn't have written", "cannot have written"], "only_gap": True},
+    {"sentence": "You ___ (can't / finish) the whole book last night. It has 600 pages.",
+     "answer": "can't have finished", "trap": "can't finish", "kind": "past", "hint": "Nobody reads so fast",
+     "accepted": ["couldn't have finished", "cannot have finished"], "only_gap": True},
+    {"sentence": "I ___ (can't / lose) my passport at the airport yesterday. I used it at the hotel later.",
+     "answer": "can't have lost", "trap": "can't lose", "kind": "past", "hint": "Check the hotel room",
+     "accepted": ["couldn't have lost", "cannot have lost"], "only_gap": True},
+    {"sentence": "He ___ (can't / cook) this meal by himself last night. He doesn't even know how to boil an egg.",
+     "answer": "can't have cooked", "trap": "can't cook", "kind": "past", "hint": "Someone helped him",
+     "accepted": ["couldn't have cooked", "cannot have cooked"], "only_gap": True},
+    {"sentence": "You ___ (can't / meet) my brother last week. He was in Australia all last week.",
+     "answer": "can't have met", "trap": "can't meet", "kind": "past", "hint": "Maybe it was someone else",
+     "accepted": ["couldn't have met", "cannot have met"], "only_gap": True},
+    {"sentence": "She ___ (can't / forget) your birthday last month. She wrote it in her diary.",
+     "answer": "can't have forgotten", "trap": "can't forget", "kind": "past", "hint": "Maybe her card got lost",
+     "accepted": ["couldn't have forgotten", "cannot have forgotten"], "only_gap": True},
+    {"sentence": "They ___ (can't / walk) all the way here yesterday. It is a hundred kilometres.",
+     "answer": "can't have walked", "trap": "can't walk", "kind": "past", "hint": "Maybe someone drove them",
+     "accepted": ["couldn't have walked", "cannot have walked"], "only_gap": True},
+    {"sentence": "The shop ___ (can't / close) at five yesterday. My sister bought bread there at six.",
+     "answer": "can't have closed", "trap": "can't close", "kind": "past", "hint": "The sign on the door is wrong",
+     "accepted": ["couldn't have closed", "cannot have closed"], "only_gap": True},
+    {"sentence": "He ___ (can't / break) the window last night. He was at home with us.",
+     "answer": "can't have broken", "trap": "can't break", "kind": "past", "hint": "Find another suspect",
+     "accepted": ["couldn't have broken", "cannot have broken"], "only_gap": True},
+    {"sentence": "I'm not sure where Ana is. She ___ (might / go) home an hour ago.", "answer": "might have gone",
+     "trap": "might go", "kind": "past", "hint": "Her coat is not on the chair",
+     "accepted": ["may have gone", "could have gone"],
+     "only_gap": True},
+    {"sentence": "The letter ___ (might / get) lost in the post last week.", "answer": "might have got",
+     "trap": "might get", "kind": "past", "hint": "It never arrived",
+     "accepted": ["might have gotten", "may have got", "may have gotten",
+                                                 "could have got", "could have gotten"], "only_gap": True},
+    {"sentence": "He ___ (might / miss) his bus an hour ago. That would explain why he is late.",
+     "answer": "might have missed", "trap": "might miss", "kind": "past", "hint": "They only come every thirty minutes",
+     "accepted": ["may have missed", "could have missed"], "only_gap": True},
+    {"sentence": "They ___ (might / leave) the party before midnight last night. Nobody saw them after eleven.",
+     "answer": "might have left", "trap": "might leave", "kind": "past", "hint": "Their coats were gone",
+     "accepted": ["may have left", "could have left"], "only_gap": True},
+    {"sentence": "I ___ (might / put) my glasses in the wrong bag yesterday. Can you help me look?",
+     "answer": "might have put", "trap": "might put", "kind": "past", "hint": "Without them everything is blurry",
+     "accepted": ["may have put", "could have put"], "only_gap": True},
+    {"sentence": "She ___ (might / call) while we were out. Let's check the phone.", "answer": "might have called",
+     "trap": "might call", "kind": "past", "hint": "A missed call, maybe",
+     "accepted": ["may have called", "could have called"],
+     "only_gap": True},
+    {"sentence": "The meeting ___ (might / finish) early yesterday. Nobody answered the phone after four.",
+     "answer": "might have finished", "trap": "might finish", "kind": "past", "hint": "The office was quiet",
+     "accepted": ["may have finished", "could have finished"], "only_gap": True},
+    {"sentence": "You ___ (might / see) him at the station last night. He takes that train every evening.",
+     "answer": "might have seen", "trap": "might see", "kind": "past", "hint": "The 7.15 to Cascais",
+     "accepted": ["may have seen", "could have seen"], "only_gap": True},
 ]

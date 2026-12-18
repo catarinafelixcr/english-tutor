@@ -16,6 +16,10 @@ Newest entry at the top. One entry per work session.
 - Step 4 is not ticked: its "Done when" also needs your browser test.
 - Next "continue": reviewed banks for **adverb_position** and **inversion** (30 + 30), no Gemini. Trick: the adverb
   clue gives the verb first, "(forget / always)", so copying the clue gives the mistake.
+- Same "continue": reviewed banks for **mixed_conditionals** and **modals_deduction** (30 + 30). Lesson: a time word
+  in the same clause ("yesterday", "last night") makes a trap wrong in every reading; "during the night" was not enough.
+- Left: there_is_are and past_continuous. past_continuous is hard: "I watched TV when she called" can also mean "after
+  she called", so its typical trap is not always wrong.
 
 : Writing (Claude alone; I asked for it)
 

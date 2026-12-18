@@ -6,8 +6,10 @@
 
 **2026-12-18: the Writing test is finished:** 19 of 20 texts right, 33 of 34 mistakes found, no invented mistake, the 7
 perfect texts clean. The miss: "explained me the problem" was shown as "more natural", not as a mistake.
-**Same day:** reviewed banks for adverb_position and inversion (30 each), no Gemini.
-**Next task:** more reviewed banks for the 4 skills with only 2 to 4 unused sentences. Writing waits for your browser
+**Same day:** reviewed banks for adverb_position, inversion, mixed_conditionals and modals_deduction (30 each), no
+Gemini.
+**Next task:** the 2 low skills left need another idea: there_is_are (many tests use it as a Gemini skill) and
+past_continuous (its typical trap is not always wrong). Or a refill with Gemini for the skills that are low again. Writing waits for your browser
 test. Details: `docs/review/2026-12-18-session.md`.
 
 **2026-12-16: Step 4 (Writing) is built** (your request; your browser test of Step 3 is still open). Write a text, see
