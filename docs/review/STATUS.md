@@ -10,7 +10,9 @@ perfect texts clean. The miss: "explained me the problem" was shown as "more nat
 Gemini.
 **Refill, same day:** 57 requests, 41 good sentences kept (there_is_are has 9 more), 16 reported. past_continuous is
 paused by rule d (all 12 sentences bad) and has no sentences now.
-**Next task:** a new design for past_continuous (question 11 in OPEN_QUESTIONS.md), then your browser test. Writing waits for your browser
+**past_continuous is back:** a reviewed bank of 30 (unfinished actions and state verbs), no Gemini.
+**Next:** your browser test (`python -m scripts.run_test_app`). For Claude: the trap whys in European Portuguese, or
+the first part of Step 5 (Listening), when you say so. Writing waits for your browser
 test. Details: `docs/review/2026-12-18-session.md`.
 
 **2026-12-16: Step 4 (Writing) is built** (your request; your browser test of Step 3 is still open). Write a text, see

@@ -61,7 +61,8 @@ BANK_SIZES = {"possessive_pronouns": 30, "adjective_position": 30, "questions_ne
               "phrasal_verbs_separable": 30, "wish": 30, "conditional_first": 30, "too_enough": 30,
               "present_simple": 30, "indirect_questions": 30,
               "adverb_position": 30, "inversion": 30,
-              "mixed_conditionals": 30, "modals_deduction": 30}
+              "mixed_conditionals": 30, "modals_deduction": 30,
+              "past_continuous": 30}
 
 
 def test_each_skill_has_its_number_of_different_sentences():
@@ -467,7 +468,8 @@ def test_a_trap_of_the_new_banks_is_never_also_accepted():
                      "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish",
                      "conditional_first", "too_enough", "present_simple", "indirect_questions",
                      "adverb_position", "inversion",
-                     "mixed_conditionals", "modals_deduction"]:
+                     "mixed_conditionals", "modals_deduction",
+                     "past_continuous"]:
         for exercise in fixed_bank.get_bank_exercises(skill_id):
             for accepted_answer in exercise.accepted_answers:
                 assert not answers_match(accepted_answer, exercise.trap), exercise.prompt_text
@@ -597,7 +599,7 @@ def test_a_gap_only_sentence_never_goes_to_fix_the_error():
     for exercise in fix_error.get_bank_sources():
         source_sentences.append(exercise.prompt_text)
 
-    assert len(gap_only_sentences) == 92
+    assert len(gap_only_sentences) == 108
 
     for gap_only_sentence in gap_only_sentences:
         assert gap_only_sentence not in source_sentences
@@ -934,3 +936,17 @@ def test_a_past_deduction_is_the_modal_plus_have_and_the_trap_is_the_clue_words(
         assert item["trap"] == modal + " " + verb, item["sentence"]
         assert item["only_gap"], item["sentence"]
         assert item["answer"].startswith(modal + " have "), item["sentence"]
+
+
+# ---------- past_continuous (2026-12-18) ----------
+
+def test_an_unfinished_action_is_was_ing_and_a_state_verb_never_takes_ing():
+    for item in fixed_bank.PAST_CONTINUOUS_BANK:
+        if item["kind"] == "unfinished":
+            assert item["answer"].split(" ")[0] in ["was", "were"] and item["answer"].endswith("ing"), item["sentence"]
+            assert item["only_gap"], item["sentence"]
+            continue
+
+        assert item["kind"] == "state"
+        assert item["trap"].split(" ")[0] in ["was", "were"] and item["trap"].endswith("ing"), item["sentence"]
+        assert not item.get("only_gap", False), item["sentence"]

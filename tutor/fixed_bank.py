@@ -55,6 +55,8 @@ from tutor.fixed_bank_more import (
     OBLIGATION_BANK,
     OBLIGATION_TRAPS,
     OBLIGATION_WHY_TEMPLATES,
+    PAST_CONTINUOUS_BANK,
+    PAST_CONTINUOUS_WHY_TEMPLATES,
     PHRASAL_BANK,
     PHRASAL_WHY,
     PLACE_BANK,
@@ -93,7 +95,8 @@ FIXED_BANK_SKILL_IDS = ["possessive_pronouns", "adjective_position", "questions_
                         "relative_pronouns", "present_continuous", "articles_no_article",
                         "prepositions_place", "present_perfect", "phrasal_verbs_separable", "wish",
                         "conditional_first", "too_enough", "present_simple", "indirect_questions",
-                        "adverb_position", "inversion", "mixed_conditionals", "modals_deduction"]
+                        "adverb_position", "inversion", "mixed_conditionals", "modals_deduction",
+                        "past_continuous"]
 
 # The "model" column of a bank exercise: no AI wrote it.
 BANK_MODEL = "fixed_bank"
@@ -904,7 +907,8 @@ def get_gap_only_sentences():
     gap_only_sentences = []
 
     for item in (FALSE_FRIENDS_BANK + COLLOCATION_BANK + RELATIVE_BANK + SEPARABLE_BANK + TOO_ENOUGH_BANK
-                 + ADVERB_BANK + INVERSION_BANK + DEDUCTION_BANK):
+                 + ADVERB_BANK + INVERSION_BANK + DEDUCTION_BANK
+                 + PAST_CONTINUOUS_BANK):
         if item.get("only_gap"):
             gap_only_sentences.append(item["sentence"])
 
@@ -1135,6 +1139,13 @@ def get_bank_exercises(skill_id):
             why_template = DEDUCTION_WHY_TEMPLATES[item["kind"]]
             trap_why = why_template.format(modal=modal, modal_capital=modal.capitalize(), answer=item["answer"],
                                            trap=item["trap"])
+            bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
+
+    if skill_id == "past_continuous":
+        for item in PAST_CONTINUOUS_BANK:
+            verb = item["sentence"].split("(")[1].split(")")[0]
+            why_template = PAST_CONTINUOUS_WHY_TEMPLATES[item["kind"]]
+            trap_why = why_template.format(verb=verb, answer=item["answer"], trap=item["trap"])
             bank_exercises.append(make_bank_exercise(skill_id, item, item["trap"], trap_why))
 
     return bank_exercises

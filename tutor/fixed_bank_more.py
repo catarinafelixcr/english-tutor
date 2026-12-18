@@ -1,11 +1,12 @@
-"""Thirty-one more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
+"""Thirty-two more reviewed banks: modals_obligation (B1), have_something_done (B2), used_to (B1) and
 passive_reporting (C1), all of 2026-12-15; to_be (A2), phrasal_verbs_common (B1), false_friends (B1),
 irregular_verbs (A2), dependent_prepositions (B1), comparatives_superlatives (A2), present_perfect_for_since (B1),
 conditional_second (B1), common_collocations (B2), prepositions_time (A2), make_do (B1),
 articles_a_an (A2), relative_pronouns (B1), present_continuous (A2), articles_no_article (B1),
 prepositions_place (A2), present_perfect (B1), phrasal_verbs_separable (B2), wish (B2),
 conditional_first (B1), too_enough (B1), present_simple (A2) and indirect_questions (B2), 2026-12-16;
-adverb_position (A2), inversion (C1), mixed_conditionals (C1) and modals_deduction (B2), 2026-12-18.
+adverb_position (A2), inversion (C1), mixed_conditionals (C1), modals_deduction (B2) and past_continuous
+(B1), 2026-12-18.
 
 Only the items and the whys; tutor/fixed_bank.py makes the exercises. Gemini's sentences for these skills almost
 always had a second right answer ("have to" = "must"), so the blind solver dropped them (refill of 2026-12-15).
@@ -16,8 +17,8 @@ docs/review/fixed_bank_comparatives_for_since.md, docs/review/fixed_bank_conditi
 docs/review/fixed_bank_time_make_do.md, docs/review/fixed_bank_articles_relatives.md,
 docs/review/fixed_bank_continuous_no_article.md, docs/review/fixed_bank_place_perfect.md,
 docs/review/fixed_bank_separable_wish.md, docs/review/fixed_bank_first_conditional_too_enough.md and
-docs/review/fixed_bank_present_indirect.md, docs/review/fixed_bank_adverb_inversion.md and
-docs/review/fixed_bank_mixed_deduction.md.
+docs/review/fixed_bank_present_indirect.md, docs/review/fixed_bank_adverb_inversion.md,
+docs/review/fixed_bank_mixed_deduction.md and docs/review/fixed_bank_past_continuous.md.
 
 Rules of the items:
 - Each sentence gives its reason ("it is optional", "it is forbidden", "yesterday"), so it is right or wrong also in
@@ -2671,4 +2672,97 @@ DEDUCTION_BANK = [
     {"sentence": "You ___ (might / see) him at the station last night. He takes that train every evening.",
      "answer": "might have seen", "trap": "might see", "kind": "past", "hint": "The 7.15 to Cascais",
      "accepted": ["may have seen", "could have seen"], "only_gap": True},
+]
+
+
+# ---------- past_continuous (B1, 2026-12-18) ----------
+
+# Gemini's trap, the past simple, was correct English in all 12 of its sentences ("At 4 PM yesterday, I wrote a
+# query"), so rule d paused the skill. Here the past simple is impossible. kind "unfinished": the sentence says the
+# action never ended ("so it is still half white"), and "painted" would mean it did; "only_gap", because in Fix the
+# error "started to paint" is also a good correction. kind "state": a verb that never takes -ing (know, belong, own...),
+# so the trap is "was knowing" (also in Fix the error).
+PAST_CONTINUOUS_WHY_TEMPLATES = {
+    "unfinished": "The action was not finished when the other thing happened, so it needs was / were + -ing: "
+                  "\"{answer}\", not \"{trap}\" (that would mean it was finished).",
+    "state": "\"{verb}\" describes a state or a mental act, not an action in progress, so here it does not take "
+             "-ing: \"{answer}\", not \"{trap}\".",
+}
+
+PAST_CONTINUOUS_BANK = [
+    {"sentence": "My father ___ (paint) the kitchen when he fell off the ladder, so one wall is still white.",
+     "answer": "was painting", "trap": "painted", "kind": "unfinished", "hint": "He hurt his leg",
+     "only_gap": True},
+    {"sentence": "I ___ (cross) the bridge when the storm started, so I ran back to the car.",
+     "answer": "was crossing", "trap": "crossed", "kind": "unfinished", "hint": "Too much wind to go on",
+     "only_gap": True},
+    {"sentence": "The mechanic ___ (fix) my car when the power went off in his garage, so it still doesn't work.",
+     "answer": "was fixing", "trap": "fixed", "kind": "unfinished", "hint": "I must go back tomorrow",
+     "only_gap": True},
+    {"sentence": "We ___ (cook) dinner when the power went off, so the pasta stayed hard.", "answer": "were cooking",
+     "trap": "cooked", "kind": "unfinished", "hint": "We ordered pizza in the end", "only_gap": True},
+    {"sentence": "They ___ (drive) to Porto when their car broke down, so they never got there.",
+     "answer": "were driving", "trap": "drove", "kind": "unfinished", "hint": "A long wait on the motorway",
+     "only_gap": True},
+    {"sentence": "I ___ (walk) home when it started to rain, so I took a taxi for the rest of the way.",
+     "answer": "was walking", "trap": "walked", "kind": "unfinished", "hint": "No umbrella in my bag",
+     "only_gap": True},
+    {"sentence": "We ___ (climb) the mountain when the fog came down, so we never reached the top.",
+     "answer": "were climbing", "trap": "climbed", "kind": "unfinished", "hint": "It was too dangerous to go on",
+     "only_gap": True},
+    {"sentence": "We ___ (watch) the film when the TV broke, so we never saw the end.", "answer": "were watching",
+     "trap": "watched", "kind": "unfinished", "hint": "Who was the killer?", "only_gap": True},
+    {"sentence": "I ___ (read) the last chapter on the train when someone stole my bag with the book in it, so I still "
+                 "don't know how the story ends.",
+     "answer": "was reading", "trap": "read", "kind": "unfinished", "hint": "Only ten pages left", "only_gap": True},
+    {"sentence": "He ___ (tell) a joke when the boss came in, so nobody heard the end of it.",
+     "answer": "was telling", "trap": "told", "kind": "unfinished", "hint": "Everyone went quiet",
+     "only_gap": True},
+    {"sentence": "I ___ (fill) the tank when the pump stopped, so it is only half full.", "answer": "was filling",
+     "trap": "filled", "kind": "unfinished", "hint": "A problem at the petrol station", "only_gap": True},
+    {"sentence": "I ___ (download) the file when the internet went down, so I only have half of it.",
+     "answer": "was downloading", "trap": "downloaded", "kind": "unfinished", "hint": "I must try again tonight",
+     "only_gap": True},
+    {"sentence": "My neighbour ___ (cut) the grass when the machine broke, so half the garden is still long.",
+     "answer": "was cutting", "trap": "cut", "kind": "unfinished", "hint": "A very old lawnmower",
+     "only_gap": True},
+    {"sentence": "She ___ (type) the report when her battery died, so the last page is missing.",
+     "answer": "was typing", "trap": "typed", "kind": "unfinished", "hint": "She left her charger at home",
+     "only_gap": True},
+    {"sentence": "We ___ (make) a cake when we ran out of eggs, so it never went into the oven.",
+     "answer": "were making", "trap": "made", "kind": "unfinished", "hint": "Every shop had closed",
+     "only_gap": True},
+    {"sentence": "I ___ (translate) the letter when the teacher took it, so the last lines are still in Portuguese.",
+     "answer": "was translating", "trap": "translated", "kind": "unfinished", "hint": "The lesson ended",
+     "only_gap": True},
+    {"sentence": "When the teacher asked the question yesterday, I ___ (know) the answer.", "answer": "knew",
+     "trap": "was knowing", "kind": "state", "hint": "I put my hand up"},
+    {"sentence": "This ring ___ (belong) to my grandmother for fifty years.", "answer": "belonged",
+     "trap": "was belonging", "kind": "state", "hint": "Now it is mine"},
+    {"sentence": "In 2010 my parents ___ (own) a small restaurant in Faro.", "answer": "owned",
+     "trap": "were owning", "kind": "state", "hint": "They sold it later"},
+    {"sentence": "The box that I found in the attic last week ___ (contain) old letters.", "answer": "contained",
+     "trap": "was containing", "kind": "state", "hint": "Some were from 1950"},
+    {"sentence": "At the party last night, she ___ (seem) very tired.", "answer": "seemed", "trap": "was seeming",
+     "kind": "state", "hint": "She went home early"},
+    {"sentence": "I ___ (recognise) him at once when he walked into the room.", "answer": "recognised",
+     "trap": "was recognising", "kind": "state", "hint": "We were at school together",
+     "accepted": ["recognized"]},
+    {"sentence": "When we lived in London, we ___ (know) all our neighbours.", "answer": "knew",
+     "trap": "were knowing", "kind": "state", "hint": "A very friendly street"},
+    {"sentence": "That old car ___ (belong) to my uncle in the nineties.", "answer": "belonged",
+     "trap": "was belonging", "kind": "state", "hint": "He drove it every day"},
+    {"sentence": "Last year the company ___ (own) three hotels in Lisbon.", "answer": "owned",
+     "trap": "was owning", "kind": "state", "hint": "Now it has five"},
+    {"sentence": "The soup at lunch yesterday ___ (contain) too much salt.", "answer": "contained",
+     "trap": "was containing", "kind": "state", "hint": "Everyone drank a lot of water"},
+    {"sentence": "The test last week ___ (seem) easy at first.", "answer": "seemed", "trap": "was seeming",
+     "kind": "state", "hint": "The last questions were hard"},
+    {"sentence": "She ___ (know) my name, but we had never met before.", "answer": "knew", "trap": "was knowing",
+     "kind": "state", "hint": "Maybe a friend told her"},
+    {"sentence": "In the past, the old castle ___ (consist) of three towers and a long wall.",
+     "answer": "consisted", "trap": "was consisting", "kind": "state", "hint": "Only one tower is left today"},
+    {"sentence": "When I saw the photo, I ___ (recognise) my old house immediately.", "answer": "recognised",
+     "trap": "was recognising", "kind": "state", "hint": "The blue door and the lemon tree",
+     "accepted": ["recognized"]},
 ]
