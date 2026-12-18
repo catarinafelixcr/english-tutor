@@ -43,6 +43,10 @@ def start_new_text():
     for memory_key, starting_value in TEXT_MEMORY.items():
         st.session_state[memory_key] = starting_value
 
+    # One prompt of the fixed list is shown at once, not an empty box (browser test, 2026-12-19). "Write about
+    # anything" takes it away.
+    st.session_state.writing_assignment = writing_prompts.choose_writing_prompt(
+        st.session_state.writing_chosen_topic, st.session_state.writing_chosen_level)
     reserve_submission()
 
 
@@ -84,17 +88,28 @@ def draw_choices():
     if "writing_topic" not in st.session_state:
         st.session_state.writing_topic = st.session_state.writing_chosen_topic
 
-    with st.expander("Level, topic and ideas"):
+    with st.expander("Level, topic and other prompts"):
         level_column, topic_column = st.columns(2)
         level = level_column.selectbox("Level", skills.VALID_LEVELS, key="writing_level")
         topic = topic_column.selectbox("Topic", list(exercises.TOPICS), format_func=str.capitalize,
                                        key="writing_topic")
+        choices_changed = (level != st.session_state.writing_chosen_level
+                           or topic != st.session_state.writing_chosen_topic)
         st.session_state.writing_chosen_level = level
         st.session_state.writing_chosen_topic = topic
 
-        if st.button("Give me a writing prompt", key="writing_new_prompt"):
+        # A new level or topic: a prompt of that level and topic.
+        if choices_changed and st.session_state.writing_assignment != "":
+            st.session_state.writing_assignment = writing_prompts.choose_writing_prompt(topic, level)
+
+        prompt_column, free_column = st.columns(2)
+
+        if prompt_column.button("Another prompt", key="writing_new_prompt"):
             st.session_state.writing_assignment = writing_prompts.choose_writing_prompt(
                 topic, level, st.session_state.writing_assignment)
+
+        if free_column.button("Write about anything", key="writing_free_text"):
+            st.session_state.writing_assignment = ""
 
 
 def check_my_text(text):

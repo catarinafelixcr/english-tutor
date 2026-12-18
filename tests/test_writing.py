@@ -470,4 +470,26 @@ def test_the_writing_prompt_button_the_new_text_and_the_report(database_path, mo
 
     page.button(key="writing_new_text").click().run()
     assert page.text_area[0].value == ""
+    # A new text starts with a new prompt of the list (browser test, 2026-12-19).
+    assert page.session_state["writing_assignment"] in writing_prompts.WRITING_PROMPTS["daily life"]["A2"]
+
+
+def test_the_page_opens_with_one_prompt_of_the_fixed_list(database_path):
+    # Browser test, 2026-12-19: one prompt is shown at once, not an empty box with the ideas hidden.
+    page = open_page()
+    assignment = page.session_state["writing_assignment"]
+
+    assert assignment in writing_prompts.WRITING_PROMPTS["daily life"]["A2"]
+    assert "### " + assignment in get_page_text(page)
+
+    page.button(key="writing_free_text").click().run()
+
     assert page.session_state["writing_assignment"] == ""
+
+
+def test_a_new_level_gives_a_prompt_of_that_level(database_path):
+    page = open_page()
+
+    page.selectbox(key="writing_level").set_value("C1").run()
+
+    assert page.session_state["writing_assignment"] in writing_prompts.WRITING_PROMPTS["daily life"]["C1"]
