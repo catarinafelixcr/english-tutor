@@ -27,6 +27,8 @@ Newest entry at the top. One entry per work session.
   code yet: I can judge Portuguese, so this review is mine.
 - Step 5, part 1 (I said "do everything you can"): the Listen button on Practice, Writing and Learn, with the browser's
   own voice, British or American (Home), normal or slow. No library, no AI. Not tested in a real browser yet.
+- Step 5, part 2, only the comparison (`tutor/dictation.py`, no AI): word by word, score, verdict, missed words. The
+  page waits for two decisions (questions 12 and 13).
 - Left: there_is_are and past_continuous. past_continuous is hard: "I watched TV when she called" can also mean "after
   she called", so its typical trap is not always wrong.
 

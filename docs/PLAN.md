@@ -432,8 +432,8 @@ You add a Listen button to every English sentence in the app, then a dictation e
 
 - [ ] The AI writes a sentence for your level and topic. The app hides the text and shows only Play and Play slow.
 - [ ] You type what you hear and press Check.
-- [ ] Compare in code with `difflib`, word by word: correct words in green, wrong or missing words in red. Ignore capital letters and punctuation.
-- [ ] Score = percentage of correct words. 100% is correct, 80% or more is partial, less is wrong.
+- [x] Compare in code with `difflib`, word by word: correct words in green, wrong or missing words in red. Ignore capital letters and punctuation. (2026-12-18, `tutor/dictation.py`: colours as in DESIGN.md: right words in normal ink, my wrong or extra words red and struck through, the right or missing words green.)
+- [x] Score = percentage of correct words. 100% is correct, 80% or more is partial, less is wrong. (2026-12-18: right words / the longer of the two word lists, so extra words lower it too.)
 - [ ] Count how many times you pressed Play and save it with the attempt.
 - [ ] Save the attempt with the skill `listening` and the list of words you missed. These words become vocabulary to review.
 - [ ] Add a second mode: listen to a short text of 3 sentences and answer one question about it. The AI grades the answer.

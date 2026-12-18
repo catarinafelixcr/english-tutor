@@ -94,7 +94,8 @@ Started 2026-12-18 (Claude alone, after "do everything you can"; my browser test
 - [x] Part 1: the Listen button (`tutor/audio.py`): Listen and Slowly, British or American voice (a setting on Home),
   on Practice results, Writing texts and Learn examples. No library, no AI.
 - [ ] My test in Chrome and in one other browser
-- [ ] Part 2: dictation
+- [ ] Part 2: dictation. 2026-12-18: the comparison, score and verdict (`tutor/dictation.py`, no AI). Not built:
+  the sentences and the page (questions 12 and 13 in OPEN_QUESTIONS.md)
 - [ ] Part 3: a short text with one question
 
 ## Step 6 - Translate
