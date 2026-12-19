@@ -482,7 +482,8 @@ Your mistakes come back on a schedule until you know them, and this is what make
 - [x] For Writing and Translate mistakes, do not repeat your old text. Ask the AI for a new fill-the-gap sentence on the same skill and the same kind of mistake.
   (2026-12-19: an unused sentence of the same skill, from the bank or the stock, with no new AI request. The same SKILL,
   not always the same kind of mistake. No unused sentence: the mistake waits until there is one.)
-- [ ] Add the vocabulary you missed in Listening as flashcards: the word, and you type a sentence with it.
+- [x] Add the vocabulary you missed in Listening as flashcards: the word, and you type a sentence with it.
+  (2026-12-19, `tutor/word_cards.py`: at most 2 words per dictation, never small words like "the" or "was".)
 - [x] Limit reviews to 20 a day, so a bad week does not create a mountain.
 - [x] Never bring back an exercise I reported as a bad sentence (`problem_reports`, kind `bad_sentence`, Step 2 Part 3).
 - [x] Show the number of reviews due on Home and next to the menu item.

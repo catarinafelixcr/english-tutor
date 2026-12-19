@@ -1,17 +1,35 @@
 """Listening (Step 5): hear a sentence and type it (dictation), or hear a short text and answer one question.
 
 The sentence is never written on the page before the check. The logic lives in tutor/listening.py and
-tutor/dictation.py; the player is in tutor/audio.py.
+tutor/dictation.py; the player is in tutor/audio.py. Review also opens the word cards here (tutor/word_cards.py).
 """
 
 import time
 
 import streamlit as st
 
-from tutor import audio, db, dictation, exercises, listening, llm, practice_view, review_view, skills, srs, style
+from tutor import (
+    audio,
+    db,
+    dictation,
+    exercises,
+    listening,
+    llm,
+    mistake_view,
+    practice_view,
+    review_view,
+    skills,
+    srs,
+    style,
+    word_cards,
+    writing,
+)
 from tutor.schemas import ProblemReport
 
 ANY_TOPIC = "any topic"
+
+# A word I missed, opened only from Review: never in the choices.
+WORD_CARD = "word_card"
 
 BUSY_MESSAGE = "The AI is busy and nothing is saved for these choices. Try again in a minute."
 
@@ -107,6 +125,9 @@ def check_my_answer(mode, my_answer):
     if mode == listening.TEXT_QUESTION:
         check_function = listening.check_question_answer
 
+    if mode == WORD_CARD:
+        check_function = check_word_card
+
     try:
         with st.spinner("Checking..."):
             st.session_state.listening_result = check_function(
@@ -118,8 +139,13 @@ def check_my_answer(mode, my_answer):
         st.session_state.listening_message = "The checker is busy. Your answer is still here: try again in a minute."
     except db.AnswerAlreadySavedError:
         st.session_state.listening_message = "This answer is already checked and saved."
-    except (listening.NoListeningAnswerError, llm.AIError) as error:
+    except (listening.NoListeningAnswerError, word_cards.WordCardAnswerError, llm.AIError) as error:
         st.session_state.listening_message = str(error)
+
+
+def check_word_card(exercise_id, card, my_answer, play_counts, submission_id, seconds_taken, database_path):
+    # Nothing is played on a word card, so there is nothing to count.
+    return word_cards.check_word_sentence(exercise_id, card, my_answer, submission_id, seconds_taken, database_path)
 
 
 def save_report(kind, submission_id, my_answer):
@@ -138,8 +164,14 @@ def draw_exercise(mode):
         st.markdown("### " + style.escape_markdown(question))
         answer_label = "Your answer (a few words are enough)"
 
-    st.session_state.listening_play_counts = audio.play_button(listening.get_heard_text(mode, exercise),
-                                                               submission_id, db.DEFAULT_DATABASE_PATH)
+    if mode == WORD_CARD:
+        answer_label = "Write your own sentence with this word"
+        st.markdown("### " + style.escape_markdown(exercise.expected_answer))
+        st.caption("You missed it in: " + style.escape_markdown(exercise.prompt_text))
+        audio.listen_button(exercise.expected_answer, db.DEFAULT_DATABASE_PATH)
+    else:
+        st.session_state.listening_play_counts = audio.play_button(listening.get_heard_text(mode, exercise),
+                                                                   submission_id, db.DEFAULT_DATABASE_PATH)
 
     # The key changes with each exercise, so a new exercise starts with an empty box.
     with st.form("listening_form", border=False):
@@ -176,7 +208,21 @@ def draw_question_result(result):
     st.markdown(style.escape_markdown(result.heard_text))
 
 
-def draw_report_box(result):
+def draw_word_card_result(result):
+    st.markdown("### " + style.escape_markdown(result.word))
+    st.markdown("You wrote: " + writing.make_marked_text(result.your_answer, result.placed_mistakes))
+
+    if len(result.placed_mistakes) > 0:
+        st.markdown("Corrected: " + style.escape_markdown(result.corrected_sentence))
+
+    if not writing.changes_nothing(result.corrected_sentence.lower(), result.natural_sentence.lower()):
+        st.markdown("Natural: " + style.escape_markdown(result.natural_sentence))
+
+    audio.listen_button(result.natural_sentence, db.DEFAULT_DATABASE_PATH)
+    mistake_view.draw_mistakes(result.placed_mistakes)
+
+
+def draw_report_box(mode, result):
     with st.expander("Report a problem", key="listening_report_box"):
         if st.session_state.listening_report_sent:
             st.caption("Saved.")
@@ -188,16 +234,14 @@ def draw_report_box(result):
             st.rerun()
 
         # The code grades a dictation, so only the AI's grade of an answer can be wrong.
-        if result.mode == listening.TEXT_QUESTION and st.button("The grade is wrong", key="listening_report_grade"):
+        if mode != listening.DICTATION and st.button("The grade is wrong", key="listening_report_grade"):
             save_report("wrong_grade", result.submission_id, result.your_answer)
             st.session_state.listening_report_sent = True
             st.rerun()
 
 
-def draw_result(result):
-    st.markdown(practice_view.make_verdict_line(result.verdict))
-
-    if result.mode == listening.DICTATION:
+def draw_heard_result(mode, result):
+    if mode == listening.DICTATION:
         draw_dictation_result(result)
     else:
         draw_question_result(result)
@@ -208,6 +252,15 @@ def draw_result(result):
     if plays_text != "":
         st.caption(plays_text)
 
+
+def draw_result(mode, result):
+    st.markdown(practice_view.make_verdict_line(result.verdict))
+
+    if mode == WORD_CARD:
+        draw_word_card_result(result)
+    else:
+        draw_heard_result(mode, result)
+
     review_view.draw_moved_line(st.session_state.listening_review_id)
 
     if st.button("Next", type="primary", key="listening_next"):
@@ -215,7 +268,7 @@ def draw_result(result):
         review_view.go_to_the_next_review("listening_review_id")
         st.rerun()
 
-    draw_report_box(result)
+    draw_report_box(mode, result)
 
 
 # ---------- the page ----------
@@ -231,7 +284,10 @@ if review_id is not None:
         load_the_review(review_id)
 
     review_view.draw_review_header("listening_review_id", forget_the_exercise)
-    current_mode = listening.get_mode(st.session_state.listening_exercise)
+    current_mode = WORD_CARD
+
+    if not word_cards.is_a_card(st.session_state.listening_exercise):
+        current_mode = listening.get_mode(st.session_state.listening_exercise)
 else:
     current_choices = draw_choices()
     current_mode = current_choices[0]
@@ -254,4 +310,4 @@ if st.session_state.listening_exercise is None:
 elif st.session_state.listening_result is None:
     draw_exercise(current_mode)
 else:
-    draw_result(st.session_state.listening_result)
+    draw_result(current_mode, st.session_state.listening_result)

@@ -12,12 +12,13 @@ past simple sentence), or an answer I saw (help step 4). Never a naturalness tip
 What comes back:
 - Practice, Listening and "Explain a word" (Translate, its rows have source "study"): the same exercise;
 - Writing and Translate: never my old text, but a NEW gap sentence of the skill of each mistake, from the stock. The
-  table review_replacements remembers which sentence stands for which mistake, so each mistake gets only one.
+  table review_replacements remembers which sentence stands for which mistake, so each mistake gets only one;
+- a word missed in a dictation also comes back alone, on a word card (tutor/word_cards.py).
 """
 
 from datetime import date, datetime, timedelta, timezone
 
-from tutor import capitalization_bank, db, fix_error, fixed_bank, help_ladder, mastery, skills
+from tutor import capitalization_bank, db, fix_error, fixed_bank, help_ladder, mastery, skills, word_cards
 
 # Box → the days until the next review.
 BOX_DAYS = {1: 1, 2: 3, 3: 7, 4: 14, 5: 30}
@@ -198,6 +199,13 @@ def add_replacement_events(events_by_exercise, first_tries, replacements):
             add_event(events_by_exercise, exercise_id, (answered_at_by_submission[mistake_key], False, False))
 
 
+def add_word_card_events(events_by_exercise, first_tries, database_path):
+    answered_at_by_submission = dict(zip(first_tries["submission_id"], first_tries["created_at"], strict=True))
+
+    for exercise_id, answered_at in word_cards.find_card_mistakes(answered_at_by_submission, database_path):
+        add_event(events_by_exercise, exercise_id, (answered_at, False, False))
+
+
 # ---------- the schedule ----------
 
 def refresh_reviews(database_path=db.DEFAULT_DATABASE_PATH):
@@ -209,6 +217,7 @@ def refresh_reviews(database_path=db.DEFAULT_DATABASE_PATH):
 
     events_by_exercise = collect_events(first_tries)
     add_replacement_events(events_by_exercise, first_tries, replacements)
+    add_word_card_events(events_by_exercise, first_tries, database_path)
     bad_exercise_ids, wrong_grade_submission_ids = mastery.find_reported_ids(reports)
     review_rows = []
 

@@ -6,7 +6,7 @@
 
 **2026-12-19, second part (Claude alone, 13:28 to at most 16:28):** question 14 (the 7-day rule works across exercise
 types), **Step 5 Listening** (dictation and short texts), **Step 6 Translate** (both directions) and **Step 7 Review**
-(except the Listening flashcards) are built, tested and pushed. Next: the flashcards, then Step 8 Progress. Details:
+are built, tested and pushed. Next: Step 8 Progress. Details:
 `docs/review/2026-12-19-session-2.md`.
 
 **2026-12-19: the 9 fixes of the browser test are built** (`docs/review/2026-12-19-session.md`): try-again explains
