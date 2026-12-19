@@ -26,6 +26,7 @@ def forget_the_conversation():
     st.session_state.speaking_scene_id = None
     st.session_state.speaking_result = None
     st.session_state.speaking_problem = ""
+    st.session_state.speaking_refused_turn = ""
     st.session_state.speaking_report_sent = False
 
 
@@ -88,10 +89,14 @@ def ask_for_the_reply():
 
 
 def send_my_turn(my_text):
+    st.session_state.speaking_refused_turn = ""
+
     try:
         st.session_state.speaking_messages = conversation.add_my_turn(st.session_state.speaking_messages, my_text)
     except conversation.ConversationTurnError as error:
         st.session_state.speaking_problem = str(error)
+        # The chat box is empty after each turn: the text stays on the page, with a copy button, to make it shorter.
+        st.session_state.speaking_refused_turn = my_text
         return
 
     ask_for_the_reply()
@@ -124,6 +129,10 @@ def draw_talk():
 
     if st.session_state.speaking_problem != "":
         st.markdown(style.attention(st.session_state.speaking_problem))
+
+    if st.session_state.speaking_refused_turn != "":
+        st.caption("Your text, to copy and make shorter:")
+        st.code(st.session_state.speaking_refused_turn, language=None, wrap_lines=True)
 
     if conversation.is_waiting_for_a_reply(messages):
         if st.button("Try again", key="speaking_try_again"):

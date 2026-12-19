@@ -24,7 +24,8 @@ prepare_database(str(db.DEFAULT_DATABASE_PATH))
 
 # My starting level and card language (Settings). Only when this visit has no choice yet: a choice on a page wins.
 if "practice_level" not in st.session_state:
-    st.session_state.practice_level = app_settings.get_starting_level(db.DEFAULT_DATABASE_PATH)
+    last_level = st.session_state.get("practice_last_choices", {}).get("practice_level")
+    st.session_state.practice_level = last_level or app_settings.get_starting_level(db.DEFAULT_DATABASE_PATH)
 
 if "chosen_explanation_language" not in st.session_state:
     st.session_state.chosen_explanation_language = app_settings.get_explanation_language(db.DEFAULT_DATABASE_PATH)

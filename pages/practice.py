@@ -66,6 +66,11 @@ STARTING_MEMORY = {
     "practice_try_again_mode": True,
 }
 
+# The choices of the box at the top. Streamlit forgets a widget's value when I open another page (and in a review, which
+# draws no choices), so a copy stays in "practice_last_choices".
+CHOICE_KEYS = ["practice_exercise_type", "practice_level", "practice_skill_id", "practice_topic",
+               "practice_try_again_mode"]
+
 # The memory of ONE exercise on screen. forget_current_exercise() puts these values back.
 EXERCISE_MEMORY = {
     "practice_exercise_id": None,
@@ -159,6 +164,22 @@ def apply_lesson_filters():
     lesson["filters_applied"] = True
 
 
+def bring_back_the_choices():
+    # Before any widget, and before the starting values: only the choices Streamlit forgot.
+    for choice_key, last_value in st.session_state.get("practice_last_choices", {}).items():
+        if choice_key not in st.session_state:
+            st.session_state[choice_key] = last_value
+
+
+def remember_the_choices():
+    last_choices = {}
+
+    for choice_key in CHOICE_KEYS:
+        last_choices[choice_key] = st.session_state[choice_key]
+
+    st.session_state.practice_last_choices = last_choices
+
+
 def set_starting_choices():
     # The starting values of the two buttons rows, set once through the memory (a widget with BOTH a default and a
     # memory value makes Streamlit show a warning).
@@ -228,6 +249,8 @@ def draw_choices():
         # An option of how I practise, so it lives with the choices. Always drawn, so Streamlit keeps its value.
         st.toggle("Try again mode", key="practice_try_again_mode",
                   help="A wrong or partial answer shows only 'Try again'. You get 3 tries; only the first counts.")
+
+    remember_the_choices()
 
     return skill_id, level, topic
 
@@ -783,6 +806,7 @@ def draw_lesson_summary():
 
 # ---------- the page ----------
 
+bring_back_the_choices()
 start_page_memory()
 
 st.title("Practice")

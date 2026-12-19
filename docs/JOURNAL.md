@@ -24,6 +24,16 @@ Newest entry at the top. One entry per work session.
   - The chart labels were cut on the left. Also seen only in the browser.
   - In the conversation the AI forgot to ask a question in 3 of 4 turns. With its own field for the question, it asked
     every time.
+- **Then I read the new code again and found 6 bugs** (each one has a test that failed before the fix):
+  - Review brought back old sentences that must never come back (an old Gemini sentence of a skill that now has a
+    reviewed bank). Now the mistake comes back as a new bank sentence, so it is not lost.
+  - A review left halfway appeared in place of a lesson, or of a normal sentence.
+  - When the app stayed open since yesterday, a review could show yesterday's result.
+  - In the middle of a lesson, opening another page ended the lesson. Why: Streamlit forgets the value of a widget when
+    its page is not on the screen. Now Practice keeps its own copy of the choices.
+  - For the same reason, the level went back to the starting level, and "Try again mode" went back to on.
+  - In Speaking, a turn that was too long was lost. Now the text stays on the page, to copy.
+  - Also: with 800 mistakes, each click would cost 0.55 s in Review. Now 0.17 s.
 - **Gemini:** 386 requests today, under my limit of 400.
 
 ## 2026-12-19 - Nine fixes from the browser test
