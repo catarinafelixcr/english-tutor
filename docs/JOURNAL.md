@@ -34,7 +34,11 @@ Newest entry at the top. One entry per work session.
   - For the same reason, the level went back to the starting level, and "Try again mode" went back to on.
   - In Speaking, a turn that was too long was lost. Now the text stays on the page, to copy.
   - Also: with 800 mistakes, each click would cost 0.55 s in Review. Now 0.17 s.
-- **Gemini:** 386 requests today, under my limit of 400.
+- **My new tests used 6 real Gemini requests.** They opened the Practice page with an empty stock, so the page asked for
+  new sentences. Nothing showed it: I only saw the counter go up. Now no test can reach the real AI, and a test that
+  tries fails. My first version of this block only stopped the request and the test stayed green, because the app turns
+  every AI error into a message. I saw this only because I tested the block itself.
+- **Gemini:** 392 requests today, under my limit of 400.
 
 ## 2026-12-19 - Nine fixes from the browser test
 

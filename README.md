@@ -21,6 +21,19 @@ It creates exercises, checks answers, explains mistakes, finds weak grammar skil
 | Progress | What to study next, your accuracy per week and per level, a map of all skills |
 
 
+Home says what to do today (the pictures use a test database with invented answers):
+
+![Home: the daily goal, the reviews due and the skill to study first](docs/images/home.png)
+
+A sentence in Practice, inside a lesson:
+
+![Practice: a sentence with a gap, the answer box and a help button](docs/images/practice.png)
+
+Progress:
+
+![Progress: the numbers of the week, what to study next and the accuracy per week](docs/images/progress.png)
+
+
 ## How the tutor works
 
 - **A fixed list of skills.** Every exercise and every mistake has one skill from a list of about 50 (A2 to C1). The AI can only choose from this list, so mistakes can be counted.

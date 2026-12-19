@@ -594,7 +594,7 @@ The app already works, and this step makes it solid and good to show on your Git
 
 **README**
 
-- [ ] Write what the app does, with 3 screenshots or a short GIF.
+- [x] Write what the app does, with 3 screenshots or a short GIF. (2026-12-19)
 - [x] Write how to install and run it in 5 commands.
 - [x] Explain the tutor logic: skill list, mastery score, spaced repetition, grader evaluation. This part shows your data science work.
 
