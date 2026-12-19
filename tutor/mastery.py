@@ -5,8 +5,9 @@ Part 1 (2026-12-04): the score and the status of each skill. Plain pandas, no sc
 Which answers count (PLAN.md, Step 3, and my decisions of 2026-12-04):
 - One answer = one submission: only its TARGETED row (the tested skill), and only the FIRST try (try_number = 1).
 - Left out: an answer I saw (help level 4); every answer on an exercise reported as a bad sentence; an answer
-  reported as a wrong grade (by submission id); a fixed-bank item seen again less than 7 days after the last time
-  (I might remember the sentence, not the rule; the first time always counts).
+  reported as a wrong grade (by submission id); a fixed-bank sentence seen again less than 7 days after the last
+  time, in ANY exercise type (Fill the gap, Fix the error, Word order: my rule, 2026-12-19). I might remember the
+  sentence, not the rule; the first time always counts.
 - Old rows with no help level are read as level 1 (no help).
 
 Points: correct = 1; correct after the hint or the rule (help level 2 or 3) = 0.5; partial = 0.5; wrong = 0.
@@ -83,26 +84,28 @@ def find_reported_ids(reports):
     return set(bad_sentence_reports["exercise_id"]), set(wrong_grade_reports["submission_id"])
 
 
-def find_early_bank_repeats(first_tries, bank_exercise_ids):
-    # The submissions of a bank item seen again less than 7 days after the time before (on any showing).
-    bank_tries = first_tries[first_tries["exercise_id"].isin(bank_exercise_ids)]
-    bank_tries = bank_tries.sort_values(["exercise_id", "created_at"])
+def find_early_bank_repeats(first_tries, bank_sentence_keys):
+    # The submissions of a bank sentence seen again less than 7 days after the time before, in any exercise type.
+    # bank_sentence_keys: exercise id → sentence key (fixed_bank.get_bank_sentence_keys()).
+    bank_tries = first_tries[first_tries["exercise_id"].isin(list(bank_sentence_keys))].copy()
+    bank_tries["sentence_key"] = bank_tries["exercise_id"].map(bank_sentence_keys)
+    bank_tries = bank_tries.sort_values(["sentence_key", "created_at", "id"])
 
-    # For each answer, the time of the answer before it on the same exercise (empty for the first time).
-    previous_seen_at = bank_tries.groupby("exercise_id")["created_at"].shift(1)
+    # For each answer, the time of the answer before it on the same sentence (empty for the first time).
+    previous_seen_at = bank_tries.groupby("sentence_key")["created_at"].shift(1)
     time_since_last_seen = bank_tries["created_at"] - previous_seen_at
     seen_too_soon = time_since_last_seen < pd.Timedelta(days=BANK_REPEAT_MINIMUM_DAYS)
 
     return set(bank_tries.loc[seen_too_soon, "submission_id"])
 
 
-def keep_counted_answers(attempts, reports, bank_exercise_ids, untrusted_ai_exercise_ids=()):
+def keep_counted_answers(attempts, reports, bank_sentence_keys, untrusted_ai_exercise_ids=()):
     # The answers that count for mastery, oldest first, with a "points" column.
     first_tries = attempts[(attempts["source"] == "targeted") & (attempts["try_number"] == 1)].copy()
     first_tries["help_level"] = first_tries["help_level"].fillna(help_ladder.NO_HELP).astype(int)
 
     bad_exercise_ids, wrong_grade_submission_ids = find_reported_ids(reports)
-    early_repeat_submission_ids = find_early_bank_repeats(first_tries, bank_exercise_ids)
+    early_repeat_submission_ids = find_early_bank_repeats(first_tries, bank_sentence_keys)
 
     saw_the_answer = first_tries["help_level"] == help_ladder.SHOW_ANSWER
     on_a_bad_sentence = first_tries["exercise_id"].isin(bad_exercise_ids)
@@ -200,9 +203,9 @@ def load_skill_stats(database_path=db.DEFAULT_DATABASE_PATH, now=None):
 
     attempts = db.get_attempts(None, database_path)
     reports = db.get_problem_reports(database_path)
-    bank_exercise_ids = db.get_exercise_ids_by_model(fixed_bank.BANK_MODEL, database_path)
+    bank_sentence_keys = fixed_bank.get_bank_sentence_keys(database_path)
     untrusted_ai_exercise_ids = get_untrusted_ai_exercise_ids(database_path)
-    counted_answers = keep_counted_answers(attempts, reports, bank_exercise_ids, untrusted_ai_exercise_ids)
+    counted_answers = keep_counted_answers(attempts, reports, bank_sentence_keys, untrusted_ai_exercise_ids)
 
     return skill_stats(counted_answers, attempts, now)
 
@@ -250,9 +253,10 @@ def get_local_day(moment):
     return moment.astimezone(LOCAL_TIME_ZONE).date().isoformat()
 
 
-def find_early_bank_repeat(attempts, bank_exercise_ids, first_submission_id):
-    # The days since I last saw this bank item, when this answer does NOT count (seen less than 7 days ago); None
-    # when it counts or is not a bank item. Whole days, rounded down: 0 = earlier today or less than 24 hours.
+def find_early_bank_repeat(attempts, bank_sentence_keys, first_submission_id):
+    # The days since I last saw this bank sentence (in any exercise type), when this answer does NOT count (seen less
+    # than 7 days ago); None when it counts or is not a bank sentence. Whole days, rounded down: 0 = earlier today or
+    # less than 24 hours.
     first_tries = attempts[(attempts["source"] == "targeted") & (attempts["try_number"] == 1)]
     this_answer = first_tries[first_tries["submission_id"] == first_submission_id]
 
@@ -261,11 +265,18 @@ def find_early_bank_repeat(attempts, bank_exercise_ids, first_submission_id):
 
     exercise_id = this_answer["exercise_id"].iloc[0]
 
-    if exercise_id not in bank_exercise_ids:
+    if exercise_id not in bank_sentence_keys:
         return None
 
+    same_sentence_ids = []
+
+    for other_exercise_id, sentence_key in bank_sentence_keys.items():
+        if sentence_key == bank_sentence_keys[exercise_id]:
+            same_sentence_ids.append(other_exercise_id)
+
     answered_at = this_answer["created_at"].iloc[0]
-    earlier_tries = first_tries[(first_tries["exercise_id"] == exercise_id) & (first_tries["created_at"] < answered_at)]
+    earlier_tries = first_tries[first_tries["exercise_id"].isin(same_sentence_ids)
+                                & (first_tries["created_at"] < answered_at)]
 
     if len(earlier_tries) == 0:
         return None
@@ -371,19 +382,19 @@ def check_after_answer(first_submission_id, skill_id, database_path=db.DEFAULT_D
 
     attempts = db.get_attempts(None, database_path)
     reports = db.get_problem_reports(database_path)
-    bank_exercise_ids = db.get_exercise_ids_by_model(fixed_bank.BANK_MODEL, database_path)
+    bank_sentence_keys = fixed_bank.get_bank_sentence_keys(database_path)
     untrusted_ai_exercise_ids = get_untrusted_ai_exercise_ids(database_path)
-    counted_answers = keep_counted_answers(attempts, reports, bank_exercise_ids, untrusted_ai_exercise_ids)
+    counted_answers = keep_counted_answers(attempts, reports, bank_sentence_keys, untrusted_ai_exercise_ids)
     stats = skill_stats(counted_answers, attempts, now)
 
     attempts_before = attempts[attempts["first_submission_id"] != first_submission_id]
-    counted_answers_before = keep_counted_answers(attempts_before, reports, bank_exercise_ids,
+    counted_answers_before = keep_counted_answers(attempts_before, reports, bank_sentence_keys,
                                                   untrusted_ai_exercise_ids)
     stats_before = skill_stats(counted_answers_before, attempts_before, now)
     status_change = make_status_change_line(skill_id, get_skill_status(stats_before, skill_id),
                                             get_skill_status(stats, skill_id))
 
-    seen_line = make_seen_line(find_early_bank_repeat(attempts, bank_exercise_ids, first_submission_id))
+    seen_line = make_seen_line(find_early_bank_repeat(attempts, bank_sentence_keys, first_submission_id))
 
     if seen_line == "" and was_graded_by_untrusted_ai(attempts, untrusted_ai_exercise_ids, first_submission_id):
         seen_line = AI_NOT_COUNTED_LINE

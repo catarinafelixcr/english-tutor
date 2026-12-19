@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 import pytest
 
-from tutor import db, fixed_bank, mastery
+from tutor import db, fix_error, fixed_bank, mastery
 from tutor.schemas import Attempt, Exercise, ProblemReport
 
 NOW = datetime(2026, 12, 20, 12, 0, 0, tzinfo=timezone.utc)
@@ -49,12 +49,25 @@ def make_reports(report_rows=()):
     return pd.DataFrame(list(report_rows), columns=["exercise_id", "submission_id", "kind"])
 
 
+def make_bank_sentence_keys(bank_exercise_ids):
+    # Each exercise id is its own sentence. A dict is used as it is (the same sentence in several exercise types).
+    if isinstance(bank_exercise_ids, dict):
+        return bank_exercise_ids
+
+    bank_sentence_keys = {}
+
+    for exercise_id in bank_exercise_ids:
+        bank_sentence_keys[exercise_id] = "sentence " + str(exercise_id)
+
+    return bank_sentence_keys
+
+
 def compute_stats(fake_attempts, reports=None, bank_exercise_ids=(), untrusted_ai_exercise_ids=()):
     if reports is None:
         reports = make_reports()
 
     attempts = fake_attempts.table()
-    counted_answers = mastery.keep_counted_answers(attempts, reports, list(bank_exercise_ids),
+    counted_answers = mastery.keep_counted_answers(attempts, reports, make_bank_sentence_keys(bank_exercise_ids),
                                                    list(untrusted_ai_exercise_ids))
 
     return mastery.skill_stats(counted_answers, attempts, NOW)
@@ -185,6 +198,44 @@ def test_a_bank_item_seen_again_after_8_days_counts():
     fake_attempts.add("adjective_position", "correct", days_ago=2, exercise_id=7)
 
     assert get_skill_row(compute_stats(fake_attempts, bank_exercise_ids=[7]), "adjective_position")["answers"] == 2
+
+
+# The same sentence in two exercise types (my rule, 2026-12-19): 7 = fill the gap, 70 = its fix-the-error copy.
+SAME_SENTENCE = {7: "she goes to work.", 70: "she goes to work.", 8: "another sentence."}
+
+
+@pytest.mark.parametrize("first_exercise_id, second_exercise_id", [(7, 70), (70, 7)])
+def test_a_bank_sentence_seen_in_another_type_3_days_ago_does_not_count(first_exercise_id, second_exercise_id):
+    fake_attempts = FakeAttempts()
+    fake_attempts.add("present_simple", "wrong", days_ago=5, exercise_id=first_exercise_id)
+    second_submission = fake_attempts.add("present_simple", "correct", days_ago=2, exercise_id=second_exercise_id)
+
+    row = get_skill_row(compute_stats(fake_attempts, bank_exercise_ids=SAME_SENTENCE), "present_simple")
+
+    assert row["answers"] == 1
+    assert row["score"] == 0.0
+    assert mastery.find_early_bank_repeat(fake_attempts.table(), SAME_SENTENCE, second_submission) == 3
+
+
+def test_a_bank_sentence_seen_in_another_type_8_days_ago_counts():
+    fake_attempts = FakeAttempts()
+    fake_attempts.add("present_simple", "wrong", days_ago=10, exercise_id=7)
+    second_submission = fake_attempts.add("present_simple", "correct", days_ago=2, exercise_id=70)
+
+    row = get_skill_row(compute_stats(fake_attempts, bank_exercise_ids=SAME_SENTENCE), "present_simple")
+
+    assert row["answers"] == 2
+    assert mastery.find_early_bank_repeat(fake_attempts.table(), SAME_SENTENCE, second_submission) is None
+
+
+def test_another_bank_sentence_of_the_same_skill_still_counts():
+    fake_attempts = FakeAttempts()
+    fake_attempts.add("present_simple", "wrong", days_ago=2, exercise_id=7)
+    fake_attempts.add("present_simple", "correct", days_ago=1, exercise_id=8)
+
+    row = get_skill_row(compute_stats(fake_attempts, bank_exercise_ids=SAME_SENTENCE), "present_simple")
+
+    assert row["answers"] == 2
 
 
 def test_the_7_days_start_from_the_last_time_i_saw_it_even_when_that_time_did_not_count():
@@ -347,6 +398,48 @@ def test_load_skill_stats_reads_the_database_and_keeps_every_row(tmp_path):
     assert len(db.get_attempts(None, database_path)) == 3
 
 
+def test_one_bank_sentence_has_one_key_in_every_exercise_type(tmp_path):
+    # Fill the gap, its fix-the-error copy and an old word-order copy: the same key. A Gemini sentence has no key.
+    database_path = tmp_path / "tutor.db"
+    db.init_db(database_path)
+    gap_id, gap_exercise = fixed_bank.get_current_bank_exercises("adjective_position", database_path)[0]
+    fix_error_id = db.save_exercise(fix_error.make_fix_error_copy(gap_exercise), database_path)
+
+    word_order_copy = gap_exercise.model_copy()
+    word_order_copy.exercise_type = "word_order"
+    word_order_copy.prompt_text = "red / I / for / peppers"
+    word_order_copy.expected_answer = fix_error.make_right_sentence(gap_exercise)
+    word_order_copy.model = "word_order_from_bank"
+    word_order_id = db.save_exercise(word_order_copy, database_path)
+
+    gemini_exercise = gap_exercise.model_copy()
+    gemini_exercise.model = "gemini"
+    gemini_exercise.prompt_version = "gap_exercise_batch@123456"
+    gemini_id = db.save_exercise(gemini_exercise, database_path)
+
+    bank_sentence_keys = fixed_bank.get_bank_sentence_keys(database_path)
+
+    assert bank_sentence_keys[gap_id] == bank_sentence_keys[fix_error_id] == bank_sentence_keys[word_order_id]
+    assert gemini_id not in bank_sentence_keys
+    assert len(set(bank_sentence_keys.values())) == len(fixed_bank.get_bank_exercises("adjective_position"))
+
+
+def test_the_fix_error_copy_of_a_sentence_seen_yesterday_does_not_count_and_says_so(tmp_path):
+    database_path = tmp_path / "tutor.db"
+    db.init_db(database_path)
+    gap_id, gap_exercise = fixed_bank.get_current_bank_exercises("adjective_position", database_path)[0]
+    fix_error_id = db.save_exercise(fix_error.make_fix_error_copy(gap_exercise), database_path)
+
+    save_answer(database_path, gap_id, "wrong", NOW - timedelta(days=1, hours=1))
+    second_submission = save_answer(database_path, fix_error_id, "correct", NOW)
+
+    after_answer = mastery.check_after_answer(second_submission, "adjective_position", database_path, NOW)
+    row = get_skill_row(mastery.load_skill_stats(database_path, NOW), "adjective_position")
+
+    assert after_answer["seen_line"] == "Seen 1 day ago: this answer does not count for your score."
+    assert row["answers"] == 1
+
+
 # ---------- recommend() (Part 2) ----------
 
 def make_stats(stats_rows):
@@ -401,7 +494,7 @@ def test_days_since_a_bank_item_was_seen(days_ago_before, days_ago_now, days_sin
     fake_attempts.add("adjective_position", "correct", days_ago=days_ago_before, exercise_id=7)
     this_submission = fake_attempts.add("adjective_position", "correct", days_ago=days_ago_now, exercise_id=7)
 
-    assert mastery.find_early_bank_repeat(fake_attempts.table(), [7], this_submission) == days_since_seen
+    assert mastery.find_early_bank_repeat(fake_attempts.table(), {7: "sentence"}, this_submission) == days_since_seen
 
 
 def test_no_seen_line_for_a_normal_exercise_or_a_first_time():
@@ -410,8 +503,8 @@ def test_no_seen_line_for_a_normal_exercise_or_a_first_time():
     normal_submission = fake_attempts.add("to_be", "correct", days_ago=2, exercise_id=7)
     first_time_submission = fake_attempts.add("adjective_position", "correct", days_ago=1, exercise_id=8)
 
-    assert mastery.find_early_bank_repeat(fake_attempts.table(), [8], normal_submission) is None
-    assert mastery.find_early_bank_repeat(fake_attempts.table(), [8], first_time_submission) is None
+    assert mastery.find_early_bank_repeat(fake_attempts.table(), {8: "sentence"}, normal_submission) is None
+    assert mastery.find_early_bank_repeat(fake_attempts.table(), {8: "sentence"}, first_time_submission) is None
 
 
 @pytest.mark.parametrize("days_since_seen, seen_line", [

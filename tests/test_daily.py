@@ -288,8 +288,9 @@ def test_the_streak_text(streak, text):
     assert daily.make_streak_text(streak) == text
 
 
-def test_home_has_a_start_practice_button_and_no_step_numbers(database_path):
+def test_home_has_a_start_practice_button_and_no_step_numbers(database_path, monkeypatch):
     # Browser test, 2026-12-19: one clear way in, and no developer text like "Review comes in Step 7".
+    monkeypatch.setattr(db, "DEFAULT_DATABASE_PATH", database_path)
     page = open_home_page()
     captions = []
 

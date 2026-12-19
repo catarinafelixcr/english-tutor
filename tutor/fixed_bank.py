@@ -15,7 +15,7 @@ The exercise I answered last never comes straight back, when there is another on
 
 import json
 
-from tutor import db, help_ladder, prompts, skills
+from tutor import db, grading, help_ladder, prompts, skills
 from tutor.fixed_bank_more import (
     ADVERB_BANK,
     ADVERB_WHY_TEMPLATES,
@@ -1193,6 +1193,25 @@ def get_current_bank_exercises(skill_id, database_path=db.DEFAULT_DATABASE_PATH)
             current_exercises.append((exercise_id, exercise))
 
     return current_exercises
+
+
+def get_bank_sentence_keys(database_path=db.DEFAULT_DATABASE_PATH):
+    # exercise id → the finished right sentence, for every exercise made from a bank sentence: the gap item, its
+    # fix-the-error copy and the old word-order copies. The same sentence has the same key in every exercise type, so
+    # mastery can say "I saw it 3 days ago" (my rule, 2026-12-19).
+    bank_sentence_keys = {}
+
+    for exercise_id, exercise_type, prompt_text, expected_answer in db.get_sentences_by_prompt_name(BANK_MODEL,
+                                                                                                  database_path):
+        # Word order: the prompt is the mixed words, and the expected answer is already the whole sentence.
+        if exercise_type == "word_order":
+            right_sentence = expected_answer
+        else:
+            right_sentence = grading.build_sentence_with_answer(prompt_text, expected_answer)
+
+        bank_sentence_keys[exercise_id] = " ".join(right_sentence.lower().split())
+
+    return bank_sentence_keys
 
 
 def was_wrong(last_first_try):

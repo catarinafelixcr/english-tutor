@@ -909,6 +909,22 @@ def test_fix_error_the_right_sentence_is_correct_and_saved(database_path, monkey
     assert count_attempts(database_path) == 1
 
 
+def test_fix_error_of_a_bank_sentence_seen_in_fill_the_gap_shows_the_seen_line(database_path, monkeypatch):
+    # The 7-day rule works across exercise types (my rule, 2026-12-19).
+    install_fake_ask(monkeypatch, [])
+    two_days_ago = datetime.now(timezone.utc) - timedelta(days=2, hours=1)
+
+    for exercise_id, exercise in fixed_bank.get_current_bank_exercises("possessive_pronouns", database_path):
+        save_first_answer(database_path, exercise_id, "possessive_pronouns", "correct", two_days_ago)
+
+    page = open_fix_error_page("possessive_pronouns")
+
+    answer(page, fix_error.make_right_sentence(page.session_state["practice_exercise"]))
+
+    assert ":material/check: **Correct.**" in get_page_text(page)
+    assert "Seen 2 days ago: this answer does not count for your score." in get_caption_text(page)
+
+
 def test_fix_error_the_unchanged_sentence_is_wrong_by_code(database_path, monkeypatch):
     fake_ask = install_fake_ask(monkeypatch, [])
     page = open_fix_error_page("possessive_pronouns")

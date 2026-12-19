@@ -761,17 +761,17 @@ def get_exercise_ids_by_type(exercise_type, database_path=DEFAULT_DATABASE_PATH)
     return exercise_ids
 
 
-def get_exercise_ids_by_model(model, database_path=DEFAULT_DATABASE_PATH):
-    # The ids of every exercise made by one "model", reported or not (mastery uses it for the fixed bank).
+def get_sentences_by_prompt_name(prompt_name, database_path=DEFAULT_DATABASE_PATH):
+    # (id, exercise type, prompt text, expected answer) of every exercise whose prompt version starts with this name
+    # ("fixed_bank@..."), reported or not. A copy keeps the version of its source, so the copies are found too.
+    query = """
+    SELECT id, exercise_type, prompt_text, expected_answer FROM exercises
+    WHERE substr(prompt_version, 1, ?) = ? ORDER BY id
+    """
+    version_start = prompt_name + "@"
+
     with connect(database_path) as connection:
-        id_rows = connection.execute("SELECT id FROM exercises WHERE model = ? ORDER BY id", (model,)).fetchall()
-
-    exercise_ids = []
-
-    for id_row in id_rows:
-        exercise_ids.append(id_row[0])
-
-    return exercise_ids
+        return connection.execute(query, (len(version_start), version_start)).fetchall()
 
 
 def get_last_first_tries(exercise_ids, database_path=DEFAULT_DATABASE_PATH):
