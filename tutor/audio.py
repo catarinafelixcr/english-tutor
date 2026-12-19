@@ -8,6 +8,7 @@ depends on the browser: some browsers have few English voices, and then the brow
 
 import json
 
+import streamlit as st
 import streamlit.components.v1 as components
 
 from tutor import db
@@ -115,3 +116,97 @@ def listen_button(text, database_path=db.DEFAULT_DATABASE_PATH):
 
     language_code = VOICE_LANGUAGE_CODES[get_voice(database_path)]
     components.html(make_listen_html(text, language_code), height=BUTTON_FRAME_HEIGHT)
+
+
+# ---------- the player of the Listening page (2026-12-19) ----------
+
+# The Listen button above cannot tell Python anything. This one can: it is Streamlit's own two-way component
+# (st.components.v2, no new library), so the page knows how many times I pressed Play. The sentence goes in as data,
+# never as HTML, and is not written on the page.
+PLAYER_HTML = """<div class="player">
+<button id="play_normal">Play</button>
+<button id="play_slow">Play slowly</button>
+<span id="play_message"></span>
+</div>"""
+
+PLAYER_CSS = """
+.player { font-family: var(--st-font); }
+button { background: #FFFFFF; color: #1F2328; border: 1px solid #D0D3D8; border-radius: 0.5rem;
+         padding: 0.35rem 1.1rem; margin-right: 0.5rem; font-size: 1rem; cursor: pointer; }
+button:focus-visible { outline: 2px solid #1F2328; }
+#play_message { color: #6B6F76; font-size: 0.85rem; }
+"""
+
+PLAYER_JAVASCRIPT = """
+export default function(component) {
+    const { data, parentElement, setStateValue } = component;
+
+    // Streamlit calls this function again after every change on the page. The counts stay on the element, and start
+    // again only for a new exercise.
+    if (parentElement.exerciseKey !== data.exercise_key) {
+        parentElement.exerciseKey = data.exercise_key;
+        parentElement.playCounts = { normal: 0, slow: 0 };
+    }
+
+    function chooseVoice() {
+        const voices = window.speechSynthesis.getVoices();
+        const exactVoice = voices.find(voice => voice.lang.replace("_", "-") === data.language_code);
+
+        return exactVoice || voices.find(voice => voice.lang.startsWith("en"));
+    }
+
+    function play(speed, rate) {
+        if (!("speechSynthesis" in window)) {
+            parentElement.querySelector("#play_message").textContent = "This browser cannot read text aloud.";
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(data.text);
+        utterance.lang = data.language_code;
+        utterance.rate = rate;
+        const voice = chooseVoice();
+
+        if (voice) {
+            utterance.voice = voice;
+        }
+
+        window.speechSynthesis.speak(utterance);
+        parentElement.playCounts[speed] += 1;
+        setStateValue("plays", { ...parentElement.playCounts });
+    }
+
+    // The first call makes the browser load its voices, so they are ready for the first click.
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+    }
+
+    parentElement.querySelector("#play_normal").onclick = () => play("normal", data.normal_rate);
+    parentElement.querySelector("#play_slow").onclick = () => play("slow", data.slow_rate);
+}
+"""
+
+
+def read_play_counts(component_state):
+    # The counts the browser sent, as {"normal": 2, "slow": 1}. Nothing sent yet = zero plays.
+    plays = component_state.get("plays")
+
+    if not plays:
+        return {"normal": 0, "slow": 0}
+
+    return {"normal": int(plays["normal"]), "slow": int(plays["slow"])}
+
+
+def do_nothing():
+    # Streamlit gives back a state value only when it has a callback. The page reads the value itself.
+    return
+
+
+def play_button(text, exercise_key, database_path=db.DEFAULT_DATABASE_PATH):
+    # Draws Play and Play slowly, with no text on the page. Returns how many times each one was pressed.
+    player = st.components.v2.component("listening_player", html=PLAYER_HTML, css=PLAYER_CSS, js=PLAYER_JAVASCRIPT)
+    player_data = {"text": text, "language_code": VOICE_LANGUAGE_CODES[get_voice(database_path)],
+                   "exercise_key": exercise_key, "normal_rate": NORMAL_RATE, "slow_rate": SLOW_RATE}
+    component_state = player(data=player_data, key="player_" + exercise_key, on_plays_change=do_nothing)
+
+    return read_play_counts(component_state)

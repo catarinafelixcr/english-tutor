@@ -196,7 +196,7 @@ def save_missing_fix_error_exercises(database_path=db.DEFAULT_DATABASE_PATH):
     # Safe to run many times. Returns the number of new copies.
     saved_keys = get_saved_copy_keys(database_path)
     sources = get_bank_sources() + get_gemini_sources(database_path)
-    new_copy_count = 0
+    new_copies = []
 
     for source_exercise in sources:
         copy_key = (source_exercise.skill_id, source_exercise.prompt_text)
@@ -204,11 +204,10 @@ def save_missing_fix_error_exercises(database_path=db.DEFAULT_DATABASE_PATH):
         if copy_key in saved_keys or not can_become_fix_error(source_exercise):
             continue
 
-        db.save_exercise(make_fix_error_copy(source_exercise), database_path)
+        new_copies.append(make_fix_error_copy(source_exercise))
         saved_keys.add(copy_key)
-        new_copy_count = new_copy_count + 1
 
-    return new_copy_count
+    return len(db.save_exercises(new_copies, database_path))
 
 
 def get_offered_skill_ids(database_path=db.DEFAULT_DATABASE_PATH):

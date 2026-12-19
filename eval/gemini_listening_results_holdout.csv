@@ -1,0 +1,17 @@
+row_id,learner_answer,gold_verdict,verdict,reason,model,prompt_version
+l28,a soup of vegetables,correct,correct,The speaker made a big pot of vegetable soup.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l29,chicken soup,wrong,wrong,The text says the speaker made vegetable soup.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l30,below a big tree,correct,correct,The text says they sat under a tall tree.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l31,in the car,wrong,wrong,The text says they sat under a tall tree.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l32,a woman in the reception,partial,wrong,The text says that a friendly clerk gave the speaker a room key.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l33,the guy of the reception desk,correct,correct,The friendly clerk gave the speaker a room key.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l34,they smile,correct,correct,The client smiled when the team showed the profits.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l35,they were angry,wrong,wrong,The text says the client smiled when the team showed the profits.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l36,in a restaurant,wrong,wrong,The speaker met friends at the local park.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l37,in the park near home,correct,correct,The speaker met friends at the local park.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l38,a postcard,correct,correct,The speaker bought a small postcard in the gift shop.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l39,a painting,wrong,wrong,The text says the speaker bought a postcard in the gift shop.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l40,problems during the tests,partial,partial,The migration missed its deadline because of unexpected server crashes during load testing.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l41,security holes,wrong,wrong,The text states that unexpected server crashes during load testing caused the migration delays.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l42,she need help,partial,partial,The neighbour knocked on the door to ask for help with her television.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l43,to ask help with the television,correct,correct,The neighbour knocked on the front door to ask for help with her television.,gemini-3.5-flash-lite,listening_grade@7bfe23

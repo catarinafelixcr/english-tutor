@@ -1176,9 +1176,13 @@ def save_missing_bank_exercises(skill_id, database_path=db.DEFAULT_DATABASE_PATH
     # with no report, and comes back (bug found on 2026-12-05).
     saved_versions = db.get_prompt_versions_by_model(skill_id, BANK_MODEL, database_path)
 
+    missing_exercises = []
+
     for exercise in get_bank_exercises(skill_id):
         if exercise.prompt_version not in saved_versions:
-            db.save_exercise(exercise, database_path)
+            missing_exercises.append(exercise)
+
+    db.save_exercises(missing_exercises, database_path)
 
 
 def get_current_bank_exercises(skill_id, database_path=db.DEFAULT_DATABASE_PATH):

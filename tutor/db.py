@@ -164,6 +164,17 @@ CREATE TABLE IF NOT EXISTS settings (
     value       TEXT NOT NULL,
     updated_at  TEXT NOT NULL
 );
+
+-- Step 5 (2026-12-19). A NEW table: no migration. What a listening answer has and the other answers do not: how many
+-- times I pressed Play, and the words I missed (a JSON list; vocabulary for Review, Step 7). One row per submission.
+CREATE TABLE IF NOT EXISTS listening_results (
+    submission_id  TEXT PRIMARY KEY,
+    exercise_id    INTEGER NOT NULL REFERENCES exercises (id),
+    normal_plays   INTEGER NOT NULL,
+    slow_plays     INTEGER NOT NULL,
+    missed_words   TEXT NOT NULL DEFAULT '[]',
+    created_at     TEXT NOT NULL
+);
 """
 
 def confirm_list_traps(connection):
@@ -363,8 +374,7 @@ def init_db(database_path=DEFAULT_DATABASE_PATH):
 
 # ---------- saving ----------
 
-def save_exercise(exercise, database_path=DEFAULT_DATABASE_PATH):
-    # Returns the id of the new row.
+def make_exercise_values(exercise):
     if not isinstance(exercise, Exercise):
         raise TypeError("save_exercise() needs an Exercise model, not " + type(exercise).__name__)
 
@@ -373,18 +383,37 @@ def save_exercise(exercise, database_path=DEFAULT_DATABASE_PATH):
     # A list cannot go in one SQLite column, so it is saved as JSON text: ["is working", "'s working"]
     accepted_answers_text = json.dumps(exercise.accepted_answers, ensure_ascii=False)
 
-    exercise_values = (
+    return (
         exercise.section, exercise.exercise_type, exercise.skill_id, exercise.level, exercise.topic, exercise.sub_topic,
         exercise.prompt_text, exercise.expected_answer, accepted_answers_text, exercise.hint, exercise.trap,
         exercise.trap_why, int(exercise.trap_confirmed), exercise.model, exercise.prompt_version,
         to_iso_text(created_at),
     )
 
-    with connect(database_path) as connection:
-        cursor = connection.execute(INSERT_EXERCISE_SQL, exercise_values)
-        new_exercise_id = cursor.lastrowid
 
-    return new_exercise_id
+def save_exercise(exercise, database_path=DEFAULT_DATABASE_PATH):
+    # Returns the id of the new row.
+    return save_exercises([exercise], database_path)[0]
+
+
+def save_exercises(exercise_list, database_path=DEFAULT_DATABASE_PATH):
+    # Saves many exercises in ONE transaction (all or none) and returns their ids, in order. One transaction each made
+    # the first opening of Fix the error wait 7 seconds for 1,120 copies (2026-12-19).
+    all_exercise_values = []
+
+    for exercise in exercise_list:
+        all_exercise_values.append(make_exercise_values(exercise))
+
+    if len(all_exercise_values) == 0:
+        return []
+
+    new_exercise_ids = []
+
+    with connect(database_path) as connection:
+        for exercise_values in all_exercise_values:
+            new_exercise_ids.append(connection.execute(INSERT_EXERCISE_SQL, exercise_values).lastrowid)
+
+    return new_exercise_ids
 
 
 def submission_is_saved(connection, submission_id):
@@ -729,6 +758,55 @@ def save_notice_shown(skill_id, kind, day, database_path=DEFAULT_DATABASE_PATH):
 
     with connect(database_path) as connection:
         connection.execute(query, (skill_id, kind, day, to_iso_text(utc_now())))
+
+
+# ---------- listening (Step 5) ----------
+
+def save_listening_result(submission_id, exercise_id, normal_plays, slow_plays, missed_words,
+                          database_path=DEFAULT_DATABASE_PATH):
+    # A second save of the same submission changes nothing.
+    query = ("INSERT OR IGNORE INTO listening_results (submission_id, exercise_id, normal_plays, slow_plays, "
+             "missed_words, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    result_values = (submission_id, exercise_id, normal_plays, slow_plays,
+                     json.dumps(missed_words, ensure_ascii=False), to_iso_text(utc_now()))
+
+    with connect(database_path) as connection:
+        connection.execute(query, result_values)
+
+
+def get_listening_results(database_path=DEFAULT_DATABASE_PATH):
+    # A DataFrame, one row per listening answer; missed_words is a list again.
+    with connect(database_path) as connection:
+        results = pd.read_sql_query("SELECT * FROM listening_results ORDER BY created_at, submission_id", connection)
+
+    results["missed_words"] = results["missed_words"].map(json.loads)
+
+    return results
+
+
+def get_listening_exercises(prompt_name, database_path=DEFAULT_DATABASE_PATH):
+    # Every listening exercise of one kind (the name of the prompt that wrote it), oldest first, as a list of
+    # (exercise id, Exercise, was it answered or reported as bad).
+    query = """
+    SELECT *, EXISTS (SELECT 1 FROM attempts WHERE attempts.exercise_id = exercises.id)
+              OR EXISTS (SELECT 1 FROM problem_reports
+                         WHERE problem_reports.exercise_id = exercises.id AND problem_reports.kind = 'bad_sentence')
+              AS is_used
+    FROM exercises
+    WHERE section = 'listening' AND substr(prompt_version, 1, ?) = ? ORDER BY id
+    """
+    version_start = prompt_name + "@"
+
+    with connect(database_path) as connection:
+        connection.row_factory = sqlite3.Row
+        exercise_rows = connection.execute(query, (len(version_start), version_start)).fetchall()
+
+    listening_exercises = []
+
+    for exercise_row in exercise_rows:
+        listening_exercises.append((exercise_row["id"], row_to_exercise(exercise_row), bool(exercise_row["is_used"])))
+
+    return listening_exercises
 
 
 def get_skill_ids_by_type(exercise_type, database_path=DEFAULT_DATABASE_PATH):

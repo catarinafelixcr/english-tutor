@@ -41,6 +41,19 @@ def make_wrong_attempt(exercise_id, skill_id):
                    model="fake-test-model", prompt_version="fake_prompt@000000")
 
 
+def test_many_exercises_are_saved_together_or_not_at_all(database_path):
+    exercise_ids = db.save_exercises([make_exercise("to_be"), make_exercise("articles_a_an")], database_path)
+
+    assert db.get_exercise(exercise_ids[0], database_path).skill_id == "to_be"
+    assert db.get_exercise(exercise_ids[1], database_path).skill_id == "articles_a_an"
+    assert db.save_exercises([], database_path) == []
+
+    with pytest.raises(TypeError):
+        db.save_exercises([make_exercise("to_be"), "not an exercise"], database_path)
+
+    assert count_rows(database_path, "exercises") == 2
+
+
 def count_rows(database_path, table_name):
     with db.connect(database_path) as connection:
         row_count = connection.execute("SELECT COUNT(*) FROM " + table_name).fetchone()[0]

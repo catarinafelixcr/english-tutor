@@ -278,7 +278,7 @@ def get_saved_keys(database_path):
 def save_missing_word_order_exercises(database_path=db.DEFAULT_DATABASE_PATH):
     # Safe to run many times. Returns the number of new exercises.
     saved_keys = get_saved_keys(database_path)
-    new_exercise_count = 0
+    new_exercises = []
 
     for word_order_exercise in make_written_exercises():
         exercise_key = (word_order_exercise.skill_id, word_order_exercise.expected_answer)
@@ -286,11 +286,10 @@ def save_missing_word_order_exercises(database_path=db.DEFAULT_DATABASE_PATH):
         if exercise_key in saved_keys:
             continue
 
-        db.save_exercise(word_order_exercise, database_path)
+        new_exercises.append(word_order_exercise)
         saved_keys.add(exercise_key)
-        new_exercise_count = new_exercise_count + 1
 
-    return new_exercise_count
+    return len(db.save_exercises(new_exercises, database_path))
 
 
 def get_next_word_order_exercise(level, skill_id=None, database_path=db.DEFAULT_DATABASE_PATH,

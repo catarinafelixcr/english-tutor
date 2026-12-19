@@ -946,6 +946,55 @@ class WordOrderBatch(BaseModel):
         return self
 
 
+# ---------- AI answers: Listening (Step 5, 2026-12-19) ----------
+
+class DictationBatch(BaseModel):
+    """The sentences of one dictation batch. The code checks each sentence alone (tutor/listening.py)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sentences: list[str] = Field(min_length=1)
+
+
+class ListeningTextRawItem(BaseModel):
+    """A short text to hear and one question about it, as the AI wrote it. The code checks each item alone."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    text: str
+    question: str
+    expected_answer: str
+    # The sentence of the text that gives the answer, word for word. The code checks it is really in the text.
+    proof_sentence: str
+
+
+class ListeningTextBatch(BaseModel):
+    """The short texts of one batch."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[ListeningTextRawItem] = Field(min_length=1)
+
+
+class ListeningFact(BaseModel):
+    """One fact of the model answer, and what my answer says about it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fact: str = Field(min_length=1)
+    learner: Literal["said", "less_exact", "missing", "different"]
+
+
+class ListeningGrade(BaseModel):
+    """My answer to a question about a text I heard, fact by fact. The CODE makes the verdict from the facts
+    (listening.choose_question_verdict): asked for a verdict, the AI called half an answer correct."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    facts: list[ListeningFact] = Field(min_length=1)
+    reason: str = Field(min_length=1)
+
+
 # ---------- AI answers: checking a free text (Step 4, Writing, 2026-12-16) ----------
 
 class WritingMistake(BaseModel):

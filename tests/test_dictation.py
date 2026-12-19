@@ -84,4 +84,16 @@ def test_the_missed_words_are_the_wrong_and_missing_ones_once_each():
 def test_the_marks_use_red_only_for_my_words_and_green_only_for_the_right_ones():
     markdown = dictation.make_comparison_markdown("I missed the bus", "I mist bus today")
 
-    assert markdown == "I :red[~~mist~~] :green[**missed**] :green[**the**] bus :red[~~today~~]"
+    assert markdown == "I :red[~~mist~~] :green[**missed the**] bus :red[~~today~~]"
+
+
+def test_the_missed_words_keep_their_capital_letters_except_the_first_word():
+    assert dictation.get_missed_words("My friend and I left on Friday", "") == ["my", "friend", "and", "I", "left",
+                                                                                "on", "Friday"]
+    assert dictation.get_missed_words("I'm late", "late") == ["I'm"]
+
+
+def test_mistakes_side_by_side_make_one_mark():
+    marked_text = dictation.make_comparison_markdown("My tooth hurts today", "Can you help today")
+
+    assert marked_text == ":red[~~Can you help~~] :green[**My tooth hurts**] today"

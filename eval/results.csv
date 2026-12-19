@@ -8,3 +8,7 @@ date_utc,eval_set,model,prompt_version,effort,split,rows,agreement,kappa,agreeme
 2026-12-07T18:56:25+00:00,gap,gemini-3.5-flash-lite,gap_grade@118f33,low,holdout,13,0.8461538461538461,0.7045454545454545,0.8461538461538461,0.43478260869565205
 2026-12-07T18:59:45+00:00,gap,gemini-3.5-flash-lite,gap_grade@118f33,low,holdout,15,0.8666666666666667,0.7520661157024794,0.8666666666666667,0.5945945945945947
 2026-12-18T09:39:16+00:00,writing,gemini-3.5-flash-lite,writing_check@86f3bf,low,all,20,0.95,,,
+2026-12-19T13:45:35+00:00,listening,gemini-3.5-flash-lite,listening_grade@511f45,low,dev,27,0.8148148148148148,,,
+2026-12-19T13:48:42+00:00,listening,gemini-3.5-flash-lite,listening_grade@14dbfa,low,dev,27,0.8518518518518519,,,
+2026-12-19T13:51:49+00:00,listening,gemini-3.5-flash-lite,listening_grade@7bfe23,low,dev,27,0.8888888888888888,,,
+2026-12-19T13:53:42+00:00,listening,gemini-3.5-flash-lite,listening_grade@7bfe23,low,holdout,16,0.9375,,,

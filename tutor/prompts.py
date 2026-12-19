@@ -786,3 +786,132 @@ def add_writing_retry_note(prompt_text, bad_quotes):
         quoted_texts.append('"' + bad_quote + '"')
 
     return prompt_text + WRITING_CHECK_RETRY_NOTE_TEMPLATE.format(bad_quotes=", ".join(quoted_texts))
+
+
+# ---------- Listening (Step 5, 2026-12-19) ----------
+
+DICTATION_PROMPT_NAME = "dictation_batch"
+
+DICTATION_TEMPLATE = """Write {sentence_count} English sentences for a dictation. A learner hears each sentence, read
+by a computer voice, and types every word. The learner does not see the sentence.
+
+Level (CEFR): {level}
+Topic: {topic}
+
+Write exactly one sentence for each situation below, in this order:
+{situations}
+
+Sentences already used. Do not repeat them or write very similar ones:
+{sentences_to_avoid}
+
+Rules for every sentence:
+- One sentence that a person would really say or write in this situation, {minimum_words} to {maximum_words} words.
+- Vocabulary and grammar at the {level} level or easier. The sentence must make sense alone, with no context.
+- Every word must be clear by ear: if two words sound the same, the rest of the sentence must show which one it is.
+- No names of people, places, companies or products. No abbreviations (not "SQL", not "Mr").
+- No digits: write numbers as words. No quotation marks, brackets, colons, semicolons, hyphens or dashes.
+- Apostrophes are allowed and needed: "today's meeting", "let's go", "we're late". Use contractions where a person
+  would say them.
+- Days, months, languages and nationalities start with a capital letter: "on Friday", "in March".
+- End with a full stop, or with a question mark for a question.
+- Start the sentences in different ways. Do not start more than two with "I" or "The".
+"""
+
+LISTENING_TEXT_PROMPT_NAME = "listening_text_batch"
+
+LISTENING_TEXT_TEMPLATE = """Write {text_count} short English texts for a listening exercise. A learner hears each text,
+read by a computer voice, then reads ONE question and types a short answer. The learner does not see the text.
+
+Level (CEFR): {level}
+Topic: {topic}
+
+Write exactly one text for each situation below, in this order:
+{situations}
+
+Questions already used. Do not repeat them:
+{questions_to_avoid}
+
+Rules for every text:
+- Exactly 3 sentences, {minimum_words} to {maximum_words} words in all. Together they tell one small story or message.
+- ONE person speaks in the whole text: a voice message, an announcement or a short story. Never a dialogue.
+- Natural spoken English, at the {level} level or easier. Tell things that already happened in the past tense.
+- Apostrophes are allowed and needed: "today's meeting", "let's go", "we're late". Use contractions where a person
+  would say them.
+- Days, months, languages and nationalities start with a capital letter: "on Friday", "in March".
+- No names of people, places, companies or products. No abbreviations (not "SQL", not "Mr").
+- No digits: write numbers as words. No quotation marks, brackets, colons, semicolons, hyphens or dashes.
+
+Rules for every question:
+- It asks about the meaning (who, what, where, when, why or how), never about grammar.
+- Never a question with the answer yes or no, and never a choice between two things.
+- The text gives exactly ONE answer, in one sentence. Nothing else in the text could be an answer too.
+- Call the speaker "the speaker" in the question, never "you" or "I".
+- A person who did not hear the text cannot guess the answer, and the question does not give it away.
+- expected_answer: the shortest complete answer, 1 to 10 words.
+- proof_sentence: the sentence of the text that gives the answer, copied word for word.
+"""
+
+LISTENING_GRADE_PROMPT_NAME = "listening_grade"
+
+LISTENING_GRADE_TEMPLATE = """A Portuguese learner of English heard this text and answered one question about it. Find
+out what the learner UNDERSTOOD. This is a listening exercise, not a grammar exercise.
+
+Text: {text}
+Question: {question}
+Model answer: {expected_answer}
+The learner's answer: {learner_answer}
+
+Grammar and spelling mistakes never matter. Other words with the same meaning are always fine.
+
+facts: split the model answer into the facts the question asks for, usually 1 or 2. Two examples: "in June, after the
+exams" has 2 facts ("in June", "after the exams"); "cheap and near the station" has 2 facts ("cheap", "near the
+station"). Never make a fact from a word that only describes a thing: "a small red sports car" has 1 fact, "a car",
+because the learner understood the main thing. Leave the describing words out of the fact.
+For each fact, say what the learner's answer does with it:
+- "said": the learner says this fact, in any words. Everyday words for the same event count too ("it broke" for "it
+  failed").
+- "less_exact": what the learner says is true in the text, but bigger or vaguer than the fact ("in the house" for "in
+  the kitchen").
+- "missing": the learner says nothing about this fact.
+- "different": the learner says another thing, person, place, time or reason instead, even a similar one ("a sports
+  bike" for "a sports car": the thing is different), or the opposite.
+
+reason: one short, calm sentence in simple English that says what the text really says. No praise words, no exclamation
+marks, nothing about grammar or spelling.
+"""
+
+
+def make_numbered_lines(texts):
+    numbered_lines = []
+
+    for position, text in enumerate(texts):
+        numbered_lines.append(str(position + 1) + ". " + text)
+
+    return "\n".join(numbered_lines)
+
+
+def build_dictation_prompt(level, topic, sub_topics, word_limits, sentences_to_avoid):
+    minimum_words, maximum_words = word_limits
+    prompt_text = DICTATION_TEMPLATE.format(sentence_count=len(sub_topics), level=level, topic=topic,
+                                            situations=make_numbered_lines(sub_topics), minimum_words=minimum_words,
+                                            maximum_words=maximum_words,
+                                            sentences_to_avoid=make_sentences_to_avoid_text(sentences_to_avoid))
+
+    return prompt_text, make_prompt_version(DICTATION_PROMPT_NAME, DICTATION_TEMPLATE)
+
+
+def build_listening_text_prompt(level, topic, sub_topics, word_limits, questions_to_avoid):
+    minimum_words, maximum_words = word_limits
+    prompt_text = LISTENING_TEXT_TEMPLATE.format(text_count=len(sub_topics), level=level, topic=topic,
+                                                 situations=make_numbered_lines(sub_topics),
+                                                 minimum_words=minimum_words, maximum_words=maximum_words,
+                                                 questions_to_avoid=make_sentences_to_avoid_text(questions_to_avoid))
+
+    return prompt_text, make_prompt_version(LISTENING_TEXT_PROMPT_NAME, LISTENING_TEXT_TEMPLATE)
+
+
+def build_listening_grade_prompt(text, question, expected_answer, learner_answer):
+    prompt_text = LISTENING_GRADE_TEMPLATE.format(text=text, question=question, expected_answer=expected_answer,
+                                                  learner_answer=learner_answer)
+
+    return prompt_text, make_prompt_version(LISTENING_GRADE_PROMPT_NAME, LISTENING_GRADE_TEMPLATE)
