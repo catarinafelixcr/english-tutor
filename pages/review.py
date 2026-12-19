@@ -15,6 +15,11 @@ def open_the_next_review(due_exercise_ids):
     # A review opens on the page of its exercise: practice, listening or translate.
     section = db.get_exercise(exercise_id, db.DEFAULT_DATABASE_PATH).section
     st.session_state[section + "_review_id"] = exercise_id
+
+    # The page may still have this same sentence with its old result (the app stayed open since yesterday): start fresh.
+    if section + "_exercise_id" in st.session_state:
+        st.session_state[section + "_exercise_id"] = None
+
     st.switch_page("pages/" + section + ".py")
 
 

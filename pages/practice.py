@@ -806,8 +806,12 @@ else:
     if lesson_now is not None and chosen_skill_id != lesson_now["skill_id"]:
         st.session_state.practice_lesson = None
 
+    # A review I left halfway is still in the memory: it must not become a normal sentence.
+    exercise_now = st.session_state.practice_exercise
+    review_is_left = exercise_now is not None and exercise_now.section == srs.REVIEW_SECTION
+
     # A new filter = a new exercise. The old one, if unanswered, stays in the stock: nothing is lost.
-    if st.session_state.practice_filters != chosen_filters:
+    if st.session_state.practice_filters != chosen_filters or review_is_left:
         st.session_state.practice_filters = chosen_filters
         forget_current_exercise()
 

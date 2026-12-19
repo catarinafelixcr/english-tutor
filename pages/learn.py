@@ -8,7 +8,20 @@ The logic lives in tutor/lessons.py, tutor/card_view.py and tutor/mastery.py; th
 
 import streamlit as st
 
-from tutor import app_settings, audio, card_view, db, help_ladder, lessons, mastery, matching, skills, sorting, style
+from tutor import (
+    app_settings,
+    audio,
+    card_view,
+    db,
+    help_ladder,
+    lessons,
+    mastery,
+    matching,
+    review_view,
+    skills,
+    sorting,
+    style,
+)
 from tutor.style import escape_markdown
 
 EXPLANATION_LANGUAGES = app_settings.EXPLANATION_LANGUAGES
@@ -194,6 +207,7 @@ def draw_sorting(skill_id):
 
 
 def start_practice(skill_id, status):
+    review_view.stop_the_reviews("practice_review_id")
     st.session_state.practice_lesson = lessons.start_lesson(skill_id, status)
     st.switch_page("pages/practice.py")
 

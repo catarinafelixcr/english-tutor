@@ -807,10 +807,32 @@ def get_review(exercise_id, database_path=DEFAULT_DATABASE_PATH):
                                   (exercise_id,)).fetchone()
 
 
-def save_review_replacement(submission_id, skill_id, exercise_id, database_path=DEFAULT_DATABASE_PATH):
+def get_used_practice_exercises(database_path=DEFAULT_DATABASE_PATH):
+    # [(exercise id, Exercise)]: the Practice exercises I answered, or that stand for a mistake in Review.
+    query = """
+    SELECT * FROM exercises
+    WHERE section = 'practice' AND (id IN (SELECT exercise_id FROM attempts)
+                                    OR id IN (SELECT exercise_id FROM review_replacements))
+    """
+
     with connect(database_path) as connection:
-        connection.execute("INSERT INTO review_replacements (submission_id, skill_id, exercise_id, created_at) "
-                           "VALUES (?, ?, ?, ?)", (submission_id, skill_id, exercise_id, to_iso_text(utc_now())))
+        connection.row_factory = sqlite3.Row
+        exercise_rows = connection.execute(query).fetchall()
+
+    used_exercises = []
+
+    for exercise_row in exercise_rows:
+        used_exercises.append((exercise_row["id"], row_to_exercise(exercise_row)))
+
+    return used_exercises
+
+
+def save_review_replacement(submission_id, skill_id, exercise_id, database_path=DEFAULT_DATABASE_PATH):
+    # One sentence per mistake: a second save for the same mistake replaces the first.
+    with connect(database_path) as connection:
+        connection.execute("INSERT OR REPLACE INTO review_replacements "
+                           "(submission_id, skill_id, exercise_id, created_at) VALUES (?, ?, ?, ?)",
+                           (submission_id, skill_id, exercise_id, to_iso_text(utc_now())))
 
 
 def get_review_replacements(database_path=DEFAULT_DATABASE_PATH):

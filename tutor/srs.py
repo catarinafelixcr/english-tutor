@@ -12,14 +12,16 @@ past simple sentence), or an answer I saw (help step 4). Never a naturalness tip
 What comes back:
 - Practice, Listening and "Explain a word" (Translate, its rows have source "study"): the same exercise;
 - Writing, Translate and the conversations: never my old text, but a NEW gap sentence of the skill of each mistake,
-  from the stock. The table
-  review_replacements remembers which sentence stands for which mistake, so each mistake gets only one;
+  from the stock. The table review_replacements remembers which sentence stands for which mistake, so each mistake
+  gets only one;
+- a Practice sentence the app no longer uses (an old Gemini sentence of a skill that now has a reviewed bank, an old
+  version of a bank sentence): a new sentence too, so the mistake is not lost;
 - a word missed in a dictation also comes back alone, on a word card (tutor/word_cards.py).
 """
 
 from datetime import date, datetime, timedelta, timezone
 
-from tutor import capitalization_bank, db, fix_error, fixed_bank, help_ladder, mastery, skills, word_cards
+from tutor import capitalization_bank, db, fix_error, fixed_bank, help_ladder, mastery, skills, word_cards, word_order
 
 # Box → the days until the next review.
 BOX_DAYS = {1: 1, 2: 3, 3: 7, 4: 14, 5: 30}
@@ -111,6 +113,65 @@ def collect_events(first_tries):
     return events_by_exercise
 
 
+# ---------- sentences the app no longer uses ----------
+
+def is_retired(exercise, current_versions_by_skill):
+    # The same rule as Practice: it never shows these again, so Review must not either.
+    if exercise.exercise_type == "word_order":
+        return word_order.is_a_gap_bank_copy(exercise)
+
+    if exercise.exercise_type != "gap" or exercise.skill_id not in fixed_bank.FIXED_BANK_SKILL_IDS:
+        return False
+
+    if exercise.model != fixed_bank.BANK_MODEL:
+        return True
+
+    # Each bank is built only once per refresh: building it for every sentence was slow.
+    if exercise.skill_id not in current_versions_by_skill:
+        current_versions_by_skill[exercise.skill_id] = set(fixed_bank.get_current_versions(exercise.skill_id))
+
+    return exercise.prompt_version not in current_versions_by_skill[exercise.skill_id]
+
+
+def find_retired_ids(database_path):
+    current_versions_by_skill = {}
+    retired_ids = set()
+
+    for exercise_id, exercise in db.get_used_practice_exercises(database_path):
+        if is_retired(exercise, current_versions_by_skill):
+            retired_ids.add(exercise_id)
+
+    return retired_ids
+
+
+def find_last_mistakes_on_retired(first_tries, events_by_exercise, retired_ids):
+    # The submission id of my last mistake on each retired sentence that is still in the reviews (not learned).
+    last_mistakes = []
+
+    for answer_row in find_mistake_rows(first_tries).drop_duplicates("exercise_id", keep="last").to_dict("records"):
+        exercise_id = answer_row["exercise_id"]
+
+        if exercise_id not in retired_ids or exercise_id not in events_by_exercise:
+            continue
+
+        if replay_events(sorted(events_by_exercise[exercise_id])) is not None:
+            last_mistakes.append(answer_row["submission_id"])
+
+    return last_mistakes
+
+
+def keep_usable_replacements(replacements, first_tries, retired_ids):
+    # A replacement I never answered, and that is now retired, is chosen again.
+    answered_ids = set(first_tries["exercise_id"])
+    usable_replacements = {}
+
+    for mistake_key, exercise_id in replacements.items():
+        if exercise_id in answered_ids or exercise_id not in retired_ids:
+            usable_replacements[mistake_key] = exercise_id
+
+    return usable_replacements
+
+
 # ---------- Writing, Translate, conversations: a new sentence for each mistake ----------
 
 def get_unused_sentences(skill_id, highest_level, database_path):
@@ -164,12 +225,13 @@ def choose_replacement(skill_id, level, taken_exercise_ids, database_path):
     return None
 
 
-def add_missing_replacements(first_tries, replacements, database_path):
+def add_missing_replacements(first_tries, replacements, last_mistakes_on_retired, database_path):
     # One new sentence per answer and skill: three articles wrong in one text are one review, not three.
     # replacements: {(submission id, skill id): exercise id}, changed here.
     mistake_rows = find_mistake_rows(first_tries)
-    mistake_rows = mistake_rows[mistake_rows["section"].isin(NEW_SENTENCE_SECTIONS)
-                                & (mistake_rows["source"] != "study")]
+    needs_a_new_sentence = (mistake_rows["section"].isin(NEW_SENTENCE_SECTIONS)
+                            | mistake_rows["submission_id"].isin(last_mistakes_on_retired))
+    mistake_rows = mistake_rows[needs_a_new_sentence & (mistake_rows["source"] != "study")]
 
     for mistake_row in mistake_rows.drop_duplicates(["submission_id", "skill_id"]).to_dict("records"):
         mistake_key = (mistake_row["submission_id"], mistake_row["skill_id"])
@@ -213,18 +275,20 @@ def refresh_reviews(database_path=db.DEFAULT_DATABASE_PATH):
     # Computes the whole schedule from my answers and writes it in the table reviews. Safe to run many times.
     reports = db.get_problem_reports(database_path)
     first_tries = get_first_tries(db.get_attempts(None, database_path), reports)
-    replacements = db.get_review_replacements(database_path)
-    add_missing_replacements(first_tries, replacements, database_path)
-
     events_by_exercise = collect_events(first_tries)
+    retired_ids = find_retired_ids(database_path)
+    last_mistakes_on_retired = find_last_mistakes_on_retired(first_tries, events_by_exercise, retired_ids)
+    replacements = keep_usable_replacements(db.get_review_replacements(database_path), first_tries, retired_ids)
+    add_missing_replacements(first_tries, replacements, last_mistakes_on_retired, database_path)
+
     add_replacement_events(events_by_exercise, first_tries, replacements)
     add_word_card_events(events_by_exercise, first_tries, database_path)
     bad_exercise_ids, wrong_grade_submission_ids = mastery.find_reported_ids(reports)
     review_rows = []
 
     for exercise_id, events in events_by_exercise.items():
-        # A sentence I reported as bad never comes back.
-        if exercise_id in bad_exercise_ids:
+        # A sentence I reported as bad never comes back, and a retired one comes back as a new sentence (above).
+        if exercise_id in bad_exercise_ids or exercise_id in retired_ids:
             continue
 
         current_review = replay_events(sorted(events))

@@ -7,7 +7,7 @@ page only draws.
 
 import streamlit as st
 
-from tutor import daily, db, lessons, mastery, skills, srs, style
+from tutor import daily, db, lessons, mastery, review_view, skills, srs, style
 from tutor.style import escape_markdown
 
 
@@ -17,6 +17,7 @@ def open_lesson(skill_id):
 
 
 def start_five_sentences(skill_id, status):
+    review_view.stop_the_reviews("practice_review_id")
     st.session_state.practice_lesson = lessons.start_lesson(skill_id, status)
     st.switch_page("pages/practice.py")
 
@@ -110,6 +111,7 @@ draw_goal_and_streak(today_numbers)
 
 # The one clear way in (browser test, 2026-12-19): the only primary button of the page.
 if st.button("Start practice", type="primary", key="home_start_practice", icon=":material/edit:"):
+    review_view.stop_the_reviews("practice_review_id")
     st.switch_page("pages/practice.py")
 
 draw_reviews_due()
