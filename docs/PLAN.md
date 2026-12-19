@@ -582,7 +582,8 @@ The app already works, and this step makes it solid and good to show on your Git
   language, goal, voice, "make a copy now". Not the AI provider: it lives in `.env`. Not the topic: each page has it.)
 - [ ] Idea: switches in Settings to turn off some detected checks for a while (capitalization, spelling), for example when typing fast on a phone. Default: all on. When a switch is off, those mistakes are not saved as detected attempts.
 - [ ] Add a button to back up the database file and one to restore it.
-- [ ] Show a clear message when the AI is not available, and let Review work with saved exercises without the AI.
+- [x] Show a clear message when the AI is not available, and let Review work with saved exercises without the AI.
+  (2026-12-19: exact answers and known traps need no AI; for the others, "Later" goes to the next review.)
 - [ ] Cache AI answers that do not change (lessons, exercises already created) to save requests.
 - [ ] Run the gold file again for all sections and write the agreement numbers in the README.
 

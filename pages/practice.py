@@ -554,8 +554,10 @@ def draw_answer_form():
 
     # The exercise stays in the stock. An exact answer still works without the AI.
     if st.button("Skip this sentence", key="practice_skip"):
+        if st.session_state.practice_review_id is not None:
+            review_view.leave_for_later("practice_review_id", forget_current_exercise)
+
         forget_current_exercise()
-        review_view.stop_the_reviews("practice_review_id")
         st.rerun()
 
 

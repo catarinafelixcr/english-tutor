@@ -27,14 +27,18 @@ st.title("Review")
 srs.refresh_reviews(db.DEFAULT_DATABASE_PATH)
 due_exercise_ids = srs.get_due_exercise_ids(db.DEFAULT_DATABASE_PATH)
 continue_at_once = st.session_state.pop("review_continue", False)
+later_ids = st.session_state.get("review_later_ids", [])
+next_exercise_ids = [exercise_id for exercise_id in due_exercise_ids if exercise_id not in later_ids]
 
-if len(due_exercise_ids) > 0 and continue_at_once:
-    open_the_next_review(due_exercise_ids)
+# When only the ones I left for later remain, the page stops here and I choose.
+if len(next_exercise_ids) > 0 and continue_at_once:
+    open_the_next_review(next_exercise_ids)
 
 st.markdown("### " + srs.make_due_text(len(due_exercise_ids)))
 
 if len(due_exercise_ids) > 0:
     if st.button("Start reviews", type="primary", key="review_start"):
+        st.session_state.review_later_ids = []
         open_the_next_review(due_exercise_ids)
 else:
     st.markdown(srs.make_next_review_text(db.get_next_due_date(db.DEFAULT_DATABASE_PATH)))

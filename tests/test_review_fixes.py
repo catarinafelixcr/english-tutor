@@ -178,3 +178,53 @@ def test_a_review_opens_fresh_when_the_same_sentence_is_still_in_the_memory(data
 
     assert page.session_state["practice_review_id"] == exercise_id
     assert page.session_state["practice_exercise_id"] is None
+
+
+# ---------- a review for later (the AI is busy, or I want to think) ----------
+
+def save_two_due_gaps(database_path):
+    due_ids = []
+
+    for number in [1, 2]:
+        exercise_id = save_gap(database_path, "past_simple", number)
+        save_answer(database_path, exercise_id, "past_simple")
+        due_ids.append(exercise_id)
+
+    return due_ids
+
+
+def test_later_goes_to_the_next_review_and_saves_nothing(database_path, opened_pages):
+    first_id, second_id = save_two_due_gaps(database_path)
+    page = run_page("practice.py", {"practice_review_id": first_id})
+    page.button(key="practice_review_id_later").click().run()
+
+    assert opened_pages == ["pages/review.py"]
+    assert page.session_state["review_later_ids"] == [first_id]
+    assert len(db.get_attempts(None, database_path)) == 2
+
+    page = run_page("review.py", {"review_later_ids": [first_id], "review_continue": True})
+    assert page.session_state["practice_review_id"] == second_id
+
+
+def test_when_only_later_ones_are_left_the_page_stops_and_start_opens_them(database_path, opened_pages):
+    due_ids = save_two_due_gaps(database_path)
+    page = run_page("review.py", {"review_later_ids": due_ids, "review_continue": True})
+
+    assert not page.exception
+    assert opened_pages == []
+    assert "2 sentences to review." in page.markdown[0].value
+
+    page.button(key="review_start").click().run()
+    assert page.session_state["practice_review_id"] == due_ids[0]
+    assert page.session_state["review_later_ids"] == []
+
+
+def test_skip_after_a_busy_checker_goes_to_the_next_review(database_path, opened_pages):
+    first_id, second_id = save_two_due_gaps(database_path)
+    page = run_page("practice.py", {"practice_review_id": first_id})
+    page.text_input[0].set_value("has gone")
+    page.button(key="practice_check").click().run()
+    page.button(key="practice_skip").click().run()
+
+    assert opened_pages == ["pages/review.py"]
+    assert page.session_state["review_later_ids"] == [first_id]
