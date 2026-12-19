@@ -1093,6 +1093,32 @@ class TranslationBatch(BaseModel):
     items: list[TranslationRawItem] = Field(min_length=1)
 
 
+class ConversationReply(BaseModel):
+    """The next turn of the person the AI plays (Step 9)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Two fields on purpose: with one, the AI forgot the question in 3 of 4 turns (tried on 2026-12-19).
+    reaction: str = Field(min_length=1)
+    question: str
+
+
+class UsefulExpression(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    expression: str = Field(min_length=1)
+    example: str = Field(min_length=1)
+    meaning: str = Field(min_length=1)
+
+
+class UsefulExpressions(BaseModel):
+    """Three expressions for the next time I have this conversation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    expressions: list[UsefulExpression]
+
+
 class WeeklyReport(BaseModel):
     """Five lines about my week (Step 8): the AI gets only numbers and skill names, never my sentences."""
 

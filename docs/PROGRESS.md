@@ -126,7 +126,11 @@ Started 2026-12-19 (Claude alone).
 
 ## Step 9 - Speaking and conversation
 
-Not started.
+Started 2026-12-19 (Claude alone).
+
+- [x] The conversation, typed: 5 scenes, no corrections during the talk, all mistakes and 3 expressions at the end
+- [ ] Voice to text and Read aloud: they need a new library (`faster-whisper`), so they wait for my OK
+- [ ] My browser test of Speaking
 
 ## Step 10 - Polish
 

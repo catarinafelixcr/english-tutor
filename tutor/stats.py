@@ -16,7 +16,7 @@ from tutor import daily, db, mastery, skills, style
 
 PERIOD_WEEKS = {"Last 4 weeks": 4, "Last 12 weeks": 12, "All time": None}
 SECTION_NAMES = {"practice": "Practice", "listening": "Listening", "translate": "Translate", "writing": "Writing",
-                 "review": "Review"}
+                 "speaking": "Speaking", "review": "Review"}
 
 # Fewer answers than this: grey, "not enough data yet".
 MINIMUM_ANSWERS = 5
@@ -30,9 +30,9 @@ EXPRESSION_COUNT = 10
 # My level estimate: this share of the skills of a level must be strong.
 LEVEL_STRONG_SHARE = 0.7
 
-# A text with no mistakes saves a correct writing_general row, but a text with mistakes saves none: counting it would
-# make the accuracy too high.
-NOT_IN_ACCURACY_SKILL_IDS = ["writing_general"]
+# A text or a conversation with no mistakes saves a correct row of these skills, but one with mistakes saves none:
+# counting them would make the accuracy too high.
+NOT_IN_ACCURACY_SKILL_IDS = ["writing_general", "speaking"]
 
 NEW_EXERCISES = "new exercises"
 REVIEWS = "reviews"

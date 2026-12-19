@@ -408,7 +408,8 @@ def make_explanation(mistake):
     return "You wrote: " + mistake.mistake_text + "\nWhy: " + mistake.why_wrong + "\nRule: " + mistake.rule
 
 
-def make_attempts(text, placed_mistakes, natural_tips, shared_fields):
+def make_attempts(text, placed_mistakes, natural_tips, shared_fields, general_skill_id=WRITING_SKILL_ID):
+    # general_skill_id: the skill of a text with no mistakes (Speaking has its own).
     attempt_list = []
 
     for placed_mistake in placed_mistakes:
@@ -419,7 +420,7 @@ def make_attempts(text, placed_mistakes, natural_tips, shared_fields):
                                     your_answer=text, **shared_fields))
 
     if len(placed_mistakes) == 0:
-        attempt_list.append(Attempt(skill_id=WRITING_SKILL_ID, source="targeted", verdict="correct",
+        attempt_list.append(Attempt(skill_id=general_skill_id, source="targeted", verdict="correct",
                                     your_answer=text, **shared_fields))
 
     for natural_tip in natural_tips:

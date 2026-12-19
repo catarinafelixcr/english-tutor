@@ -189,7 +189,7 @@ def get_recent_mistakes(skill_id, database_path=db.DEFAULT_DATABASE_PATH, count=
 
         # Writing, Translate and the word cards: my answer is a whole text, so only my sentence with the mistake is
         # shown. The section of the EXERCISE: in Review the rows have the section "review".
-        if exercise.section in ["writing", "translate", "listening"]:
+        if exercise.section in ["writing", "translate", "listening", "speaking"]:
             sentence, your_answer = "___", writing.find_sentence_around(your_answer, mistake_text)
 
         correction = text_or_default(mistake_row["correction"], "")

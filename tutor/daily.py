@@ -39,13 +39,17 @@ def save_daily_goal(goal, database_path=db.DEFAULT_DATABASE_PATH):
     db.save_setting(DAILY_GOAL_SETTING_KEY, int(goal), database_path)
 
 
+# In these sections a finished answer may have no targeted row (only detected ones, or a study row).
+ALWAYS_AN_ANSWER_SECTIONS = ["writing", "translate", "review", "speaking"]
+
+
 # ---------- answers per day and the streak ----------
 
 def count_answers_by_day(attempts):
     # {"2026-12-04": 12, ...}: finished exercises per Lisbon day (the targeted row of the first try).
     # A checked text in Writing is one answer too; with mistakes it has only detected rows (Step 4).
     # A word explained in Translate has source "study", also when it comes back in Review.
-    is_an_answer = (attempts["source"] == "targeted") | attempts["section"].isin(["writing", "translate", "review"])
+    is_an_answer = (attempts["source"] == "targeted") | attempts["section"].isin(ALWAYS_AN_ANSWER_SECTIONS)
     first_tries = attempts[is_an_answer & (attempts["try_number"] == 1)]
     answers_by_day = {}
 

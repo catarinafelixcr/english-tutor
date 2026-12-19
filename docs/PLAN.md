@@ -558,15 +558,15 @@ This is the hardest step technically, so it comes after everything else works.
 - [ ] Save the attempt with the skill `speaking` and the list of difficult words.
 - [ ] Tell yourself the limit in the page: this checks if your speech is understandable, not your accent sound by sound.
 
-**Conversation role-play**
+**Conversation role-play** (built typed on 2026-12-19, `tutor/conversation.py`; speaking a turn waits for the voice part)
 
-- [ ] Offer scenes: job interview, daily stand-up, explaining a model to a manager, restaurant, airport.
-- [ ] Build a chat with `st.chat_message` and `st.chat_input`. You can type or speak your turn.
-- [ ] The AI plays the other person, uses your level, and keeps each turn short (2 or 3 sentences).
-- [ ] During the chat the AI does not correct you, so the conversation feels real.
-- [ ] After 8 to 10 turns, press "Finish". The AI reads all your turns and returns the list of mistakes, like in Writing, plus 3 useful expressions you could have used.
-- [ ] Save one attempt per mistake with its skill id. Wrong ones go to Review.
-- [ ] Add the Listen button to each AI turn.
+- [x] Offer scenes: job interview, daily stand-up, explaining a model to a manager, restaurant, airport.
+- [x] Build a chat with `st.chat_message` and `st.chat_input`. You can type your turn (speaking it: not yet).
+- [x] The AI plays the other person, uses your level, and keeps each turn short (2 or 3 sentences).
+- [x] During the chat the AI does not correct you, so the conversation feels real.
+- [x] After 8 to 10 turns, press "Finish". The AI reads all your turns and returns the list of mistakes, like in Writing, plus 3 useful expressions you could have used.
+- [x] Save one attempt per mistake with its skill id. Wrong ones go to Review.
+- [x] Add the Listen button to each AI turn.
 
 **Done when:** you can finish a spoken job-interview scene of 8 turns and get a list of your mistakes at the end.
 

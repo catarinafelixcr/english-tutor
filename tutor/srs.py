@@ -11,8 +11,9 @@ past simple sentence), or an answer I saw (help step 4). Never a naturalness tip
 
 What comes back:
 - Practice, Listening and "Explain a word" (Translate, its rows have source "study"): the same exercise;
-- Writing and Translate: never my old text, but a NEW gap sentence of the skill of each mistake, from the stock. The
-  table review_replacements remembers which sentence stands for which mistake, so each mistake gets only one;
+- Writing, Translate and the conversations: never my old text, but a NEW gap sentence of the skill of each mistake,
+  from the stock. The table
+  review_replacements remembers which sentence stands for which mistake, so each mistake gets only one;
 - a word missed in a dictation also comes back alone, on a word card (tutor/word_cards.py).
 """
 
@@ -31,7 +32,7 @@ REVIEWS_PER_DAY = 20
 REVIEW_SECTION = "review"
 NEVER_REVIEWED_SECTION = "learn"
 SAME_EXERCISE_SECTIONS = ["practice", "listening"]
-NEW_SENTENCE_SECTIONS = ["writing", "translate"]
+NEW_SENTENCE_SECTIONS = ["writing", "translate", "speaking"]
 
 
 # ---------- the boxes ----------
@@ -110,7 +111,7 @@ def collect_events(first_tries):
     return events_by_exercise
 
 
-# ---------- Writing and Translate: a new sentence for each mistake ----------
+# ---------- Writing, Translate, conversations: a new sentence for each mistake ----------
 
 def get_unused_sentences(skill_id, highest_level, database_path):
     # [exercise id] of sentences of this skill I never answered, at or below the level; the highest level first.
