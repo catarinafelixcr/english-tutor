@@ -576,7 +576,8 @@ The app already works, and this step makes it solid and good to show on your Git
 
 **Quality**
 
-- [ ] Add a level test for new users: 20 sentences from A2 to C1, and the app sets the starting level.
+- [x] Add a level test for new users: 20 sentences from A2 to C1, and the app sets the starting level. (2026-12-19, on
+  Settings, `tutor/level_test.py`: 5 per level, it stops at the first level with fewer than 4 right.)
 - [x] Add a Settings page: level, topics, explanation language, daily goal, AI provider, voice. (2026-12-19: level, card
   language, goal, voice, "make a copy now". Not the AI provider: it lives in `.env`. Not the topic: each page has it.)
 - [ ] Idea: switches in Settings to turn off some detected checks for a while (capitalization, spelling), for example when typing fast on a phone. Default: all on. When a switch is off, those mistakes are not saved as detected attempts.

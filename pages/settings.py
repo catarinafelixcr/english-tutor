@@ -1,8 +1,8 @@
-"""Settings (Step 10): my starting choices, the daily goal, the voice and a copy of the database. It only draws."""
+"""Settings (Step 10): my starting choices, the level test, the voice and a copy of the database. It only draws."""
 
 import streamlit as st
 
-from tutor import app_settings, audio, backup, daily, db, skills, style
+from tutor import app_settings, audio, backup, daily, db, exercises, level_test, practice_view, skills, style
 
 
 def draw_choices_form():
@@ -64,6 +64,89 @@ def draw_backup():
     st.caption("Saved: " + backup_path.name)
 
 
+# ---------- the level test ----------
+
+def start_level(level):
+    sentences = level_test.choose_sentences(level, db.DEFAULT_DATABASE_PATH)
+    submission_ids = []
+
+    for sentence in sentences:
+        submission_ids.append(db.new_submission_id())
+
+    st.session_state.level_test = {"level": level, "sentences": sentences, "submission_ids": submission_ids}
+
+
+def finish_test(level):
+    app_settings.save_starting_choices(level, app_settings.get_explanation_language(db.DEFAULT_DATABASE_PATH),
+                                       db.DEFAULT_DATABASE_PATH)
+    st.session_state.practice_level = level
+    st.session_state.level_test_result = level_test.make_result_text(level, st.session_state.level_test_counts)
+    st.session_state.level_test = None
+    # The Level box above keeps its old value in the memory: forget it, so it shows the new level.
+    st.session_state.pop("settings_level", None)
+
+
+def check_the_level(my_answers):
+    running_test = st.session_state.level_test
+    level = running_test["level"]
+    right_count = level_test.check_level(running_test["sentences"], my_answers, running_test["submission_ids"],
+                                         db.DEFAULT_DATABASE_PATH)
+    st.session_state.level_test_counts[level] = right_count
+    next_level = level_test.get_next_level(level)
+
+    if level_test.passes(right_count, len(running_test["sentences"])) and next_level is not None:
+        start_level(next_level)
+    else:
+        finish_test(level)
+
+
+def draw_level_test_start():
+    st.subheader("Find my level")
+
+    if st.session_state.get("level_test_result", "") != "":
+        st.markdown(st.session_state.level_test_result)
+
+    st.caption("5 to 20 sentences, about 5 to 10 minutes. It sets the level above and does not change your scores.")
+
+    if st.button("Start the test", key="settings_start_test"):
+        st.session_state.level_test_counts = {}
+        start_level(skills.VALID_LEVELS[0])
+        st.rerun()
+
+
+def draw_running_test():
+    running_test = st.session_state.level_test
+    st.subheader("Find my level · " + running_test["level"])
+    st.caption("Write the missing words. Leave the box empty when you do not know. The answers are not shown.")
+    my_answers = []
+
+    # The keys change with each level, so the boxes start empty.
+    with st.form("level_test_" + running_test["level"], border=False):
+        for (exercise_id, exercise), submission_id in zip(running_test["sentences"], running_test["submission_ids"],
+                                                          strict=True):
+            st.markdown(practice_view.make_sentence_markdown(exercise))
+            my_answers.append(st.text_input(exercises.choose_gap_instruction(exercise), autocomplete="off",
+                                            key="level_test_" + submission_id))
+
+        next_clicked = st.form_submit_button("Next", type="primary", key="level_test_next")
+
+    if next_clicked:
+        check_the_level(my_answers)
+        st.rerun()
+
+    if st.button("Stop the test", type="tertiary", key="level_test_stop"):
+        st.session_state.level_test = None
+        st.rerun()
+
+
+# ---------- the page ----------
+
 st.title("Settings")
-draw_choices_form()
-draw_backup()
+
+# One main thing per screen: during the test, only the test.
+if st.session_state.get("level_test") is not None:
+    draw_running_test()
+else:
+    draw_choices_form()
+    draw_level_test_start()
+    draw_backup()
