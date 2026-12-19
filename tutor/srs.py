@@ -10,7 +10,7 @@ What is a mistake here: the FIRST try of an answer with any wrong or partial row
 past simple sentence), or an answer I saw (help step 4). Never a naturalness tip, never the study activities on Learn.
 
 What comes back:
-- Practice and Listening: the same exercise;
+- Practice, Listening and "Explain a word" (Translate, its rows have source "study"): the same exercise;
 - Writing and Translate: never my old text, but a NEW gap sentence of the skill of each mistake, from the stock. The
   table review_replacements remembers which sentence stands for which mistake, so each mistake gets only one.
 """
@@ -28,6 +28,7 @@ LAST_BOX = 5
 REVIEWS_PER_DAY = 20
 
 REVIEW_SECTION = "review"
+NEVER_REVIEWED_SECTION = "learn"
 SAME_EXERCISE_SECTIONS = ["practice", "listening"]
 NEW_SENTENCE_SECTIONS = ["writing", "translate"]
 
@@ -71,7 +72,7 @@ def replay_events(events):
 def get_first_tries(attempts, reports):
     # The rows of every first try that can be reviewed, without what I reported.
     bad_exercise_ids, wrong_grade_submission_ids = mastery.find_reported_ids(reports)
-    first_tries = attempts[(attempts["try_number"] == 1) & (attempts["source"] != "study")]
+    first_tries = attempts[(attempts["try_number"] == 1) & (attempts["section"] != NEVER_REVIEWED_SECTION)]
     first_tries = first_tries[~first_tries["exercise_id"].isin(bad_exercise_ids)]
 
     return first_tries[~first_tries["submission_id"].isin(wrong_grade_submission_ids)]
@@ -94,7 +95,9 @@ def add_event(events_by_exercise, exercise_id, event):
 def collect_events(first_tries):
     # {exercise id: [(answered at, was it right, was it a review)]} for Practice, Listening and Review answers.
     mistake_submission_ids = set(find_mistake_rows(first_tries)["submission_id"])
-    same_exercise_rows = first_tries[first_tries["section"].isin(SAME_EXERCISE_SECTIONS + [REVIEW_SECTION])]
+    comes_back_itself = (first_tries["section"].isin(SAME_EXERCISE_SECTIONS + [REVIEW_SECTION])
+                         | (first_tries["source"] == "study"))
+    same_exercise_rows = first_tries[comes_back_itself]
     events_by_exercise = {}
 
     # One answer can have several rows (the tested skill + a detected slip): one event per submission.
@@ -163,7 +166,8 @@ def add_missing_replacements(first_tries, replacements, database_path):
     # One new sentence per answer and skill: three articles wrong in one text are one review, not three.
     # replacements: {(submission id, skill id): exercise id}, changed here.
     mistake_rows = find_mistake_rows(first_tries)
-    mistake_rows = mistake_rows[mistake_rows["section"].isin(NEW_SENTENCE_SECTIONS)]
+    mistake_rows = mistake_rows[mistake_rows["section"].isin(NEW_SENTENCE_SECTIONS)
+                                & (mistake_rows["source"] != "study")]
 
     for mistake_row in mistake_rows.drop_duplicates(["submission_id", "skill_id"]).to_dict("records"):
         mistake_key = (mistake_row["submission_id"], mistake_row["skill_id"])

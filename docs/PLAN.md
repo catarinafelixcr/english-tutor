@@ -461,7 +461,9 @@ You read a sentence in Portuguese and write it in English, and the AI judges the
 - [x] Show the three versions together: yours, corrected, natural. Add the Listen button.
 - [x] Save attempts like in Writing: one per mistake, with its skill id. (The tested skill is one targeted row. Another
   meaning: a detected `word_choice` row and no targeted row, because it does not show if I know the rule.)
-- [ ] Add a second direction for vocabulary: one English word or expression in a sentence, and you explain it in Portuguese.
+- [x] Add a second direction for vocabulary: one English word or expression in a sentence, and you explain it in Portuguese.
+  (2026-12-19, "Explain a word", `tutor/vocabulary.py`: saved as study, never in a mastery score; wrong ones come back in
+  Review.)
 - [x] Add 15 translation rows to the gold file. (35 rows: 25 of 25 dev, 10 of 10 holdout.) Include correct translations that use different words from the expected one.
 
 **Done when:** a correct translation with different words gets "correct", and a translation with the wrong meaning gets "wrong" with a clear reason.
@@ -470,17 +472,21 @@ You read a sentence in Portuguese and write it in English, and the AI judges the
 
 Your mistakes come back on a schedule until you know them, and this is what makes the learning stay.
 
-- [ ] Write `tutor/srs.py` with the box system: box 1 returns after 1 day, box 2 after 3, box 3 after 7, box 4 after 14, box 5 after 30.
-- [ ] When an answer is wrong or partial in any section, add the exercise to `reviews` in box 1, due tomorrow. This includes a submission where only a DETECTED row is wrong ("writed": past simple correct, irregular verbs wrong), otherwise that mistake would never come back.
-- [ ] In Review, show the exercises due today, oldest first. Use the same screen and grading as the original section.
-- [ ] Correct answer: move up one box and set the new due date. Wrong answer: back to box 1.
-- [ ] After a correct answer in box 5, mark the exercise as learned and remove it from the reviews.
-- [ ] For Writing and Translate mistakes, do not repeat your old text. Ask the AI for a new fill-the-gap sentence on the same skill and the same kind of mistake.
+(Built 2026-12-19. The schedule is computed from the saved answers each time, so a reported answer leaves it too.)
+
+- [x] Write `tutor/srs.py` with the box system: box 1 returns after 1 day, box 2 after 3, box 3 after 7, box 4 after 14, box 5 after 30.
+- [x] When an answer is wrong or partial in any section, add the exercise to `reviews` in box 1, due tomorrow. This includes a submission where only a DETECTED row is wrong ("writed": past simple correct, irregular verbs wrong), otherwise that mistake would never come back.
+- [x] In Review, show the exercises due today, oldest first. Use the same screen and grading as the original section.
+- [x] Correct answer: move up one box and set the new due date. Wrong answer: back to box 1.
+- [x] After a correct answer in box 5, mark the exercise as learned and remove it from the reviews.
+- [x] For Writing and Translate mistakes, do not repeat your old text. Ask the AI for a new fill-the-gap sentence on the same skill and the same kind of mistake.
+  (2026-12-19: an unused sentence of the same skill, from the bank or the stock, with no new AI request. The same SKILL,
+  not always the same kind of mistake. No unused sentence: the mistake waits until there is one.)
 - [ ] Add the vocabulary you missed in Listening as flashcards: the word, and you type a sentence with it.
-- [ ] Limit reviews to 20 a day, so a bad week does not create a mountain.
-- [ ] Never bring back an exercise I reported as a bad sentence (`problem_reports`, kind `bad_sentence`, Step 2 Part 3).
-- [ ] Show the number of reviews due on Home and next to the menu item.
-- [ ] Write tests for the box moves and the due dates.
+- [x] Limit reviews to 20 a day, so a bad week does not create a mountain.
+- [x] Never bring back an exercise I reported as a bad sentence (`problem_reports`, kind `bad_sentence`, Step 2 Part 3).
+- [x] Show the number of reviews due on Home and next to the menu item.
+- [x] Write tests for the box moves and the due dates.
 
 **Done when:** a sentence you get wrong today appears in Review tomorrow, and moves to 3 days after you get it right.
 

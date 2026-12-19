@@ -70,6 +70,7 @@ BRAZILIAN_WORDS = [
     "sorvete", "terno", "esporte", "esportes", "equipe", "time", "registro", "fato", "contato", "econômico", "gênero",
     "tênis", "bonde", "açougue", "grama", "usuário", "usuários", "arquivo", "tela", "planejamento", "gerenciar",
     "academia", "café da manhã", "faxineira", "pedágio", "atrasado pra", "pra", "pro",
+    "percepção", "recepção", "concepção", "decepção",
 ]
 
 NO_ANSWER_MESSAGE = "Write your translation first. Nothing was saved."

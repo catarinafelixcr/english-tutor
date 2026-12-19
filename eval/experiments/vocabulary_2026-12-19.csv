@@ -1,0 +1,25 @@
+number,level,topic,sentence,expression,meaning,other_meanings,hand_verdict,hand_reason
+1,A2,daily life,"The dentist was busy, however she helped me.",however,no entanto,contudo | porém,bad,two sentences joined with a comma
+2,A2,daily life,I sweat a lot during my gym class.,sweat,suar,,good,
+3,A2,daily life,This milk is cheap at the local store.,cheap,barato,,good,
+4,A2,daily life,Please turn off the stove after cooking dinner.,turn off,desligar,,good,
+5,A2,daily life,Going to the beach this weekend sounds good.,sounds good,parece bem,boa ideia,good,
+6,A2,daily life,The friendly neighbour received my heavy parcel today.,parcel,encomenda,pacote,good,
+7,B1,travel,"Furthermore, the quiet room has a great view of the park.",furthermore,alem disso,ademais | por outro lado,bad,'por outro lado' is another meaning; accent missing
+8,B1,travel,My heavy suitcase arrived damaged after the long flight.,damaged,danificado,avariado | estrangedo,bad,'estrangedo' is not a word
+9,B1,travel,Do you wander around the historic city center every afternoon?,wander,passear,vagar | andar sem rumo,good,
+10,B1,travel,The art exhibition in the big museum was very popular.,exhibition,exposicao,mostra,bad,accent missing (exposição)
+11,B1,travel,Please take your time because the flight is delayed again.,take your time,nao tenha pressa,va com calma,bad,"accents missing (não, vá)"
+12,B1,travel,Can you assist me with buying a ticket to Lisbon?,assist,ajudar,auxiliar,good,
+13,B2,data science and work,We need to remove all the clutter from this dataset before analysis.,clutter,desordem,confusão | lixo | excesso,good,
+14,B2,data science and work,The machine learning model started to act up during the final tests.,act up,comportar-se mal,falhar | avariar | dar problemas,good,
+15,B2,data science and work,She knows this complex SQL query by heart after years of work.,by heart,de cor,de memória,good,
+16,B2,data science and work,"We have a strict deadline next Friday, and meanwhile the system is down.",meanwhile,enquanto isso,entretanto,good,
+17,B2,data science and work,This new data visualization tool will be very handy for our team.,handy,útil,prático | à mão,good,
+18,B2,data science and work,I need to attend this important meeting about the quarterly sales chart.,attend,comparecer a,assistir a | estar presente em,good,
+19,C1,meetings,We must postpone the meeting because the main speaker is stuck in traffic.,postpone,adiar,passar para mais tarde | transferir,good,
+20,C1,meetings,"Without further ado, let us review the quarterly figures on this slide.",without further ado,sem mais demoras,sem mais preâmbulos,good,
+21,C1,meetings,This specific technical issue remains a major bottleneck for our upcoming sprint.,bottleneck,gargalo,impedimento | bloqueio,good,
+22,C1,meetings,Let us wrap up this quick stand-up so everyone can return to coding.,wrap up,concluir,terminar | acabar,good,
+23,C1,meetings,I would appreciate your candid feedback on my recent leadership performance.,candid,franco,sincero | aberto,good,
+24,C1,meetings,We cannot pretend that the project deadline is still weeks away.,pretend,fingir,fazer de conta,good,

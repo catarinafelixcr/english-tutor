@@ -1,0 +1,494 @@
+[
+ {
+  "row_id": "v01",
+  "split": "dev",
+  "level": "A2",
+  "sentence": "Please turn off the stove after cooking dinner.",
+  "expression": "turn off",
+  "meaning": "desligar",
+  "other_meanings": [],
+  "learner_answer": "apagar o fogão, para não ficar ligado",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v02",
+  "split": "dev",
+  "level": "A2",
+  "sentence": "Please turn off the stove after cooking dinner.",
+  "expression": "turn off",
+  "meaning": "desligar",
+  "other_meanings": [],
+  "learner_answer": "ligar",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v03",
+  "split": "dev",
+  "level": "A2",
+  "sentence": "Please turn off the stove after cooking dinner.",
+  "expression": "turn off",
+  "meaning": "desligar",
+  "other_meanings": [],
+  "learner_answer": "virar",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v04",
+  "split": "dev",
+  "level": "A2",
+  "sentence": "My suitcase is too heavy for the plane.",
+  "expression": "suitcase",
+  "meaning": "mala",
+  "other_meanings": [
+   "mala de viagem"
+  ],
+  "learner_answer": "aquilo onde levamos a roupa quando viajamos",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v05",
+  "split": "dev",
+  "level": "A2",
+  "sentence": "My suitcase is too heavy for the plane.",
+  "expression": "suitcase",
+  "meaning": "mala",
+  "other_meanings": [
+   "mala de viagem"
+  ],
+  "learner_answer": "uma coisa de viagem",
+  "gold_verdict": "partial"
+ },
+ {
+  "row_id": "v06",
+  "split": "dev",
+  "level": "A2",
+  "sentence": "My suitcase is too heavy for the plane.",
+  "expression": "suitcase",
+  "meaning": "mala",
+  "other_meanings": [
+   "mala de viagem"
+  ],
+  "learner_answer": "caixa",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v07",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "They put off the meeting until Friday.",
+  "expression": "put off",
+  "meaning": "adiaram",
+  "other_meanings": [
+   "passaram para mais tarde"
+  ],
+  "learner_answer": "deixar para outro dia",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v08",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "They put off the meeting until Friday.",
+  "expression": "put off",
+  "meaning": "adiaram",
+  "other_meanings": [
+   "passaram para mais tarde"
+  ],
+  "learner_answer": "cancelaram",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v09",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "They put off the meeting until Friday.",
+  "expression": "put off",
+  "meaning": "adiaram",
+  "other_meanings": [
+   "passaram para mais tarde"
+  ],
+  "learner_answer": "mudaram a reuniao",
+  "gold_verdict": "partial"
+ },
+ {
+  "row_id": "v10",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "They put off the meeting until Friday.",
+  "expression": "put off",
+  "meaning": "adiaram",
+  "other_meanings": [
+   "passaram para mais tarde"
+  ],
+  "learner_answer": "desligaram",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v11",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "He is actually very shy.",
+  "expression": "actually",
+  "meaning": "na verdade",
+  "other_meanings": [
+   "na realidade",
+   "de facto"
+  ],
+  "learner_answer": "atualmente",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v12",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "He is actually very shy.",
+  "expression": "actually",
+  "meaning": "na verdade",
+  "other_meanings": [
+   "na realidade",
+   "de facto"
+  ],
+  "learner_answer": "realmente",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v13",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "He is actually very shy.",
+  "expression": "actually",
+  "meaning": "na verdade",
+  "other_meanings": [
+   "na realidade",
+   "de facto"
+  ],
+  "learner_answer": "agora",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v14",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "She always gives me good advice about work.",
+  "expression": "advice",
+  "meaning": "conselhos",
+  "other_meanings": [],
+  "learner_answer": "aviso",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v15",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "She always gives me good advice about work.",
+  "expression": "advice",
+  "meaning": "conselhos",
+  "other_meanings": [],
+  "learner_answer": "quando alguém te diz o que achas que deves fazer",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v16",
+  "split": "dev",
+  "level": "B1",
+  "sentence": "She always gives me good advice about work.",
+  "expression": "advice",
+  "meaning": "conselhos",
+  "other_meanings": [],
+  "learner_answer": "sugestões",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v17",
+  "split": "dev",
+  "level": "B2",
+  "sentence": "This new tool will be very handy for our team.",
+  "expression": "handy",
+  "meaning": "útil",
+  "other_meanings": [
+   "prático"
+  ],
+  "learner_answer": "que dá muito jeito",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v18",
+  "split": "dev",
+  "level": "B2",
+  "sentence": "This new tool will be very handy for our team.",
+  "expression": "handy",
+  "meaning": "útil",
+  "other_meanings": [
+   "prático"
+  ],
+  "learner_answer": "feito à mão",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v19",
+  "split": "dev",
+  "level": "B2",
+  "sentence": "This new tool will be very handy for our team.",
+  "expression": "handy",
+  "meaning": "útil",
+  "other_meanings": [
+   "prático"
+  ],
+  "learner_answer": "bom",
+  "gold_verdict": "partial"
+ },
+ {
+  "row_id": "v20",
+  "split": "dev",
+  "level": "C1",
+  "sentence": "This step is the main bottleneck of our process.",
+  "expression": "bottleneck",
+  "meaning": "ponto de estrangulamento",
+  "other_meanings": [
+   "gargalo"
+  ],
+  "learner_answer": "a parte que atrasa tudo",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v21",
+  "split": "dev",
+  "level": "C1",
+  "sentence": "This step is the main bottleneck of our process.",
+  "expression": "bottleneck",
+  "meaning": "ponto de estrangulamento",
+  "other_meanings": [
+   "gargalo"
+  ],
+  "learner_answer": "o gargalo da garrafa",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v22",
+  "split": "dev",
+  "level": "C1",
+  "sentence": "This step is the main bottleneck of our process.",
+  "expression": "bottleneck",
+  "meaning": "ponto de estrangulamento",
+  "other_meanings": [
+   "gargalo"
+  ],
+  "learner_answer": "um problema",
+  "gold_verdict": "partial"
+ },
+ {
+  "row_id": "v23",
+  "split": "dev",
+  "level": "C1",
+  "sentence": "This step is the main bottleneck of our process.",
+  "expression": "bottleneck",
+  "meaning": "ponto de estrangulamento",
+  "other_meanings": [
+   "gargalo"
+  ],
+  "learner_answer": "bottleneck é um bottleneck",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v24",
+  "split": "dev",
+  "level": "C1",
+  "sentence": "This step is the main bottleneck of our process.",
+  "expression": "bottleneck",
+  "meaning": "ponto de estrangulamento",
+  "other_meanings": [
+   "gargalo"
+  ],
+  "learner_answer": "the part that slows everything down",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v25",
+  "split": "holdout",
+  "level": "A2",
+  "sentence": "I usually get up at seven.",
+  "expression": "get up",
+  "meaning": "levanto-me",
+  "other_meanings": [],
+  "learner_answer": "levantar da cama",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v26",
+  "split": "holdout",
+  "level": "A2",
+  "sentence": "I usually get up at seven.",
+  "expression": "get up",
+  "meaning": "levanto-me",
+  "other_meanings": [],
+  "learner_answer": "acordo",
+  "gold_verdict": "partial"
+ },
+ {
+  "row_id": "v27",
+  "split": "holdout",
+  "level": "A2",
+  "sentence": "I usually get up at seven.",
+  "expression": "get up",
+  "meaning": "levanto-me",
+  "other_meanings": [],
+  "learner_answer": "subir",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v28",
+  "split": "holdout",
+  "level": "B1",
+  "sentence": "We ran out of milk this morning.",
+  "expression": "ran out of",
+  "meaning": "ficámos sem",
+  "other_meanings": [
+   "acabou-se"
+  ],
+  "learner_answer": "o leite acabou",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v29",
+  "split": "holdout",
+  "level": "B1",
+  "sentence": "We ran out of milk this morning.",
+  "expression": "ran out of",
+  "meaning": "ficámos sem",
+  "other_meanings": [
+   "acabou-se"
+  ],
+  "learner_answer": "corremos para fora",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v30",
+  "split": "holdout",
+  "level": "B1",
+  "sentence": "We ran out of milk this morning.",
+  "expression": "ran out of",
+  "meaning": "ficámos sem",
+  "other_meanings": [
+   "acabou-se"
+  ],
+  "learner_answer": "gastamos tudo o que havia",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v31",
+  "split": "holdout",
+  "level": "B1",
+  "sentence": "She pretended to be asleep.",
+  "expression": "pretended",
+  "meaning": "fingiu",
+  "other_meanings": [
+   "fez de conta"
+  ],
+  "learner_answer": "pretendia",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v32",
+  "split": "holdout",
+  "level": "B1",
+  "sentence": "She pretended to be asleep.",
+  "expression": "pretended",
+  "meaning": "fingiu",
+  "other_meanings": [
+   "fez de conta"
+  ],
+  "learner_answer": "estava a fingir",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v33",
+  "split": "holdout",
+  "level": "B1",
+  "sentence": "She pretended to be asleep.",
+  "expression": "pretended",
+  "meaning": "fingiu",
+  "other_meanings": [
+   "fez de conta"
+  ],
+  "learner_answer": "queria",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v34",
+  "split": "holdout",
+  "level": "B2",
+  "sentence": "He is very reliable, so we gave him the project.",
+  "expression": "reliable",
+  "meaning": "de confiança",
+  "other_meanings": [
+   "fiável"
+  ],
+  "learner_answer": "uma pessoa com quem podemos contar",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v35",
+  "split": "holdout",
+  "level": "B2",
+  "sentence": "He is very reliable, so we gave him the project.",
+  "expression": "reliable",
+  "meaning": "de confiança",
+  "other_meanings": [
+   "fiável"
+  ],
+  "learner_answer": "simpático",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v36",
+  "split": "holdout",
+  "level": "B2",
+  "sentence": "He is very reliable, so we gave him the project.",
+  "expression": "reliable",
+  "meaning": "de confiança",
+  "other_meanings": [
+   "fiável"
+  ],
+  "learner_answer": "tem qualidades boas",
+  "gold_verdict": "partial"
+ },
+ {
+  "row_id": "v37",
+  "split": "holdout",
+  "level": "C1",
+  "sentence": "I would appreciate your candid feedback.",
+  "expression": "candid",
+  "meaning": "franco",
+  "other_meanings": [
+   "sincero"
+  ],
+  "learner_answer": "honesto, sem esconder nada",
+  "gold_verdict": "correct"
+ },
+ {
+  "row_id": "v38",
+  "split": "holdout",
+  "level": "C1",
+  "sentence": "I would appreciate your candid feedback.",
+  "expression": "candid",
+  "meaning": "franco",
+  "other_meanings": [
+   "sincero"
+  ],
+  "learner_answer": "cândido e inocente",
+  "gold_verdict": "wrong"
+ },
+ {
+  "row_id": "v39",
+  "split": "holdout",
+  "level": "C1",
+  "sentence": "I would appreciate your candid feedback.",
+  "expression": "candid",
+  "meaning": "franco",
+  "other_meanings": [
+   "sincero"
+  ],
+  "learner_answer": "rápido",
+  "gold_verdict": "wrong"
+ }
+]

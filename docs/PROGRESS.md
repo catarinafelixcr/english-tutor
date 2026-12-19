@@ -105,12 +105,17 @@ Started 2026-12-19 (Claude alone).
 - [x] The sentences: one skill each (my weak skills first), reviewed by a second AI request
 - [x] The grader: any words with the same meaning are right; gold file 25 of 25 dev, 10 of 10 unseen rows
 - [x] The page: mine, corrected, natural, the reasons, Listen
-- [ ] The second direction: an English word or expression, explained in Portuguese
+- [x] The second direction, "Explain a word" (2026-12-19): HOLDOUT
 - [ ] My browser test of Translate
 
 ## Step 7 - Review
 
-Not started.
+Started 2026-12-19 (Claude alone).
+
+- [x] The boxes (1, 3, 7, 14, 30 days), at most 20 a day, the Review page, the number on Home and in the menu
+- [x] Writing and Translate mistakes come back as a new sentence of the same skill
+- [ ] The words missed in Listening as flashcards
+- [ ] My browser test of Review
 
 ## Step 8 - Progress dashboard
 

@@ -1,7 +1,8 @@
-"""The small parts of Review that the Practice and Listening pages draw in review mode (Step 7).
+"""The small parts of Review that the Practice, Listening and Translate pages draw in review mode (Step 7).
 
 A review runs on the page of its exercise, with the same screen and grading. The page keeps the id of the review in its
-memory (memory_key: "practice_review_id" or "listening_review_id"); None = normal practice. Review opens the next one.
+memory (memory_key: "practice_review_id", "listening_review_id" or "translate_review_id"); None = normal practice.
+Review opens the next one.
 """
 
 import streamlit as st
@@ -13,6 +14,7 @@ REVIEW_PAGE = "pages/review.py"
 
 def draw_review_header(memory_key, forget_the_exercise):
     # In place of the choices: where I am, and the way out.
+    srs.refresh_reviews(db.DEFAULT_DATABASE_PATH)
     due_count = len(srs.get_due_exercise_ids(db.DEFAULT_DATABASE_PATH))
     text_column, button_column = st.columns([3, 1])
     text_column.markdown("**Review** · " + srs.make_due_text(due_count))

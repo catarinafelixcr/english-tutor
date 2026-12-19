@@ -1,0 +1,16 @@
+row_id,expression,learner_answer,gold_verdict,verdict,is_right,difference,model,prompt_version
+v25,get up,levantar da cama,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v26,get up,acordo,partial,wrong,False,"The learner's words mean to wake up, but the expression means to get out of bed.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v27,get up,subir,wrong,wrong,True,"The learner thinks 'get up' means to climb, but in this sentence it means to rise from bed.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v28,ran out of,o leite acabou,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v29,ran out of,corremos para fora,wrong,wrong,True,"The learner translated the words literally as physical running outside, but the expression means having no supply left.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v30,ran out of,gastamos tudo o que havia,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v31,pretended,pretendia,wrong,wrong,True,The learner wrote intended instead of pretended.,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v32,pretended,estava a fingir,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v33,pretended,queria,wrong,wrong,True,"The learner said wanted, but the expression means to act like something else.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v34,reliable,uma pessoa com quem podemos contar,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v35,reliable,simpático,wrong,wrong,True,"The learner thinks reliable means friendly, but it means trustworthy.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v36,reliable,tem qualidades boas,partial,partial,True,"The learner says the person has good qualities, but misses that they are specifically trustworthy and dependable.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v37,candid,"honesto, sem esconder nada",correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v38,candid,cândido e inocente,wrong,wrong,True,"The learner thinks candid means innocent, but here it means frank or sincere.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v39,candid,rápido,wrong,wrong,True,"The learner said fast, but candid means sincere.",gemini-3.5-flash-lite,vocabulary_grade@d64f19

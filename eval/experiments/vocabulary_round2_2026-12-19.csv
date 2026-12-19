@@ -1,0 +1,21 @@
+number,level,topic,sentence,expression,meaning,other_meanings,hand_verdict,hand_reason
+1,A2,daily life,Hurry up because the soup is ready.,hurry up,apressa-te,andamento | mais depressa,good,
+2,A2,daily life,Your parcel arrived at my front door.,parcel,encomenda,pacote,good,
+3,A2,daily life,Unfortunately we have no milk left today.,unfortunately,infelizmente,,good,
+4,A2,daily life,Warm up before you run on the track.,warm up,aquecer,,good,
+5,A2,daily life,It is too windy for a walk.,windy,ventoso,com vento,good,
+6,B1,travel,I must look for my lost suitcase at the airport.,look for,procurar,buscar,good,
+7,B1,travel,The hotel room is very spacious and clean.,spacious,espaçoso,amplo,good,
+8,B1,travel,People come here to admire the old painting.,admire,admirar,apreciar,good,
+9,B1,travel,They wear a traditional costume during the local festival.,costume,traje tradicional,vestuário,bad,'vestuário' (clothes in general) is too general as a right answer
+10,B2,data science and work,The data analyst spent hours cleaning a very messy spreadsheet.,messy,desorganizado,confuso | caótico | sujo,good,
+11,B2,data science and work,"This new software is fast and, furthermore, it is free.",furthermore,além disso,por acréscimo | ademais,good,
+12,B2,data science and work,We might run out of memory while executing this query.,run out,esgotar,acabar | faltar,good,
+13,B2,data science and work,These prediction results look a bit fishy to me.,fishy,suspeito,estranho | duvidoso,good,
+14,B2,data science and work,Look at this clear upward trend in the sales chart.,trend,tendência,rumo | orientação,good,
+15,B2,data science and work,We can actually finish this report by next Friday.,actually,realmente,de facto | na verdade | efetivamente,good,
+16,C1,meetings,"The project is quite late, but we will nevertheless finish the report by Friday.",nevertheless,não obstante,mesmo assim | contudo | ainda assim,good,
+17,C1,meetings,He received a formal warning because he was tardy for the important strategy meeting.,tardy,atrasado,tardio,good,
+18,C1,meetings,I asked the director for valuable insight regarding my recent performance review.,insight,percepção profunda,perspicácia | entendimento,bad,'percepção' is the Brazilian spelling
+19,C1,meetings,We must prioritize the core features to deliver the software version on schedule.,prioritize,priorizar,dar prioridade,good,
+20,C1,meetings,The team presented exquisite results that deeply impressed the main client today.,exquisite,requintado,primoroso | excelso,bad,nobody says 'exquisite results' about work

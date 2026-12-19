@@ -1,7 +1,7 @@
 """Review (Step 7): the sentences I got wrong come back after 1, 3, 7, 14 and 30 days.
 
-This page only says what is due and opens it: each review runs on the page of its exercise (Practice or Listening), with
-the same screen and grading. The schedule lives in tutor/srs.py.
+This page only says what is due and opens it: each review runs on the page of its exercise (Practice, Listening or
+Translate), with the same screen and grading. The schedule lives in tutor/srs.py.
 """
 
 import streamlit as st
@@ -12,13 +12,10 @@ from tutor import db, srs
 def open_the_next_review(due_exercise_ids):
     exercise_id = due_exercise_ids[0]
 
-    # Listening exercises have their own page; every other review is a Practice exercise.
-    if db.get_exercise(exercise_id, db.DEFAULT_DATABASE_PATH).section == "listening":
-        st.session_state.listening_review_id = exercise_id
-        st.switch_page("pages/listening.py")
-
-    st.session_state.practice_review_id = exercise_id
-    st.switch_page("pages/practice.py")
+    # A review opens on the page of its exercise: practice, listening or translate.
+    section = db.get_exercise(exercise_id, db.DEFAULT_DATABASE_PATH).section
+    st.session_state[section + "_review_id"] = exercise_id
+    st.switch_page("pages/" + section + ".py")
 
 
 st.title("Review")

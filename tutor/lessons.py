@@ -169,6 +169,8 @@ def get_recent_mistakes(skill_id, database_path=db.DEFAULT_DATABASE_PATH, count=
     bad_exercise_ids, wrong_grade_submission_ids = mastery.find_reported_ids(reports)
 
     mistakes = attempts[(attempts["verdict"] != "correct") & (attempts["error_type"] != "naturalness")]
+    # A word I explained in Portuguese (Translate) is vocabulary, not a mistake in an English sentence.
+    mistakes = mistakes[(mistakes["source"] != "study") | (mistakes["section"] == "learn")]
     mistakes = mistakes[~mistakes["exercise_id"].isin(bad_exercise_ids)]
     mistakes = mistakes[~mistakes["submission_id"].isin(wrong_grade_submission_ids)]
     # The first wrong try of each answer (tries share first_submission_id), then the newest answer of each sentence

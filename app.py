@@ -65,6 +65,8 @@ translate_page = st.Page("pages/translate.py", title="Translate", icon=":materia
 speaking_page = st.Page("pages/speaking.py", title="Speaking", icon=":material/mic:")
 
 # The number of reviews due, next to the menu item (Step 7). url_path keeps the address the same.
+# The schedule is computed again on every run (about 0.03 seconds), so the number is right just after an answer too.
+srs.refresh_reviews(db.DEFAULT_DATABASE_PATH)
 review_count = len(srs.get_due_exercise_ids(db.DEFAULT_DATABASE_PATH))
 review_title = "Review"
 

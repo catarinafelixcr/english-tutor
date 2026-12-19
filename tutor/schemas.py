@@ -1093,6 +1093,55 @@ class TranslationBatch(BaseModel):
     items: list[TranslationRawItem] = Field(min_length=1)
 
 
+class VocabularyRawItem(BaseModel):
+    """One English sentence with an expression to explain, as the AI wrote it. The code checks each item alone."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    expression: str
+    sentence: str
+    meaning: str
+    other_meanings: list[str]
+
+
+class VocabularyBatch(BaseModel):
+    """The items of one batch, one kind of expression each."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[VocabularyRawItem] = Field(min_length=1)
+
+
+class VocabularyReviewItem(BaseModel):
+    """What a second, separate request says about one new vocabulary item. Empty texts = no problem."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    number: int
+    sentence_problem: str
+    meaning_problem: str
+    wrong_other_meanings: list[str]
+
+
+class VocabularyReview(BaseModel):
+    """The review of one batch (vocabulary.keep_reviewed_items)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reviews: list[VocabularyReviewItem]
+
+
+class VocabularyGrade(BaseModel):
+    """The AI compares my explanation with the meaning. The code turns it into a verdict (tutor/vocabulary.py)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Written first on purpose: what my words say, before they are compared.
+    explanation_in_english: str
+    comparison: Literal["same", "part", "different"]
+    difference: str
+
+
 class TranslationReviewItem(BaseModel):
     """What a second, separate request says about one new item. Empty texts = no problem."""
 
