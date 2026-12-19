@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import streamlit as st
 
-from tutor import backup, daily, db, llm, style
+from tutor import backup, daily, db, llm, srs, style
 
 st.set_page_config("English Tutor", ":material/school:")
 
@@ -64,7 +64,14 @@ listening_page = st.Page("pages/listening.py", title="Listening", icon=":materia
 translate_page = st.Page("pages/translate.py", title="Translate", icon=":material/translate:")
 speaking_page = st.Page("pages/speaking.py", title="Speaking", icon=":material/mic:")
 
-review_page = st.Page("pages/review.py", title="Review", icon=":material/replay:")
+# The number of reviews due, next to the menu item (Step 7). url_path keeps the address the same.
+review_count = len(srs.get_due_exercise_ids(db.DEFAULT_DATABASE_PATH))
+review_title = "Review"
+
+if review_count > 0:
+    review_title = "Review (" + str(review_count) + ")"
+
+review_page = st.Page("pages/review.py", title=review_title, icon=":material/replay:", url_path="review")
 progress_page = st.Page("pages/progress.py", title="Progress", icon=":material/monitoring:")
 
 

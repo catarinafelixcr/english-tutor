@@ -1,6 +1,45 @@
-"""Review: repeat the sentences you got wrong, on a schedule."""
+"""Review (Step 7): the sentences I got wrong come back after 1, 3, 7, 14 and 30 days.
+
+This page only says what is due and opens it: each review runs on the page of its exercise (Practice or Listening), with
+the same screen and grading. The schedule lives in tutor/srs.py.
+"""
 
 import streamlit as st
 
+from tutor import db, srs
+
+
+def open_the_next_review(due_exercise_ids):
+    exercise_id = due_exercise_ids[0]
+
+    # Listening exercises have their own page; every other review is a Practice exercise.
+    if db.get_exercise(exercise_id, db.DEFAULT_DATABASE_PATH).section == "listening":
+        st.session_state.listening_review_id = exercise_id
+        st.switch_page("pages/listening.py")
+
+    st.session_state.practice_review_id = exercise_id
+    st.switch_page("pages/practice.py")
+
+
 st.title("Review")
-st.info("Not available yet: your mistakes will come back after 1, 3, 7, 14 and 30 days.")
+srs.refresh_reviews(db.DEFAULT_DATABASE_PATH)
+due_exercise_ids = srs.get_due_exercise_ids(db.DEFAULT_DATABASE_PATH)
+continue_at_once = st.session_state.pop("review_continue", False)
+
+if len(due_exercise_ids) > 0 and continue_at_once:
+    open_the_next_review(due_exercise_ids)
+
+st.markdown("### " + srs.make_due_text(len(due_exercise_ids)))
+
+if len(due_exercise_ids) > 0:
+    if st.button("Start reviews", type="primary", key="review_start"):
+        open_the_next_review(due_exercise_ids)
+else:
+    st.markdown(srs.make_next_review_text(db.get_next_due_date(db.DEFAULT_DATABASE_PATH)))
+
+done_count = srs.count_reviews_done_today(db.DEFAULT_DATABASE_PATH)
+
+if done_count > 0:
+    st.caption("Reviews done today: " + str(done_count))
+
+st.caption("A right answer comes back later each time: after 3, 7, 14 and 30 days. A wrong one starts again tomorrow.")

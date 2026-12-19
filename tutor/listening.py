@@ -195,6 +195,14 @@ def split_question_prompt(prompt_text):
     return text, question
 
 
+def get_mode(exercise):
+    # Which kind of listening exercise this is, from the prompt that wrote it.
+    if exercise.prompt_version.startswith(PROMPT_NAMES[DICTATION] + "@"):
+        return DICTATION
+
+    return TEXT_QUESTION
+
+
 def get_heard_text(mode, exercise):
     if mode == DICTATION:
         return exercise.expected_answer
@@ -380,7 +388,7 @@ def check_dictation(exercise_id, exercise, typed_text, play_counts, submission_i
         mistake_fields = {"error_type": "vocabulary", "mistake_text": typed_text, "correction": heard_text,
                           "explanation": make_missed_text(missed_words)}
 
-    attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section="listening", skill_id=SKILL_ID,
+    attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section=exercise.section, skill_id=SKILL_ID,
                       source="targeted", your_answer=typed_text, verdict=verdict, seconds_taken=seconds_taken,
                       graded_by="code", **mistake_fields)
     db.save_attempts([attempt], database_path)
@@ -437,7 +445,7 @@ def check_question_answer(exercise_id, exercise, my_answer, play_counts, submiss
     if model is None:
         graded_by = "code"
 
-    attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section="listening", skill_id=SKILL_ID,
+    attempt = Attempt(submission_id=submission_id, exercise_id=exercise_id, section=exercise.section, skill_id=SKILL_ID,
                       source="targeted", your_answer=my_answer, verdict=verdict, error_type=error_type,
                       explanation=reason, seconds_taken=seconds_taken, graded_by=graded_by, model=model,
                       prompt_version=prompt_version)

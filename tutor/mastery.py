@@ -99,6 +99,19 @@ def find_early_bank_repeats(first_tries, bank_sentence_keys):
     return set(bank_tries.loc[seen_too_soon, "submission_id"])
 
 
+def get_sentence_keys(attempts, database_path):
+    # exercise id → sentence key, for every sentence where "seen less than 7 days ago" matters: the bank sentences (in
+    # every exercise type), and every exercise that came back in Review (Step 7): the next day I may remember the
+    # sentence, not the rule.
+    sentence_keys = fixed_bank.get_bank_sentence_keys(database_path)
+
+    for exercise_id in attempts[attempts["section"] == "review"]["exercise_id"].unique():
+        if exercise_id not in sentence_keys:
+            sentence_keys[exercise_id] = "exercise " + str(exercise_id)
+
+    return sentence_keys
+
+
 def keep_counted_answers(attempts, reports, bank_sentence_keys, untrusted_ai_exercise_ids=()):
     # The answers that count for mastery, oldest first, with a "points" column.
     first_tries = attempts[(attempts["source"] == "targeted") & (attempts["try_number"] == 1)].copy()
@@ -203,7 +216,7 @@ def load_skill_stats(database_path=db.DEFAULT_DATABASE_PATH, now=None):
 
     attempts = db.get_attempts(None, database_path)
     reports = db.get_problem_reports(database_path)
-    bank_sentence_keys = fixed_bank.get_bank_sentence_keys(database_path)
+    bank_sentence_keys = get_sentence_keys(attempts, database_path)
     untrusted_ai_exercise_ids = get_untrusted_ai_exercise_ids(database_path)
     counted_answers = keep_counted_answers(attempts, reports, bank_sentence_keys, untrusted_ai_exercise_ids)
 
@@ -382,7 +395,7 @@ def check_after_answer(first_submission_id, skill_id, database_path=db.DEFAULT_D
 
     attempts = db.get_attempts(None, database_path)
     reports = db.get_problem_reports(database_path)
-    bank_sentence_keys = fixed_bank.get_bank_sentence_keys(database_path)
+    bank_sentence_keys = get_sentence_keys(attempts, database_path)
     untrusted_ai_exercise_ids = get_untrusted_ai_exercise_ids(database_path)
     counted_answers = keep_counted_answers(attempts, reports, bank_sentence_keys, untrusted_ai_exercise_ids)
     stats = skill_stats(counted_answers, attempts, now)

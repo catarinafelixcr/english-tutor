@@ -31,7 +31,9 @@ from tutor import (
     practice_view,
     prompts,
     quality,
+    review_view,
     skills,
+    srs,
     style,
     tries,
     word_order,
@@ -55,6 +57,8 @@ STARTING_MEMORY = {
     "practice_filters": None,
     # Step 3, Part 3: the lesson mode (5 sentences of one skill, opened from Learn), or None.
     "practice_lesson": None,
+    # Step 7: the exercise opened from Review (its id), or None.
+    "practice_review_id": None,
     # A short message for the NEXT run (after st.rerun), shown once. Kept outside EXERCISE_MEMORY on purpose:
     # it must survive forget_current_exercise().
     "practice_flash_message": "",
@@ -258,6 +262,16 @@ def load_next_exercise(level, skill_id, topic):
         st.session_state.practice_load_error = error
         return
 
+    start_the_exercise(exercise_id, exercise, notice)
+
+
+def load_the_review(exercise_id):
+    # The same exercise as before; its answers are saved in the section "review".
+    forget_current_exercise()
+    start_the_exercise(exercise_id, srs.make_review_exercise(exercise_id, db.DEFAULT_DATABASE_PATH), "")
+
+
+def start_the_exercise(exercise_id, exercise, notice):
     st.session_state.practice_exercise_id = exercise_id
     st.session_state.practice_exercise = exercise
     st.session_state.practice_notice = notice
@@ -443,7 +457,9 @@ def finish_the_exercise(result):
     st.session_state.practice_result = result
     lesson = st.session_state.practice_lesson
 
-    if lesson is not None and st.session_state.practice_exercise.skill_id == lesson["skill_id"]:
+    # A review opened during a lesson is not one of its 5 sentences.
+    if (lesson is not None and st.session_state.practice_review_id is None
+            and st.session_state.practice_exercise.skill_id == lesson["skill_id"]):
         lessons.count_finished_sentence(lesson)
 
     st.session_state.practice_after_answer = mastery.check_after_answer(
@@ -516,6 +532,7 @@ def draw_answer_form():
     # The exercise stays in the stock. An exact answer still works without the AI.
     if st.button("Skip this sentence", key="practice_skip"):
         forget_current_exercise()
+        review_view.stop_the_reviews("practice_review_id")
         st.rerun()
 
 
@@ -528,6 +545,7 @@ def skip_bad_sentence():
 
     st.session_state.practice_flash_message = "Thanks. That sentence will not come back."
     forget_current_exercise()
+    review_view.go_to_the_next_review("practice_review_id")
     st.rerun()
 
 
@@ -730,7 +748,13 @@ def draw_report_box():
 
 
 def draw_next_button():
+    review_view.draw_moved_line(st.session_state.practice_review_id)
+
     if st.button("Next sentence", type="primary", key="practice_next"):
+        if st.session_state.practice_review_id is not None:
+            forget_current_exercise()
+            review_view.go_to_the_next_review("practice_review_id")
+
         # After the 5th sentence of a lesson, "Next" goes back to normal practice.
         lesson = st.session_state.practice_lesson
 
@@ -764,21 +788,31 @@ start_page_memory()
 st.title("Practice")
 draw_daily_bar()
 
-chosen_skill_id, chosen_level, chosen_topic = draw_choices()
-# The exercise type is a filter too: switching to Fix the error loads a new sentence.
-chosen_filters = (st.session_state.practice_exercise_type, chosen_skill_id, chosen_level, chosen_topic)
+if st.session_state.practice_review_id is not None:
+    # Opened from Review: this exercise, and no choices. The skill name stays hidden, like with "any skill".
+    chosen_skill_id = None
 
-# Choosing another skill ends a lesson.
-if st.session_state.practice_lesson is not None and chosen_skill_id != st.session_state.practice_lesson["skill_id"]:
-    st.session_state.practice_lesson = None
+    if st.session_state.practice_exercise_id != st.session_state.practice_review_id:
+        load_the_review(st.session_state.practice_review_id)
 
-# A new filter = a new exercise. The old one, if unanswered, stays in the stock: nothing is lost.
-if st.session_state.practice_filters != chosen_filters:
-    st.session_state.practice_filters = chosen_filters
-    forget_current_exercise()
+    review_view.draw_review_header("practice_review_id", forget_current_exercise)
+else:
+    chosen_skill_id, chosen_level, chosen_topic = draw_choices()
+    # The exercise type is a filter too: switching to Fix the error loads a new sentence.
+    chosen_filters = (st.session_state.practice_exercise_type, chosen_skill_id, chosen_level, chosen_topic)
+    lesson_now = st.session_state.practice_lesson
 
-if st.session_state.practice_exercise is None and st.session_state.practice_load_error is None:
-    load_next_exercise(chosen_level, chosen_skill_id, chosen_topic)
+    # Choosing another skill ends a lesson.
+    if lesson_now is not None and chosen_skill_id != lesson_now["skill_id"]:
+        st.session_state.practice_lesson = None
+
+    # A new filter = a new exercise. The old one, if unanswered, stays in the stock: nothing is lost.
+    if st.session_state.practice_filters != chosen_filters:
+        st.session_state.practice_filters = chosen_filters
+        forget_current_exercise()
+
+    if st.session_state.practice_exercise is None and st.session_state.practice_load_error is None:
+        load_next_exercise(chosen_level, chosen_skill_id, chosen_topic)
 
 if st.session_state.practice_load_error is not None:
     draw_load_error()
@@ -788,7 +822,10 @@ draw_exercise(chosen_skill_id)
 
 if st.session_state.practice_result is not None:
     draw_result()
-    draw_lesson_summary()
+
+    if st.session_state.practice_review_id is None:
+        draw_lesson_summary()
+
     draw_next_button()
     draw_report_box()
 elif st.session_state.practice_already_saved:

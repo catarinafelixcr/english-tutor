@@ -430,13 +430,18 @@ You add a Listen button to every English sentence in the app, then a dictation e
 
 **Dictation**
 
-- [ ] The AI writes a sentence for your level and topic. The app hides the text and shows only Play and Play slow.
-- [ ] You type what you hear and press Check.
+- [x] The AI writes a sentence for your level and topic. The app hides the text and shows only Play and Play slow.
+  (2026-12-19: 6 sentences per request, only for dictation, never a bank sentence; `tutor/listening.py`.)
+- [x] You type what you hear and press Check. (2026-12-19)
 - [x] Compare in code with `difflib`, word by word: correct words in green, wrong or missing words in red. Ignore capital letters and punctuation. (2026-12-18, `tutor/dictation.py`: colours as in DESIGN.md: right words in normal ink, my wrong or extra words red and struck through, the right or missing words green.)
 - [x] Score = percentage of correct words. 100% is correct, 80% or more is partial, less is wrong. (2026-12-18: right words / the longer of the two word lists, so extra words lower it too.)
-- [ ] Count how many times you pressed Play and save it with the attempt.
-- [ ] Save the attempt with the skill `listening` and the list of words you missed. These words become vocabulary to review.
-- [ ] Add a second mode: listen to a short text of 3 sentences and answer one question about it. The AI grades the answer.
+- [x] Count how many times you pressed Play and save it with the attempt. (2026-12-19: a Streamlit component, no library;
+  a new table `listening_results`.)
+- [x] Save the attempt with the skill `listening` and the list of words you missed. These words become vocabulary to review.
+  (2026-12-19)
+- [x] Add a second mode: listen to a short text of 3 sentences and answer one question about it. The AI grades the answer.
+  (2026-12-19: the AI says which facts I gave, the code makes the verdict. Gold file: 24 of 27 dev rows, 15 of 16 holdout
+  rows, no wrong answer called correct.)
 
 **Done when:** every English sentence in the app has a Listen button, and a dictation shows exactly which words you missed.
 
@@ -446,14 +451,18 @@ Upgrade for later: if the browser voice sounds bad, create the audio in Python w
 
 You read a sentence in Portuguese and write it in English, and the AI judges the meaning.
 
-- [ ] Write the schema `TranslationExercise`: Portuguese sentence, one good English translation, main skill id, level.
-- [ ] Write the prompt. Ask for sentences where Portuguese speakers often make mistakes in English: false friends, "have" for age, missing subject, prepositions.
-- [ ] Write the schema `TranslationGrade`: verdict, meaning is correct (yes or no), list of mistakes with skill ids, your sentence corrected, the most natural version.
-- [ ] Tell the AI to accept any translation with the same meaning and correct grammar, and to keep your words when they are right.
-- [ ] Show the three versions together: yours, corrected, natural. Add the Listen button.
-- [ ] Save attempts like in Writing: one per mistake, with its skill id.
+(Built 2026-12-19. Different from the list: the code chooses the skill, and the code makes the verdict.)
+
+- [x] Write the schema `TranslationExercise`: Portuguese sentence, one good English translation, main skill id, level.
+- [x] Write the prompt. Ask for sentences where Portuguese speakers often make mistakes in English: false friends, "have" for age, missing subject, prepositions.
+  (A second AI request reviews every new sentence: without it 32% were bad, with it 14%.)
+- [x] Write the schema `TranslationGrade`: verdict, meaning is correct (yes or no), list of mistakes with skill ids, your sentence corrected, the most natural version.
+- [x] Tell the AI to accept any translation with the same meaning and correct grammar, and to keep your words when they are right.
+- [x] Show the three versions together: yours, corrected, natural. Add the Listen button.
+- [x] Save attempts like in Writing: one per mistake, with its skill id. (The tested skill is one targeted row. Another
+  meaning: a detected `word_choice` row and no targeted row, because it does not show if I know the rule.)
 - [ ] Add a second direction for vocabulary: one English word or expression in a sentence, and you explain it in Portuguese.
-- [ ] Add 15 translation rows to the gold file. Include correct translations that use different words from the expected one.
+- [x] Add 15 translation rows to the gold file. (35 rows: 25 of 25 dev, 10 of 10 holdout.) Include correct translations that use different words from the expected one.
 
 **Done when:** a correct translation with different words gets "correct", and a translation with the wrong meaning gets "wrong" with a clear reason.
 

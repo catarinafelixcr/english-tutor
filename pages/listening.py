@@ -8,7 +8,7 @@ import time
 
 import streamlit as st
 
-from tutor import audio, db, dictation, exercises, listening, llm, practice_view, skills, style
+from tutor import audio, db, dictation, exercises, listening, llm, practice_view, review_view, skills, srs, style
 from tutor.schemas import ProblemReport
 
 ANY_TOPIC = "any topic"
@@ -19,7 +19,8 @@ BUSY_MESSAGE = "The AI is busy and nothing is saved for these choices. Try again
 # ---------- the memory of the page ----------
 
 def start_page_memory():
-    starting_values = {"listening_choices": None, "listening_chosen_mode": listening.DICTATION,
+    starting_values = {"listening_choices": None, "listening_review_id": None,
+                       "listening_chosen_mode": listening.DICTATION,
                        "listening_chosen_level": st.session_state.get("practice_level") or "A2",
                        "listening_chosen_topic": ANY_TOPIC}
 
@@ -40,6 +41,10 @@ def forget_the_exercise():
     st.session_state.listening_play_counts = {"normal": 0, "slow": 0}
 
 
+def load_the_review(exercise_id):
+    start_the_exercise(exercise_id, srs.make_review_exercise(exercise_id, db.DEFAULT_DATABASE_PATH))
+
+
 def load_the_next_exercise(mode, level, topic):
     if topic == ANY_TOPIC:
         topic = None
@@ -54,6 +59,10 @@ def load_the_next_exercise(mode, level, topic):
         st.session_state.listening_message = str(error)
         return
 
+    start_the_exercise(exercise_id, exercise)
+
+
+def start_the_exercise(exercise_id, exercise):
     st.session_state.listening_exercise_id = exercise_id
     st.session_state.listening_exercise = exercise
     # Reserved before the check, so a double click on Check can never save the same answer twice.
@@ -144,6 +153,7 @@ def draw_exercise(mode):
     if st.button("Skip: this one is bad", type="tertiary", key="listening_skip"):
         save_report("bad_sentence", submission_id, "")
         forget_the_exercise()
+        review_view.go_to_the_next_review("listening_review_id")
         st.rerun()
 
 
@@ -198,8 +208,11 @@ def draw_result(result):
     if plays_text != "":
         st.caption(plays_text)
 
+    review_view.draw_moved_line(st.session_state.listening_review_id)
+
     if st.button("Next", type="primary", key="listening_next"):
         forget_the_exercise()
+        review_view.go_to_the_next_review("listening_review_id")
         st.rerun()
 
     draw_report_box(result)
@@ -209,15 +222,27 @@ def draw_result(result):
 
 st.title("Listening")
 start_page_memory()
-current_choices = draw_choices()
+review_id = st.session_state.listening_review_id
 
-# Other choices: another exercise. The old one stays in the stock.
-if current_choices != st.session_state.listening_choices:
-    forget_the_exercise()
-    st.session_state.listening_choices = current_choices
+if review_id is not None:
+    # Opened from Review: this exercise, and no choices.
+    if st.session_state.listening_exercise_id != review_id:
+        forget_the_exercise()
+        load_the_review(review_id)
 
-if st.session_state.listening_exercise is None and st.session_state.listening_message == "":
-    load_the_next_exercise(*current_choices)
+    review_view.draw_review_header("listening_review_id", forget_the_exercise)
+    current_mode = listening.get_mode(st.session_state.listening_exercise)
+else:
+    current_choices = draw_choices()
+    current_mode = current_choices[0]
+
+    # Other choices: another exercise. The old one stays in the stock.
+    if current_choices != st.session_state.listening_choices:
+        forget_the_exercise()
+        st.session_state.listening_choices = current_choices
+
+    if st.session_state.listening_exercise is None and st.session_state.listening_message == "":
+        load_the_next_exercise(*current_choices)
 
 if st.session_state.listening_message != "":
     st.markdown(style.attention(st.session_state.listening_message))
@@ -227,6 +252,6 @@ if st.session_state.listening_exercise is None:
         forget_the_exercise()
         st.rerun()
 elif st.session_state.listening_result is None:
-    draw_exercise(current_choices[0])
+    draw_exercise(current_mode)
 else:
     draw_result(st.session_state.listening_result)

@@ -7,7 +7,7 @@ page only draws.
 
 import streamlit as st
 
-from tutor import audio, daily, db, lessons, mastery, skills, style
+from tutor import audio, daily, db, lessons, mastery, skills, srs, style
 from tutor.style import escape_markdown
 
 
@@ -32,6 +32,24 @@ def draw_goal_and_streak(today_numbers):
     st.progress(daily.get_daily_fraction(today_numbers), text=daily.make_daily_text(today_numbers))
     st.markdown(daily.make_streak_text(today_numbers["streak"]))
     st.caption("Days in a row with the daily goal reached.")
+
+
+def draw_reviews_due():
+    srs.refresh_reviews(db.DEFAULT_DATABASE_PATH)
+    due_count = len(srs.get_due_exercise_ids(db.DEFAULT_DATABASE_PATH))
+    st.subheader("Reviews due")
+
+    if due_count == 0:
+        st.caption(srs.make_due_text(0) + " "
+                   + srs.make_next_review_text(db.get_next_due_date(db.DEFAULT_DATABASE_PATH)))
+        return
+
+    text_column, button_column = st.columns([6, 2])
+    text_column.markdown(srs.make_due_text(due_count))
+
+    if button_column.button("Start reviews", key="home_start_reviews"):
+        st.session_state.review_continue = True
+        st.switch_page("pages/review.py")
 
 
 def draw_study_first(stats):
@@ -117,8 +135,7 @@ draw_goal_and_streak(today_numbers)
 if st.button("Start practice", type="primary", key="home_start_practice", icon=":material/edit:"):
     st.switch_page("pages/practice.py")
 
-st.subheader("Reviews due")
-st.caption("Not available yet. Your wrong sentences will come back here on a schedule.")
+draw_reviews_due()
 
 draw_study_first(stats)
 draw_warnings(stats)

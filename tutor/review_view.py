@@ -1,0 +1,46 @@
+"""The small parts of Review that the Practice and Listening pages draw in review mode (Step 7).
+
+A review runs on the page of its exercise, with the same screen and grading. The page keeps the id of the review in its
+memory (memory_key: "practice_review_id" or "listening_review_id"); None = normal practice. Review opens the next one.
+"""
+
+import streamlit as st
+
+from tutor import db, srs
+
+REVIEW_PAGE = "pages/review.py"
+
+
+def draw_review_header(memory_key, forget_the_exercise):
+    # In place of the choices: where I am, and the way out.
+    due_count = len(srs.get_due_exercise_ids(db.DEFAULT_DATABASE_PATH))
+    text_column, button_column = st.columns([3, 1])
+    text_column.markdown("**Review** · " + srs.make_due_text(due_count))
+
+    if button_column.button("Stop", key=memory_key + "_stop"):
+        forget_the_exercise()
+        stop_the_reviews(memory_key)
+        st.switch_page(REVIEW_PAGE)
+
+
+def draw_moved_line(review_id):
+    # After the answer: when this sentence comes back.
+    if review_id is None:
+        return
+
+    srs.refresh_reviews(db.DEFAULT_DATABASE_PATH)
+    st.caption(srs.make_moved_text(review_id, db.DEFAULT_DATABASE_PATH))
+
+
+def stop_the_reviews(memory_key):
+    st.session_state[memory_key] = None
+
+
+def go_to_the_next_review(memory_key):
+    # In review mode, back to the Review page, which opens the next one at once. In normal practice: nothing.
+    if st.session_state[memory_key] is None:
+        return
+
+    stop_the_reviews(memory_key)
+    st.session_state.review_continue = True
+    st.switch_page(REVIEW_PAGE)

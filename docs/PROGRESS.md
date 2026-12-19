@@ -94,13 +94,19 @@ Started 2026-12-18 (Claude alone, after "do everything you can"; my browser test
 - [x] Part 1: the Listen button (`tutor/audio.py`): Listen and Slowly, British or American voice (a setting on Home),
   on Practice results, Writing texts and Learn examples. No library, no AI.
 - [ ] My test in Chrome and in one other browser
-- [ ] Part 2: dictation. 2026-12-18: the comparison, score and verdict (`tutor/dictation.py`, no AI). Not built:
-  the sentences and the page (questions 12 and 13 in OPEN_QUESTIONS.md)
-- [ ] Part 3: a short text with one question
+- [x] Part 2: dictation (2026-12-19): the sentences (Gemini, only for dictation), the page, the Play count, the missed
+  words
+- [x] Part 3: a short text with one question (2026-12-19): gold file 15 of 16 on the unseen rows
 
 ## Step 6 - Translate
 
-Not started.
+Started 2026-12-19 (Claude alone).
+
+- [x] The sentences: one skill each (my weak skills first), reviewed by a second AI request
+- [x] The grader: any words with the same meaning are right; gold file 25 of 25 dev, 10 of 10 unseen rows
+- [x] The page: mine, corrected, natural, the reasons, Listen
+- [ ] The second direction: an English word or expression, explained in Portuguese
+- [ ] My browser test of Translate
 
 ## Step 7 - Review
 

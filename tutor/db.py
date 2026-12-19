@@ -175,6 +175,16 @@ CREATE TABLE IF NOT EXISTS listening_results (
     missed_words   TEXT NOT NULL DEFAULT '[]',
     created_at     TEXT NOT NULL
 );
+
+-- Step 7 (2026-12-19). A NEW table: no migration. A mistake in Writing or Translate comes back as a new gap sentence:
+-- which sentence (exercise_id) stands for which mistake (one answer + one skill).
+CREATE TABLE IF NOT EXISTS review_replacements (
+    submission_id  TEXT NOT NULL,
+    skill_id       TEXT NOT NULL REFERENCES skills (id),
+    exercise_id    INTEGER NOT NULL UNIQUE REFERENCES exercises (id),
+    created_at     TEXT NOT NULL,
+    PRIMARY KEY (submission_id, skill_id)
+);
 """
 
 def confirm_list_traps(connection):
@@ -758,6 +768,63 @@ def save_notice_shown(skill_id, kind, day, database_path=DEFAULT_DATABASE_PATH):
 
     with connect(database_path) as connection:
         connection.execute(query, (skill_id, kind, day, to_iso_text(utc_now())))
+
+
+# ---------- reviews (Step 7) ----------
+
+def replace_reviews(review_rows, database_path=DEFAULT_DATABASE_PATH):
+    # review_rows: [(exercise id, box, due date)], the whole schedule, computed from my answers (tutor/srs.py). In one
+    # transaction, so the table is never half empty.
+    with connect(database_path) as connection:
+        connection.execute("DELETE FROM reviews")
+        connection.executemany("INSERT INTO reviews (exercise_id, box, due_date) VALUES (?, ?, ?)", review_rows)
+
+
+def get_due_reviews(today, database_path=DEFAULT_DATABASE_PATH):
+    # The exercise ids due today or before, the oldest due date first. today: "2026-12-19".
+    with connect(database_path) as connection:
+        due_rows = connection.execute("SELECT exercise_id FROM reviews WHERE due_date <= ? "
+                                      "ORDER BY due_date, exercise_id", (today,)).fetchall()
+
+    due_exercise_ids = []
+
+    for due_row in due_rows:
+        due_exercise_ids.append(due_row[0])
+
+    return due_exercise_ids
+
+
+def get_next_due_date(database_path=DEFAULT_DATABASE_PATH):
+    # The due date of the first review, today's included (they can wait for the daily limit), or None.
+    with connect(database_path) as connection:
+        return connection.execute("SELECT MIN(due_date) FROM reviews").fetchone()[0]
+
+
+def get_review(exercise_id, database_path=DEFAULT_DATABASE_PATH):
+    # (box, due date) of one exercise, or None when it is not in the reviews.
+    with connect(database_path) as connection:
+        return connection.execute("SELECT box, due_date FROM reviews WHERE exercise_id = ?",
+                                  (exercise_id,)).fetchone()
+
+
+def save_review_replacement(submission_id, skill_id, exercise_id, database_path=DEFAULT_DATABASE_PATH):
+    with connect(database_path) as connection:
+        connection.execute("INSERT INTO review_replacements (submission_id, skill_id, exercise_id, created_at) "
+                           "VALUES (?, ?, ?, ?)", (submission_id, skill_id, exercise_id, to_iso_text(utc_now())))
+
+
+def get_review_replacements(database_path=DEFAULT_DATABASE_PATH):
+    # {(submission id, skill id): exercise id}
+    with connect(database_path) as connection:
+        replacement_rows = connection.execute("SELECT submission_id, skill_id, exercise_id "
+                                              "FROM review_replacements").fetchall()
+
+    replacements = {}
+
+    for submission_id, skill_id, exercise_id in replacement_rows:
+        replacements[(submission_id, skill_id)] = exercise_id
+
+    return replacements
 
 
 # ---------- listening (Step 5) ----------
