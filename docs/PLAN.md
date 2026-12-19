@@ -589,7 +589,8 @@ The app already works, and this step makes it solid and good to show on your Git
 
 **Code**
 
-- [ ] Finish the tests for `db.py`, `mastery.py`, `srs.py` and the answer comparison code.
+- [x] Finish the tests for `db.py`, `mastery.py`, `srs.py` and the answer comparison code. (2026-12-19: the lines no test
+  ran were measured, then tested, `tests/test_last_gaps.py`.)
 - [x] Add a GitHub Actions workflow that runs `pytest` on every push. (2026-12-19, `.github/workflows/tests.yml`)
 - [x] Add `ruff` for code style.
 

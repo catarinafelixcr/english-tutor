@@ -9,7 +9,7 @@ types), **Step 5 Listening** (dictation and short texts), **Step 6 Translate** (
 and **Step 8 Progress** and the typed conversation of **Step 9 Speaking** are
 built, tested and pushed. The voice part needs a new library, so it waits for my OK. From **Step 10**: Settings,
 the level test, automatic tests on GitHub and the README. Then Claude read the new code
-again and fixed the bugs it found. Next: what waits for me (the 5 points in the session file). Details:
+again, fixed the bugs it found, and finished the tests of the database, score and review code. Next: what waits for me (the 5 points in the session file). Details:
 `docs/review/2026-12-19-session-2.md`.
 
 **2026-12-19: the 9 fixes of the browser test are built** (`docs/review/2026-12-19-session.md`): try-again explains

@@ -42,6 +42,9 @@ Newest entry at the top. One entry per work session.
   every AI error into a message. I saw this only because I tested the block itself.
 - **Gemini:** 392 requests today, under my limit of 400.
 
+**The missing tests (end of the session).** I measured which lines of `db.py`, `mastery.py`, `srs.py` and `answers.py` the related tests never run: 18 lines. 10 new
+tests now cover them (`tests/test_last_gaps.py`). They found no bug in the app.
+
 ## 2026-12-19 - Nine fixes from the browser test
 
 - The browser test (by my reviewer, on the test copy) found no app error, and 9 things to fix. All 9 are built, in my

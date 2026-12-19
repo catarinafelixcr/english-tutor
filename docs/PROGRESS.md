@@ -138,6 +138,7 @@ Started 2026-12-19 (Claude alone).
 
 - [x] Settings page, automatic tests on GitHub, README (what it does, how the tutor works, the grader numbers)
 - [x] Level test (on Settings, no AI)
+- [x] The tests for `db.py`, `mastery.py`, `srs.py` and `answers.py` finished (`tests/test_last_gaps.py`)
 - [x] 3 screenshots in the README, and a block: a test can never use my Gemini requests
 - [ ] Restore a backup from the app, online version (optional)
 
