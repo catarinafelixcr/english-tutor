@@ -7,7 +7,7 @@ page only draws.
 
 import streamlit as st
 
-from tutor import audio, daily, db, lessons, mastery, skills, srs, style
+from tutor import daily, db, lessons, mastery, skills, srs, style
 from tutor.style import escape_markdown
 
 
@@ -100,29 +100,6 @@ def draw_warnings(stats):
                 start_five_sentences(skill_id, mastery.get_skill_status(stats, skill_id))
 
 
-def draw_goal_setting(goal):
-    with st.expander("Settings"):
-        new_goal = st.number_input("Daily goal (answers)", min_value=daily.MINIMUM_DAILY_GOAL,
-                                   max_value=daily.MAXIMUM_DAILY_GOAL, value=goal, step=1, key="home_goal")
-
-        if st.button("Save", key="home_save_goal"):
-            daily.save_daily_goal(int(new_goal), db.DEFAULT_DATABASE_PATH)
-            st.rerun()
-
-        draw_voice_setting()
-
-
-def draw_voice_setting():
-    # The voice of the Listen buttons (Step 5). Saved at once, no Save button needed.
-    voices = list(audio.VOICE_LANGUAGE_CODES)
-    saved_voice = audio.get_voice(db.DEFAULT_DATABASE_PATH)
-    chosen_voice = st.radio("Voice of the Listen buttons", voices, index=voices.index(saved_voice), horizontal=True,
-                            key="home_voice")
-
-    if chosen_voice != saved_voice:
-        audio.save_voice(chosen_voice, db.DEFAULT_DATABASE_PATH)
-
-
 # ---------- the page ----------
 
 st.title("Home")
@@ -139,4 +116,3 @@ draw_reviews_due()
 
 draw_study_first(stats)
 draw_warnings(stats)
-draw_goal_setting(today_numbers["goal"])

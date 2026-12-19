@@ -42,3 +42,14 @@ here stops the work: "Until then" says what the app does now.
   eating" to the AI grader. Not checked yet: does the grader call it clearly wrong?
 - The explanation you reviewed for do + exercise says "With exercise and sport, English uses do". It is not true for ball
   sports (play football). Suggestion: "With exercise and yoga". Not changed, because it is your reviewed text.
+
+## New on 2026-12-19 (second part)
+
+- **The voice part of Speaking** needs the library `faster-whisper` (free, works offline, downloads a model of about
+  150 MB or more). Until you say yes, the conversation is typed and "Read aloud" is not built.
+- **The 7-day rule and Gemini sentences.** The rule covers the bank sentences in every exercise type. The 92 Gemini
+  sentences that exist in Fill the gap AND in Fix the error are not covered. Suggestion: cover them too.
+- **Reviews and the score.** A review less than 7 days after the last time does not count for mastery. Built this way;
+  say so if you want every review to count.
+- **Restore a backup from the app.** Not built, because it replaces your data. Suggestion: a button in Settings that
+  first makes a copy of the data you have now.

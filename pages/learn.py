@@ -8,10 +8,10 @@ The logic lives in tutor/lessons.py, tutor/card_view.py and tutor/mastery.py; th
 
 import streamlit as st
 
-from tutor import audio, card_view, db, help_ladder, lessons, mastery, matching, skills, sorting, style
+from tutor import app_settings, audio, card_view, db, help_ladder, lessons, mastery, matching, skills, sorting, style
 from tutor.style import escape_markdown
 
-EXPLANATION_LANGUAGES = ["English", "Portuguese"]
+EXPLANATION_LANGUAGES = app_settings.EXPLANATION_LANGUAGES
 
 
 def remember_language():

@@ -5,6 +5,27 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-19 - Six new pages: Listening, Translate, Review, Progress, Speaking, Settings (Claude alone)
+
+- **What:** question 14, then Steps 5 to 8 of the plan, the typed half of Step 9 and a part of Step 10. The numbers, the
+  decisions and what I must look at: `docs/review/2026-12-19-session-2.md`.
+- **Why two AI requests for a new Translate item:** one request sometimes gave wrong English as the right answer. A second, separate
+  request that only reviews found those mistakes. The writer does not see its own mistakes; a new reader does.
+- **Why the code decides:** in every new grader the AI only says what it sees (which fact, which mistake, same meaning or
+  not). The code turns this into the verdict, so the verdict and the explanation can never disagree.
+- **Why unseen answers:** the prompt was improved on one part of the gold answers, and the other part was graded only
+  once, at the end. If not, the number only shows that the prompt learned those answers.
+- **Review has no memory of its own:** the schedule is computed from the saved answers each time. If I report a wrong
+  grade, the sentence leaves the reviews by itself.
+- **Problems:**
+  - Fix the error took 7 seconds to open the first time: 1,120 sentences were saved one by one, each in its own
+    transaction. In one transaction: 0.1 seconds.
+  - The menu showed no number of reviews until Home was opened. Seen only in the real browser, not in the tests.
+  - The chart labels were cut on the left. Also seen only in the browser.
+  - In the conversation the AI forgot to ask a question in 3 of 4 turns. With its own field for the question, it asked
+    every time.
+- **Gemini:** 386 requests today, under my limit of 400.
+
 ## 2026-12-19 - Nine fixes from the browser test
 
 - The browser test (by my reviewer, on the test copy) found no app error, and 9 things to fix. All 9 are built, in my

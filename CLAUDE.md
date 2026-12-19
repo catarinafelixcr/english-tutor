@@ -75,6 +75,12 @@ tutor/style.py, practice_view.py  shared text styles and the Practice page texts
 tutor/backup.py, database_copy.py  database backups and the test copy
 tutor/evaluation.py, judging.py, review_export.py  the grader test (Step 2, Part 4)
 tutor/writing.py, writing_prompts.py, writing_eval.py  Writing (Step 4): check a text, the writing prompts, the test
+tutor/listening.py, dictation.py  Listening (Step 5): sentences, short texts, comparing words
+tutor/translation.py, vocabulary.py  Translate (Step 6): into English, and Explain a word
+tutor/word_cards.py, review_view.py  Review (Step 7): words I missed, and review mode on the other pages
+tutor/stats.py, progress_charts.py, weekly_report.py  Progress (Step 8)
+tutor/conversation.py  Speaking (Step 9), typed
+tutor/app_settings.py  my starting choices (Settings page)
 tutor/good_examples.py  good example sentences (written by a script, never edit)
 data/             tutor.db (never in git)
 tests/            pytest tests

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import streamlit as st
 
-from tutor import backup, daily, db, llm, srs, style
+from tutor import app_settings, backup, daily, db, llm, srs, style
 
 st.set_page_config("English Tutor", ":material/school:")
 
@@ -20,6 +20,14 @@ def prepare_database(database_path_text):
 
 
 prepare_database(str(db.DEFAULT_DATABASE_PATH))
+
+
+# My starting level and card language (Settings). Only when this visit has no choice yet: a choice on a page wins.
+if "practice_level" not in st.session_state:
+    st.session_state.practice_level = app_settings.get_starting_level(db.DEFAULT_DATABASE_PATH)
+
+if "chosen_explanation_language" not in st.session_state:
+    st.session_state.chosen_explanation_language = app_settings.get_explanation_language(db.DEFAULT_DATABASE_PATH)
 
 
 # A browser test runs on a copy (scripts/run_test_app.py). It must be impossible to miss: a banner on every page.
@@ -75,6 +83,7 @@ if review_count > 0:
 
 review_page = st.Page("pages/review.py", title=review_title, icon=":material/replay:", url_path="review")
 progress_page = st.Page("pages/progress.py", title="Progress", icon=":material/monitoring:")
+settings_page = st.Page("pages/settings.py", title="Settings", icon=":material/settings:")
 
 
 # the menu is split into three groups: each key of the dictionary is a group title
@@ -82,6 +91,7 @@ menu_sections = {
     "Today": [home_page],
     "Study": [learn_page, practice_page, writing_page, listening_page, translate_page, speaking_page],
     "Track": [review_page, progress_page],
+    "App": [settings_page],
 }
 
 # The AI requests of today against the REAL stop point (the limit minus the margin), Step 3 Part 4. Hidden when .env

@@ -7,7 +7,8 @@
 **2026-12-19, second part (Claude alone, 13:28 to at most 16:28):** question 14 (the 7-day rule works across exercise
 types), **Step 5 Listening** (dictation and short texts), **Step 6 Translate** (both directions) and **Step 7 Review**
 and **Step 8 Progress** and the typed conversation of **Step 9 Speaking** are
-built, tested and pushed. The voice part needs a new library, so it waits for my OK. Next: Step 10. Details:
+built, tested and pushed. The voice part needs a new library, so it waits for my OK. From **Step 10**: Settings,
+automatic tests on GitHub and the README. Next: the level test. Details:
 `docs/review/2026-12-19-session-2.md`.
 
 **2026-12-19: the 9 fixes of the browser test are built** (`docs/review/2026-12-19-session.md`): try-again explains

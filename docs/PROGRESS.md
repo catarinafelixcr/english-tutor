@@ -134,7 +134,10 @@ Started 2026-12-19 (Claude alone).
 
 ## Step 10 - Polish
 
-Not started.
+Started 2026-12-19 (Claude alone).
+
+- [x] Settings page, automatic tests on GitHub, README (what it does, how the tutor works, the grader numbers)
+- [ ] Level test for new users, restore a backup from the app, screenshots in the README, online version (optional)
 
 ## Notes
 

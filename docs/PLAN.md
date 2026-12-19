@@ -577,7 +577,8 @@ The app already works, and this step makes it solid and good to show on your Git
 **Quality**
 
 - [ ] Add a level test for new users: 20 sentences from A2 to C1, and the app sets the starting level.
-- [ ] Add a Settings page: level, topics, explanation language, daily goal, AI provider, voice.
+- [x] Add a Settings page: level, topics, explanation language, daily goal, AI provider, voice. (2026-12-19: level, card
+  language, goal, voice, "make a copy now". Not the AI provider: it lives in `.env`. Not the topic: each page has it.)
 - [ ] Idea: switches in Settings to turn off some detected checks for a while (capitalization, spelling), for example when typing fast on a phone. Default: all on. When a switch is off, those mistakes are not saved as detected attempts.
 - [ ] Add a button to back up the database file and one to restore it.
 - [ ] Show a clear message when the AI is not available, and let Review work with saved exercises without the AI.
@@ -587,14 +588,14 @@ The app already works, and this step makes it solid and good to show on your Git
 **Code**
 
 - [ ] Finish the tests for `db.py`, `mastery.py`, `srs.py` and the answer comparison code.
-- [ ] Add a GitHub Actions workflow that runs `pytest` on every push.
-- [ ] Add `ruff` for code style.
+- [x] Add a GitHub Actions workflow that runs `pytest` on every push. (2026-12-19, `.github/workflows/tests.yml`)
+- [x] Add `ruff` for code style.
 
 **README**
 
 - [ ] Write what the app does, with 3 screenshots or a short GIF.
-- [ ] Write how to install and run it in 5 commands.
-- [ ] Explain the tutor logic: skill list, mastery score, spaced repetition, grader evaluation. This part shows your data science work.
+- [x] Write how to install and run it in 5 commands.
+- [x] Explain the tutor logic: skill list, mastery score, spaced repetition, grader evaluation. This part shows your data science work.
 
 **Online version (optional)**
 
