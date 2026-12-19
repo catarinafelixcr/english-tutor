@@ -13,7 +13,7 @@ TWO_DAYS_AGO = datetime.now(timezone.utc) - timedelta(days=2)
 
 
 @pytest.fixture
-def database_path(tmp_path, monkeypatch):
+def database_path(tmp_path, monkeypatch, busy_ai):
     test_database_path = tmp_path / "tutor.db"
     db.init_db(test_database_path)
     monkeypatch.setattr(db, "DEFAULT_DATABASE_PATH", test_database_path)

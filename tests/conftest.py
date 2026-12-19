@@ -7,11 +7,38 @@ fake AI with ONE planned answer, which cannot also be the solver's answer. So by
 Since 2026-12-04 "any skill" chooses its skill with the mix (Step 3 Part 4: weak, learning, other). By default the
 tests skip the mix (the old random choice from the whole stock), so a test of the normal stock does not fail at
 random; a test marked @pytest.mark.real_any_skill_mix gets the real mix.
+
+Since 2026-12-19 a test can never reach the real AI: two new page tests had used 6 requests of my daily limit, and
+nothing showed it. Now such a test fails. A test that needs the AI replaces llm.ask or the client with a fake one.
 """
 
 import pytest
 
-from tutor import exercises
+from tutor import exercises, llm
+
+
+class RealAIRequestInATestError(Exception):
+    """A test tried to send a real AI request. Use a fake llm.ask, or the fixture busy_ai."""
+
+
+def refuse_the_real_client(*arguments, **options):
+    raise RealAIRequestInATestError("a test tried to send a real AI request")
+
+
+@pytest.fixture(autouse=True)
+def no_real_ai_request(tmp_path, monkeypatch):
+    # The log too: a test must not depend on how many requests I used today.
+    monkeypatch.setattr(llm.openai, "OpenAI", refuse_the_real_client)
+    monkeypatch.setattr(llm, "LOG_PATH", tmp_path / "ai_log_of_the_test.jsonl")
+
+
+@pytest.fixture
+def busy_ai(monkeypatch):
+    # The AI is busy for the whole test: a page shows only what is already saved.
+    def say_busy(*arguments, **options):
+        raise llm.AIUnavailableError("busy")
+
+    monkeypatch.setattr(llm, "ask", say_busy)
 
 
 def keep_every_item(valid_items, skill_id, level, rejected_items, budget):
