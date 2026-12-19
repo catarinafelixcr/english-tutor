@@ -119,7 +119,10 @@ Started 2026-12-19 (Claude alone).
 
 ## Step 8 - Progress dashboard
 
-Not started.
+Started 2026-12-19 (Claude alone).
+
+- [x] The numbers (`tutor/stats.py`), 4 charts and lists, filters, level estimate, weekly report, export
+- [ ] My browser test of Progress, and later with weeks of real answers
 
 ## Step 9 - Speaking and conversation
 

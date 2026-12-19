@@ -1,0 +1,197 @@
+"""The Plotly figures of the Progress page (Step 8). They only draw the tables of tutor/stats.py.
+
+The colours follow docs/DESIGN.md: red and green mean only "the wrong form" and "the right form", so no chart uses them.
+Everything is ink blue, from dark to light, and grey means "not enough data yet". A colour never works alone: there is
+always a word or another shape too.
+"""
+
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+from tutor import stats, style
+
+PAPER = "#FBFAF7"
+INK = "#1F2328"
+SMALL_TEXT = "#6B6F76"
+GRID = "#E6E3DB"
+DARK_BLUE = "#2F4A6D"
+MIDDLE_BLUE = "#6F8DB3"
+LIGHT_BLUE = "#C3D2E6"
+NOT_ENOUGH = "#C9C7C1"
+
+# The darkest is what needs me first; "not practised yet" is only an outline.
+STATUS_COLORS = {"weak": DARK_BLUE, "learning": MIDDLE_BLUE, "strong": LIGHT_BLUE, "new": PAPER}
+STATUS_LINES = {"weak": DARK_BLUE, "learning": MIDDLE_BLUE, "strong": MIDDLE_BLUE, "new": NOT_ENOUGH}
+STATUS_ORDER = ["weak", "learning", "strong", "new"]
+
+KIND_STYLES = {stats.NEW_EXERCISES: (DARK_BLUE, "circle"), stats.REVIEWS: (MIDDLE_BLUE, "diamond")}
+
+NOT_ENOUGH_TEXT = "not enough data yet"
+
+
+def make_percent(accuracy):
+    return str(round(100 * accuracy)) + "%"
+
+
+def apply_the_look(figure, height):
+    figure.update_layout(height=height, margin={"l": 10, "r": 10, "t": 30, "b": 10}, paper_bgcolor=PAPER,
+                         plot_bgcolor=PAPER, font={"color": INK, "size": 14},
+                         hoverlabel={"bgcolor": "#FFFFFF", "font": {"color": INK}},
+                         legend={"orientation": "h", "y": 1.02, "yanchor": "bottom", "x": 0, "title": None},
+                         barcornerradius=4)
+    # automargin: the margin grows with the labels, so a long category name is never cut.
+    figure.update_xaxes(gridcolor=GRID, zeroline=False, tickfont={"color": SMALL_TEXT}, automargin=True)
+    figure.update_yaxes(gridcolor=GRID, zeroline=False, tickfont={"color": SMALL_TEXT}, automargin=True)
+
+    return figure
+
+
+def make_level_chart(level_table):
+    # One bar per level. Grey with "not enough data yet" under 5 answers.
+    labels = []
+    lengths = []
+    colors = []
+    texts = []
+    hover_texts = []
+
+    for level_row in level_table.to_dict("records"):
+        labels.append(level_row["level"] + " · " + count_answers_text(level_row["answers"]))
+
+        if level_row["answers"] == 0:
+            lengths.append(0)
+            colors.append(NOT_ENOUGH)
+            texts.append(NOT_ENOUGH_TEXT)
+            hover_texts.append("no answers")
+            continue
+
+        percent = make_percent(level_row["accuracy"])
+        lengths.append(level_row["accuracy"])
+        hover_texts.append(percent + " right, " + str(level_row["skills"]) + " skills, "
+                           + count_answers_text(level_row["answers"]))
+
+        if level_row["enough"]:
+            colors.append(DARK_BLUE)
+            texts.append(percent)
+        else:
+            colors.append(NOT_ENOUGH)
+            texts.append(NOT_ENOUGH_TEXT)
+
+    figure = go.Figure(go.Bar(x=lengths, y=labels, orientation="h", marker={"color": colors}, text=texts, width=0.45,
+                              textposition="outside", textfont={"color": INK}, cliponaxis=False, hovertext=hover_texts,
+                              hoverinfo="text"))
+    figure.update_xaxes(range=[0, 1.18], tickvals=[0, 0.25, 0.5, 0.75, 1], tickformat=".0%")
+    figure.update_yaxes(autorange="reversed", showgrid=False, tickfont={"color": INK})
+
+    return apply_the_look(figure, 250)
+
+
+def count_answers_text(answer_count):
+    if answer_count == 1:
+        return "1 answer"
+
+    return str(answer_count) + " answers"
+
+
+def make_skill_map_chart(map_table):
+    # One square per skill, one line per category. customdata = the skill id, so a click can open the lesson.
+    figure = go.Figure()
+
+    for status in STATUS_ORDER:
+        status_rows = map_table[map_table["status"] == status]
+        hover_texts = []
+        marks = []
+
+        for map_row in status_rows.to_dict("records"):
+            hover_text = map_row["name"] + " (" + map_row["level"] + "): " + style.status_words(status)
+
+            if map_row["answers"] > 0:
+                hover_text = hover_text + ", " + count_answers_text(map_row["answers"])
+
+            if map_row["warning"]:
+                hover_text = hover_text + "<br>Small mistakes in other exercises"
+
+            hover_texts.append(hover_text)
+            marks.append("!" if map_row["warning"] else "")
+
+        text_color = INK
+
+        if status in ["weak", "learning"]:
+            text_color = "#FFFFFF"
+
+        figure.add_trace(go.Scatter(
+            x=status_rows["place"], y=status_rows["category"], mode="markers+text", text=marks,
+            textfont={"color": text_color, "size": 15}, name=style.status_words(status) + " (" + str(len(status_rows))
+            + ")", customdata=status_rows["skill_id"], hovertext=hover_texts, hoverinfo="text", showlegend=True,
+            marker={"symbol": "square", "size": 22, "color": STATUS_COLORS[status],
+                    "line": {"width": 1.5, "color": STATUS_LINES[status]}}))
+
+    category_names = list(dict.fromkeys(map_table["category"]))
+    figure.update_xaxes(visible=False, range=[0.4, map_table["place"].max() + 0.6], fixedrange=True)
+    figure.update_yaxes(showgrid=False, categoryorder="array", categoryarray=category_names[::-1], fixedrange=True,
+                        tickfont={"color": INK})
+
+    return apply_the_look(figure, 60 + 34 * len(category_names))
+
+
+def make_week_chart(week_table):
+    # Two panels with the same weeks, never two scales in one: above the accuracy, below the number of answers.
+    # A week with fewer than 10 answers is a grey point.
+    figure = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.68, 0.32], vertical_spacing=0.08)
+
+    for kind, (color, symbol) in KIND_STYLES.items():
+        kind_rows = week_table[week_table["kind"] == kind]
+
+        if kind_rows["answers"].sum() == 0:
+            continue
+
+        point_colors = []
+        bar_colors = []
+        hover_texts = []
+
+        for week_row in kind_rows.to_dict("records"):
+            point_colors.append(color if week_row["enough"] else NOT_ENOUGH)
+            bar_colors.append(color if week_row["enough"] else NOT_ENOUGH)
+            hover_texts.append(make_week_hover_text(week_row))
+
+        weeks = make_week_labels(kind_rows)
+        figure.add_trace(go.Scatter(x=weeks, y=kind_rows["accuracy"], mode="lines+markers", name=kind.capitalize(),
+                                    line={"color": color, "width": 2}, hovertext=hover_texts, hoverinfo="text",
+                                    connectgaps=True, marker={"size": 10, "symbol": symbol, "color": point_colors,
+                                                              "line": {"width": 2, "color": PAPER}}), row=1, col=1)
+        figure.add_trace(go.Bar(x=weeks, y=kind_rows["answers"], marker={"color": bar_colors}, showlegend=False,
+                                hovertext=hover_texts, hoverinfo="text", name=kind.capitalize()), row=2, col=1)
+
+    figure.update_yaxes(range=[-0.05, 1.08], tickvals=[0, 0.5, 1], tickformat=".0%", row=1, col=1)
+    figure.update_yaxes(title={"text": "answers", "font": {"size": 12, "color": SMALL_TEXT}}, rangemode="tozero",
+                        nticks=4, row=2, col=1)
+    figure.update_xaxes(showgrid=False, type="category")
+    figure.update_layout(bargap=0.6, bargroupgap=0.1, showlegend=True)
+
+    return apply_the_look(figure, 360)
+
+
+def make_week_labels(kind_rows):
+    week_labels = []
+
+    for week in kind_rows["week"]:
+        week_labels.append(make_week_label(week))
+
+    return week_labels
+
+
+def make_week_label(week):
+    return str(week.day) + " " + week.strftime("%b")
+
+
+def make_week_hover_text(week_row):
+    week_text = "Week of " + make_week_label(week_row["week"]) + ", " + week_row["kind"] + "<br>"
+
+    if week_row["answers"] == 0:
+        return week_text + "no answers"
+
+    week_text = week_text + make_percent(week_row["accuracy"]) + " right, " + count_answers_text(week_row["answers"])
+
+    if not week_row["enough"]:
+        week_text = week_text + " (" + NOT_ENOUGH_TEXT + ")"
+
+    return week_text

@@ -159,13 +159,15 @@ def check_word_sentence(exercise_id, card, my_sentence, submission_id, seconds_t
 
 
 def choose_verdict(word, placed_mistakes):
-    # Wrong: a mistake with the word of the card. Partly right: the word is right, another part is not.
+    # Wrong: a mistake with the word of the card, in any form that starts like it ("luggages"). Partly right: the word
+    # is right, another part is not.
     if len(placed_mistakes) == 0:
         return "correct"
 
     for placed_mistake in placed_mistakes:
-        if word.lower() in dictation.split_words(placed_mistake.mistake.mistake_text):
-            return "wrong"
+        for mistake_word in dictation.split_words(placed_mistake.mistake.mistake_text):
+            if mistake_word.startswith(word.lower()):
+                return "wrong"
 
     return "partial"
 

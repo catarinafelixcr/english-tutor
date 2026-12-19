@@ -495,29 +495,32 @@ Your mistakes come back on a schedule until you know them, and this is what make
 
 By now you have weeks of real answers, so the charts show something true.
 
-- [ ] Top row with four numbers: answers this week, accuracy this week, current streak, skills that are strong.
-- [ ] Filters: period, section, level.
-- [ ] Level estimate: show the highest level where at least 70% of the skills are strong. Call it an estimate, because it is not an official test.
-- [ ] Weekly report button: send this week's numbers to the AI and ask for 5 lines. What improved, what is still weak, and one plan for next week.
-- [ ] Export button: download all attempts as CSV, to analyze in a notebook.
+(Built 2026-12-19. Different from the list: the statuses are steps of ink blue, not red and green, because DESIGN.md
+keeps red and green for the wrong and the right form. Speed charts: none yet, so their rule waits.)
+
+- [x] Top row with four numbers: answers this week, accuracy this week, current streak, skills that are strong.
+- [x] Filters: period, section, level.
+- [x] Level estimate: show the highest level where at least 70% of the skills are strong. Call it an estimate, because it is not an official test.
+- [x] Weekly report button: send this week's numbers to the AI and ask for 5 lines. What improved, what is still weak, and one plan for next week.
+- [x] Export button: download all attempts as CSV, to analyze in a notebook.
 
 **Rules for every chart**
 
-- [ ] All calculations live in `tutor/stats.py` as functions that return DataFrames, with pytest tests on fake data. Pages only draw.
-- [ ] One definition of accuracy, the same as mastery: targeted attempts only, partial = 0.5, counted by `submission_id`. Naturalness rows never count.
-- [ ] Every chart shows the number of answers behind it. Fewer than 5 answers = grey, with "not enough data yet".
-- [ ] Days, weeks and hours use Europe/Lisbon time.
+- [x] All calculations live in `tutor/stats.py` as functions that return DataFrames, with pytest tests on fake data. Pages only draw.
+- [x] One definition of accuracy, the same as mastery: targeted attempts only, partial = 0.5, counted by `submission_id`. Naturalness rows never count.
+- [x] Every chart shows the number of answers behind it. Fewer than 5 answers = grey, with "not enough data yet".
+- [x] Days, weeks and hours use Europe/Lisbon time.
 - [ ] Speed charts (seconds per answer) leave out answers that took more than about 3 minutes: I probably left the page. The database keeps the real seconds; only the chart filters them (2026-11-16).
-- [ ] Status colors always come with a text label.
-- [ ] One line under each chart says what to do next.
+- [x] Status colors always come with a text label.
+- [x] One line under each chart says what to do next.
 
 **First version: 4 charts**
 
-- [ ] Accuracy by CEFR level (A2, B1, B2, C1): the average of the skill accuracies in each level, so skills I practise more do not weigh more.
-- [ ] Skill map: all skills grouped by category, colored by status (new, weak, learning, strong), with a mark on skills that have detected warnings. A click opens the skill in Learn.
-- [ ] Accuracy per week: one line for new exercises, one for reviews, with bars for the number of answers. Weeks with fewer than 10 answers are grey.
-- [ ] Top 10 mistake patterns in the last 30 days: skill, number of mistakes (targeted wrong + detected), and my 2 latest examples as `mistake_text` → `correction`.
-- [ ] "Expressions to learn" is a separate list, not part of the top 10.
+- [x] Accuracy by CEFR level (A2, B1, B2, C1): the average of the skill accuracies in each level, so skills I practise more do not weigh more.
+- [x] Skill map: all skills grouped by category, colored by status (new, weak, learning, strong), with a mark on skills that have detected warnings. A click opens the skill in Learn.
+- [x] Accuracy per week: one line for new exercises, one for reviews, with bars for the number of answers. Weeks with fewer than 10 answers are grey.
+- [x] Top 10 mistake patterns in the last 30 days: skill, number of mistakes (targeted wrong + detected), and my 2 latest examples as `mistake_text` → `correction`.
+- [x] "Expressions to learn" is a separate list, not part of the top 10.
 
 **Ideas for later charts (do not build in the first version)**
 

@@ -1093,6 +1093,16 @@ class TranslationBatch(BaseModel):
     items: list[TranslationRawItem] = Field(min_length=1)
 
 
+class WeeklyReport(BaseModel):
+    """Five lines about my week (Step 8): the AI gets only numbers and skill names, never my sentences."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    improved: str = Field(min_length=1)
+    still_weak: str = Field(min_length=1)
+    plan: list[str] = Field(min_length=3, max_length=3)
+
+
 class VocabularyRawItem(BaseModel):
     """One English sentence with an expression to explain, as the AI wrote it. The code checks each item alone."""
 

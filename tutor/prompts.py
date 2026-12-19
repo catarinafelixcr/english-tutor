@@ -955,6 +955,26 @@ Rules for every item:
 - No names of people. No brackets, no slashes, no notes.
 """
 
+WEEKLY_REPORT_PROMPT_NAME = "weekly_report"
+
+WEEKLY_REPORT_TEMPLATE = """You write a short weekly note for a person who learns English with exercises. Use only the
+facts below. Never invent a number, a skill or a reason.
+
+Facts:
+{facts}
+
+Fill the fields, each with short simple English sentences (level A2), speaking to the learner as "you":
+- improved: ONE sentence about what went better this week than last week. When the numbers are not
+  better, write exactly: "This week was not better than last week."
+- still_weak: ONE sentence that names the skills to study, with the names exactly as written in the facts. When there is
+  none, say that no skill needs work yet.
+- plan: exactly 3 short steps for next week. Each step is one thing to do in the app: a lesson in Learn (name the
+  skill), sentences in Practice (name the skill), or the reviews of the day in Review (never name a skill for Review:
+  the app chooses the sentences). Name a skill only if it is in the facts.
+
+Tone: calm and short, like a grammar book. No exclamation marks, no praise words ("Great", "Well done").
+"""
+
 VOCABULARY_PROMPT_NAME = "vocabulary_batch"
 
 VOCABULARY_TEMPLATE = """Write {item_count} vocabulary items for a Portuguese learner of English. The learner reads an
@@ -1141,6 +1161,12 @@ def build_translation_prompt(level, topic, sub_topics, people, skill_ids, word_t
                                               sentences_to_avoid=make_sentences_to_avoid_text(sentences_to_avoid))
 
     return prompt_text, make_prompt_version(TRANSLATION_PROMPT_NAME, TRANSLATION_TEMPLATE)
+
+
+def build_weekly_report_prompt(fact_lines):
+    prompt_text = WEEKLY_REPORT_TEMPLATE.format(facts="\n".join("- " + fact_line for fact_line in fact_lines))
+
+    return prompt_text, make_prompt_version(WEEKLY_REPORT_PROMPT_NAME, WEEKLY_REPORT_TEMPLATE)
 
 
 def build_vocabulary_prompt(level, topic, sub_topics, kinds, word_limits, expressions_to_avoid):

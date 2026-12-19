@@ -118,7 +118,7 @@ def test_a_right_sentence_moves_the_card_up(database_path, monkeypatch):
 
 
 @pytest.mark.parametrize("mistake, verdict", [
-    (make_mistake("luggages", "luggage", "uncountable_nouns"), "partial"),
+    (make_mistake("luggages", "luggage", "uncountable_nouns"), "wrong"),
     (make_mistake("many luggage", "a lot of luggage", "much_many"), "wrong"),
     (make_mistake("in Monday", "on Monday", "prepositions_time"), "partial"),
 ])
