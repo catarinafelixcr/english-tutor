@@ -17,19 +17,23 @@ import pytest
 from tutor import exercises, llm
 
 
-class RealAIRequestInATestError(Exception):
-    """A test tried to send a real AI request. Use a fake llm.ask, or the fixture busy_ai."""
-
-
-def refuse_the_real_client(*arguments, **options):
-    raise RealAIRequestInATestError("a test tried to send a real AI request")
-
-
 @pytest.fixture(autouse=True)
 def no_real_ai_request(tmp_path, monkeypatch):
-    # The log too: a test must not depend on how many requests I used today.
+    # The app turns every AI error into a message on the page, so the error alone would not fail the test: each try is
+    # also written down, and checked at the end.
+    refused_requests = []
+
+    def refuse_the_real_client(*arguments, **options):
+        refused_requests.append("refused")
+        raise RuntimeError("a test tried to send a real AI request")
+
     monkeypatch.setattr(llm.openai, "OpenAI", refuse_the_real_client)
+    # The log too: a test must not depend on how many requests I used today.
     monkeypatch.setattr(llm, "LOG_PATH", tmp_path / "ai_log_of_the_test.jsonl")
+
+    yield
+
+    assert refused_requests == [], "this test tried to send a real AI request: use a fake llm.ask, or busy_ai"
 
 
 @pytest.fixture
