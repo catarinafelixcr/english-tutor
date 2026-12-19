@@ -90,7 +90,7 @@ def test_a_sentence_nobody_can_type_from_the_sound_is_dropped(sentence, reason):
 
 
 def test_a_used_sentence_is_dropped():
-    used_keys = {listening.make_text_key("can you buy some milk and eggs")}
+    used_keys = {dictation.make_text_key("can you buy some milk and eggs")}
 
     assert listening.find_sentence_problem(GOOD_SENTENCES[0], "A2", used_keys) == "it was already used"
 

@@ -185,8 +185,8 @@ def get_recent_mistakes(skill_id, database_path=db.DEFAULT_DATABASE_PATH, count=
         mistake_text = text_or_default(mistake_row["mistake_text"], mistake_row["your_answer"])
         sentence, your_answer = exercise.prompt_text, mistake_row["your_answer"]
 
-        # Writing (Step 4): my answer is a whole text, so only the sentence with the mistake is shown.
-        if mistake_row["section"] == "writing":
+        # Writing and Translate: my answer is a whole text, so only my sentence with the mistake is shown.
+        if mistake_row["section"] in ["writing", "translate"]:
             sentence, your_answer = "___", writing.find_sentence_around(your_answer, mistake_text)
 
         correction = text_or_default(mistake_row["correction"], "")

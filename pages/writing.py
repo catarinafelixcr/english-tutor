@@ -8,7 +8,7 @@ import time
 
 import streamlit as st
 
-from tutor import audio, db, exercises, llm, skills, style, writing, writing_prompts
+from tutor import audio, db, exercises, llm, mistake_view, skills, style, writing, writing_prompts
 from tutor.schemas import ProblemReport
 
 # The memory of the text on screen. start_new_text() puts these values back.
@@ -167,17 +167,6 @@ def draw_text_box():
 
 # ---------- after the check ----------
 
-def draw_mistakes(result):
-    for placed_mistake in result.placed_mistakes:
-        mistake = placed_mistake.mistake
-
-        with st.container(border=True):
-            st.markdown(style.wrong_form(mistake.mistake_text) + " → " + style.right_form(mistake.correction))
-            st.markdown(style.escape_markdown(mistake.why_wrong))
-            st.markdown("**Rule:** " + style.escape_markdown(mistake.rule))
-            st.caption(skills.get_skill(mistake.skill_id)["name"])
-
-
 def draw_natural_tips(result):
     if len(result.natural_tips) == 0:
         return
@@ -245,7 +234,7 @@ def draw_result():
     if result.good_point != "":
         st.caption("What works: " + style.escape_markdown(result.good_point))
 
-    draw_mistakes(result)
+    mistake_view.draw_mistakes(result.placed_mistakes)
     draw_natural_tips(result)
     draw_whole_texts(result)
     draw_next_buttons(result)

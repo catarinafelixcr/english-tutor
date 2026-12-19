@@ -1,0 +1,430 @@
+[
+ {
+  "row_id": "t01",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "to_be",
+  "portuguese": "Tenho vinte e cinco anos.",
+  "expected_answer": "I am twenty-five years old.",
+  "learner_answer": "I have 25 years.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "to_be"
+  ]
+ },
+ {
+  "row_id": "t02",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "to_be",
+  "portuguese": "Tenho vinte e cinco anos.",
+  "expected_answer": "I am twenty-five years old.",
+  "learner_answer": "I'm 25.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t03",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "to_be",
+  "portuguese": "Tenho vinte e cinco anos.",
+  "expected_answer": "I am twenty-five years old.",
+  "learner_answer": "I am twenty five years old",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t04",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "subject_pronouns",
+  "portuguese": "Está a chover outra vez.",
+  "expected_answer": "It is raining again.",
+  "learner_answer": "Is raining again.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "subject_pronouns"
+  ]
+ },
+ {
+  "row_id": "t05",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "subject_pronouns",
+  "portuguese": "Está a chover outra vez.",
+  "expected_answer": "It is raining again.",
+  "learner_answer": "It's raining once more.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t06",
+  "split": "holdout",
+  "level": "B1",
+  "skill_id": "false_friends",
+  "portuguese": "Atualmente trabalho em casa.",
+  "expected_answer": "I currently work from home.",
+  "learner_answer": "Actually I work from home.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "false_friends"
+  ]
+ },
+ {
+  "row_id": "t07",
+  "split": "holdout",
+  "level": "B1",
+  "skill_id": "false_friends",
+  "portuguese": "Atualmente trabalho em casa.",
+  "expected_answer": "I currently work from home.",
+  "learner_answer": "These days I work at home.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t08",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "word_choice",
+  "portuguese": "Perdi o autocarro esta manhã.",
+  "expected_answer": "I missed the bus this morning.",
+  "learner_answer": "I lost the bus this morning.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "word_choice"
+  ]
+ },
+ {
+  "row_id": "t09",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "word_choice",
+  "portuguese": "Perdi o autocarro esta manhã.",
+  "expected_answer": "I missed the bus this morning.",
+  "learner_answer": "This morning I missed my bus.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t10",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "word_choice",
+  "portuguese": "Perdi o autocarro esta manhã.",
+  "expected_answer": "I missed the bus this morning.",
+  "learner_answer": "I missed the bus in this morning.",
+  "gold_state": "almost",
+  "gold_skill_ids": [
+   "prepositions_time"
+  ]
+ },
+ {
+  "row_id": "t11",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "present_perfect_for_since",
+  "portuguese": "Ela trabalha aqui há três anos.",
+  "expected_answer": "She has worked here for three years.",
+  "learner_answer": "She works here for three years.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "present_perfect_for_since",
+   "present_perfect"
+  ]
+ },
+ {
+  "row_id": "t12",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "present_perfect_for_since",
+  "portuguese": "Ela trabalha aqui há três anos.",
+  "expected_answer": "She has worked here for three years.",
+  "learner_answer": "She's been working here for 3 years.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t13",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "present_perfect_for_since",
+  "portuguese": "Ela trabalha aqui há três anos.",
+  "expected_answer": "She has worked here for three years.",
+  "learner_answer": "She has worked here since three years.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "present_perfect_for_since"
+  ]
+ },
+ {
+  "row_id": "t14",
+  "split": "holdout",
+  "level": "B2",
+  "skill_id": "indirect_questions",
+  "portuguese": "Podes dizer-me onde fica a estação?",
+  "expected_answer": "Can you tell me where the station is?",
+  "learner_answer": "Can you tell me where is the station?",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "indirect_questions"
+  ]
+ },
+ {
+  "row_id": "t15",
+  "split": "holdout",
+  "level": "B2",
+  "skill_id": "indirect_questions",
+  "portuguese": "Podes dizer-me onde fica a estação?",
+  "expected_answer": "Can you tell me where the station is?",
+  "learner_answer": "Could you tell me where the station is?",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t16",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "questions_negatives",
+  "portuguese": "O meu irmão não gosta de café.",
+  "expected_answer": "My brother doesn't like coffee.",
+  "learner_answer": "My brother don't like coffee.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "questions_negatives",
+   "present_simple"
+  ]
+ },
+ {
+  "row_id": "t17",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "questions_negatives",
+  "portuguese": "O meu irmão não gosta de café.",
+  "expected_answer": "My brother doesn't like coffee.",
+  "learner_answer": "My brother likes coffee.",
+  "gold_state": "wrong",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t18",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "questions_negatives",
+  "portuguese": "O meu irmão não gosta de café.",
+  "expected_answer": "My brother doesn't like coffee.",
+  "learner_answer": "My brother does not like coffe.",
+  "gold_state": "almost",
+  "gold_skill_ids": [
+   "spelling"
+  ]
+ },
+ {
+  "row_id": "t19",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "conditional_second",
+  "portuguese": "Se tivesse tempo, aprendia a tocar piano.",
+  "expected_answer": "If I had time, I would learn to play the piano.",
+  "learner_answer": "If I would have time, I would learn to play the piano.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "conditional_second"
+  ]
+ },
+ {
+  "row_id": "t20",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "conditional_second",
+  "portuguese": "Se tivesse tempo, aprendia a tocar piano.",
+  "expected_answer": "If I had time, I would learn to play the piano.",
+  "learner_answer": "I'd learn the piano if I had time.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t21",
+  "split": "holdout",
+  "level": "A2",
+  "skill_id": "prepositions_time",
+  "portuguese": "A reunião é na segunda-feira às dez.",
+  "expected_answer": "The meeting is on Monday at ten.",
+  "learner_answer": "The meeting is in Monday at ten.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "prepositions_time"
+  ]
+ },
+ {
+  "row_id": "t22",
+  "split": "holdout",
+  "level": "A2",
+  "skill_id": "prepositions_time",
+  "portuguese": "A reunião é na segunda-feira às dez.",
+  "expected_answer": "The meeting is on Monday at ten.",
+  "learner_answer": "The meeting is on Tuesday at ten.",
+  "gold_state": "wrong",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t23",
+  "split": "holdout",
+  "level": "A2",
+  "skill_id": "prepositions_time",
+  "portuguese": "A reunião é na segunda-feira às dez.",
+  "expected_answer": "The meeting is on Monday at ten.",
+  "learner_answer": "We have the meeting on Monday at 10 o'clock.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t24",
+  "split": "dev",
+  "level": "B2",
+  "skill_id": "reported_speech",
+  "portuguese": "Ela disse-me que estava cansada.",
+  "expected_answer": "She told me that she was tired.",
+  "learner_answer": "She said me that she was tired.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "reported_speech",
+   "word_choice",
+   "dependent_prepositions"
+  ]
+ },
+ {
+  "row_id": "t25",
+  "split": "dev",
+  "level": "B2",
+  "skill_id": "reported_speech",
+  "portuguese": "Ela disse-me que estava cansada.",
+  "expected_answer": "She told me that she was tired.",
+  "learner_answer": "She told me she was tired.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t26",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "uncountable_nouns",
+  "portuguese": "Preciso de algumas informações sobre o voo.",
+  "expected_answer": "I need some information about the flight.",
+  "learner_answer": "I need some informations about the flight.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "uncountable_nouns"
+  ]
+ },
+ {
+  "row_id": "t27",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "uncountable_nouns",
+  "portuguese": "Preciso de algumas informações sobre o voo.",
+  "expected_answer": "I need some information about the flight.",
+  "learner_answer": "I need information about the flight.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t28",
+  "split": "holdout",
+  "level": "A2",
+  "skill_id": "articles_a_an",
+  "portuguese": "A minha irmã é engenheira.",
+  "expected_answer": "My sister is an engineer.",
+  "learner_answer": "My sister is engineer.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "articles_a_an"
+  ]
+ },
+ {
+  "row_id": "t29",
+  "split": "holdout",
+  "level": "A2",
+  "skill_id": "articles_a_an",
+  "portuguese": "A minha irmã é engenheira.",
+  "expected_answer": "My sister is an engineer.",
+  "learner_answer": "My sister works as an engineer.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t30",
+  "split": "holdout",
+  "level": "A2",
+  "skill_id": "articles_a_an",
+  "portuguese": "A minha irmã é engenheira.",
+  "expected_answer": "My sister is an engineer.",
+  "learner_answer": "My sister is an enginer.",
+  "gold_state": "almost",
+  "gold_skill_ids": [
+   "spelling"
+  ]
+ },
+ {
+  "row_id": "t31",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "dependent_prepositions",
+  "portuguese": "Depende do tempo.",
+  "expected_answer": "It depends on the weather.",
+  "learner_answer": "It depends of the weather.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "dependent_prepositions"
+  ]
+ },
+ {
+  "row_id": "t32",
+  "split": "dev",
+  "level": "B1",
+  "skill_id": "dependent_prepositions",
+  "portuguese": "Depende do tempo.",
+  "expected_answer": "It depends on the weather.",
+  "learner_answer": "It depends on the time.",
+  "gold_state": "wrong",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t33",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "irregular_verbs",
+  "portuguese": "Os meus pais foram a Espanha no ano passado.",
+  "expected_answer": "My parents went to Spain last year.",
+  "learner_answer": "My parents goed to Spain last year.",
+  "gold_state": "wrong",
+  "gold_skill_ids": [
+   "irregular_verbs",
+   "past_simple"
+  ]
+ },
+ {
+  "row_id": "t34",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "irregular_verbs",
+  "portuguese": "Os meus pais foram a Espanha no ano passado.",
+  "expected_answer": "My parents went to Spain last year.",
+  "learner_answer": "My parents travelled to Spain last year.",
+  "gold_state": "correct",
+  "gold_skill_ids": []
+ },
+ {
+  "row_id": "t35",
+  "split": "dev",
+  "level": "A2",
+  "skill_id": "irregular_verbs",
+  "portuguese": "Os meus pais foram a Espanha no ano passado.",
+  "expected_answer": "My parents went to Spain last year.",
+  "learner_answer": "My parents went to the Spain last year.",
+  "gold_state": "almost",
+  "gold_skill_ids": [
+   "articles_no_article"
+  ]
+ }
+]

@@ -1,0 +1,26 @@
+row_id,learner_answer,gold_state,state,found_skill_ids,is_right,meaning_problem,natural_version,model,prompt_version
+t01,I have 25 years.,wrong,wrong,to_be,True,,I am 25 years old.,gemini-3.5-flash-lite,translation_grade@536af4
+t02,I'm 25.,correct,correct,,True,,I'm 25.,gemini-3.5-flash-lite,translation_grade@536af4
+t03,I am twenty five years old,correct,correct,,True,,I am twenty-five years old.,gemini-3.5-flash-lite,translation_grade@536af4
+t04,Is raining again.,wrong,wrong,subject_pronouns,True,,It is raining again.,gemini-3.5-flash-lite,translation_grade@536af4
+t05,It's raining once more.,correct,correct,,True,,It is raining again.,gemini-3.5-flash-lite,translation_grade@536af4
+t08,I lost the bus this morning.,wrong,wrong,word_choice,True,,I missed the bus this morning.,gemini-3.5-flash-lite,translation_grade@536af4
+t09,This morning I missed my bus.,correct,correct,,True,,This morning I missed the bus.,gemini-3.5-flash-lite,translation_grade@536af4
+t10,I missed the bus in this morning.,almost,almost,prepositions_time,True,,I missed the bus this morning.,gemini-3.5-flash-lite,translation_grade@536af4
+t11,She works here for three years.,wrong,wrong,present_perfect_for_since,True,,She has worked here for three years.,gemini-3.5-flash-lite,translation_grade@536af4
+t12,She's been working here for 3 years.,correct,correct,,True,,She has been working here for 3 years.,gemini-3.5-flash-lite,translation_grade@536af4
+t13,She has worked here since three years.,wrong,wrong,present_perfect_for_since,True,"You wrote that she started working here at a specific time in the past (three years), but the Portuguese sentence means she has worked here for a duration of three years.",She has worked here for three years.,gemini-3.5-flash-lite,translation_grade@536af4
+t16,My brother don't like coffee.,wrong,wrong,questions_negatives,True,,My brother doesn't like coffee.,gemini-3.5-flash-lite,translation_grade@536af4
+t17,My brother likes coffee.,wrong,wrong,questions_negatives,True,"You wrote that your brother likes coffee, but the Portuguese sentence says that he does not like coffee.",My brother doesn't like coffee.,gemini-3.5-flash-lite,translation_grade@536af4
+t18,My brother does not like coffe.,almost,almost,spelling,True,,My brother doesn't like coffee.,gemini-3.5-flash-lite,translation_grade@536af4
+t19,"If I would have time, I would learn to play the piano.",wrong,wrong,conditional_second,True,,"If I had time, I would learn to play the piano.",gemini-3.5-flash-lite,translation_grade@536af4
+t20,I'd learn the piano if I had time.,correct,correct,,True,,I'd learn to play the piano if I had time.,gemini-3.5-flash-lite,translation_grade@536af4
+t24,She said me that she was tired.,wrong,wrong,reported_speech,True,,She told me that she was tired.,gemini-3.5-flash-lite,translation_grade@536af4
+t25,She told me she was tired.,correct,correct,,True,,She told me that she was tired.,gemini-3.5-flash-lite,translation_grade@536af4
+t26,I need some informations about the flight.,wrong,wrong,uncountable_nouns,True,,I need some information about the flight.,gemini-3.5-flash-lite,translation_grade@536af4
+t27,I need information about the flight.,correct,correct,,True,,I need some information about the flight.,gemini-3.5-flash-lite,translation_grade@536af4
+t31,It depends of the weather.,wrong,wrong,dependent_prepositions,True,,It depends on the weather.,gemini-3.5-flash-lite,translation_grade@536af4
+t32,It depends on the time.,wrong,wrong,word_choice,True,"You wrote about the time on the clock, but the Portuguese sentence is about the weather.",It depends on the weather.,gemini-3.5-flash-lite,translation_grade@536af4
+t33,My parents goed to Spain last year.,wrong,wrong,irregular_verbs,True,,My parents went to Spain last year.,gemini-3.5-flash-lite,translation_grade@536af4
+t34,My parents travelled to Spain last year.,correct,correct,,True,,My parents travelled to Spain last year.,gemini-3.5-flash-lite,translation_grade@536af4
+t35,My parents went to the Spain last year.,almost,almost,articles_no_article,True,,My parents went to Spain last year.,gemini-3.5-flash-lite,translation_grade@536af4

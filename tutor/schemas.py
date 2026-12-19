@@ -1069,3 +1069,80 @@ def make_writing_check_schema():
         natural_tips: list[NewNaturalTip]
 
     return NewWritingCheck
+
+
+# ---------- AI answers: Translate (Step 6, 2026-12-19) ----------
+
+class TranslationRawItem(BaseModel):
+    """One Portuguese sentence and its English translations, as the AI wrote them. The code checks each item alone."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    portuguese: str
+    english: str
+    other_translations: list[str]
+    # The words of english that use the tested skill. The code checks they are really there.
+    tested_words: str
+
+
+class TranslationBatch(BaseModel):
+    """The sentences of one batch, one skill each."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[TranslationRawItem] = Field(min_length=1)
+
+
+class TranslationReviewItem(BaseModel):
+    """What a second, separate request says about one new item. Empty texts = no problem."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    number: int
+    # Written first on purpose: what the English really says, before it is compared with the Portuguese.
+    english_back_to_portuguese: str
+    meaning_problem: str
+    english_problem: str
+    portuguese_problem: str
+    wrong_other_translations: list[str]
+
+
+class TranslationReview(BaseModel):
+    """The review of one batch (translation.keep_reviewed_items)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reviews: list[TranslationReviewItem]
+
+
+class TranslationGrade(BaseModel):
+    """The AI's check of my translation. No verdict: the code decides it (translation.choose_state), so the verdict,
+    the marks and the explanations can never disagree."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # In this order on purpose: first what my words really mean, then the comparison, then the mistakes.
+    learner_meaning: str = Field(min_length=1)
+    same_meaning: bool
+    # Used only when same_meaning is false: the AI sometimes wrote a comment here for a right answer.
+    meaning_problem: str
+    natural_version: str = Field(min_length=1)
+    mistakes: list[WritingMistake]
+
+
+def make_translation_grade_schema():
+    # Like make_writing_check_schema(): the AI can only choose an active learning skill (CLAUDE.md, rule 2).
+    learning_skill_ids = []
+
+    for skill in skills.get_learning_skills():
+        learning_skill_ids.append(skill["id"])
+
+    allowed_skill_ids = Literal[tuple(learning_skill_ids)]
+
+    class NewTranslationMistake(WritingMistake):
+        skill_id: allowed_skill_ids
+
+    class NewTranslationGrade(TranslationGrade):
+        mistakes: list[NewTranslationMistake]
+
+    return NewTranslationGrade

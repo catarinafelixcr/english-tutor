@@ -12,3 +12,7 @@ date_utc,eval_set,model,prompt_version,effort,split,rows,agreement,kappa,agreeme
 2026-12-19T13:48:42+00:00,listening,gemini-3.5-flash-lite,listening_grade@14dbfa,low,dev,27,0.8518518518518519,,,
 2026-12-19T13:51:49+00:00,listening,gemini-3.5-flash-lite,listening_grade@7bfe23,low,dev,27,0.8888888888888888,,,
 2026-12-19T13:53:42+00:00,listening,gemini-3.5-flash-lite,listening_grade@7bfe23,low,holdout,16,0.9375,,,
+2026-12-19T14:09:30+00:00,translation,gemini-3.5-flash-lite,translation_grade@1c28da,low,dev,25,0.88,,,
+2026-12-19T14:12:40+00:00,translation,gemini-3.5-flash-lite,translation_grade@fa9ca0,low,dev,25,0.92,,,
+2026-12-19T14:15:56+00:00,translation,gemini-3.5-flash-lite,translation_grade@536af4,low,dev,25,1.0,,,
+2026-12-19T14:17:10+00:00,translation,gemini-3.5-flash-lite,translation_grade@952975,low,holdout,10,1.0,,,

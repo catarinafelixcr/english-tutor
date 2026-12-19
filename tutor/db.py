@@ -784,29 +784,29 @@ def get_listening_results(database_path=DEFAULT_DATABASE_PATH):
     return results
 
 
-def get_listening_exercises(prompt_name, database_path=DEFAULT_DATABASE_PATH):
-    # Every listening exercise of one kind (the name of the prompt that wrote it), oldest first, as a list of
-    # (exercise id, Exercise, was it answered or reported as bad).
+def get_section_exercises(section, prompt_name, database_path=DEFAULT_DATABASE_PATH):
+    # Every exercise of one section (listening, translate) and one kind (the name of the prompt that wrote it), oldest
+    # first, as a list of (exercise id, Exercise, was it answered or reported as bad).
     query = """
     SELECT *, EXISTS (SELECT 1 FROM attempts WHERE attempts.exercise_id = exercises.id)
               OR EXISTS (SELECT 1 FROM problem_reports
                          WHERE problem_reports.exercise_id = exercises.id AND problem_reports.kind = 'bad_sentence')
               AS is_used
     FROM exercises
-    WHERE section = 'listening' AND substr(prompt_version, 1, ?) = ? ORDER BY id
+    WHERE section = ? AND substr(prompt_version, 1, ?) = ? ORDER BY id
     """
     version_start = prompt_name + "@"
 
     with connect(database_path) as connection:
         connection.row_factory = sqlite3.Row
-        exercise_rows = connection.execute(query, (len(version_start), version_start)).fetchall()
+        exercise_rows = connection.execute(query, (section, len(version_start), version_start)).fetchall()
 
-    listening_exercises = []
+    section_exercises = []
 
     for exercise_row in exercise_rows:
-        listening_exercises.append((exercise_row["id"], row_to_exercise(exercise_row), bool(exercise_row["is_used"])))
+        section_exercises.append((exercise_row["id"], row_to_exercise(exercise_row), bool(exercise_row["is_used"])))
 
-    return listening_exercises
+    return section_exercises
 
 
 def get_skill_ids_by_type(exercise_type, database_path=DEFAULT_DATABASE_PATH):

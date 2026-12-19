@@ -22,7 +22,8 @@ from tutor import style
 
 CORRECT_SCORE = 100
 PARTIAL_MINIMUM_SCORE = 80
-WORD_PATTERN = re.compile(r"[a-z0-9]+(?:'[a-z0-9]+)*", re.IGNORECASE)
+# Letters with accents too: Translate uses it for Portuguese ("você", "não").
+WORD_PATTERN = re.compile(r"[^\W_]+(?:'[^\W_]+)*")
 
 
 # American spelling → British spelling. The voice says the same word, so both are right.
@@ -74,6 +75,11 @@ def split_words(text):
         small_words.append(word.lower())
 
     return small_words
+
+
+def make_text_key(text):
+    # The same sentence with other capital letters or punctuation has the same key.
+    return " ".join(split_words(text))
 
 
 def make_comparable_words(text):

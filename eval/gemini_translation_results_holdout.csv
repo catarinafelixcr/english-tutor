@@ -1,0 +1,11 @@
+row_id,learner_answer,gold_state,state,found_skill_ids,is_right,meaning_problem,natural_version,model,prompt_version
+t06,Actually I work from home.,wrong,wrong,false_friends,True,"You wrote 'Actually', which means in reality, but you wanted to say 'atualmente', which means currently.",Currently I work from home.,gemini-3.5-flash-lite,translation_grade@952975
+t07,These days I work at home.,correct,correct,,True,,Currently I work from home.,gemini-3.5-flash-lite,translation_grade@952975
+t14,Can you tell me where is the station?,wrong,wrong,indirect_questions,True,,Can you tell me where the station is?,gemini-3.5-flash-lite,translation_grade@952975
+t15,Could you tell me where the station is?,correct,correct,,True,,Could you tell me where the station is?,gemini-3.5-flash-lite,translation_grade@952975
+t21,The meeting is in Monday at ten.,wrong,wrong,prepositions_time,True,,The meeting is on Monday at ten.,gemini-3.5-flash-lite,translation_grade@952975
+t22,The meeting is on Tuesday at ten.,wrong,wrong,word_choice,True,"You wrote Tuesday, but the Portuguese sentence says segunda-feira (Monday).",The meeting is on Monday at ten.,gemini-3.5-flash-lite,translation_grade@952975
+t23,We have the meeting on Monday at 10 o'clock.,correct,correct,,True,,We have the meeting on Monday at 10 o'clock.,gemini-3.5-flash-lite,translation_grade@952975
+t28,My sister is engineer.,wrong,wrong,articles_a_an,True,,My sister is an engineer.,gemini-3.5-flash-lite,translation_grade@952975
+t29,My sister works as an engineer.,correct,correct,,True,,My sister is an engineer.,gemini-3.5-flash-lite,translation_grade@952975
+t30,My sister is an enginer.,almost,almost,spelling,True,,My sister is an engineer.,gemini-3.5-flash-lite,translation_grade@952975

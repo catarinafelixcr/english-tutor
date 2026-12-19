@@ -20,6 +20,10 @@ def test_capital_letters_punctuation_and_curly_apostrophes_are_ignored():
     assert dictation.compute_score("Hello, John. How are you?", "hello john how are you") == 100
 
 
+def test_words_with_accents_stay_whole():
+    assert dictation.split_words("Você não está no café?") == ["você", "não", "está", "no", "café"]
+
+
 def test_a_perfect_dictation_is_correct():
     score = dictation.compute_score("I missed the bus this morning.", "I missed the bus this morning")
 

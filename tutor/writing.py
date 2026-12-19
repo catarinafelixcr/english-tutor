@@ -404,15 +404,17 @@ def fix_the_tags(text, placed_mistakes):
     return fixed_mistakes
 
 
+def make_explanation(mistake):
+    return "You wrote: " + mistake.mistake_text + "\nWhy: " + mistake.why_wrong + "\nRule: " + mistake.rule
+
+
 def make_attempts(text, placed_mistakes, natural_tips, shared_fields):
     attempt_list = []
 
     for placed_mistake in placed_mistakes:
         mistake = placed_mistake.mistake
-        explanation = ("You wrote: " + mistake.mistake_text + "\nWhy: " + mistake.why_wrong + "\nRule: "
-                       + mistake.rule)
         attempt_list.append(Attempt(skill_id=mistake.skill_id, source="detected", verdict="wrong",
-                                    error_type=mistake.error_type, explanation=explanation,
+                                    error_type=mistake.error_type, explanation=make_explanation(mistake),
                                     mistake_text=mistake.mistake_text, correction=mistake.correction,
                                     your_answer=text, **shared_fields))
 

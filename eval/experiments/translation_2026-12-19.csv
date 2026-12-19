@@ -1,0 +1,38 @@
+number,skill_id,level,topic,portuguese,english,other_translations,hand_verdict,hand_reason
+1,present_continuous,A2,daily life,Agora estou a treinar no ginásio.,I am training at the gym now.,I'm training at the gym now.,good,
+2,irregular_verbs,A2,daily life,Comprei duas maçãs no supermercado.,I bought two apples at the supermarket.,,good,
+3,present_simple,A2,daily life,Ele corta o pão para o jantar.,He cuts the bread for dinner.,,good,
+4,much_many,A2,daily life,Quantos carros tens na garagem?,How many cars do you have in the garage?,,good,
+5,prepositions_place,A2,daily life,Estou à espera no consultório.,I am waiting at the clinic.,I'm waiting at the clinic.,bad,consultório is not clearly a clinic
+6,adverb_position,A2,travel,Tu compras sempre o bilhete na máquina.,You always buy the ticket from the machine.,You always buy the ticket at the machine.,good,
+7,questions_negatives,A2,travel,Onde é que tu puseste a mala preta?,Where did you put the black suitcase?,Where did you place the black suitcase?,good,
+8,irregular_verbs,A2,travel,Tu viste a pintura antiga na parede branca?,Did you see the old painting on the white wall?,You saw the old painting on the white wall?,good,
+9,present_continuous,A2,travel,Tu estás a falar com o homem na receção agora.,You are talking to the man at the reception now.,You are speaking to the man at the reception now.,good,
+10,uncountable_nouns,A2,travel,Tu precisas de muita informação sobre o voo.,You need a lot of information about the flight.,You need much information about the flight.,bad,much information is accepted in a normal sentence
+11,past_simple,B1,meetings,Ontem tu chegaste atrasado à reunião.,Yesterday you arrived late at the meeting.,Yesterday you arrived late to the meeting.,good,
+12,false_friends,B1,meetings,Atualmente nós temos bons resultados.,Currently we have good results.,Presently we have good results.,good,
+13,subject_pronouns,B1,meetings,Parece que o plano não está correto.,It seems that the plan is not correct.,It seems the plan is not correct.,good,
+14,present_perfect_for_since,B1,meetings,Nós trabalhamos neste projeto há dois meses.,We have worked on this project for two months.,We have been working on this project for two months.,good,
+15,much_many,B1,daily life,Tu tens muito trabalho para fazer no sábado?,Do you have much work to do on Saturday?,Do you have a lot of work to do on Saturday?,good,
+16,adverb_position,B1,daily life,Tu compras sempre fruta fresca no supermercado.,You always buy fresh fruit at the supermarket.,You always buy fresh fruit in the supermarket.,good,
+17,present_perfect_for_since,B1,daily life,Tu corres aqui desde o mês passado.,You have run here since last month.,You have been running here since last month.,good,
+18,false_friends,B1,daily life,Atualmente tu cozinhas o jantar todas as noites.,Currently you cook dinner every night.,,bad,stiff Portuguese: Atualmente tu cozinhas o jantar
+19,false_friends,B2,data science and work,Atualmente tu testas a nova ferramenta de análise no portátil.,Currently you are testing the new analytics tool on the laptop.,Right now you are testing the new analytics tool on the laptop.,bad,"stiff Portuguese, and another tense in English"
+20,reported_speech,B2,data science and work,Tu disseste-me que a consulta de dados SQL tinha um erro grave.,You told me that the SQL data query had a severe error.,You told me that the SQL query had a serious error.,good,
+21,to_be,B2,data science and work,Tu tens vinte anos de experiência em engenharia de dados?,Are you twenty years old in data engineering experience?,Are you twenty years experienced in data engineering?,bad,the English makes no sense
+22,prepositions_time,B2,data science and work,A apresentação dos resultados estatísticos vai decorrer na sexta-feira.,The presentation of the statistical results will take place on Friday.,The presentation of the statistical results will happen on Friday.,good,
+23,phrasal_verbs_common,B2,data science and work,Tu precisas de preencher este formulário para aceder ao modelo preditivo.,You need to fill in this form to access the predictive model.,You must fill in this form to access the predictive model.,good,
+24,passive_voice,B2,travel,Esta pintura famosa foi oferecida ao museu pelo artista no ano passado.,This famous painting was given to the museum by the artist last year.,This famous painting was donated to the museum by the artist last year.,good,
+25,past_simple,B2,travel,Ontem o meu voo partiu com três horas de atraso devido ao nevoeiro.,Yesterday my flight left three hours late because of the fog.,Yesterday my flight departed three hours late due to the fog.,good,
+26,too_enough,B2,travel,A mala é demasiado pesada para levar na cabine.,The suitcase is too heavy to take into the cabin.,The suitcase is too heavy to carry into the cabin.,good,
+27,there_is_are,B2,travel,Há vários elevadores avariados neste piso do hotel.,There are several broken elevators on this floor of the hotel.,There are multiple broken lifts on this floor of the hotel.,good,
+28,prepositions_time,B2,travel,O comboio rápido parte amanhã para a capital.,The express train departs tomorrow for the capital.,The express train leaves tomorrow for the capital.,bad,no preposition to test (parte amanhã)
+29,relative_pronouns,C1,meetings,Entregámos o relatório ao diretor cujo gabinete fica no piso superior.,We submitted the report to the director whose office is located on the top floor.,We handed in the report to the manager whose office is on the upper floor.,good,
+30,prepositions_place,C1,meetings,Podes enviar-me o teu parecer detalhado até estarmos na reunião de alinhamento?,Can you send me your detailed feedback by the time we are at the alignment meeting?,,bad,até estarmos na reunião is not natural
+31,much_many,C1,meetings,Há demasiados problemas por resolver neste projeto crítico.,There are far too many issues to resolve in this critical project.,There are way too many problems to solve in this critical project.,good,
+32,subject_pronouns,C1,meetings,Precisamos de avaliar se é viável alterar o prazo da próxima fase.,We need to evaluate whether it is feasible to change the deadline for the next phase.,We need to assess if it is feasible to alter the schedule for the upcoming stage.,good,
+33,present_simple,C1,meetings,O programador avança sempre que o líder técnico valida o seu código.,The developer always proceeds whenever the technical lead validates his code.,The programmer always moves forward whenever the technical lead reviews her code.,good,
+34,articles_a_an,C1,data science and work,"Enquanto programador sénior, decidi contratar o melhor especialista para otimizar a base de dados.","As a senior developer, I decided to hire the best specialist to optimize the database.","Being a senior developer, I decided to hire the finest specialist to optimize the database.",good,
+35,indirect_questions,C1,data science and work,Consegues explicar-me onde está o erro naquela linha do script?,Can you explain to me where the error is in that line of the script?,Could you tell me where the mistake is in that line of the script?,good,
+36,passive_voice,C1,data science and work,O modelo preditivo foi treinado pela equipa de engenharia durante o fim de semana.,The predictive model was trained by the engineering team over the weekend.,The predictive model was trained by the engineering crew during the weekend.,good,
+37,wish,C1,data science and work,Quem me dera ter mais tempo para limpar estes dados ruidosos.,I wish I had more time to clean this noisy data.,If only I had more time to clean this noisy data.,good,

@@ -139,15 +139,11 @@ def ends_like_a_sentence(text):
     return text.strip().endswith((".", "?"))
 
 
-def make_text_key(text):
-    return " ".join(dictation.split_words(text))
-
-
 def find_sentence_problem(sentence, level, used_keys):
     if not ends_like_a_sentence(sentence) or len(split_sentences(sentence)) != 1:
         return "it is not one sentence"
 
-    if make_text_key(sentence) in used_keys:
+    if dictation.make_text_key(sentence) in used_keys:
         return "it was already used"
 
     return find_words_problem(sentence) or find_length_problem(sentence, SENTENCE_WORD_LIMITS[level])
@@ -159,7 +155,7 @@ def find_text_problem(raw_item, level, used_keys):
     if not ends_like_a_sentence(raw_item.text) or len(sentences) != TEXT_SENTENCE_COUNT:
         return "the text does not have exactly 3 sentences"
 
-    if make_text_key(raw_item.text) in used_keys:
+    if dictation.make_text_key(raw_item.text) in used_keys:
         return "the text was already used"
 
     if not raw_item.question.strip().endswith("?"):
@@ -170,19 +166,21 @@ def find_text_problem(raw_item, level, used_keys):
     if answer_word_count < 1 or answer_word_count > MAXIMUM_ANSWER_WORDS:
         return "the answer has " + str(answer_word_count) + " words"
 
-    if make_text_key(raw_item.expected_answer) in ["yes", "no"]:
+    if dictation.make_text_key(raw_item.expected_answer) in ["yes", "no"]:
         return "the answer is only yes or no"
 
     sentence_keys = []
 
     for sentence in sentences:
-        sentence_keys.append(make_text_key(sentence))
+        sentence_keys.append(dictation.make_text_key(sentence))
 
-    if make_text_key(raw_item.proof_sentence) not in sentence_keys:
+    if dictation.make_text_key(raw_item.proof_sentence) not in sentence_keys:
         return "the proof sentence is not in the text"
 
     # The question already says the answer: nothing is left to hear. Spaces around: "car" is not in "card".
-    if " " + make_text_key(raw_item.expected_answer) + " " in " " + make_text_key(raw_item.question) + " ":
+    answer_key = " " + dictation.make_text_key(raw_item.expected_answer) + " "
+
+    if answer_key in " " + dictation.make_text_key(raw_item.question) + " ":
         return "the question gives the answer away"
 
     return find_words_problem(raw_item.text) or find_length_problem(raw_item.text, TEXT_WORD_LIMITS[level])
@@ -204,11 +202,16 @@ def get_heard_text(mode, exercise):
     return split_question_prompt(exercise.prompt_text)[0]
 
 
+def get_saved_exercises(mode, database_path):
+    # (exercise id, Exercise, was it used) of one kind, oldest first.
+    return db.get_section_exercises("listening", PROMPT_NAMES[mode], database_path)
+
+
 def get_used_texts(mode, database_path):
     # Every sentence (or text) ever saved for this mode, oldest first.
     used_texts = []
 
-    for exercise_id, exercise, is_used in db.get_listening_exercises(PROMPT_NAMES[mode], database_path):
+    for exercise_id, exercise, is_used in get_saved_exercises(mode, database_path):
         used_texts.append(get_heard_text(mode, exercise))
 
     return used_texts
@@ -218,7 +221,7 @@ def make_used_keys(used_texts):
     used_keys = set()
 
     for used_text in used_texts:
-        used_keys.add(make_text_key(used_text))
+        used_keys.add(dictation.make_text_key(used_text))
 
     return used_keys
 
@@ -248,7 +251,7 @@ def create_dictation_exercises(level, topic, database_path=db.DEFAULT_DATABASE_P
             rejected_items.append({"position": position, "reason": problem, "item": {"sentence": sentence}})
             continue
 
-        used_keys.add(make_text_key(sentence))
+        used_keys.add(dictation.make_text_key(sentence))
         exercise = make_exercise(DICTATION_TASK, sentence, level, topic, sub_topics[position], model_returned,
                                  prompt_version)
         saved_exercises.append((db.save_exercise(exercise, database_path), exercise))
@@ -261,7 +264,7 @@ def create_dictation_exercises(level, topic, database_path=db.DEFAULT_DATABASE_P
 def get_recent_questions(database_path):
     questions = []
 
-    for exercise_id, exercise, is_used in db.get_listening_exercises(PROMPT_NAMES[TEXT_QUESTION], database_path):
+    for exercise_id, exercise, is_used in get_saved_exercises(TEXT_QUESTION, database_path):
         questions.append(split_question_prompt(exercise.prompt_text)[1])
 
     return questions[-SENTENCES_TO_AVOID:]
@@ -285,7 +288,7 @@ def create_text_exercises(level, topic, database_path=db.DEFAULT_DATABASE_PATH, 
             rejected_items.append({"position": position, "reason": problem, "item": raw_item.model_dump()})
             continue
 
-        used_keys.add(make_text_key(raw_item.text))
+        used_keys.add(dictation.make_text_key(raw_item.text))
         saved_prompt_text = raw_item.text.strip() + "\n\n" + raw_item.question.strip()
         exercise = make_exercise(saved_prompt_text, raw_item.expected_answer, level, topic, sub_topics[position],
                                  model_returned, prompt_version)
@@ -302,7 +305,7 @@ def get_stock(mode, level, topic, database_path=db.DEFAULT_DATABASE_PATH):
     # [(exercise id, Exercise)] never answered and never reported, at this level. topic None = any topic.
     stock = []
 
-    for exercise_id, exercise, is_used in db.get_listening_exercises(PROMPT_NAMES[mode], database_path):
+    for exercise_id, exercise, is_used in get_saved_exercises(mode, database_path):
         if is_used or exercise.level != level:
             continue
 
