@@ -260,3 +260,34 @@ def make_lesson_chart(lesson_table):
     figure.update_yaxes(autorange="reversed", showgrid=False, tickfont={"color": INK})
 
     return apply_the_look(figure, 120 + 70 * len(lesson_table))
+
+
+# ---------- seconds per answer by skill (2026-12-20) ----------
+
+def make_speed_chart(speed_table):
+    # One bar per skill, the slowest on top. Grey with "not enough data yet" under 5 answers.
+    labels = []
+    lengths = []
+    colors = []
+    texts = []
+
+    for speed_row in speed_table.to_dict("records"):
+        labels.append(speed_row["name"] + " · " + count_answers_text(speed_row["answers"]))
+        lengths.append(speed_row["median_seconds"])
+        seconds_text = str(round(speed_row["median_seconds"])) + " s"
+
+        if speed_row["enough"]:
+            colors.append(DARK_BLUE)
+            texts.append(seconds_text)
+        else:
+            colors.append(NOT_ENOUGH)
+            texts.append(seconds_text + " · " + NOT_ENOUGH_TEXT)
+
+    figure = go.Figure(go.Bar(x=lengths, y=labels, orientation="h", marker={"color": colors}, text=texts, width=0.45,
+                              textposition="outside", textfont={"color": INK}, cliponaxis=False, hoverinfo="text",
+                              hovertext=texts))
+    longest_bar = max(lengths, default=10)
+    figure.update_xaxes(range=[0, longest_bar * 1.5], ticksuffix=" s")
+    figure.update_yaxes(autorange="reversed", showgrid=False, tickfont={"color": INK})
+
+    return apply_the_look(figure, 120 + 45 * len(speed_table))

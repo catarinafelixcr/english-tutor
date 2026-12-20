@@ -300,6 +300,39 @@ def get_mean_or_none(points):
     return float(points.mean())
 
 
+# ---------- chart 6: seconds per answer by skill (a "later" chart, 2026-12-20) ----------
+
+# More than about 3 minutes: I probably left the page (my rule, 2026-11-16). The database keeps the real seconds.
+LONGEST_SECONDS = 180
+SPEED_SECTIONS = ["practice", "review"]
+SPEED_CHART_SKILLS = 10
+
+
+def seconds_by_skill(answers):
+    # One row per skill, the slowest first (at most 10): the median seconds of my answers in Practice and Review.
+    # The median, so one slow answer does not move it much. enough = at least 5 answers.
+    timed_answers = answers[answers["section"].isin(SPEED_SECTIONS)]
+    timed_answers = timed_answers[timed_answers["seconds_taken"].notna()]
+    timed_answers = timed_answers[(timed_answers["seconds_taken"] > 0)
+                                  & (timed_answers["seconds_taken"] <= LONGEST_SECONDS)]
+    speed_rows = []
+
+    for skill_id, skill_answers in timed_answers.groupby("skill_id"):
+        skill = skills.get_skill(skill_id)
+
+        if skill is None:
+            continue
+
+        speed_rows.append({"skill_id": skill_id, "name": skill["name"],
+                           "median_seconds": float(skill_answers["seconds_taken"].median()),
+                           "answers": len(skill_answers), "enough": len(skill_answers) >= MINIMUM_ANSWERS})
+
+    speed_table = pd.DataFrame(speed_rows, columns=["skill_id", "name", "median_seconds", "answers", "enough"])
+    speed_table = speed_table.sort_values(["enough", "median_seconds"], ascending=[False, False])
+
+    return speed_table.head(SPEED_CHART_SKILLS).reset_index(drop=True)
+
+
 # ---------- list 4: the mistakes that come back ----------
 
 def get_mistake_patterns(mistakes, today):

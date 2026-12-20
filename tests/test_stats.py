@@ -317,3 +317,29 @@ def test_the_page_shows_the_lesson_chart(database_path):
         subheaders.append(subheader.value)
 
     assert "Before and after a lesson" in subheaders
+
+
+# ---------- seconds per answer ----------
+
+def test_seconds_per_answer_leaves_out_long_answers_and_sorts_the_slowest_first(database_path):
+    for seconds in [10, 20, 30, 40, 50, 900]:
+        save_answer(database_path, "correct", NOW - timedelta(hours=seconds), seconds_taken=seconds)
+
+    for seconds in [60, 70]:
+        save_answer(database_path, "correct", NOW - timedelta(hours=seconds), skill_id="to_be", seconds_taken=seconds)
+
+    speed_table = stats.seconds_by_skill(stats.load_answers(database_path))
+
+    # 900 seconds is left out: past_simple has 5 answers, median 30. to_be is slower but has only 2: it comes after.
+    assert list(speed_table["skill_id"]) == ["past_simple", "to_be"]
+    assert speed_table.iloc[0]["median_seconds"] == 30
+    assert speed_table.iloc[0]["answers"] == 5
+    assert list(speed_table["enough"]) == [True, False]
+    figure = progress_charts.make_speed_chart(speed_table)
+    assert progress_charts.NOT_ENOUGH_TEXT in figure.data[0].text[1]
+
+
+def test_seconds_per_answer_with_no_timed_answers(database_path):
+    save_answer(database_path, "correct", NOW)
+
+    assert len(stats.seconds_by_skill(stats.load_answers(database_path))) == 0

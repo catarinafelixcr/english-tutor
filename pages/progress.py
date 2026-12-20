@@ -169,6 +169,20 @@ def draw_lesson_chart(answers):
                "the lesson again and try Explain it another way.")
 
 
+def draw_speed_chart(answers):
+    st.subheader("Seconds per answer")
+    speed_table = stats.seconds_by_skill(answers)
+
+    if len(speed_table) == 0:
+        st.caption("No timed answers in Practice or Review for these choices yet.")
+        return
+
+    draw_figure(progress_charts.make_speed_chart(speed_table), "progress_speed_chart")
+    st.caption("The middle time of your answers in Practice and Review, the slowest skills first. Answers over "
+               + str(stats.LONGEST_SECONDS // 60) + " minutes are left out (you probably left the page). A slow skill "
+               "with a good score: the rule is not automatic yet, so practise it a little every day.")
+
+
 def draw_expressions():
     expressions = stats.get_expressions_to_learn(db.DEFAULT_DATABASE_PATH)
 
@@ -246,6 +260,7 @@ chosen_mistakes = stats.filter_rows(all_mistakes, chosen_period, chosen_section,
 draw_week_chart(chosen_answers)
 draw_level_chart(chosen_answers)
 draw_patterns(chosen_mistakes, today)
+draw_speed_chart(chosen_answers)
 draw_skill_map(skill_stats)
 draw_level_estimate(skill_stats)
 draw_lesson_chart(all_answers)

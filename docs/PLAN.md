@@ -510,7 +510,7 @@ keeps red and green for the wrong and the right form. Speed charts: none yet, so
 - [x] One definition of accuracy, the same as mastery: targeted attempts only, partial = 0.5, counted by `submission_id`. Naturalness rows never count.
 - [x] Every chart shows the number of answers behind it. Fewer than 5 answers = grey, with "not enough data yet".
 - [x] Days, weeks and hours use Europe/Lisbon time.
-- [ ] Speed charts (seconds per answer) leave out answers that took more than about 3 minutes: I probably left the page. The database keeps the real seconds; only the chart filters them (2026-11-16).
+- [x] (2026-12-20: in `stats.seconds_by_skill()`, LONGEST_SECONDS = 180.) Speed charts (seconds per answer) leave out answers that took more than about 3 minutes: I probably left the page. The database keeps the real seconds; only the chart filters them (2026-11-16).
 - [x] Status colors always come with a text label.
 - [x] One line under each chart says what to do next.
 
@@ -531,7 +531,7 @@ keeps red and green for the wrong and the right form. Speed charts: none yet, so
 - [ ] Skills by status per week (how many weak, learning, strong).
 - [x] Before and after a lesson: accuracy on a skill in the 10 answers before and the 10 after I studied it in Learn. (2026-12-20: the FIRST time I opened the lesson, newest 10 skills, grey under 5 answers on a side.)
 - [ ] Accuracy by hour of the day.
-- [ ] Seconds per answer by skill.
+- [x] Seconds per answer by skill. (2026-12-20: the median, Practice and Review only, the 10 slowest skills.)
 - [ ] Hint use by skill.
 - [ ] Reviews by box.
 - [ ] Accuracy in Review by days since last seen.
