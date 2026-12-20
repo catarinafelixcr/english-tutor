@@ -371,3 +371,37 @@ def test_requests_per_day_count_gemini_days_and_fill_empty_days(tmp_path):
 
 def test_no_log_means_no_requests(tmp_path):
     assert llm.count_requests_per_day("model-a", tmp_path / "missing.jsonl") == {}
+
+
+# ---------- grader agreement per prompt version ----------
+
+def test_grader_agreement_keeps_only_complete_runs(tmp_path):
+    results_path = tmp_path / "results.csv"
+    results_path.write_text(
+        "date_utc,eval_set,model,prompt_version,effort,split,rows,agreement,kappa,agreement_2,kappa_2\n"
+        "2026-12-07T12:00:00+00:00,gap,m,gap_grade@1,low,dev,18,0.94,0.8,0.94,0.8\n"
+        "2026-12-07T13:00:00+00:00,gap,m,gap_grade@1,low,dev,35,0.94,0.8,0.94,0.8\n"
+        "2026-12-08T13:00:00+00:00,gap,m,gap_grade@2,low,holdout,15,0.87,0.7,0.87,0.7\n"
+        "2026-12-09T13:00:00+00:00,writing,m,writing_check@1,low,all,20,1.0,,,\n", encoding="utf-8")
+    agreement_table = stats.grader_agreement(stats.load_grader_results(results_path))
+
+    assert list(agreement_table["rows"]) == [35, 15, 20]
+    assert list(agreement_table["grader"]) == ["Fill the gap", "Fill the gap", "Writing"]
+    figure = progress_charts.make_grader_chart(agreement_table)
+    trace_names = []
+
+    for trace in figure.data:
+        trace_names.append(trace.name)
+
+    assert "Fill the gap (unseen)" in trace_names
+
+
+def test_no_results_file_means_no_chart(tmp_path):
+    assert len(stats.grader_agreement(stats.load_grader_results(tmp_path / "missing.csv"))) == 0
+
+
+def test_the_real_results_file_draws(tmp_path):
+    agreement_table = stats.grader_agreement(stats.load_grader_results())
+
+    assert len(agreement_table) > 0
+    progress_charts.make_grader_chart(agreement_table)

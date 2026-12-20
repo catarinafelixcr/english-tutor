@@ -535,7 +535,7 @@ keeps red and green for the wrong and the right form. Speed charts: none yet, so
 - [ ] Hint use by skill.
 - [ ] Reviews by box.
 - [ ] Accuracy in Review by days since last seen.
-- [ ] Grader agreement per prompt version.
+- [x] Grader agreement per prompt version. (2026-12-20: complete runs of `eval/results.csv`, unseen runs as diamonds, the 90% line; in a closed box at the bottom of Progress.)
 - [x] AI requests per day against the limit. (2026-12-20: Gemini days in Los Angeles time, the last 30, a line at the stop point.)
 
 **Done when:** you open Progress and can say in 10 seconds which skill to study next and whether this week was better than the last.

@@ -9,6 +9,7 @@ Days and weeks are Lisbon time. A week starts on Monday.
 """
 
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pandas as pd
 
@@ -348,6 +349,38 @@ def requests_per_day(request_counts, last_day, day_count=REQUEST_CHART_DAYS):
         day = day + timedelta(days=1)
 
     return pd.DataFrame(day_rows, columns=["day", "requests"])
+
+
+# ---------- chart 8: grader agreement per prompt version (a "later" chart, 2026-12-20) ----------
+
+GRADER_RESULTS_PATH = db.PROJECT_FOLDER / "eval" / "results.csv"
+GRADER_NAMES = {"gap": "Fill the gap", "writing": "Writing", "listening": "A short text", "translation": "Translate",
+                "vocabulary": "Explain a word", "fix_error": "Fix the error"}
+GRADER_TARGET = 0.9
+
+
+def load_grader_results(results_path=GRADER_RESULTS_PATH):
+    # The runs of the grader tests (eval/results.csv, one line per run). No file = no runs.
+    if not Path(results_path).exists():
+        return pd.DataFrame(columns=["date_utc", "eval_set", "prompt_version", "split", "rows", "agreement"])
+
+    return pd.read_csv(results_path)
+
+
+def grader_agreement(results_table):
+    # Only COMPLETE runs: a run that stopped early (Gemini busy, a request cap) has fewer rows than the full set of its
+    # grader and split. One row per run, oldest first: grader, date, prompt version, split, rows, agreement.
+    if len(results_table) == 0:
+        return pd.DataFrame(columns=["grader", "date", "prompt_version", "split", "rows", "agreement"])
+
+    full_rows = results_table.groupby(["eval_set", "split"])["rows"].transform("max")
+    complete_runs = results_table[results_table["rows"] == full_rows].copy()
+    complete_runs["grader"] = complete_runs["eval_set"].map(GRADER_NAMES).fillna(complete_runs["eval_set"])
+    complete_runs["date"] = pd.to_datetime(complete_runs["date_utc"], utc=True)
+    complete_runs = complete_runs.sort_values("date")
+    columns = ["grader", "date", "prompt_version", "split", "rows", "agreement"]
+
+    return complete_runs[columns].reset_index(drop=True)
 
 
 # ---------- list 4: the mistakes that come back ----------

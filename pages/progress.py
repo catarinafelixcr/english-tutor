@@ -201,6 +201,19 @@ def draw_request_chart():
                "of this app. A day near the line: practise from the saved sentences, they need no request.")
 
 
+def draw_grader_chart():
+    agreement_table = stats.grader_agreement(stats.load_grader_results())
+
+    if len(agreement_table) == 0:
+        return
+
+    with st.expander("How good the AI graders are"):
+        draw_figure(progress_charts.make_grader_chart(agreement_table), "progress_grader_chart")
+        st.caption("Each dot is one full test of a grader on answers labelled before it saw them (eval/results.csv). "
+                   "Diamonds: the unseen answers, graded once. Under the dashed line, trust that grader less and "
+                   "report a wrong grade when you see one.")
+
+
 def draw_expressions():
     expressions = stats.get_expressions_to_learn(db.DEFAULT_DATABASE_PATH)
 
@@ -285,4 +298,5 @@ draw_lesson_chart(all_answers)
 draw_expressions()
 draw_weekly_report(all_answers, all_mistakes, skill_stats, streak, today)
 draw_request_chart()
+draw_grader_chart()
 draw_export()

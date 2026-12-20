@@ -308,3 +308,47 @@ def make_request_chart(request_table, stop_at):
     figure.update_xaxes(showgrid=False, tickformat="%d %b")
 
     return apply_the_look(figure, 260)
+
+
+# ---------- grader agreement per prompt version (2026-12-20) ----------
+
+GRADER_MARKERS = {"holdout": "diamond"}
+
+
+def make_grader_chart(agreement_table):
+    # One line per grader over time: each dot is a complete run, the prompt version in the hover. Unseen (holdout)
+    # runs are diamonds, never joined to the line: they were graded once. A dashed line at the 90% target.
+    figure = go.Figure()
+    line_colors = [DARK_BLUE, MIDDLE_BLUE, SMALL_TEXT, INK, LIGHT_BLUE, NOT_ENOUGH]
+
+    for color_number, grader in enumerate(agreement_table["grader"].unique()):
+        grader_runs = agreement_table[agreement_table["grader"] == grader]
+        color = line_colors[color_number % len(line_colors)]
+
+        for split_name, split_runs in grader_runs.groupby("split"):
+            hover_texts = []
+
+            for run in split_runs.to_dict("records"):
+                hover_texts.append(grader + " · " + run["prompt_version"] + " · " + split_name + " · "
+                                   + make_percent(run["agreement"]) + " of " + str(run["rows"]))
+
+            is_unseen = split_name == "holdout"
+            mode = "lines+markers"
+            name = grader
+
+            if is_unseen:
+                mode = "markers"
+                name = grader + " (unseen)"
+
+            figure.add_trace(go.Scatter(x=split_runs["date"], y=split_runs["agreement"], mode=mode, name=name,
+                                        line={"color": color}, hovertext=hover_texts, hoverinfo="text",
+                                        marker={"size": 10, "color": color,
+                                                "symbol": GRADER_MARKERS.get(split_name, "circle")}))
+
+    figure.add_hline(y=stats.GRADER_TARGET, line={"color": INK, "dash": "dash", "width": 1},
+                     annotation_text="target 90%", annotation_position="bottom left",
+                     annotation_font={"color": SMALL_TEXT})
+    figure.update_yaxes(range=[0.5, 1.05], tickformat=".0%")
+    figure.update_xaxes(showgrid=False, tickformat="%d %b")
+
+    return apply_the_look(figure, 320)
