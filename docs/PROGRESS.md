@@ -152,6 +152,7 @@ Started 2026-12-19 (Claude alone).
 Write here anything you learned, problems you found, and decisions you made.
 
 - 2026-12-20 (Claude alone): restore a copy, Explain it another way, the graders again (dev rows), before and after a lesson. 163 requests. 1624 tests (`docs/review/2026-12-20-session.md`).
+- 2026-12-20 (part 2): the Claude line removed + a hook; switches; Portuguese trap whys; learning note 021; two charts. 1636 tests.
 - 2026-12-19: the 9 fixes of the browser test (by my reviewer), no Gemini (`docs/review/2026-12-19-session.md`).
 - 2026-12-18: second refill (27 requests, 32 good, 29 reported) and a reviewed bank for conditional_third (30), `docs/review/fixed_bank_third_conditional.md`.
 - 2026-12-18: a reviewed bank for past_continuous (30), no Gemini; the skill is back (`docs/review/fixed_bank_past_continuous.md`).

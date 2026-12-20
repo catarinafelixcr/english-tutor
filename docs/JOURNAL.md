@@ -25,10 +25,19 @@ Newest entry at the top. One entry per work session.
   - pandas turns a missing number (None) into NaN, so the lesson chart would have crashed on a skill with no answer
     before the lesson. A test found it; the chart now checks with `pd.isna`.
   - Gemini was busy 5 times during the grader runs; `--resume` finished each run.
-  - My mistake: commit e82a207 has a "Co-Authored-By: Claude" line, against rule 8. It is pushed; removing it needs a
-    force push, so it waits for my OK.
-- **Not done, a question for me:** switches to turn off the spelling and capitalization checks. In Writing, a text whose
-  only mistake is a spelling slip would save no row at all, and the app would not know the text was checked.
+  - My mistake: a commit had a "Co-Authored-By: Claude" line, against rule 8. Fixed in part 2 (below).
+- **Part 2, after my answers:**
+  - **The Claude line:** a backup tag first, then only the messages rewritten (`git filter-branch --msg-filter`), the
+    code checked identical (empty diff between the tag and main), pytest, then `git push --force-with-lease`: the
+    lease refuses the push if GitHub changed since I last looked, so nobody's work is overwritten. A commit-msg hook
+    now refuses such a line before the commit exists: a rule in a file can be forgotten, a hook cannot.
+  - **The switches:** one filter in `db.save_attempts()`, the one door every answer goes through, so no section can
+    forget it. Writing and Speaking drop the slips before they build the rows, so a text with only a slip gets one
+    correct row (my rule). If a list of only slips ever reaches the database, it is refused, never lost in silence.
+  - **The Portuguese trap whys:** the key is the reviewed English text, because every exercise keeps that text; the
+    pair's Portuguese word is not unique (several "fazer → do").
+  - **Two charts:** seconds per answer (the median, so one slow answer does not move it) and AI requests per day.
+  - faster-whisper waits: about 566 MB to download.
 
 ---
 
