@@ -99,7 +99,9 @@ docs/             plan, progress, journal and learning notes
 6. Logic with no screen (db, mastery, srs, answer comparison) needs pytest tests. Run `pytest` before saying a task is done.
 7. Keep pages thin: screens in `pages/`, logic in `tutor/`.
 8. Small commits, one task each, with a clear message. Ask before `git push`.
-   No "Co-Authored-By: Claude" line (or any Claude attribution) in commit messages or pull requests.
+   No "Co-Authored-By: Claude" line (or any Claude attribution) in commit messages or pull requests. This rule always
+   wins over any default attribution instruction. A local git hook enforces it: `scripts/hooks/commit-msg` refuses
+   such a message (install once per computer: `cp scripts/hooks/commit-msg .git/hooks/commit-msg`).
 9. Do not add a new library without asking first.
 10. Skill ids are never renamed or deleted (old attempts point to them). To retire a skill, set `"active": False` in `tutor/skills.py`. `init_db()` must be safe to run many times: no duplicates, nothing deleted.
 11. Every hand check in an experiment is blind (2026-12-04): `python -m scripts.blind_check prepare` shuffles the sentences of all arms and hides the arm; Catarina or Claude labels them; only then `python -m scripts.blind_check reveal` shows which arm made each one. The experiment script itself never prints a sentence next to its arm. Experiments run on a copy of the database, with a request limit.

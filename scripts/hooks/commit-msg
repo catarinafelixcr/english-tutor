@@ -1,0 +1,10 @@
+#!/bin/sh
+# Rejects a commit message with a Co-Authored-By line or any Claude attribution (CLAUDE.md, rule 8).
+# Install (once per computer): cp scripts/hooks/commit-msg .git/hooks/commit-msg
+
+if grep -i -q -E "co-authored-by|generated with .*claude|noreply@anthropic\.com" "$1"; then
+    echo "Commit refused: the message has a Co-Authored-By line or a Claude attribution (CLAUDE.md, rule 8)." >&2
+    exit 1
+fi
+
+exit 0
