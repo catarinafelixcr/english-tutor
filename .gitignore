@@ -4,6 +4,10 @@ data/
 logs/
 
 
+# ---------- Downloaded AI models (big files, never in git) ----------
+models/
+
+
 # ---------- Virtual environment ----------
 .venv/
 venv/
