@@ -210,3 +210,53 @@ def play_button(text, exercise_key, database_path=db.DEFAULT_DATABASE_PATH):
     component_state = player(data=player_data, key="player_" + exercise_key, on_plays_change=do_nothing)
 
     return read_play_counts(component_state)
+
+
+# ---------- voice to text (Step 9, 2026-12-20) ----------
+#
+# faster-whisper with the "small" model, on this computer: free, offline, no AI request, not counted in "AI today".
+# The model files live in models/faster-whisper-small (never in git, .gitignore). The library is imported only when a
+# voice is transcribed, so the rest of the app and the tests never need it.
+
+WHISPER_MODEL_FOLDER = db.PROJECT_FOLDER / "models" / "faster-whisper-small"
+LOADED_VOICE_MODELS = {}
+
+ENGINE_HELP_TEXT = ("The voice engine cannot start on this computer. Install the Microsoft Visual C++ Redistributable "
+                    "(x64), then open the app again.")
+MODEL_HELP_TEXT = "The voice model is missing: it must be in models/faster-whisper-small."
+
+
+class TranscriptionUnavailableError(Exception):
+    """Voice to text cannot run here. The message says what to do, in plain words."""
+
+
+def load_whisper_model(model_folder=WHISPER_MODEL_FOLDER):
+    # Loaded once (a few seconds), then kept for the whole visit.
+    if model_folder in LOADED_VOICE_MODELS:
+        return LOADED_VOICE_MODELS[model_folder]
+
+    if not (model_folder / "model.bin").exists():
+        raise TranscriptionUnavailableError(MODEL_HELP_TEXT)
+
+    try:
+        from faster_whisper import WhisperModel
+    except (ImportError, OSError) as error:
+        raise TranscriptionUnavailableError(ENGINE_HELP_TEXT + " (" + str(error) + ")") from error
+
+    # int8 on the CPU: the small model then needs about 1 GB of memory and no graphics card.
+    whisper_model = WhisperModel(str(model_folder), device="cpu", compute_type="int8")
+    LOADED_VOICE_MODELS[model_folder] = whisper_model
+
+    return whisper_model
+
+
+def transcribe(audio_file, model_folder=WHISPER_MODEL_FOLDER):
+    # The text of an English recording (a WAV file from st.audio_input, or any file the library can read).
+    whisper_model = load_whisper_model(model_folder)
+    segments, recording_info = whisper_model.transcribe(audio_file, language="en", beam_size=5, vad_filter=True)
+    segment_texts = []
+
+    for segment in segments:
+        segment_texts.append(segment.text.strip())
+
+    return " ".join(segment_texts).strip()

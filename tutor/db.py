@@ -814,6 +814,21 @@ def get_lesson_texts(skill_id, database_path=DEFAULT_DATABASE_PATH):
     return lesson_texts
 
 
+def get_exercise_texts(section, topic, database_path=DEFAULT_DATABASE_PATH):
+    # The prompt texts of the exercises of one section and topic (Read aloud: the sentences I already read).
+    query = "SELECT prompt_text FROM exercises WHERE section = ? AND topic = ?"
+
+    with connect(database_path) as connection:
+        text_rows = connection.execute(query, (section, topic)).fetchall()
+
+    exercise_texts = set()
+
+    for text_row in text_rows:
+        exercise_texts.add(text_row[0])
+
+    return exercise_texts
+
+
 def get_lesson_events(database_path=DEFAULT_DATABASE_PATH):
     # Every time I opened a lesson in Learn: skill_id, opened_at (UTC), oldest first. For "before and after a lesson".
     with connect(database_path) as connection:

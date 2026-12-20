@@ -80,7 +80,9 @@ def test_the_app_keeps_the_level_i_chose_on_practice(database_path, monkeypatch)
 
 
 def test_a_turn_that_is_too_long_is_not_lost(database_path):
-    page = AppTest.from_file(str(db.PROJECT_FOLDER / "pages" / "speaking.py"), default_timeout=30).run()
+    page = AppTest.from_file(str(db.PROJECT_FOLDER / "pages" / "speaking.py"), default_timeout=30)
+    page.session_state["speaking_mode"] = "Conversation"
+    page.run()
     page.button(key="speaking_start").click().run()
     long_turn = "I work with data " * conversation.MAXIMUM_TURN_WORDS
     page.chat_input(key="speaking_turn").set_value(long_turn.strip()).run()

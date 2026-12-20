@@ -1,5 +1,6 @@
-"""Speaking (Step 9): a conversation with a person the AI plays. Typed for now: speaking needs a library (PLAN.md).
+"""Speaking (Step 9): read a sentence aloud, or a conversation with a person the AI plays (typed or spoken).
 
+Voice to text runs on this computer (faster-whisper, tutor/audio.py): no AI request.
 Nobody corrects me during the talk. After "Finish", all my mistakes come together. The page only draws (CLAUDE.md,
 rule 7); the logic is in tutor/conversation.py.
 """
@@ -8,10 +9,24 @@ import time
 
 import streamlit as st
 
-from tutor import audio, conversation, db, llm, mistake_view, skills, style, writing
+from tutor import (
+    audio,
+    conversation,
+    db,
+    dictation,
+    llm,
+    mistake_view,
+    practice_view,
+    read_aloud,
+    skills,
+    style,
+    writing,
+)
 from tutor.schemas import ProblemReport
 
 BUSY_MESSAGE = "The AI is busy. Nothing is lost: try again in a minute."
+READ_ALOUD = "Read aloud"
+MODES = [READ_ALOUD, "Conversation"]
 
 
 # ---------- the memory of the page ----------
@@ -40,6 +55,96 @@ def start_the_conversation(scene_id, level):
     st.session_state.speaking_started_at = time.monotonic()
 
 
+# ---------- read aloud ----------
+
+LIMIT_TEXT = ("This checks if your speech is understandable, not your accent sound by sound. The voice stays on this "
+              "computer.")
+
+
+def start_reading(level, card_skill_id=None, sentence=None):
+    # A new sentence, or the same one again (card_skill_id and sentence given).
+    if sentence is None:
+        card_skill_id, sentence = read_aloud.choose_sentence(level, db.DEFAULT_DATABASE_PATH)
+
+    st.session_state.read_aloud_sentence = (card_skill_id, sentence)
+    st.session_state.read_aloud_level = level
+    st.session_state.read_aloud_result = None
+    st.session_state.read_aloud_problem = ""
+    # Reserved now: the same recording is never saved twice. The recorder's key changes with it, so it starts empty.
+    st.session_state.read_aloud_submission_id = db.new_submission_id()
+    st.session_state.read_aloud_started_at = time.monotonic()
+
+
+def check_my_recording(recording):
+    card_skill_id, sentence = st.session_state.read_aloud_sentence
+    seconds_taken = round(time.monotonic() - st.session_state.read_aloud_started_at, 1)
+
+    try:
+        with st.spinner("Listening to your recording..."):
+            heard_text = audio.transcribe(recording)
+
+        st.session_state.read_aloud_result = read_aloud.check_reading(
+            card_skill_id, sentence, st.session_state.read_aloud_level, heard_text,
+            st.session_state.read_aloud_submission_id, seconds_taken, db.DEFAULT_DATABASE_PATH)
+    except audio.TranscriptionUnavailableError as error:
+        st.session_state.read_aloud_problem = str(error)
+    except ValueError as error:
+        st.session_state.read_aloud_problem = str(error)
+
+
+def draw_read_aloud_result(result):
+    st.markdown(practice_view.make_verdict_line(result.verdict) + " · " + str(result.score) + "% of the words")
+    st.markdown("### " + dictation.make_comparison_markdown(result.sentence, result.heard_text))
+    st.caption("The app heard: " + style.escape_markdown(result.heard_text))
+
+    if len(result.missed_words) == 0:
+        return
+
+    st.caption("Listen to these words, then read the sentence again:")
+
+    for missed_word in result.missed_words:
+        word_column, listen_column = st.columns([1, 3])
+        word_column.markdown(style.key_word(missed_word))
+
+        with listen_column:
+            audio.listen_button(missed_word, db.DEFAULT_DATABASE_PATH)
+
+
+def draw_read_aloud(level):
+    if st.session_state.get("read_aloud_sentence") is None or st.session_state.get("read_aloud_level") != level:
+        start_reading(level)
+
+    card_skill_id, sentence = st.session_state.read_aloud_sentence
+    st.markdown("Read this sentence aloud, then stop the recording.")
+    st.markdown("### " + style.escape_markdown(sentence))
+    audio.listen_button(sentence, db.DEFAULT_DATABASE_PATH)
+    result = st.session_state.read_aloud_result
+
+    if result is None:
+        recording = st.audio_input("Record", key="read_aloud_audio_" + st.session_state.read_aloud_submission_id)
+
+        if recording is not None:
+            check_my_recording(recording)
+            st.rerun()
+    else:
+        draw_read_aloud_result(result)
+
+    if st.session_state.read_aloud_problem != "":
+        st.markdown(style.attention(st.session_state.read_aloud_problem))
+
+    again_column, next_column = st.columns([1, 3])
+
+    if result is not None and again_column.button("Read it again", key="read_aloud_again"):
+        start_reading(level, card_skill_id, sentence)
+        st.rerun()
+
+    if next_column.button("Next sentence", type="tertiary", key="read_aloud_next"):
+        start_reading(level)
+        st.rerun()
+
+    st.caption(LIMIT_TEXT)
+
+
 # ---------- before the talk ----------
 
 def get_scene_name(scene_id):
@@ -47,11 +152,18 @@ def get_scene_name(scene_id):
 
 
 def draw_start():
-    st.markdown("Choose a scene and talk. Nobody corrects you during the conversation: your mistakes come at the end.")
-    scene_id = st.selectbox("Scene", list(conversation.SCENES), format_func=get_scene_name, key="speaking_scene")
     levels = skills.VALID_LEVELS
     starting_level = st.session_state.get("practice_level") or levels[0]
+    mode = st.segmented_control("What to do", MODES, default=MODES[0], required=True, key="speaking_mode")
     level = st.segmented_control("Level", levels, default=starting_level, required=True, key="speaking_level")
+
+    if mode == READ_ALOUD:
+        draw_read_aloud(level)
+        return
+
+    st.markdown("Choose a scene and talk, typed or spoken. Nobody corrects you during the conversation: your mistakes "
+                "come at the end.")
+    scene_id = st.selectbox("Scene", list(conversation.SCENES), format_func=get_scene_name, key="speaking_scene")
     scene = conversation.SCENES[scene_id]
     st.caption("You are " + scene["learner_role"] + ". The other person is " + scene["ai_role"] + ".")
 
@@ -145,6 +257,8 @@ def draw_talk():
             send_my_turn(my_text)
             st.rerun()
 
+        draw_voice_turn(turn_count)
+
     finish_column, stop_column = st.columns([1, 3])
 
     if conversation.can_finish(messages):
@@ -156,6 +270,31 @@ def draw_talk():
 
     if stop_column.button("Stop without checking", type="tertiary", key="speaking_stop"):
         forget_the_conversation()
+        st.rerun()
+
+
+def draw_voice_turn(turn_count):
+    # Or say the turn: the app writes what it heard, I can fix a word it misheard, then send. The keys change with each
+    # turn, so the recorder and the box start empty.
+    recording = st.audio_input("Or say it", key="speaking_voice_" + str(turn_count))
+
+    if recording is None:
+        return
+
+    heard_key = "speaking_heard_" + str(turn_count)
+
+    if heard_key not in st.session_state:
+        try:
+            with st.spinner("Listening to your recording..."):
+                st.session_state[heard_key] = audio.transcribe(recording)
+        except audio.TranscriptionUnavailableError as error:
+            st.markdown(style.attention(str(error)))
+            return
+
+    heard_text = st.text_area("The app heard (fix a word it misheard, then send)", key=heard_key)
+
+    if st.button("Send", key="speaking_send_voice_" + str(turn_count)) and heard_text.strip() != "":
+        send_my_turn(heard_text)
         st.rerun()
 
 

@@ -142,7 +142,11 @@ def test_the_same_talk_is_never_saved_twice(database_path, monkeypatch):
 # ---------- the page ----------
 
 def open_page():
-    return AppTest.from_file(str(db.PROJECT_FOLDER / "pages" / "speaking.py"), default_timeout=30).run()
+    # Read aloud is the first choice of the page (2026-12-20): these tests choose the conversation.
+    page = AppTest.from_file(str(db.PROJECT_FOLDER / "pages" / "speaking.py"), default_timeout=30)
+    page.session_state["speaking_mode"] = "Conversation"
+
+    return page.run()
 
 
 def test_a_whole_conversation_on_the_page(database_path, monkeypatch):
