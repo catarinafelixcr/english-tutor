@@ -4,7 +4,7 @@ The page only draws these Markdown texts (CLAUDE.md, rule 7). Every text that co
 escaped by tutor/style.py, so it is shown as written.
 """
 
-from tutor import lessons, skills, style
+from tutor import lessons, skills, style, trap_whys_pt
 
 # Calm and short, like a good teacher: no exclamation marks, no praise words.
 VERDICT_TITLES = {"correct": "Correct.", "almost": "Almost.", "partial": "Partly right.", "wrong": "Not quite."}
@@ -43,6 +43,16 @@ def make_change_line(result, prompt_text):
         return marked_sentence
 
     return "Right sentence: " + style.escape_markdown(result.corrected_sentence)
+
+
+def translate_trap_why(result, explanation_language):
+    # A trap answer explains itself with the pair's reviewed why: in Portuguese when I chose Portuguese (Step 4).
+    translated_why = trap_whys_pt.choose_trap_why(result.why_wrong, explanation_language)
+
+    if translated_why == result.why_wrong:
+        return result
+
+    return result.model_copy(update={"why_wrong": translated_why})
 
 
 def make_why_line(result):

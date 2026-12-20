@@ -578,7 +578,7 @@ WORD_TRAPS = {
         {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS, "also_right": ["get"],
          "used_for": "exercise or sport at the gym (fazer exercício)",
          "sentence_words": ["exercise", "exercises", "sport", "sports"],
-         "why": "With exercise and sport, English uses do: do exercise, do yoga.",
+         "why": "With exercise and yoga, English uses do: do exercise, do yoga (ball sports use play).",
          "safe": False},
         {"portuguese": "fazer", "answer": "do", "trap": "make", "trap_forms": MAKE_TRAP_FORMS,
          "used_for": "the shopping (fazer as compras)",

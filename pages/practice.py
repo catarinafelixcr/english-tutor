@@ -669,7 +669,15 @@ def draw_result():
     st.markdown(practice_view.make_change_line(result, exercise.prompt_text))
     audio.listen_button(result.corrected_sentence, db.DEFAULT_DATABASE_PATH)
 
-    for explanation_line in practice_view.make_tries_explanation_lines(get_earlier_results(), result):
+    card_language = get_card_language()
+    earlier_results = []
+
+    for earlier_result in get_earlier_results():
+        earlier_results.append(practice_view.translate_trap_why(earlier_result, card_language))
+
+    shown_result = practice_view.translate_trap_why(result, card_language)
+
+    for explanation_line in practice_view.make_tries_explanation_lines(earlier_results, shown_result):
         st.markdown(explanation_line)
 
     # After several tries: all of them, in order.

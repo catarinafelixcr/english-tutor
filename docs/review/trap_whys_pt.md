@@ -1,6 +1,6 @@
 # Trap explanations in European Portuguese (65 texts, for your review)
 
-Written by Claude on 2026-12-18 (PLAN.md, Step 4: "Trap whys in European Portuguese"). **Not in the code yet.** When
+Written by Claude on 2026-12-18 (PLAN.md, Step 4: "Trap whys in European Portuguese"). **Reviewed by Catarina on 2026-12-20 (4 changes: #1, #9, #11, #59) and in the code: `tutor/trap_whys_pt.py`.** When
 you choose a wrong answer that is a known trap ("I lost the bus"), the app shows the reviewed English "why". With your
 explanation language set to Portuguese, it will show the Portuguese text below instead, after your review.
 
@@ -10,7 +10,7 @@ English words and examples stay in English. Nothing else changes: the English te
 
 | # | Skill | Pair | English (reviewed) | Português (para rever) |
 | --- | --- | --- | --- | --- |
-| 1 | word_choice | perder → miss (not lose) | Lose is for something you cannot find any more, like your keys. A bus, a train, a meeting or a chance that goes without you: you miss it. | Lose é para algo que já não encontras, como as chaves. Um autocarro, um comboio, uma reunião ou uma oportunidade que passa sem ti: usa miss. |
+| 1 | word_choice | perder → miss (not lose) | Lose is for something you cannot find any more, like your keys. A bus, a train, a meeting or a chance that goes without you: you miss it. | Lose é para algo que já não encontras, como as chaves. Um autocarro, um comboio, uma reunião ou uma oportunidade que parte sem ti: usa miss. |
 | 2 | word_choice | lembrar → remind (not remember) | You remember something yourself. When you make ANOTHER person remember, you remind them: remind me to call. | Remember é lembrares-te tu de alguma coisa. Quando fazes OUTRA pessoa lembrar-se, usa remind: remind me to call. |
 | 3 | word_choice | emprestar → lend (not borrow) | Borrow is to take something from someone for a short time. To give it for a short time, use lend: I lend you my pen. | Borrow é pedir emprestado (recebes algo por pouco tempo). Para dar algo por pouco tempo, usa lend: I lend you my pen. |
 | 4 | word_choice | esperar → hope (not wait) | Wait is for time that passes until something happens. To want something good to happen, use hope: I hope you are well. | Wait é para o tempo que passa até algo acontecer. Para desejar que algo bom aconteça, usa hope: I hope you are well. |
@@ -18,9 +18,9 @@ English words and examples stay in English. Nothing else changes: the English te
 | 6 | word_choice | ouvir → listen to (not hear) | Hear is when a sound comes to you, even without trying. To pay attention on purpose, use listen to: listen to me. | Hear é quando um som chega até ti, mesmo sem quereres. Para prestar atenção de propósito, usa listen to: listen to me. |
 | 7 | word_choice | ver → watch (not see) | See is when something is in front of your eyes. To look at something on purpose for a long time (TV, the children, a whole match), use watch. | See é quando algo está à frente dos teus olhos. Para olhar de propósito durante muito tempo (a televisão, as crianças, um jogo inteiro), usa watch. |
 | 8 | word_choice | ganhar → earn (not win) | Win is for a game, a prize or a competition. Money you get for your work is earned. | Win é para um jogo, um prémio ou uma competição. O dinheiro que recebes pelo teu trabalho usa earn: I earn 1500 euros. |
-| 9 | word_choice | levar → take (not bring) | Bring is to carry something TO the place where you are (or where the listener is). From here to another place, use take. | Bring é levar algo PARA o sítio onde estás (ou onde está quem te ouve). Daqui para outro sítio, usa take. |
+| 9 | word_choice | levar → take (not bring) | Bring is to carry something TO the place where you are (or where the listener is). From here to another place, use take. | Bring é trazer: para o sítio onde estás (ou onde está quem te ouve). Levar daqui para outro sítio é take. |
 | 10 | word_choice | conhecer → meet (not know) | Know is for a person you have known for some time. The first time you see someone, use meet: I met him yesterday. | Know é para uma pessoa que já conheces há algum tempo. Na primeira vez que vês alguém, usa meet: I met him yesterday. |
-| 11 | word_choice | passar → spend (not pass) | Pass is to go past something, or to succeed in a test. Time and money are spent: I spent the weekend at home. | Pass é passar por algo, ou passar num exame. Tempo e dinheiro gastam-se com spend: I spent the weekend at home. |
+| 11 | word_choice | passar → spend (not pass) | Pass is to go past something, or to succeed in a test. Time and money are spent: I spent the weekend at home. | Pass é passar por algo, ou passar num exame. Para passar tempo ou gastar dinheiro, usa spend: I spent the weekend at home. |
 | 12 | word_choice | ficar → get (not stay) | Stay is to remain in a place or in the same state. A change (ficar cansado, ficar doente) uses get: I got tired. | Stay é ficar num sítio ou no mesmo estado. Uma mudança (ficar cansado, ficar doente) usa get: I got tired. |
 | 13 | word_choice | tirar → get (not take) | In English you do not take a grade: you get it. Get a good grade, get 15 in the test. | Em inglês uma nota não se "tira" com take: usa-se get. Get a good grade, get 15 in the test. |
 | 14 | word_choice | marcar → make (not mark) | Mark is to put a sign on something. An appointment or a meeting is made (or booked): make an appointment. | Mark é pôr uma marca em algo. Uma consulta ou uma reunião marca-se com make (ou book): make an appointment. |
@@ -68,7 +68,7 @@ English words and examples stay in English. Nothing else changes: the English te
 | 56 | make_do | fazer → make (not do) | With progress, English uses make: make progress. | Com progressos (progress), o inglês usa make: make progress. |
 | 57 | make_do | fazer → make (not do) | With a complaint, English uses make: make a complaint. | Com uma queixa (complaint), o inglês usa make: make a complaint. |
 | 58 | make_do | fazer → do (not make) | With homework, English uses do: do your homework. Do is for tasks and work. | Com os trabalhos de casa (homework), o inglês usa do: do your homework. Do é para tarefas e trabalho. |
-| 59 | make_do | fazer → do (not make) | With exercise and sport, English uses do: do exercise, do yoga. | Com exercício e desporto, o inglês usa do: do exercise, do yoga. |
+| 59 | make_do | fazer → do (not make) | With exercise and yoga, English uses do: do exercise, do yoga (ball sports use play). | Com exercício e yoga, o inglês usa do: do exercise, do yoga (os desportos com bola usam play). |
 | 60 | make_do | fazer → do (not make) | With the shopping, English uses do: do the shopping. Do is for jobs at home. | Com as compras (the shopping), o inglês usa do: do the shopping. Do é para as tarefas da casa. |
 | 61 | make_do | fazer → do (not make) | With the dishes, English uses do: do the dishes. Do is for jobs at home. | Com a loiça (the dishes), o inglês usa do: do the dishes. Do é para as tarefas da casa. |
 | 62 | make_do | fazer → do (not make) | With a favour, English uses do: do someone a favour. | Com um favor (favour), o inglês usa do: do someone a favour. |
