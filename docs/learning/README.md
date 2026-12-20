@@ -34,6 +34,7 @@ Each note says what it is, why I needed it, and how I used it here.
 | 019 | [Swapping a function for one experiment (without changing the real code)](019-swapping-a-function-for-an-experiment.md) | 2, 3b | 2026-12-04 |
 | 020 | [Agreement between two judges, and Cohen's kappa](020-agreement-and-cohens-kappa.md) | 2 | 2026-12-07 |
 | 021 | [None and NaN in pandas (a missing number that is not None)](021-none-and-nan-in-pandas.md) | 8 | 2026-12-20 |
+| 022 | [Speech-to-text on my computer (faster-whisper, the model files, the C++ runtime)](022-speech-to-text-on-my-computer.md) | 9 | 2026-12-20 |
 
 ## Notes I expect to write
 
