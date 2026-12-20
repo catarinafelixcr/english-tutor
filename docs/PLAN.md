@@ -580,7 +580,7 @@ The app already works, and this step makes it solid and good to show on your Git
   Settings, `tutor/level_test.py`: 5 per level, it stops at the first level with fewer than 4 right.)
 - [x] Add a Settings page: level, topics, explanation language, daily goal, AI provider, voice. (2026-12-19: level, card
   language, goal, voice, "make a copy now". Not the AI provider: it lives in `.env`. Not the topic: each page has it.)
-- [ ] Idea: switches in Settings to turn off some detected checks for a while (capitalization, spelling), for example when typing fast on a phone. Default: all on. When a switch is off, those mistakes are not saved as detected attempts.
+- [x] Idea: switches in Settings to turn off some detected checks for a while (capitalization, spelling), for example when typing fast on a phone. Default: all on. When a switch is off, those mistakes are not saved as detected attempts. (2026-12-20: built; my rule: a Writing or Speaking text whose only mistakes are switched-off slips saves one correct general row. The slip is still shown.)
 - [x] Add a button to back up the database file and one to restore it. (2026-12-20: Settings, "Put an old copy back"; the data as it is now is first saved in `data/backups/`.)
 - [x] Show a clear message when the AI is not available, and let Review work with saved exercises without the AI.
   (2026-12-19: exact answers and known traps need no AI; for the others, "Later" goes to the next review.)

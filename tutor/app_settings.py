@@ -39,3 +39,20 @@ def save_starting_choices(level, language, database_path=db.DEFAULT_DATABASE_PAT
 
     db.save_setting(LEVEL_KEY, level, database_path)
     db.save_setting(LANGUAGE_KEY, language, database_path)
+
+
+def is_check_on(skill_id, database_path=db.DEFAULT_DATABASE_PATH):
+    # The spelling and capitalization switches (db.SLIP_CHECK_KEYS). Default: on.
+    return skill_id not in db.get_switched_off_skill_ids(database_path)
+
+
+def save_check(skill_id, is_on, database_path=db.DEFAULT_DATABASE_PATH):
+    if skill_id not in db.SLIP_CHECK_KEYS:
+        raise ValueError("no switch for this skill: " + str(skill_id))
+
+    value = "off"
+
+    if is_on:
+        value = "on"
+
+    db.save_setting(db.SLIP_CHECK_KEYS[skill_id], value, database_path)

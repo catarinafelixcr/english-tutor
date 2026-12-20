@@ -82,3 +82,18 @@ def test_put_an_old_copy_back(database_path, tmp_path, monkeypatch):
     safety_copies = list((database_path.parent / "backups").glob(backup.SAFETY_FILE_PREFIX + "*.db"))
     assert len(safety_copies) == 1
     assert daily.get_daily_goal(safety_copies[0]) == 30
+
+
+def test_the_slip_switches(database_path):
+    assert app_settings.is_check_on("spelling", database_path)
+    page = AppTest.from_file(PAGE_PATH, default_timeout=30).run()
+    page.toggle(key="settings_check_spelling").set_value(False)
+    page.button(key="settings_save").click().run()
+
+    assert not page.exception
+    assert not app_settings.is_check_on("spelling", database_path)
+    assert app_settings.is_check_on("capitalization", database_path)
+    assert db.get_switched_off_skill_ids(database_path) == ["spelling"]
+
+    with pytest.raises(ValueError):
+        app_settings.save_check("past_simple", False, database_path)

@@ -188,7 +188,8 @@ def finish_conversation(scene_id, level, messages, submission_id, seconds_taken,
     shared_fields = {"submission_id": submission_id, "exercise_id": exercise_id, "section": "speaking",
                      "seconds_taken": seconds_taken, "graded_by": "ai", "model": model_returned,
                      "prompt_version": prompt_version}
-    attempt_list = writing.make_attempts(my_text, placed_mistakes, natural_tips, shared_fields, SKILL_ID)
+    attempt_list = writing.make_attempts(my_text, placed_mistakes, natural_tips, shared_fields, SKILL_ID,
+                                         db.get_switched_off_skill_ids(database_path))
     db.save_attempts(attempt_list, database_path)
 
     return ConversationResult(submission_id=submission_id, exercise_id=exercise_id, my_text=my_text,

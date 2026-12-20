@@ -140,3 +140,31 @@ def test_a_capital_letter_mistake_gets_a_new_fix_the_error_sentence(database_pat
 
     assert len(unused_ids) > 0
     assert db.get_exercise(unused_ids[0], database_path).exercise_type == "fix_error"
+
+
+# ---------- the slip switches (2026-12-20) ----------
+
+def test_a_switched_off_detected_slip_is_not_saved_but_a_targeted_row_is(tmp_path):
+    database_path = tmp_path / "tutor.db"
+    db.init_db(database_path)
+    db.save_setting("check_spelling", "off", database_path)
+    exercise = Exercise(section="practice", exercise_type="gap", skill_id="present_perfect", level="A2",
+                        prompt_text="I have ___ (finish).", expected_answer="finished")
+    exercise_id = db.save_exercise(exercise, database_path)
+    submission_id = db.new_submission_id()
+    shared_fields = {"submission_id": submission_id, "exercise_id": exercise_id, "section": "practice",
+                     "your_answer": "finised", "graded_by": "ai", "model": "fake",
+                     "prompt_version": "gap_grade@1"}
+    targeted_row = Attempt(skill_id="present_perfect", source="targeted", verdict="correct", **shared_fields)
+    slip_row = Attempt(skill_id="spelling", source="detected", verdict="wrong", error_type="spelling",
+                       mistake_text="finised", correction="finished", **shared_fields)
+
+    db.save_attempts([targeted_row, slip_row], database_path)
+
+    assert list(db.get_attempts(None, database_path)["skill_id"]) == ["present_perfect"]
+
+    # A list of slips only would save nothing: refused, never silently lost.
+    other_fields = {**shared_fields, "submission_id": db.new_submission_id()}
+    with pytest.raises(ValueError):
+        db.save_attempts([Attempt(skill_id="spelling", source="detected", verdict="wrong", error_type="spelling",
+                                  **other_fields)], database_path)

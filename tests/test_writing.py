@@ -6,6 +6,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from tutor import (
+    app_settings,
     daily,
     db,
     exercises,
@@ -493,3 +494,25 @@ def test_a_new_level_gives_a_prompt_of_that_level(database_path):
     page.selectbox(key="writing_level").set_value("C1").run()
 
     assert page.session_state["writing_assignment"] in writing_prompts.WRITING_PROMPTS["daily life"]["C1"]
+
+
+# ---------- the switches on Settings (2026-12-20) ----------
+
+def test_a_switched_off_slip_is_shown_but_not_saved(database_path, monkeypatch):
+    app_settings.save_check("capitalization", False, database_path)
+    install_fake_ask(monkeypatch, [make_check(THREE_MISTAKES)])
+    result = check_text(database_path)
+    attempts = db.get_attempts(None, database_path)
+
+    assert list(attempts["skill_id"]) == ["to_be", "present_simple"]
+    assert result.corrected_text == "I am 32 years old. My sister works in a bank. On Monday we go out."
+
+
+def test_a_text_with_only_a_switched_off_slip_saves_one_correct_row(database_path, monkeypatch):
+    app_settings.save_check("capitalization", False, database_path)
+    install_fake_ask(monkeypatch, [make_check(THREE_MISTAKES[2:])])
+    check_text(database_path, "On monday we go out.")
+    attempts = db.get_attempts(None, database_path)
+
+    assert list(attempts["skill_id"]) == ["writing_general"]
+    assert list(attempts["verdict"]) == ["correct"]

@@ -408,9 +408,23 @@ def make_explanation(mistake):
     return "You wrote: " + mistake.mistake_text + "\nWhy: " + mistake.why_wrong + "\nRule: " + mistake.rule
 
 
-def make_attempts(text, placed_mistakes, natural_tips, shared_fields, general_skill_id=WRITING_SKILL_ID):
-    # general_skill_id: the skill of a text with no mistakes (Speaking has its own).
+def keep_saved_mistakes(placed_mistakes, switched_off_skill_ids):
+    # The mistakes that are saved: not the slips of a check I switched off on Settings (they are still shown).
+    saved_mistakes = []
+
+    for placed_mistake in placed_mistakes:
+        if placed_mistake.mistake.skill_id not in switched_off_skill_ids:
+            saved_mistakes.append(placed_mistake)
+
+    return saved_mistakes
+
+
+def make_attempts(text, placed_mistakes, natural_tips, shared_fields, general_skill_id=WRITING_SKILL_ID,
+                  switched_off_skill_ids=()):
+    # general_skill_id: the skill of a text with no mistakes (Speaking has its own). A text whose only mistakes are
+    # switched-off slips counts as a text with no mistakes (my rule, 2026-12-20).
     attempt_list = []
+    placed_mistakes = keep_saved_mistakes(placed_mistakes, switched_off_skill_ids)
 
     for placed_mistake in placed_mistakes:
         mistake = placed_mistake.mistake
@@ -457,7 +471,9 @@ def check_writing(text, assignment, level, topic, submission_id, seconds_taken,
                      "seconds_taken": seconds_taken, "try_number": try_number,
                      "first_submission_id": first_submission_id, "graded_by": "ai", "model": model_returned,
                      "prompt_version": prompt_version}
-    db.save_attempts(make_attempts(text, placed_mistakes, natural_tips, shared_fields), database_path)
+    attempt_list = make_attempts(text, placed_mistakes, natural_tips, shared_fields, WRITING_SKILL_ID,
+                                 db.get_switched_off_skill_ids(database_path))
+    db.save_attempts(attempt_list, database_path)
 
     return WritingResult(submission_id=submission_id, exercise_id=exercise_id, text=text,
                          corrected_text=build_corrected_text(text, placed_mistakes), natural_text=check.natural_text,

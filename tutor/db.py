@@ -458,6 +458,35 @@ def make_attempt_values(attempt, default_created_at):
     return attempt_values
 
 
+# Switches on Settings (Step 10, 2026-12-20): a detected slip of a switched-off check is not saved (for example when
+# I type fast on a phone). Default: on. The screen still shows the slip.
+SLIP_CHECK_KEYS = {"spelling": "check_spelling", "capitalization": "check_capitalization"}
+
+
+def get_switched_off_skill_ids(database_path=DEFAULT_DATABASE_PATH):
+    switched_off_skill_ids = []
+
+    for skill_id, setting_key in SLIP_CHECK_KEYS.items():
+        if get_setting(setting_key, "on", database_path) == "off":
+            switched_off_skill_ids.append(skill_id)
+
+    return switched_off_skill_ids
+
+
+def drop_switched_off_slips(attempt_list, database_path=DEFAULT_DATABASE_PATH):
+    # Only DETECTED rows: a capitalization exercise (targeted) is still saved.
+    switched_off_skill_ids = get_switched_off_skill_ids(database_path)
+    kept_attempts = []
+
+    for attempt in attempt_list:
+        if attempt.source == "detected" and attempt.skill_id in switched_off_skill_ids:
+            continue
+
+        kept_attempts.append(attempt)
+
+    return kept_attempts
+
+
 def save_attempts(attempt_list, database_path=DEFAULT_DATABASE_PATH):
     # Saves ALL rows of ONE answer (for example a targeted row + a detected row) in one transaction:
     # all rows are saved, or none (connect() undoes everything on an error). Returns the new ids, in order.
@@ -474,6 +503,13 @@ def save_attempts(attempt_list, database_path=DEFAULT_DATABASE_PATH):
     for attempt in attempt_list:
         if attempt.submission_id != first_submission_id:
             raise ValueError("all attempts saved together must come from one answer (one submission_id)")
+
+    # Writing and Speaking drop their slips before they build the rows (a text with only a slip gets its correct general
+    # row), so here the list can never become empty: every other answer has a row that is not a detected slip.
+    attempt_list = drop_switched_off_slips(attempt_list, database_path)
+
+    if len(attempt_list) == 0:
+        raise ValueError("every row of this answer was a switched-off slip: nothing would be saved")
 
     # The rows of one answer get the same date, unless an attempt already has its own.
     default_created_at = utc_now()

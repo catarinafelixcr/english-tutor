@@ -144,6 +144,7 @@ Started 2026-12-19 (Claude alone).
 - [x] 3 screenshots in the README, and a block: a test can never use my Gemini requests
 - [x] Restore a backup from the app (2026-12-20, Settings, with a safety copy first)
 - [x] The graders again, dev rows of every section (2026-12-20): within one answer of the first run, in the README
+- [x] Switches on Settings: spelling and capital letter slips shown but not saved (2026-12-20)
 - [ ] Online version (optional)
 
 ## Notes

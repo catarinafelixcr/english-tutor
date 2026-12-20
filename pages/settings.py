@@ -21,6 +21,13 @@ def draw_choices_form():
                             index=languages.index(app_settings.get_explanation_language(db.DEFAULT_DATABASE_PATH)))
         voice = st.radio("Voice of the Listen buttons", voices, horizontal=True, key="settings_voice",
                          index=voices.index(audio.get_voice(db.DEFAULT_DATABASE_PATH)))
+        spelling_on = st.toggle("Save spelling slips", key="settings_check_spelling",
+                                value=app_settings.is_check_on("spelling", db.DEFAULT_DATABASE_PATH),
+                                help="Off: a small spelling slip is still shown, but not saved as a mistake "
+                                     "(for example when you type fast on a phone).")
+        capitalization_on = st.toggle("Save capital letter slips", key="settings_check_capitalization",
+                                      value=app_settings.is_check_on("capitalization", db.DEFAULT_DATABASE_PATH),
+                                      help="Off: monday for Monday is still shown, but not saved as a mistake.")
         save_clicked = st.form_submit_button("Save", type="primary", key="settings_save")
 
     if not save_clicked:
@@ -29,6 +36,8 @@ def draw_choices_form():
     app_settings.save_starting_choices(level, language, db.DEFAULT_DATABASE_PATH)
     daily.save_daily_goal(int(goal), db.DEFAULT_DATABASE_PATH)
     audio.save_voice(voice, db.DEFAULT_DATABASE_PATH)
+    app_settings.save_check("spelling", spelling_on, db.DEFAULT_DATABASE_PATH)
+    app_settings.save_check("capitalization", capitalization_on, db.DEFAULT_DATABASE_PATH)
 
     # This visit follows the new choices at once.
     st.session_state.practice_level = level
