@@ -5,6 +5,7 @@ Everything is ink blue, from dark to light, and grey means "not enough data yet"
 always a word or another shape too.
 """
 
+import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
@@ -195,3 +196,67 @@ def make_week_hover_text(week_row):
         week_text = week_text + " (" + NOT_ENOUGH_TEXT + ")"
 
     return week_text
+
+
+# ---------- before and after a lesson (2026-12-20) ----------
+
+def make_lesson_row_label(lesson_row):
+    counts_text = str(lesson_row["before_answers"]) + " before · " + str(lesson_row["after_answers"]) + " after"
+
+    return lesson_row["name"] + "<br><span style='font-size:12px'>" + counts_text + "</span>"
+
+
+def has_accuracy(accuracy):
+    # The table holds NaN (not None) for a side with no answers.
+    return accuracy is not None and not pd.isna(accuracy)
+
+
+def make_lesson_chart(lesson_table):
+    # Two dots per skill: before the lesson (an outline) and after it (filled), joined by a line. Grey, with
+    # "not enough data yet", when one side has fewer than 5 answers. Numbers always beside the dots.
+    figure = go.Figure()
+    before_dots = {"x": [], "y": [], "text": [], "color": []}
+    after_dots = {"x": [], "y": [], "text": [], "color": []}
+
+    for lesson_row in lesson_table.to_dict("records"):
+        label = make_lesson_row_label(lesson_row)
+        dot_color = DARK_BLUE
+
+        if not lesson_row["enough"]:
+            dot_color = NOT_ENOUGH
+
+        before_accuracy = lesson_row["before_accuracy"]
+        after_accuracy = lesson_row["after_accuracy"]
+
+        if has_accuracy(before_accuracy) and has_accuracy(after_accuracy):
+            figure.add_trace(go.Scatter(x=[before_accuracy, after_accuracy], y=[label, label], mode="lines",
+                                        line={"color": GRID, "width": 4}, hoverinfo="skip", showlegend=False))
+
+        if has_accuracy(before_accuracy):
+            before_dots["x"].append(before_accuracy)
+            before_dots["y"].append(label)
+            before_dots["text"].append(make_percent(before_accuracy))
+            before_dots["color"].append(dot_color)
+
+        if has_accuracy(after_accuracy):
+            after_text = make_percent(after_accuracy)
+
+            if not lesson_row["enough"]:
+                after_text = after_text + " · " + NOT_ENOUGH_TEXT
+
+            after_dots["x"].append(after_accuracy)
+            after_dots["y"].append(label)
+            after_dots["text"].append(after_text)
+            after_dots["color"].append(dot_color)
+
+    before_marker = {"size": 14, "color": PAPER, "line": {"color": before_dots["color"], "width": 2}}
+    figure.add_trace(go.Scatter(x=before_dots["x"], y=before_dots["y"], mode="markers+text", name="before the lesson",
+                                text=before_dots["text"], textposition="top center", hoverinfo="text",
+                                marker=before_marker))
+    figure.add_trace(go.Scatter(x=after_dots["x"], y=after_dots["y"], mode="markers+text", name="after the lesson",
+                                text=after_dots["text"], textposition="bottom center", hoverinfo="text",
+                                marker={"size": 14, "color": after_dots["color"]}))
+    figure.update_xaxes(range=[-0.05, 1.1], tickvals=[0, 0.25, 0.5, 0.75, 1], tickformat=".0%")
+    figure.update_yaxes(autorange="reversed", showgrid=False, tickfont={"color": INK})
+
+    return apply_the_look(figure, 120 + 70 * len(lesson_table))

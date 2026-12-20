@@ -255,3 +255,65 @@ def test_the_page_with_answers_and_a_report(database_path, monkeypatch):
 
     page.selectbox(key="progress_level").set_value("C1").run()
     assert not page.exception
+
+
+# ---------- before and after a lesson ----------
+
+def save_lesson_opening(database_path, skill_id, opened_at):
+    with db.connect(database_path) as connection:
+        connection.execute("INSERT INTO lesson_events (skill_id, opened_at) VALUES (?, ?)",
+                           (skill_id, db.to_iso_text(opened_at)))
+
+
+def test_before_and_after_the_first_lesson(database_path):
+    lesson_moment = NOW - timedelta(days=5)
+
+    for number in range(12):
+        save_answer(database_path, "wrong", lesson_moment - timedelta(hours=number + 1))
+
+    for number in range(6):
+        save_answer(database_path, "correct", lesson_moment + timedelta(hours=number + 1))
+
+    save_lesson_opening(database_path, "past_simple", lesson_moment)
+    # A second visit later is already "after": it does not move the line.
+    save_lesson_opening(database_path, "past_simple", NOW)
+    lesson_events = db.get_lesson_events(database_path)
+    lesson_table = stats.before_and_after_lessons(stats.load_answers(database_path), lesson_events)
+
+    assert len(lesson_table) == 1
+    lesson_row = lesson_table.iloc[0]
+    assert lesson_row["before_answers"] == stats.LESSON_WINDOW
+    assert lesson_row["before_accuracy"] == 0
+    assert lesson_row["after_answers"] == 6
+    assert lesson_row["after_accuracy"] == 1
+    assert lesson_row["enough"]
+
+
+def test_a_lesson_with_few_answers_is_not_enough(database_path):
+    save_answer(database_path, "correct", NOW - timedelta(days=2))
+    save_lesson_opening(database_path, "past_simple", NOW - timedelta(days=1))
+    save_lesson_opening(database_path, "to_be", NOW - timedelta(hours=1))
+    lesson_events = db.get_lesson_events(database_path)
+    lesson_table = stats.before_and_after_lessons(stats.load_answers(database_path), lesson_events)
+
+    # The newest lesson first; a lesson with no answers yet has no dots.
+    assert list(lesson_table["skill_id"]) == ["to_be", "past_simple"]
+    assert not lesson_table["enough"].any()
+    assert pd.isna(lesson_table.iloc[0]["before_accuracy"])
+    figure = progress_charts.make_lesson_chart(lesson_table)
+    assert progress_charts.NOT_ENOUGH_TEXT not in str(figure.data[-1].text)
+    assert "100%" in str(figure.data[-2].text)
+
+
+def test_the_page_shows_the_lesson_chart(database_path):
+    save_answer(database_path, "wrong", NOW - timedelta(days=2))
+    save_lesson_opening(database_path, "past_simple", NOW - timedelta(days=1))
+    page = run_the_page()
+
+    assert not page.exception
+    subheaders = []
+
+    for subheader in page.subheader:
+        subheaders.append(subheader.value)
+
+    assert "Before and after a lesson" in subheaders

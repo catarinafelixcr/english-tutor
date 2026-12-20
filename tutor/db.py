@@ -778,6 +778,16 @@ def get_lesson_texts(skill_id, database_path=DEFAULT_DATABASE_PATH):
     return lesson_texts
 
 
+def get_lesson_events(database_path=DEFAULT_DATABASE_PATH):
+    # Every time I opened a lesson in Learn: skill_id, opened_at (UTC), oldest first. For "before and after a lesson".
+    with connect(database_path) as connection:
+        events = pd.read_sql_query("SELECT skill_id, opened_at FROM lesson_events ORDER BY opened_at, id", connection)
+
+    events["opened_at"] = pd.to_datetime(events["opened_at"], utc=True)
+
+    return events
+
+
 def notice_was_shown(skill_id, kind, day, database_path=DEFAULT_DATABASE_PATH):
     query = "SELECT 1 FROM notices_shown WHERE skill_id = ? AND kind = ? AND day = ?"
 

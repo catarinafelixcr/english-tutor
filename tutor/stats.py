@@ -257,6 +257,49 @@ def accuracy_by_week(answers):
     return pd.DataFrame(week_rows)
 
 
+# ---------- chart 5: before and after a lesson (a "later" chart, 2026-12-20) ----------
+
+LESSON_WINDOW = 10
+LESSON_CHART_SKILLS = 10
+
+
+def before_and_after_lessons(answers, lesson_events):
+    # One row per skill whose lesson I opened, newest lesson first (at most 10 skills): my last 10 counted answers
+    # before the FIRST time I opened its lesson, and my first 10 after it. The first time, because later visits are
+    # already "after". enough = at least 5 answers on both sides.
+    first_events = lesson_events.drop_duplicates("skill_id", keep="first")
+    first_events = first_events.sort_values("opened_at", ascending=False).head(LESSON_CHART_SKILLS)
+    lesson_rows = []
+
+    for event in first_events.to_dict("records"):
+        skill = skills.get_skill(event["skill_id"])
+
+        if skill is None:
+            continue
+
+        skill_answers = answers[answers["skill_id"] == event["skill_id"]]
+        before_answers = skill_answers[skill_answers["created_at"] < event["opened_at"]].tail(LESSON_WINDOW)
+        after_answers = skill_answers[skill_answers["created_at"] >= event["opened_at"]].head(LESSON_WINDOW)
+        lesson_rows.append({"skill_id": event["skill_id"], "name": skill["name"], "opened_at": event["opened_at"],
+                            "before_accuracy": get_mean_or_none(before_answers["points"]),
+                            "before_answers": len(before_answers),
+                            "after_accuracy": get_mean_or_none(after_answers["points"]),
+                            "after_answers": len(after_answers),
+                            "enough": len(before_answers) >= MINIMUM_ANSWERS and len(after_answers) >= MINIMUM_ANSWERS})
+
+    columns = ["skill_id", "name", "opened_at", "before_accuracy", "before_answers", "after_accuracy", "after_answers",
+               "enough"]
+
+    return pd.DataFrame(lesson_rows, columns=columns)
+
+
+def get_mean_or_none(points):
+    if len(points) == 0:
+        return None
+
+    return float(points.mean())
+
+
 # ---------- list 4: the mistakes that come back ----------
 
 def get_mistake_patterns(mistakes, today):

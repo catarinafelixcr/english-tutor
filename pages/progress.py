@@ -155,6 +155,20 @@ def draw_patterns(mistakes, today):
                "Read the rule of the first one again.")
 
 
+def draw_lesson_chart(answers):
+    st.subheader("Before and after a lesson")
+    lesson_table = stats.before_and_after_lessons(answers, db.get_lesson_events(db.DEFAULT_DATABASE_PATH))
+
+    if len(lesson_table) == 0:
+        st.caption("No lesson opened yet. Open a skill in Learn to see here what changed after it.")
+        return
+
+    draw_figure(progress_charts.make_lesson_chart(lesson_table), "progress_lesson_chart")
+    st.caption("Your last " + str(stats.LESSON_WINDOW) + " answers before the first time you opened the lesson, and "
+               "your first " + str(stats.LESSON_WINDOW) + " after it. When the dot after is not further right, open "
+               "the lesson again and try Explain it another way.")
+
+
 def draw_expressions():
     expressions = stats.get_expressions_to_learn(db.DEFAULT_DATABASE_PATH)
 
@@ -234,6 +248,7 @@ draw_level_chart(chosen_answers)
 draw_patterns(chosen_mistakes, today)
 draw_skill_map(skill_stats)
 draw_level_estimate(skill_stats)
+draw_lesson_chart(all_answers)
 draw_expressions()
 draw_weekly_report(all_answers, all_mistakes, skill_stats, streak, today)
 draw_export()
