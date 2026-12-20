@@ -131,7 +131,7 @@ Started 2026-12-19 (Claude alone).
 Started 2026-12-19 (Claude alone).
 
 - [x] The conversation, typed: 5 scenes, no corrections during the talk, all mistakes and 3 expressions at the end
-- [ ] Voice to text and Read aloud: they need a new library (`faster-whisper`), so they wait for my OK
+- [x] Voice to text and Read aloud (2026-12-20): faster-whisper small in `models/` (never in git), Read aloud with the card sentences, a spoken turn in the conversation. The real engine needs the Microsoft Visual C++ Redistributable (not on this computer yet)
 - [ ] My browser test of Speaking
 
 ## Step 10 - Polish
@@ -153,6 +153,7 @@ Write here anything you learned, problems you found, and decisions you made.
 
 - 2026-12-20 (Claude alone): restore a copy, Explain it another way, the graders again (dev rows), before and after a lesson. 163 requests. 1624 tests (`docs/review/2026-12-20-session.md`).
 - 2026-12-20 (part 2): the Claude line removed + a hook; switches; Portuguese trap whys; learning note 021; two charts. 1636 tests.
+- 2026-12-20 (part 3): faster-whisper + the small model (486 MB, `models/`, ignored); Read aloud; a spoken conversation turn. 1643 tests.
 - 2026-12-19: the 9 fixes of the browser test (by my reviewer), no Gemini (`docs/review/2026-12-19-session.md`).
 - 2026-12-18: second refill (27 requests, 32 good, 29 reported) and a reviewed bank for conditional_third (30), `docs/review/fixed_bank_third_conditional.md`.
 - 2026-12-18: a reviewed bank for past_continuous (30), no Gemini; the skill is back (`docs/review/fixed_bank_past_continuous.md`).

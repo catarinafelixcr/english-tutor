@@ -38,6 +38,16 @@ Newest entry at the top. One entry per work session.
     pair's Portuguese word is not unique (several "fazer → do").
   - **Two charts:** seconds per answer (the median, so one slow answer does not move it) and AI requests per day.
   - faster-whisper waits: about 566 MB to download.
+- **Part 3, after my yes to faster-whisper:**
+  - `models/` went into `.gitignore` BEFORE the download (checked with `git check-ignore`), then the small model
+    (486 MB) into `models/faster-whisper-small`. A folder in the project is easy to find and to delete.
+  - **Problem:** the engine (`ctranslate2.dll`) does not load: Windows has no Microsoft Visual C++ Redistributable
+    (`msvcp140.dll` is missing; Python brings only `vcruntime140.dll`). It is a Windows install with an administrator
+    click, so it waits for me. The model was downloaded without the engine (`huggingface_hub.snapshot_download`).
+  - **Read aloud:** the 100 reviewed card examples are the sentences (no AI writes them); the dictation code compares
+    the words. One attempt with the skill `speaking`: never in a grammar score, never in Review.
+  - **A spoken conversation turn:** the app writes what it heard in a box; I can fix a misheard word, then send.
+  - The library is imported only when a voice is transcribed, so the tests and the rest of the app never load it.
 
 ---
 

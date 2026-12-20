@@ -16,7 +16,7 @@ It creates exercises, checks answers, explains mistakes, finds weak grammar skil
 | Writing | Write a text; every mistake comes with the fix and the reason |
 | Listening | Type what you hear, or answer a question about a short text |
 | Translate | Translate from Portuguese, or explain an English word in Portuguese |
-| Speaking | Have a conversation in a scene (typed, for now); the corrections come at the end |
+| Speaking | Read a sentence aloud and see the words the app understood, or have a conversation in a scene (typed or spoken); the corrections come at the end. Voice to text runs on your computer (faster-whisper; on Windows it needs the Microsoft Visual C++ Redistributable) |
 | Review | Your mistakes come back after 1, 3, 7, 14 and 30 days |
 | Progress | What to study next, your accuracy per week and per level, a map of all skills |
 

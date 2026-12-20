@@ -11,8 +11,9 @@ README); Progress has "before and after a lesson". Skipped, a question for you: 
 in Writing, a text whose only mistake is a spelling slip would save no row at all, so it needs your rule first.
 **Part 2, after your answers:** the Claude line removed from the history (force push with a lease, a backup tag, and
 a commit-msg hook); the spelling and capital letter switches; the Portuguese trap whys in the code; learning note 021;
-the old Part 4 items ticked; two charts on Progress (seconds per answer, AI requests per day). **Waiting for you:**
-faster-whisper (about 566 MB to download). Details: `docs/review/2026-12-20-session.md`.
+the old Part 4 items ticked; two charts on Progress (seconds per answer, AI requests per day). **Part 3:** faster-whisper and
+the small model are installed (`models/`, never in git); Read aloud and a spoken turn are built. **Waiting for you:**
+install the Microsoft Visual C++ Redistributable (x64), then the first real voice test. Details: `docs/review/2026-12-20-session.md`.
 
 **2026-12-19, second part (Claude alone, 13:28 to at most 16:28):** question 14 (the 7-day rule works across exercise
 types), **Step 5 Listening** (dictation and short texts), **Step 6 Translate** (both directions) and **Step 7 Review**

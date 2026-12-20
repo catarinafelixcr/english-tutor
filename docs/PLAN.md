@@ -546,17 +546,17 @@ This is the hardest step technically, so it comes after everything else works.
 
 **Voice to text**
 
-- [ ] Record your voice in the page with `st.audio_input`.
-- [ ] Add `faster-whisper` to `requirements.txt` and write `transcribe(audio)` in `audio.py` with a small English model.
-- [ ] Add a setting to use Groq's Whisper instead, for a slow computer.
+- [x] Record your voice in the page with `st.audio_input`. (2026-12-20: built and tested with a fake model; the first real test waits for the Microsoft Visual C++ Redistributable on this computer.)
+- [x] Add `faster-whisper` to `requirements.txt` and write `transcribe(audio)` in `audio.py` with a small English model. (2026-12-20: built and tested with a fake model; the first real test waits for the Microsoft Visual C++ Redistributable on this computer.)
+- [ ] Add a setting to use Groq's Whisper instead, for a slow computer. (Waits: no Groq account yet.)
 
 **Read aloud**
 
-- [ ] Show a sentence. You read it aloud, and the app transcribes your voice.
-- [ ] Compare the transcription with the sentence, word by word. Use the same code as dictation.
-- [ ] Show the words the app did not understand. Add the Listen button so you can hear them and try again.
-- [ ] Save the attempt with the skill `speaking` and the list of difficult words.
-- [ ] Tell yourself the limit in the page: this checks if your speech is understandable, not your accent sound by sound.
+- [x] Show a sentence. You read it aloud, and the app transcribes your voice. (2026-12-20: built and tested with a fake model; the first real test waits for the Microsoft Visual C++ Redistributable on this computer.)
+- [x] Compare the transcription with the sentence, word by word. Use the same code as dictation. (2026-12-20: built and tested with a fake model; the first real test waits for the Microsoft Visual C++ Redistributable on this computer.)
+- [x] Show the words the app did not understand. Add the Listen button so you can hear them and try again. (2026-12-20: built and tested with a fake model; the first real test waits for the Microsoft Visual C++ Redistributable on this computer.)
+- [x] Save the attempt with the skill `speaking` and the list of difficult words. (2026-12-20: built and tested with a fake model; the first real test waits for the Microsoft Visual C++ Redistributable on this computer.)
+- [x] Tell yourself the limit in the page: this checks if your speech is understandable, not your accent sound by sound. (2026-12-20: built and tested with a fake model; the first real test waits for the Microsoft Visual C++ Redistributable on this computer.)
 
 **Conversation role-play** (built typed on 2026-12-19, `tutor/conversation.py`; speaking a turn waits for the voice part)
 
