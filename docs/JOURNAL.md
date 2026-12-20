@@ -48,6 +48,10 @@ Newest entry at the top. One entry per work session.
     the words. One attempt with the skill `speaking`: never in a grammar score, never in Review.
   - **A spoken conversation turn:** the app writes what it heard in a box; I can fix a misheard word, then send.
   - The library is imported only when a voice is transcribed, so the tests and the rest of the app never load it.
+- **Part 4:** learning note 022 (speech-to-text on my computer), and the chart "How good the AI graders are" (complete
+  runs of `eval/results.csv` only: a run stopped by a busy Gemini has fewer rows and would look like a worse prompt).
+  Then I stopped: what is left needs me (browser tests, the C++ runtime, DESIGN.md), an account (Groq, the online
+  version), or is an optional idea (more charts, the long text with gaps, Reading) that I should choose first.
 
 ---
 
