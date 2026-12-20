@@ -1,5 +1,6 @@
 """Tests for Progress (Step 8): tutor/stats.py, the charts, the weekly report and the page. No real AI request."""
 
+import json
 from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
@@ -343,3 +344,30 @@ def test_seconds_per_answer_with_no_timed_answers(database_path):
     save_answer(database_path, "correct", NOW)
 
     assert len(stats.seconds_by_skill(stats.load_answers(database_path))) == 0
+
+
+# ---------- AI requests per day ----------
+
+def test_requests_per_day_count_gemini_days_and_fill_empty_days(tmp_path):
+    log_path = tmp_path / "ai_log.jsonl"
+    log_lines = [{"time_utc": "2026-12-15T07:59:00+00:00", "model_asked": "model-a"},
+                 {"time_utc": "2026-12-15T08:01:00+00:00", "model_asked": "model-a"},
+                 {"time_utc": "2026-12-15T09:00:00+00:00", "model_asked": "model-b"}]
+    log_text = ""
+
+    for log_line in log_lines:
+        log_text = log_text + json.dumps(log_line) + "\n"
+
+    log_path.write_text(log_text + "not json\n", encoding="utf-8")
+    request_counts = llm.count_requests_per_day("model-a", log_path)
+
+    # 07:59 UTC is still 14 December in Los Angeles; 08:01 UTC is 15 December.
+    assert request_counts == {date(2026, 12, 14): 1, date(2026, 12, 15): 1}
+    request_table = stats.requests_per_day(request_counts, date(2026, 12, 16), 5)
+    assert list(request_table["requests"]) == [0, 0, 1, 1, 0]
+    figure = progress_charts.make_request_chart(request_table, 480)
+    assert figure.layout.yaxis.range[1] > 480
+
+
+def test_no_log_means_no_requests(tmp_path):
+    assert llm.count_requests_per_day("model-a", tmp_path / "missing.jsonl") == {}

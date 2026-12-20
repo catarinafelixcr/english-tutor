@@ -333,6 +333,23 @@ def seconds_by_skill(answers):
     return speed_table.head(SPEED_CHART_SKILLS).reset_index(drop=True)
 
 
+# ---------- chart 7: AI requests per day against the limit (a "later" chart, 2026-12-20) ----------
+
+REQUEST_CHART_DAYS = 30
+
+
+def requests_per_day(request_counts, last_day, day_count=REQUEST_CHART_DAYS):
+    # One row per Gemini day (Los Angeles), the last day_count days up to last_day, with 0 for a day with no request.
+    day_rows = []
+    day = last_day - timedelta(days=day_count - 1)
+
+    while day <= last_day:
+        day_rows.append({"day": day, "requests": request_counts.get(day, 0)})
+        day = day + timedelta(days=1)
+
+    return pd.DataFrame(day_rows, columns=["day", "requests"])
+
+
 # ---------- list 4: the mistakes that come back ----------
 
 def get_mistake_patterns(mistakes, today):

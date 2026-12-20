@@ -5,6 +5,8 @@ The page only draws (CLAUDE.md, rule 7): the numbers come from tutor/stats.py, t
 tutor/progress_charts.py.
 """
 
+from datetime import datetime, timezone
+
 import streamlit as st
 
 from tutor import db, lessons, llm, mastery, progress_charts, skills, stats, style, weekly_report
@@ -183,6 +185,22 @@ def draw_speed_chart(answers):
                "with a good score: the rule is not automatic yet, so practise it a little every day.")
 
 
+def draw_request_chart():
+    # Hidden when .env has no model or no daily limit, like the counter in the menu.
+    usage = llm.describe_usage_today()
+
+    if usage is None:
+        return
+
+    st.subheader("AI requests per day")
+    model = llm.read_ai_settings()["model"]
+    last_day = datetime.now(timezone.utc).astimezone(llm.QUOTA_TIME_ZONE).date()
+    request_table = stats.requests_per_day(llm.count_requests_per_day(model), last_day)
+    draw_figure(progress_charts.make_request_chart(request_table, usage["stop_at"]), "progress_request_chart")
+    st.caption("Gemini's days start at midnight in Los Angeles (8:00 in Lisbon in winter). It counts only the requests "
+               "of this app. A day near the line: practise from the saved sentences, they need no request.")
+
+
 def draw_expressions():
     expressions = stats.get_expressions_to_learn(db.DEFAULT_DATABASE_PATH)
 
@@ -266,4 +284,5 @@ draw_level_estimate(skill_stats)
 draw_lesson_chart(all_answers)
 draw_expressions()
 draw_weekly_report(all_answers, all_mistakes, skill_stats, streak, today)
+draw_request_chart()
 draw_export()

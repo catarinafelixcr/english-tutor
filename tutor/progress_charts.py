@@ -291,3 +291,20 @@ def make_speed_chart(speed_table):
     figure.update_yaxes(autorange="reversed", showgrid=False, tickfont={"color": INK})
 
     return apply_the_look(figure, 120 + 45 * len(speed_table))
+
+
+# ---------- AI requests per day (2026-12-20) ----------
+
+def make_request_chart(request_table, stop_at):
+    # One bar per day, and a dashed line where the app stops. A day near the stop point keeps its colour: the number
+    # beside the line says it.
+    figure = go.Figure(go.Bar(x=request_table["day"], y=request_table["requests"], marker={"color": MIDDLE_BLUE},
+                              hovertemplate="%{x|%d %b}: %{y} requests<extra></extra>"))
+    figure.add_hline(y=stop_at, line={"color": INK, "dash": "dash", "width": 1},
+                     annotation_text="the app stops at " + str(stop_at), annotation_position="top left",
+                     annotation_font={"color": SMALL_TEXT})
+    highest = max(int(request_table["requests"].max()), stop_at)
+    figure.update_yaxes(range=[0, highest * 1.15])
+    figure.update_xaxes(showgrid=False, tickformat="%d %b")
+
+    return apply_the_look(figure, 260)

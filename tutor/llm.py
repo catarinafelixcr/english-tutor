@@ -404,6 +404,34 @@ def count_requests_today(model, now=None):
     return request_count
 
 
+def count_requests_per_day(model, log_path=None):
+    # For the Progress chart (2026-12-20): {quota day (a date in Los Angeles): requests sent}. Same rules as
+    # count_requests_today(): one log line = one request, broken lines skipped.
+    if log_path is None:
+        log_path = LOG_PATH
+
+    request_counts = {}
+
+    if not Path(log_path).exists():
+        return request_counts
+
+    with open(log_path, encoding="utf-8") as log_file:
+        for log_text in log_file:
+            try:
+                log_line = json.loads(log_text)
+                request_time = datetime.fromisoformat(log_line["time_utc"])
+            except (ValueError, KeyError, TypeError):
+                continue
+
+            if log_line.get("model_asked") != model:
+                continue
+
+            quota_day = request_time.astimezone(QUOTA_TIME_ZONE).date()
+            request_counts[quota_day] = request_counts.get(quota_day, 0) + 1
+
+    return request_counts
+
+
 def describe_usage_today(settings=None, now=None):
     # For the menu (Step 3, Part 4): {"used": 37, "stop_at": 480}, the REAL stop point (the limit minus the margin).
     # None when .env has no model or no daily limit (read_ai_settings() then raises AIConfigurationError): the
