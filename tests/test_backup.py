@@ -251,3 +251,80 @@ def test_one_second_apart_is_two_copies(database_path, tmp_path):
     backup.back_up_database(database_path, backup_folder, first_moment + timedelta(seconds=1))
 
     assert len(backup.list_backups(backup_folder)) == 2
+
+
+# ---------- restore a copy (Step 10) ----------
+
+def add_one_setting(path, key, value):
+    connection = sqlite3.connect(path)
+    connection.execute("CREATE TABLE IF NOT EXISTS restore_check (key TEXT, value TEXT)")
+    connection.execute("INSERT INTO restore_check VALUES (?, ?)", (key, value))
+    connection.commit()
+    connection.close()
+
+
+def read_restore_check(path):
+    connection = sqlite3.connect(path)
+    rows = connection.execute("SELECT key, value FROM restore_check ORDER BY key").fetchall()
+    connection.close()
+
+    return rows
+
+
+def test_restore_puts_the_old_copy_back_and_keeps_a_safety_copy(database_path, tmp_path):
+    backup_folder = tmp_path / "copies"
+    add_one_setting(database_path, "before", "old")
+    backup_path, removed_paths = backup.back_up_database(database_path, backup_folder, make_moment(10))
+    add_one_setting(database_path, "after", "new")
+
+    safety_path = backup.restore_database(backup_path, database_path, db.SCHEMA_VERSION, make_moment(11))
+
+    assert read_restore_check(database_path) == [("before", "old")]
+    assert read_restore_check(safety_path) == [("after", "new"), ("before", "old")]
+    assert safety_path.parent == database_path.parent / "backups"
+    assert safety_path.name == "tutor_before_restore_2026-12-11T12-00-00Z.db"
+
+
+def test_the_safety_copy_never_enters_the_backup_folder(database_path, tmp_path):
+    backup_folder = tmp_path / "copies"
+    backup_path, removed_paths = backup.back_up_database(database_path, backup_folder, make_moment(10))
+
+    backup.restore_database(backup_path, database_path, db.SCHEMA_VERSION, make_moment(11))
+
+    assert backup.list_backups(backup_folder) == [backup_path]
+
+
+def test_restore_refuses_a_copy_from_a_newer_app(database_path, tmp_path):
+    backup_folder = tmp_path / "copies"
+    backup_path, removed_paths = backup.back_up_database(database_path, backup_folder, make_moment(10))
+    connection = sqlite3.connect(backup_path)
+    connection.execute("PRAGMA user_version = " + str(db.SCHEMA_VERSION + 1))
+    connection.close()
+    add_one_setting(database_path, "after", "new")
+
+    with pytest.raises(backup.BackupError, match="newer"):
+        backup.restore_database(backup_path, database_path, db.SCHEMA_VERSION, make_moment(11))
+
+    assert read_restore_check(database_path) == [("after", "new")]
+    assert not (database_path.parent / "backups").exists()
+
+
+def test_restore_refuses_a_file_that_is_not_a_database(database_path, tmp_path):
+    broken_path = tmp_path / "tutor_backup_2026-12-10T12-00-00Z.db"
+    broken_path.write_text("this is not a database")
+    add_one_setting(database_path, "after", "new")
+
+    with pytest.raises(backup.BackupError):
+        backup.restore_database(broken_path, database_path, db.SCHEMA_VERSION, make_moment(11))
+
+    assert read_restore_check(database_path) == [("after", "new")]
+
+
+def test_a_restored_copy_opens_with_init_db(database_path, tmp_path):
+    backup_folder = tmp_path / "copies"
+    backup_path, removed_paths = backup.back_up_database(database_path, backup_folder, make_moment(10))
+
+    backup.restore_database(backup_path, database_path, db.SCHEMA_VERSION, make_moment(11))
+    db.init_db(database_path)
+
+    assert count_skills(database_path) > 0

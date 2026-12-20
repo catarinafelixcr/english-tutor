@@ -251,3 +251,64 @@ def run_automatic_backup(database_path, backup_folder, now=None):
         return "failed", "Backup failed: " + str(error)
 
     return "done", "Backup saved: " + backup_path.name
+
+
+# ---------- restore a copy (Step 10) ----------
+
+SAFETY_FILE_PREFIX = "tutor_before_restore_"
+
+
+def read_copy_version(copy_path):
+    # The copy must be a healthy SQLite file. Returns its database version.
+    try:
+        connection = sqlite3.connect(copy_path)
+
+        try:
+            integrity_text = connection.execute("PRAGMA integrity_check").fetchone()[0]
+            copy_user_version = read_user_version(connection)
+        finally:
+            connection.close()
+    except sqlite3.Error as error:
+        raise BackupError("this file is not a database copy: " + str(error)) from error
+
+    if integrity_text != "ok":
+        raise BackupError("the copy is damaged (integrity check: " + integrity_text + ")")
+
+    return copy_user_version
+
+
+def restore_database(backup_path, database_path, newest_version, moment=None):
+    # Puts a copy back in place of the database. First a checked safety copy of the database as it is now, in
+    # data/backups/ (never in the backup folder: the folder keeps only the last 10, so it could push out a real
+    # copy). Returns the safety copy. An older copy is fine: init_db() upgrades it when the app opens it.
+    backup_path = Path(backup_path)
+    database_path = Path(database_path)
+
+    if moment is None:
+        moment = datetime.now(timezone.utc)
+
+    copy_version = read_copy_version(backup_path)
+
+    if copy_version > newest_version:
+        raise BackupError("the copy comes from a newer version of the app (database version " + str(copy_version)
+                          + ", this app knows up to " + str(newest_version) + ")")
+
+    safety_folder = database_path.parent / "backups"
+    safety_folder.mkdir(parents=True, exist_ok=True)
+    safety_name = SAFETY_FILE_PREFIX + moment.astimezone(timezone.utc).strftime(BACKUP_TIME_FORMAT) + ".db"
+    safety_path = safety_folder / safety_name
+
+    try:
+        database_version = copy_database(database_path, safety_path)
+        check_backup_copy(safety_path, database_version)
+    except (sqlite3.Error, OSError) as error:
+        raise BackupError("the safety copy failed, so nothing was restored: " + str(error)) from error
+
+    # SQLite's backup() writes the copy over the database page by page, in one step.
+    try:
+        copy_database(backup_path, database_path)
+    except (sqlite3.Error, OSError) as error:
+        raise BackupError("the restore failed; your data before it is in " + str(safety_path) + ": "
+                          + str(error)) from error
+
+    return safety_path

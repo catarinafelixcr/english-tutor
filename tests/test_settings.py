@@ -63,3 +63,22 @@ def test_a_copy_of_the_data(database_path, tmp_path, monkeypatch):
 
     assert not page.exception
     assert len(backup.list_backups(backup_folder)) == 1
+
+
+def test_put_an_old_copy_back(database_path, tmp_path, monkeypatch):
+    backup_folder = tmp_path / "copies"
+    backup.back_up_database(database_path, backup_folder)
+    daily.save_daily_goal(30, database_path)
+    monkeypatch.setattr(backup, "read_backup_folder", lambda: backup_folder)
+    page = AppTest.from_file(PAGE_PATH, default_timeout=30).run()
+
+    # The button waits for the check box.
+    assert page.button(key="settings_restore").disabled
+    page.checkbox(key="settings_restore_understood").check().run()
+    page.button(key="settings_restore").click().run()
+
+    assert not page.exception
+    assert daily.get_daily_goal(database_path) == daily.DEFAULT_DAILY_GOAL
+    safety_copies = list((database_path.parent / "backups").glob(backup.SAFETY_FILE_PREFIX + "*.db"))
+    assert len(safety_copies) == 1
+    assert daily.get_daily_goal(safety_copies[0]) == 30

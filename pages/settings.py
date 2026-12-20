@@ -38,6 +38,9 @@ def draw_choices_form():
 
 def draw_backup():
     st.subheader("Copy of my data")
+
+    if st.session_state.get("restore_message", "") != "":
+        st.caption(st.session_state.restore_message)
     backup_folder = backup.read_backup_folder()
 
     if backup_folder is None:
@@ -46,6 +49,7 @@ def draw_backup():
 
     copies = backup.list_backups(backup_folder)
     st.caption("The app makes one copy a day. Copies in the folder: " + str(len(copies)) + ".")
+    draw_restore(copies)
 
     # The folder keeps only the last copies, so a copy of test data would push out a real one.
     if db.is_test_database():
@@ -62,6 +66,43 @@ def draw_backup():
         return
 
     st.caption("Saved: " + backup_path.name)
+
+
+def make_copy_label(copy_path):
+    copy_moment = backup.read_backup_time(copy_path.name).astimezone(backup.LOCAL_TIME_ZONE)
+
+    return copy_moment.strftime("%d %b %Y, %H:%M")
+
+
+def draw_restore(copies):
+    # In the test database too: there it puts a real copy into the test copy, which is a safe way to try it.
+    if len(copies) == 0:
+        return
+
+    newest_first = list(reversed(copies))
+
+    with st.expander("Put an old copy back"):
+        st.caption("Your data as it is now is saved first in data/backups, so nothing is lost. "
+                   "Answers given after the copy was made are not in it.")
+        chosen_copy = st.selectbox("Copy", newest_first, format_func=make_copy_label, key="settings_restore_copy")
+        understood = st.checkbox("I understand: the app goes back to the day of this copy",
+                                 key="settings_restore_understood")
+        restore_clicked = st.button("Put this copy back", disabled=not understood, key="settings_restore")
+
+        if not restore_clicked:
+            return
+
+        try:
+            safety_path = backup.restore_database(chosen_copy, db.DEFAULT_DATABASE_PATH, db.SCHEMA_VERSION)
+            db.init_db(db.DEFAULT_DATABASE_PATH)
+        except (backup.BackupError, OSError) as error:
+            st.markdown(style.attention("The copy was not put back: " + str(error)))
+            return
+
+        # Pages remember exercises of the old data: start this visit fresh.
+        st.session_state.clear()
+        st.session_state.restore_message = "Done. Your data before it: " + str(safety_path)
+        st.rerun()
 
 
 # ---------- the level test ----------
