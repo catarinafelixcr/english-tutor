@@ -55,6 +55,7 @@ Done when: you can do 20 sentences without an app error, every attempt is in the
 - [x] Part 3: the Learn page (reviewed card + my last mistakes + 5 sentences, no AI)
 - [x] Part 4: Home (goal, streak, study first), the AI counter, the any-skill mix
 - [x] A test database for browser tests (`python -m scripts.run_test_app`)
+- [x] "Explain it another way" in Learn (2026-12-20, a "later" item): the AI explains the reviewed card again, saved so it is paid once
 - [ ] My browser test (Step 2 and Step 3 together, on the test copy). 2026-12-15: Claude ran it with a script and a fake AI (no crash, 3 fixes, `docs/review/2026-12-15-session.md`); my own test is still open
 
 Done when: you answer verb to be wrong 6 times on purpose, the app tells you to study it, the lesson uses your own mistakes, and Practice gives you more sentences about it.
@@ -140,7 +141,9 @@ Started 2026-12-19 (Claude alone).
 - [x] Level test (on Settings, no AI)
 - [x] The tests for `db.py`, `mastery.py`, `srs.py` and `answers.py` finished (`tests/test_last_gaps.py`)
 - [x] 3 screenshots in the README, and a block: a test can never use my Gemini requests
-- [ ] Restore a backup from the app, online version (optional)
+- [x] Restore a backup from the app (2026-12-20, Settings, with a safety copy first)
+- [x] The graders again, dev rows of every section (2026-12-20): within one answer of the first run, in the README
+- [ ] Online version (optional)
 
 ## Notes
 

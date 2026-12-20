@@ -301,7 +301,7 @@ This is the first version you can really study with, and it copies the page I bu
 - [ ] `run_eval.py` compares three graders (me, Claude, Gemini) in pairs, on all rows and on `sure = yes` rows only. It reports agreement with 3 verdicts, with partial counted as wrong, and on the detected skill. "Done when" uses Gemini against MY verdicts; rows with `sure = no` are discussed first.
 - [ ] Levels (2026-11-19): the app is for anyone, and my level will go up, so the gold file tests the grader at every level: 15 A2, 15 B1, 12 B2, 8 C1. My real mistakes are in the A2 and B1 rows. `run_eval.py` reports agreement per level, with the number of rows for each.
 - [ ] Holdout (2026-11-19): a `split` column, 35 dev rows and 15 holdout rows, drawn once at random AFTER my verdicts are filled, with each of my verdict types in both (fixed seed, never drawn again). Prompt work uses only the dev rows. The holdout rows are graded once, at the end, with the final prompt: that number goes in docs/JOURNAL.md, next to the 50-row number for "Done when".
-- [ ] Noise first (2026-11-19): before comparing efforts, run `low` twice on the dev rows and report the difference. An effort difference smaller than it means nothing.
+- [x] Noise first (2026-11-19): before comparing efforts, run `low` twice on the dev rows and report the difference. An effort difference smaller than it means nothing. (2026-12-20, after the comparison: the second run gave 32 of 35, the first 33 of 35, so the noise is about 1 row.)
 - [ ] Cohen's kappa next to every agreement % (agreement corrected for chance).
 - [ ] Write `eval/run_eval.py` (run with `python -m eval.run_eval`). It grades all rows with the AI and prints the agreement and a confusion matrix.
 - [ ] `run_eval.py` appends each run to `eval/results.csv`: date (UTC), eval set (gap, writing, translate), model, prompt version, number of rows, agreement. The file goes in git. The Step 8 chart "grader agreement per prompt version" reads it.
@@ -361,7 +361,7 @@ This step adds the part you asked for: the app tells you what to study and teach
 
 - [x] Show all skills grouped by category, each with its status color. Weak ones first. (Part 3, 2026-12-04: "Study first" = recommend(), then each category in a box; the status is a coloured word with the score.)
 - [x] The lesson (decided 2026-12-04): the reviewed rule card + my own last 5 mistakes on that skill (from the database) + 5 sentences, all by code, with NO AI lesson. The cards are reviewed; an AI lesson would not be. Built in Part 3 (`tutor/lessons.py`, `pages/learn.py`).
-- [ ] Later: an optional "Explain it another way" button that asks the AI (it receives the card and my mistakes). Until then the `lessons` table stays unused.
+- [x] Later: an optional "Explain it another way" button that asks the AI (it receives the card and my mistakes). Until then the `lessons` table stays unused. (2026-12-20, `tutor/other_explanation.py`: one picture, the steps, 3 new examples, why my mistakes are wrong; saved in `lessons`, so one text is paid once; marked "not reviewed, the card is right". Claude read 16 texts: after a stricter prompt, 0 wrong rules in the last 9.)
 - [x] Save one row in `lesson_events` each time I open a lesson.
 - [x] Under the lesson, give 5 fill-the-gap sentences only on that skill. Use the code from Step 2. (Part 3: they run on the Practice page in a lesson mode, "Lesson: sentence 2 of 5", with the same tries, help and grading.)
 - [x] At the end, show the score and the new status of the skill.
@@ -581,11 +581,11 @@ The app already works, and this step makes it solid and good to show on your Git
 - [x] Add a Settings page: level, topics, explanation language, daily goal, AI provider, voice. (2026-12-19: level, card
   language, goal, voice, "make a copy now". Not the AI provider: it lives in `.env`. Not the topic: each page has it.)
 - [ ] Idea: switches in Settings to turn off some detected checks for a while (capitalization, spelling), for example when typing fast on a phone. Default: all on. When a switch is off, those mistakes are not saved as detected attempts.
-- [ ] Add a button to back up the database file and one to restore it.
+- [x] Add a button to back up the database file and one to restore it. (2026-12-20: Settings, "Put an old copy back"; the data as it is now is first saved in `data/backups/`.)
 - [x] Show a clear message when the AI is not available, and let Review work with saved exercises without the AI.
   (2026-12-19: exact answers and known traps need no AI; for the others, "Later" goes to the next review.)
 - [ ] Cache AI answers that do not change (lessons, exercises already created) to save requests.
-- [ ] Run the gold file again for all sections and write the agreement numbers in the README.
+- [x] Run the gold file again for all sections and write the agreement numbers in the README. (2026-12-20: the dev rows only, never the unseen ones; every grader within one answer of its first run, no wrong answer called correct; `eval/reruns/`.)
 
 **Code**
 
