@@ -7,7 +7,7 @@
 **2026-12-20 (Claude alone, 14:29 to at most 16:29):** Settings can put an old copy back (a safety copy of the data
 first); Learn has "Explain it another way" (the AI explains the reviewed card again, saved, marked as not reviewed); the
 graders ran again on their dev rows (each within one answer of the first run, no wrong answer called correct, in the
-README). Skipped, a question for you: switches to turn off the spelling and capitalization checks (an idea in Step 10):
+README); Progress has "before and after a lesson". Skipped, a question for you: switches to turn off the spelling and capitalization checks (an idea in Step 10):
 in Writing, a text whose only mistake is a spelling slip would save no row at all, so it needs your rule first.
 **A mistake of mine:** commit e82a207 ends with a "Co-Authored-By: Claude" line (rule 8). It is pushed; removing it
 needs a force push, so it waits for your OK. Details: `docs/review/2026-12-20-session.md`.

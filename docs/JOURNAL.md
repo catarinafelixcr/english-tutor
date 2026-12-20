@@ -5,6 +5,33 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-20 - Restore a copy, explain it another way, the graders again (Claude alone)
+
+- **What:** four small items of the plan that needed no decision from me: put an old copy of the data back (Settings),
+  "Explain it another way" (Learn), a second run of every grader on its dev rows, and the chart "before and after a
+  lesson" (Progress). Details: `docs/review/2026-12-20-session.md`.
+- **Why a safety copy before a restore:** a restore writes over the data. The data as it is now goes first to
+  `data/backups/`, never to the backup folder, because that folder keeps only the last 10 copies and a safety copy could
+  push out a real one. So a restore can always be undone.
+- **Why the AI explanation is saved:** one text is paid once (the free tier has a daily limit, rule 5), and the table
+  `lessons` was made for this in Step 1 and never used.
+- **Why it says "not reviewed":** the cards are reviewed, the AI text is not. In the first 7 texts I found one wrong rule
+  ("a part of the day → in" forgot "at night", which the card has). The prompt now says to keep every exception of the
+  card; in the next 9 texts I found no wrong rule. One "Portuguese" text came back in English, so the code now refuses a
+  Portuguese text with no Portuguese words.
+- **Why only the dev rows again:** the unseen rows are graded only once, with the final prompt; grading them again would
+  make them "seen". The second run shows the noise: every grader within one answer of its first run.
+- **Problems:**
+  - pandas turns a missing number (None) into NaN, so the lesson chart would have crashed on a skill with no answer
+    before the lesson. A test found it; the chart now checks with `pd.isna`.
+  - Gemini was busy 5 times during the grader runs; `--resume` finished each run.
+  - My mistake: commit e82a207 has a "Co-Authored-By: Claude" line, against rule 8. It is pushed; removing it needs a
+    force push, so it waits for my OK.
+- **Not done, a question for me:** switches to turn off the spelling and capitalization checks. In Writing, a text whose
+  only mistake is a spelling slip would save no row at all, and the app would not know the text was checked.
+
+---
+
 ## 2026-12-19 - Six new pages: Listening, Translate, Review, Progress, Speaking, Settings (Claude alone)
 
 - **What:** question 14, then Steps 5 to 8 of the plan, the typed half of Step 9 and a part of Step 10. The numbers, the

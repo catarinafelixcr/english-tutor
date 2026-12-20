@@ -529,7 +529,7 @@ keeps red and green for the wrong and the right form. Speed charts: none yet, so
 - [ ] Calendar heatmap: answers per day, to see your habit.
 - [ ] One skill over time.
 - [ ] Skills by status per week (how many weak, learning, strong).
-- [ ] Before and after a lesson: accuracy on a skill in the 10 answers before and the 10 after I studied it in Learn.
+- [x] Before and after a lesson: accuracy on a skill in the 10 answers before and the 10 after I studied it in Learn. (2026-12-20: the FIRST time I opened the lesson, newest 10 skills, grey under 5 answers on a side.)
 - [ ] Accuracy by hour of the day.
 - [ ] Seconds per answer by skill.
 - [ ] Hint use by skill.

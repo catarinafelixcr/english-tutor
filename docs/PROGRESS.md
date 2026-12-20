@@ -123,6 +123,7 @@ Started 2026-12-19 (Claude alone).
 Started 2026-12-19 (Claude alone).
 
 - [x] The numbers (`tutor/stats.py`), 4 charts and lists, filters, level estimate, weekly report, export
+- [x] Before and after a lesson (2026-12-20, a "later" chart)
 - [ ] My browser test of Progress, and later with weeks of real answers
 
 ## Step 9 - Speaking and conversation
@@ -149,6 +150,7 @@ Started 2026-12-19 (Claude alone).
 
 Write here anything you learned, problems you found, and decisions you made.
 
+- 2026-12-20 (Claude alone): restore a copy, Explain it another way, the graders again (dev rows), before and after a lesson. 163 requests. 1624 tests (`docs/review/2026-12-20-session.md`).
 - 2026-12-19: the 9 fixes of the browser test (by my reviewer), no Gemini (`docs/review/2026-12-19-session.md`).
 - 2026-12-18: second refill (27 requests, 32 good, 29 reported) and a reviewed bank for conditional_third (30), `docs/review/fixed_bank_third_conditional.md`.
 - 2026-12-18: a reviewed bank for past_continuous (30), no Gemini; the skill is back (`docs/review/fixed_bank_past_continuous.md`).
