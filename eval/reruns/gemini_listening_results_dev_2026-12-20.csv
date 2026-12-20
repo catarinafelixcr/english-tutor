@@ -1,0 +1,28 @@
+row_id,learner_answer,gold_verdict,verdict,reason,model,prompt_version
+l01,sugar for the coffee,correct,correct,The neighbour wanted to borrow some sugar for her coffee.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l02,she want borrow sugar,correct,correct,The neighbour wanted to borrow some sugar.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l03,coffee,wrong,wrong,The neighbour wanted to borrow some sugar for her coffee.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l04,close to the belt,correct,correct,The speaker waited near the belt.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l05,in the airport,partial,partial,The text says the speaker waited near the belt.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l06,at the hotel,wrong,wrong,The text says the speaker waited near the belt.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l07,tuesday,partial,partial,The speaker visited the art gallery on Tuesday morning.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l08,in the tuesday morning,correct,correct,The speaker visited the art gallery on Tuesday morning.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l09,for two hours,wrong,wrong,The speaker visited the art gallery on Tuesday morning.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l10,that they were clear,partial,partial,The manager told the speaker that the slides were very clear and easy to follow.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l11,the slides was clear and easy to folow,correct,correct,The manager said that the slides were very clear and easy to follow.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l12,they were confusing,wrong,wrong,The manager said the slides were very clear and easy to follow.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l13,design,correct,correct,The team decided to finish the design tasks before writing any code.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l14,three meetings,wrong,wrong,The team decided to finish the design tasks before writing any code.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l15,her tv was not working and she needed help,correct,correct,The neighbour knocked on the door to ask for help with her television.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l16,because of the storm,partial,wrong,The neighbour knocked on the door to ask for help with her television after the storm.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l17,to borrow a cable,wrong,wrong,The text states the neighbour asked for help with her television after the storm.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l18,the machine of cards stop working,correct,correct,The card machine stopped working while the speaker was waiting to pay.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l19,the staff was slow,wrong,wrong,The text says that the card machine broke down while the speaker was waiting to pay.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l20,it stopped working,correct,correct,The software crashed every time the team tried to process a file larger than ten megabytes.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l21,it was very slow,wrong,wrong,The software crashed every time the team tried to process a file larger than ten megabytes.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l22,boots,correct,partial,The model suggested that every customer would buy heavy winter boots in July.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l23,winter coats,wrong,wrong,The model suggested that every customer would buy heavy winter boots in July.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l24,because the servers crashed in the tests,correct,correct,The migration missed its deadline because unexpected server crashes during load testing caused massive delays.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l25,management stopped the new features,wrong,wrong,The migration missed its deadline because unexpected server crashes during load testing caused massive delays.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l26,bring the suitcase in the next morning,correct,correct,The airline staff promised to deliver the suitcase tomorrow morning.,gemini-3.5-flash-lite,listening_grade@7bfe23
+l27,to bring the suitcase,partial,correct,The airline staff promised to deliver the suitcase tomorrow morning.,gemini-3.5-flash-lite,listening_grade@7bfe23

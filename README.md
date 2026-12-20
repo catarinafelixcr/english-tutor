@@ -42,13 +42,16 @@ Progress:
 - **The code decides, the AI helps.** An exact answer never goes to the AI. When the AI is needed, it lists the mistakes and the code makes the verdict from the list.
 - **The graders are tested.** Each AI grader is measured on answers that were labelled before it saw them. Part of them (the "unseen" rows) is graded only once, with the final prompt:
 
-| Grader | Unseen answers right | All measured rows |
-| --- | --- | --- |
-| Fill the gap | 13 of 15 | 46 of 50 |
-| Writing | no unseen part | 19 of 20 texts |
-| A short text (Listening) | 15 of 16 | 39 of 43 |
-| Translate | 10 of 10 | 35 of 35 |
-| Explain a word | 14 of 15 | 37 of 39 |
+| Grader | Unseen answers right | All measured rows | Second run, dev rows (2026-12-20) |
+| --- | --- | --- | --- |
+| Fill the gap | 13 of 15 | 46 of 50 | 32 of 35 (first run 33) |
+| Writing | no unseen part | 19 of 20 texts | 20 of 20 texts |
+| A short text (Listening) | 15 of 16 | 39 of 43 | 24 of 27 (same) |
+| Translate | 10 of 10 | 35 of 35 | 25 of 25 (same) |
+| Explain a word | 14 of 15 | 37 of 39 | 23 of 24 (same) |
+
+The second run grades the same dev rows again with the same prompts (the unseen rows are never graded twice). It shows
+how much a grader changes from one run to the next: at most one answer. No grader ever called a wrong answer correct.
 
 The sets are small and the labels were made by another AI model (Claude), not by a teacher, so these numbers are a first check, not a proof.
 

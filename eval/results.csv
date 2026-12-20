@@ -18,3 +18,10 @@ date_utc,eval_set,model,prompt_version,effort,split,rows,agreement,kappa,agreeme
 2026-12-19T14:17:10+00:00,translation,gemini-3.5-flash-lite,translation_grade@952975,low,holdout,10,1.0,,,
 2026-12-19T14:26:59+00:00,vocabulary,gemini-3.5-flash-lite,vocabulary_grade@d64f19,low,dev,24,0.9583333333333334,,,
 2026-12-19T14:28:49+00:00,vocabulary,gemini-3.5-flash-lite,vocabulary_grade@d64f19,low,holdout,15,0.9333333333333333,,,
+2026-12-20T14:52:38+00:00,gap,gemini-3.5-flash-lite,gap_grade@118f33,low,dev,18,0.9444444444444444,0.888198757763975,0.9444444444444444,0.8695652173913043
+2026-12-20T14:53:25+00:00,gap,gemini-3.5-flash-lite,gap_grade@118f33,low,dev,33,0.9393939393939394,0.8786764705882354,0.9696969696969697,0.9043478260869566
+2026-12-20T14:54:17+00:00,gap,gemini-3.5-flash-lite,gap_grade@118f33,low,dev,35,0.9142857142857143,0.835423197492163,0.9428571428571428,0.8387096774193548
+2026-12-20T14:56:10+00:00,writing,gemini-3.5-flash-lite,writing_check@86f3bf,low,all,20,1.0,,,
+2026-12-20T14:59:33+00:00,listening,gemini-3.5-flash-lite,listening_grade@7bfe23,low,dev,27,0.8888888888888888,,,
+2026-12-20T15:02:42+00:00,translation,gemini-3.5-flash-lite,translation_grade@092782,low,dev,25,1.0,,,
+2026-12-20T15:06:05+00:00,vocabulary,gemini-3.5-flash-lite,vocabulary_grade@d64f19,low,dev,24,0.9583333333333334,,,

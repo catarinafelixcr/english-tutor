@@ -1,0 +1,25 @@
+row_id,expression,learner_answer,gold_verdict,verdict,is_right,difference,model,prompt_version
+v01,turn off,"apagar o fogão, para não ficar ligado",correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v02,turn off,ligar,wrong,wrong,True,"The learner said to turn on, but the expression means to turn off.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v03,turn off,virar,wrong,wrong,True,The learner wrote 'to turn' instead of 'to switch off' or 'to disconnect'.,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v04,suitcase,aquilo onde levamos a roupa quando viajamos,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v05,suitcase,uma coisa de viagem,partial,partial,True,"The learner said 'a travel thing', which is too general and misses that it is specifically a bag or case for clothes.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v06,suitcase,caixa,wrong,wrong,True,"A suitcase is luggage for carrying clothes, not a box.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v07,put off,deixar para outro dia,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v08,put off,cancelaram,wrong,wrong,True,The learner said 'cancelled' instead of 'delayed' or 'postponed'.,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v09,put off,mudaram a reuniao,partial,partial,True,"The learner's words mean they changed the meeting, but the specific idea of delaying it to a later time is missing.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v10,put off,desligaram,wrong,wrong,True,"The learner thinks it means to disconnect, but it means to postpone.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v11,actually,atualmente,wrong,wrong,True,"The learner wrote currently, but actually in this sentence means in fact.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v12,actually,realmente,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v13,actually,agora,wrong,wrong,True,"The learner wrote 'now', but in this sentence 'actually' means 'in reality'.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v14,advice,aviso,wrong,wrong,True,"The learner wrote warning, but advice in this sentence means guidance or recommendations.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v15,advice,quando alguém te diz o que achas que deves fazer,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v16,advice,sugestões,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v17,handy,que dá muito jeito,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v18,handy,feito à mão,wrong,wrong,True,"The learner's explanation means 'made by hand', but in this sentence 'handy' means useful.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v19,handy,bom,partial,wrong,False,"The learner said 'good', but 'handy' specifically means useful or practical in this context.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v20,bottleneck,a parte que atrasa tudo,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v21,bottleneck,o gargalo da garrafa,wrong,wrong,True,The learner gave the literal meaning of a physical bottle instead of the figurative meaning of a process bottleneck.,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v22,bottleneck,um problema,partial,partial,True,"The explanation means 'a problem', but it is too general and misses the idea of a restriction or slowdown in a process.",gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v23,bottleneck,bottleneck é um bottleneck,wrong,wrong,True,The learner only repeated the word instead of explaining its meaning.,gemini-3.5-flash-lite,vocabulary_grade@d64f19
+v24,bottleneck,the part that slows everything down,correct,correct,True,,gemini-3.5-flash-lite,vocabulary_grade@d64f19
