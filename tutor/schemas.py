@@ -1231,3 +1231,37 @@ def make_translation_grade_schema():
         mistakes: list[NewTranslationMistake]
 
     return NewTranslationGrade
+
+
+class OtherExample(BaseModel):
+    """One English example of "Explain it another way", with a short note."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sentence: str = Field(min_length=1)
+    note: str = Field(min_length=1)
+
+
+class OtherExplanation(BaseModel):
+    """"Explain it another way" (Step 3, Learn): the AI explains the reviewed card again, from another angle."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    picture: str = Field(min_length=1)
+    steps: list[str] = Field(min_length=2, max_length=4)
+    examples: list[OtherExample] = Field(min_length=3, max_length=3)
+    about_my_mistakes: str
+
+    @model_validator(mode="after")
+    def check_calm_tone(self):
+        # The app has no exclamation marks (DESIGN.md).
+        texts = [self.picture, self.about_my_mistakes] + self.steps
+
+        for example in self.examples:
+            texts.extend([example.sentence, example.note])
+
+        for text in texts:
+            if "!" in text:
+                raise ValueError("no exclamation marks: " + text)
+
+        return self

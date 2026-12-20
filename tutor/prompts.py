@@ -1021,6 +1021,34 @@ Fill the fields, each with short simple English sentences (level A2), speaking t
 Tone: calm and short, like a grammar book. No exclamation marks, no praise words ("Great", "Well done").
 """
 
+OTHER_EXPLANATION_PROMPT_NAME = "other_explanation"
+
+OTHER_EXPLANATION_TEMPLATE = """A learner of English from Portugal read this reviewed rule card and wants it explained
+another way. Write every explanation in {language}; only the example sentences are in English.
+The card is correct: never contradict it, never add a rule that is not in it, and never make a rule stricter than the
+card.
+
+Skill: {skill_name}
+
+The card:
+{card_text}
+
+The learner's last mistakes on this skill (the wrong words, then the right ones):
+{mistakes}
+
+{avoid_line}Fill the fields. Write the explanations in {language}, in short, simple sentences (level A2). The example
+sentences are always in English.
+- picture: the idea of the rule as ONE everyday picture or situation, in 2 to 4 sentences. Not the card's words again.
+- steps: 2 to 4 short questions or steps the learner can follow to choose the right form, in order. Keep EVERY
+  exception the card names (for example "also at night"): a simpler rule that leaves one out is wrong.
+- examples: 3 NEW English sentences (not the card's examples) that a native speaker would really say, each with a
+  note of one line that names the step that really decides it.
+- about_my_mistakes: 1 or 2 sentences that show, with the picture or the steps, why the learner's mistakes above are
+  wrong. Quote the learner's wrong words exactly. When there are no mistakes, write an empty text.
+
+Tone: calm and short, like a grammar book. No exclamation marks, no praise words ("Great", "Well done").
+"""
+
 VOCABULARY_PROMPT_NAME = "vocabulary_batch"
 
 VOCABULARY_TEMPLATE = """Write {item_count} vocabulary items for a Portuguese learner of English. The learner reads an
@@ -1227,6 +1255,24 @@ def build_weekly_report_prompt(fact_lines):
     prompt_text = WEEKLY_REPORT_TEMPLATE.format(facts="\n".join("- " + fact_line for fact_line in fact_lines))
 
     return prompt_text, make_prompt_version(WEEKLY_REPORT_PROMPT_NAME, WEEKLY_REPORT_TEMPLATE)
+
+
+def build_other_explanation_prompt(skill_name, card_lines, mistake_lines, language, picture_to_avoid):
+    mistakes_text = "\n".join("- " + mistake_line for mistake_line in mistake_lines)
+
+    if len(mistake_lines) == 0:
+        mistakes_text = "(none yet)"
+
+    avoid_line = ""
+
+    if picture_to_avoid != "":
+        avoid_line = "Use a different picture from this one, which the learner already read: " + picture_to_avoid
+        avoid_line = avoid_line + "\n\n"
+
+    prompt_text = OTHER_EXPLANATION_TEMPLATE.format(skill_name=skill_name, card_text="\n".join(card_lines),
+                                                    mistakes=mistakes_text, avoid_line=avoid_line, language=language)
+
+    return prompt_text, make_prompt_version(OTHER_EXPLANATION_PROMPT_NAME, OTHER_EXPLANATION_TEMPLATE)
 
 
 def build_vocabulary_prompt(level, topic, sub_topics, kinds, word_limits, expressions_to_avoid):

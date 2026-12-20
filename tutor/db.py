@@ -753,6 +753,31 @@ def count_lesson_events(skill_id, database_path=DEFAULT_DATABASE_PATH):
         return connection.execute("SELECT COUNT(*) FROM lesson_events WHERE skill_id = ?", (skill_id,)).fetchone()[0]
 
 
+def save_lesson(skill_id, lesson_text, database_path=DEFAULT_DATABASE_PATH):
+    # The table lessons (Step 1) keeps the AI texts of "Explain it another way" (Learn), so one text is paid once.
+    if not skills.is_valid_skill_id(skill_id):
+        raise ValueError("unknown skill id: " + str(skill_id))
+
+    with connect(database_path) as connection:
+        connection.execute("INSERT INTO lessons (skill_id, lesson_text, created_at) VALUES (?, ?, ?)",
+                           (skill_id, lesson_text, to_iso_text(utc_now())))
+
+
+def get_lesson_texts(skill_id, database_path=DEFAULT_DATABASE_PATH):
+    # The saved texts of one skill, newest first.
+    query = "SELECT lesson_text FROM lessons WHERE skill_id = ? ORDER BY id DESC"
+
+    with connect(database_path) as connection:
+        lesson_rows = connection.execute(query, (skill_id,)).fetchall()
+
+    lesson_texts = []
+
+    for lesson_row in lesson_rows:
+        lesson_texts.append(lesson_row[0])
+
+    return lesson_texts
+
+
 def notice_was_shown(skill_id, kind, day, database_path=DEFAULT_DATABASE_PATH):
     query = "SELECT 1 FROM notices_shown WHERE skill_id = ? AND kind = ? AND day = ?"
 

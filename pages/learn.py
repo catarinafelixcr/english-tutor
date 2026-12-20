@@ -15,8 +15,10 @@ from tutor import (
     db,
     help_ladder,
     lessons,
+    llm,
     mastery,
     matching,
+    other_explanation,
     review_view,
     skills,
     sorting,
@@ -129,6 +131,56 @@ def draw_examples_with_listen(section_lines, examples):
     for section_line, example in zip(section_lines, examples):
         st.markdown(section_line)
         audio.listen_button(audio.get_english_part(example), db.DEFAULT_DATABASE_PATH)
+
+
+def make_other_explanation(skill_id, explanation_language, picture_to_avoid):
+    try:
+        with st.spinner("Writing..."):
+            other_explanation.create_explanation(skill_id, explanation_language, db.DEFAULT_DATABASE_PATH,
+                                                 picture_to_avoid)
+    except llm.AIUnavailableError:
+        st.markdown(style.attention("The AI is busy. Try again in a minute."))
+        return
+    except llm.AIError as error:
+        st.markdown(style.attention(str(error)))
+        return
+
+    st.rerun()
+
+
+def draw_other_explanation(skill_id, explanation_language):
+    # The card stays the main lesson; this text is extra, so it comes after it and is marked as not reviewed.
+    saved_explanation = other_explanation.get_saved_explanation(skill_id, explanation_language,
+                                                                db.DEFAULT_DATABASE_PATH)
+
+    if saved_explanation is None:
+        if st.button("Explain it another way", key="learn_other_explanation"):
+            make_other_explanation(skill_id, explanation_language, "")
+
+        return
+
+    with st.container(border=True):
+        st.markdown(":material/lightbulb: **Another way** · written by the AI")
+        st.markdown(escape_markdown(saved_explanation["picture"]))
+        st.caption("Step by step")
+
+        for step_number, step in enumerate(saved_explanation["steps"], start=1):
+            st.markdown(str(step_number) + ". " + escape_markdown(step))
+
+        st.caption("Examples")
+
+        for example in saved_explanation["examples"]:
+            st.markdown("*" + escape_markdown(example["sentence"]) + "*  \n" + escape_markdown(example["note"]))
+            audio.listen_button(example["sentence"], db.DEFAULT_DATABASE_PATH)
+
+        if saved_explanation["about_my_mistakes"] != "":
+            st.caption("Your mistakes")
+            st.markdown(escape_markdown(saved_explanation["about_my_mistakes"]))
+
+        st.caption(other_explanation.NOT_REVIEWED_NOTE)
+
+        if st.button("Write a different one", type="tertiary", key="learn_other_explanation_again"):
+            make_other_explanation(skill_id, explanation_language, saved_explanation["picture"])
 
 
 def draw_recent_mistakes(skill_id):
@@ -293,6 +345,10 @@ def draw_lesson(skill_id):
 
     explanation_language = draw_language_choice()
     draw_card(skill_id, explanation_language)
+
+    if help_ladder.find_rule_card_text(skill_id, explanation_language) is not None:
+        draw_other_explanation(skill_id, explanation_language)
+
     draw_recent_mistakes(skill_id)
     draw_sorting(skill_id)
     draw_matching(skill_id)
