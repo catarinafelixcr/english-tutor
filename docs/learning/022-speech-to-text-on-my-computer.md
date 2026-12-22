@@ -66,6 +66,12 @@ segments, recording_info = whisper_model.transcribe(audio_file, language="en", b
   (`vcruntime140.dll`), so pandas worked but CTranslate2 did not. The fix is a Windows install (with an administrator
   click): `winget install Microsoft.VCRedist.2015+.x64`. Lesson: "or one of its dependencies" in a DLL error usually
   means a missing runtime, not a broken library.
+- After the runtime was installed (2026-12-22), the first real test failed in a new place:
+  `TypeError: open() got an unexpected keyword argument 'metadata_errors'`. faster-whisper 1.2.1 opens the recording
+  with the library `av`, using an option that `av` 19 removed. Two libraries that each work, but not together. Fix:
+  the app reads the WAV file itself with Python's `wave` module and numpy (`audio.read_wav_samples()`), and gives
+  Whisper the numbers directly. Lesson: tests with a fake model cannot find this kind of bug; only one real run can.
+  Test: 5 sentences read by the Windows voice, 5 of 5 transcribed exactly, about 2 seconds each.
 - Until the runtime is installed, the page says exactly what to install instead of crashing
   (`TranscriptionUnavailableError` with a plain message).
 - The tests never load the real model: they put a fake model in `audio.LOADED_VOICE_MODELS`, so they are fast and run

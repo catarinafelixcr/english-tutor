@@ -1,8 +1,13 @@
 # Where we are (updated by Claude after each task)
 
-**Last update:** 2026-12-20
+**Last update:** 2026-12-22
 
 ## Now
+
+**2026-12-22 (Claude alone):** the voice engine starts. The first real test found a bug (faster-whisper 1.2.1 cannot
+open files with av 19); fixed by reading the WAV in Python. 5 of 5 test sentences exact, about 2 s each. Waiting for
+you: Read aloud with your own voice, the spoken job interview, the browser tests. Details:
+`docs/review/2026-12-22-session.md`.
 
 **2026-12-20 (Claude alone, 14:29 to at most 16:29):** Settings can put an old copy back (a safety copy of the data
 first); Learn has "Explain it another way" (the AI explains the reviewed card again, saved, marked as not reviewed); the

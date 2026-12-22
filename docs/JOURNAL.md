@@ -5,6 +5,22 @@ Newest entry at the top. One entry per work session.
 
 ---
 
+## 2026-12-22 - The first real voice test (Claude alone)
+
+- **What:** I installed the Microsoft Visual C++ Redistributable, so the voice engine starts. Claude tested voice to text
+  for real, without the browser: 5 sentences read by the Windows voice (System.Speech, part of Windows, no new
+  library) into WAV files, transcribed by the real small model, checked by the Read aloud code on a temporary database.
+- **Problem found:** every recording failed: faster-whisper 1.2.1 opens files with `av`, using an option that `av` 19
+  removed. The tests had a fake model, so they could not see it.
+- **Fix, and why this one:** the app reads the WAV file itself (Python's `wave` + numpy) and gives Whisper the sound as
+  numbers: 16,000 a second, one channel. `st.audio_input` always gives WAV, so the app no longer depends on `av` at all.
+  Pinning an older `av` would also work, but it can break again with the next update.
+- **Result:** 5 of 5 sentences exact, about 2 seconds each (1.5 s to load the model once). A recording with other words
+  ("She is a teacher in Porto." for "She is a doctor.") gives 50%, wrong, missed word "doctor".
+- **Still mine:** Read aloud in the browser with my own voice, and the spoken job interview (Step 9 "Done when").
+
+---
+
 ## 2026-12-20 - Restore a copy, explain it another way, the graders again (Claude alone)
 
 - **What:** four small items of the plan that needed no decision from me: put an old copy of the data back (Settings),
