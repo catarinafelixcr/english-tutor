@@ -1,8 +1,11 @@
 """Tests for Read aloud (tutor/read_aloud.py), voice to text (tutor/audio.py) and the page. No real voice model."""
 
+import io
 import random
+import wave
 from pathlib import Path
 
+import numpy
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -82,10 +85,46 @@ class FakeWhisperModel:
         return [FakeSegment(" I have already "), FakeSegment(" sent the file. ")], None
 
 
+def make_wav_file(sample_values, sample_rate, channel_count=1, sample_width=2):
+    # A small WAV file in memory, like the one st.audio_input gives.
+    wav_bytes = io.BytesIO()
+
+    with wave.open(wav_bytes, "wb") as wav_file:
+        wav_file.setnchannels(channel_count)
+        wav_file.setsampwidth(sample_width)
+        wav_file.setframerate(sample_rate)
+        wav_file.writeframes(numpy.array(sample_values, dtype=audio.SAMPLE_TYPES[sample_width]).tobytes())
+
+    wav_bytes.seek(0)
+
+    return wav_bytes
+
+
 def test_transcribe_joins_the_pieces(tmp_path, monkeypatch):
     monkeypatch.setitem(audio.LOADED_VOICE_MODELS, tmp_path, FakeWhisperModel())
 
-    assert audio.transcribe(b"fake audio", tmp_path) == "I have already sent the file."
+    assert audio.transcribe(make_wav_file([0, 100, -100], 16000), tmp_path) == "I have already sent the file."
+
+
+def test_a_stereo_48000_recording_becomes_mono_16000():
+    # One second of stereo sound: the left channel at half volume, the right one silent.
+    one_second_stereo = [16384, 0] * 48000
+    samples = audio.read_wav_samples(make_wav_file(one_second_stereo, 48000, 2))
+
+    assert len(samples) == 16000
+    assert samples.dtype == numpy.float32
+    assert abs(float(samples.mean()) - 0.25) < 0.001
+
+
+def test_8_bit_silence_is_zero():
+    samples = audio.read_wav_samples(make_wav_file([128, 128, 128], 16000, 1, 1))
+
+    assert list(samples) == [0.0, 0.0, 0.0]
+
+
+def test_a_file_that_is_not_wav_says_so():
+    with pytest.raises(audio.TranscriptionUnavailableError, match="not a WAV file"):
+        audio.read_wav_samples(io.BytesIO(b"this is not a recording"))
 
 
 def test_a_missing_model_says_what_to_do(tmp_path):

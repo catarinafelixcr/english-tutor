@@ -7,7 +7,9 @@ depends on the browser: some browsers have few English voices, and then the brow
 """
 
 import json
+import wave
 
+import numpy
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -250,10 +252,55 @@ def load_whisper_model(model_folder=WHISPER_MODEL_FOLDER):
     return whisper_model
 
 
+WHISPER_SAMPLE_RATE = 16000
+SAMPLE_SCALES = {1: 128.0, 2: 32768.0, 4: 2147483648.0}
+SAMPLE_TYPES = {1: "uint8", 2: "<i2", 4: "<i4"}
+
+
+def read_wav_samples(audio_file):
+    # A WAV recording as the numbers Whisper wants: one channel, 16,000 samples a second, between -1 and 1.
+    # Why not the library's own reader: faster-whisper 1.2.1 opens files with an option that av 19 removed
+    # (2026-12-22, the first real test), and st.audio_input always gives a WAV file, which Python reads by itself.
+    try:
+        with wave.open(audio_file, "rb") as wav_file:
+            channel_count = wav_file.getnchannels()
+            sample_width = wav_file.getsampwidth()
+            sample_rate = wav_file.getframerate()
+            frame_bytes = wav_file.readframes(wav_file.getnframes())
+    except (wave.Error, EOFError) as error:
+        message = "The recording is not a WAV file the app can read: " + str(error)
+        raise TranscriptionUnavailableError(message) from error
+
+    if sample_width not in SAMPLE_TYPES:
+        message = "The recording uses " + str(8 * sample_width) + "-bit sound: not supported."
+        raise TranscriptionUnavailableError(message)
+
+    samples = numpy.frombuffer(frame_bytes, dtype=SAMPLE_TYPES[sample_width]).astype(numpy.float32)
+
+    # 8-bit WAV is unsigned: silence is 128, not 0.
+    if sample_width == 1:
+        samples = samples - 128.0
+
+    samples = samples / SAMPLE_SCALES[sample_width]
+    samples = samples.reshape(-1, channel_count).mean(axis=1)
+
+    if sample_rate == WHISPER_SAMPLE_RATE or len(samples) == 0:
+        return samples
+
+    # A straight line between the old samples (the browser often records at 44,100 or 48,000 a second): good enough
+    # for speech.
+    duration_seconds = len(samples) / sample_rate
+    new_times = numpy.arange(0, duration_seconds, 1 / WHISPER_SAMPLE_RATE)
+    old_times = numpy.arange(len(samples)) / sample_rate
+
+    return numpy.interp(new_times, old_times, samples).astype(numpy.float32)
+
+
 def transcribe(audio_file, model_folder=WHISPER_MODEL_FOLDER):
-    # The text of an English recording (a WAV file from st.audio_input, or any file the library can read).
+    # The text of an English recording (a WAV file from st.audio_input).
     whisper_model = load_whisper_model(model_folder)
-    segments, recording_info = whisper_model.transcribe(audio_file, language="en", beam_size=5, vad_filter=True)
+    samples = read_wav_samples(audio_file)
+    segments, recording_info = whisper_model.transcribe(samples, language="en", beam_size=5, vad_filter=True)
     segment_texts = []
 
     for segment in segments:
